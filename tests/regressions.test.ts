@@ -1496,6 +1496,10 @@ test("portfolio actions separate reversible portfolio visibility from photo hidi
   assert.match(source, /persistActiveGalleryField\(\{ privacy: "Private link" \}\)/)
   assert.match(source, /persistActiveGalleryField\(\{ privacy: "Public" \}\)/)
   assert.match(source, /This portfolio is already hidden by its protected access setting/)
+  assert.match(source, /aria-describedby="portfolio-visibility-tooltip"/)
+  assert.match(source, /group-hover\/portfolio-visibility-tip:block/)
+  assert.match(source, /group-focus-within\/portfolio-visibility-tip:block/)
+  assert.match(source, /Add this portfolio to your published gallery\. You can hide it again later without deleting it\./)
 })
 
 test("website previews exclude portfolios hidden from public visitors", () => {

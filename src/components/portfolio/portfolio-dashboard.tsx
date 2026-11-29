@@ -7915,23 +7915,32 @@ export function PortfolioDashboard({
                         <EyeOff className="size-4" />
                         Hide photo
                       </button>
-                      <button
-                        aria-pressed={activeGallery.privacy !== "Public"}
-                        className={`flex h-10 items-center gap-2 rounded-md border px-3 text-sm font-medium ${
-                          isDark ? "border-white/15 bg-white/10 text-white" : "border-[#d7d0c4] bg-white"
-                        } disabled:cursor-not-allowed disabled:opacity-45`}
-                        disabled={activeGallery.privacy !== "Public" && activeGallery.privacy !== "Private link"}
-                        onClick={toggleActivePortfolioVisibility}
-                        title={activeGallery.privacy === "Public"
-                          ? "Hide this portfolio from the public portfolio grid without deleting it"
-                          : activeGallery.privacy === "Private link"
-                            ? "Show this portfolio in the public portfolio grid"
-                            : "This portfolio is already hidden by its protected access setting"}
-                        type="button"
-                      >
-                        {activeGallery.privacy === "Public" ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-                        {activeGallery.privacy === "Public" ? "Hide portfolio" : activeGallery.privacy === "Private link" ? "Show portfolio" : "Portfolio hidden"}
-                      </button>
+                      <div className="group/portfolio-visibility-tip relative flex">
+                        <button
+                          aria-describedby="portfolio-visibility-tooltip"
+                          aria-pressed={activeGallery.privacy !== "Public"}
+                          className={`flex h-10 items-center gap-2 rounded-md border px-3 text-sm font-medium ${
+                            isDark ? "border-white/15 bg-white/10 text-white" : "border-[#d7d0c4] bg-white"
+                          } disabled:cursor-not-allowed disabled:opacity-45`}
+                          disabled={activeGallery.privacy !== "Public" && activeGallery.privacy !== "Private link"}
+                          onClick={toggleActivePortfolioVisibility}
+                          type="button"
+                        >
+                          {activeGallery.privacy === "Public" ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                          {activeGallery.privacy === "Public" ? "Hide portfolio" : activeGallery.privacy === "Private link" ? "Show portfolio" : "Portfolio hidden"}
+                        </button>
+                        <span
+                          className="pointer-events-none absolute left-1/2 top-[calc(100%+0.5rem)] z-[90] hidden w-max max-w-64 -translate-x-1/2 rounded-md bg-[#1f2a24] px-3 py-2 text-center text-[11px] font-semibold leading-4 text-white shadow-lg group-hover/portfolio-visibility-tip:block group-focus-within/portfolio-visibility-tip:block"
+                          id="portfolio-visibility-tooltip"
+                          role="tooltip"
+                        >
+                          {activeGallery.privacy === "Public"
+                            ? "Hide this portfolio from your published gallery without deleting it."
+                            : activeGallery.privacy === "Private link"
+                              ? "Add this portfolio to your published gallery. You can hide it again later without deleting it."
+                              : "This portfolio is already hidden by its protected access setting."}
+                        </span>
+                      </div>
                       <button
                         className={`flex h-10 items-center gap-2 rounded-md border px-3 text-sm font-medium ${
                           isDark ? "border-red-400/35 bg-red-500/10 text-red-100" : "border-red-200 bg-red-50 text-red-700"
