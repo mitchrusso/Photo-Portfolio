@@ -70,7 +70,7 @@ export function WebsiteAboutControls({
           </div>
         ) : settings.aboutImageUrl ? (
           <div className="relative mt-3 aspect-[4/3] overflow-hidden rounded-md bg-black">
-            <Image alt="Current About page photo" className="object-cover" fill sizes="260px" src={settings.aboutImageUrl} />
+            <Image alt="Current About page photo" className="object-cover" fill sizes="260px" src={settings.aboutImageUrl} unoptimized />
           </div>
         ) : null}
 

@@ -3282,6 +3282,14 @@ test("website PNG uploads include their portfolio and public asset purpose", asy
   }
 })
 
+test("website About image previews bypass the unauthenticated image optimizer", () => {
+  const controlsSource = readFileSync(join(process.cwd(), "src/components/portfolio/website-builder/website-about-controls.tsx"), "utf8")
+  const canvasSource = readFileSync(join(process.cwd(), "src/components/portfolio/website-builder/website-live-canvas.tsx"), "utf8")
+
+  assert.match(controlsSource, /alt="Current About page photo"[\s\S]*?src=\{settings\.aboutImageUrl\}[\s\S]*?unoptimized/)
+  assert.match(canvasSource, /alt="About page portrait"[\s\S]*?src=\{websiteSettings\.aboutImageUrl\}[\s\S]*?unoptimized/)
+})
+
 test("custom watermark uploads are discoverable, private, and stored as managed gallery assets", async () => {
   const originalFetch = globalThis.fetch
   const requests: Array<{ input: string; init?: RequestInit }> = []

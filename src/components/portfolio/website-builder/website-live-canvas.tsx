@@ -852,7 +852,7 @@ export function WebsiteLiveCanvas({
                                 </div>
                               ) : websiteSettings.aboutImageUrl ? (
                                 <div className={`relative aspect-[4/5] overflow-hidden bg-black ${websiteShapeClass} ${websiteFrameClass}`} data-website-edit-control="media" style={websiteFrameStyle}>
-                                  <Image alt="About page portrait" className="object-cover" fill sizes="320px" src={websiteSettings.aboutImageUrl} />
+                                  <Image alt="About page portrait" className="object-cover" fill sizes="320px" src={websiteSettings.aboutImageUrl} unoptimized />
                                 </div>
                               ) : null}
                               <div>
