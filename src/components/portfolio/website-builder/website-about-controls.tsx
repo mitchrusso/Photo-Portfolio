@@ -91,12 +91,15 @@ export function WebsiteAboutControls({
             />
           </label>
 
-          <label className={`flex h-10 cursor-pointer items-center gap-2 rounded-md border px-3 text-sm font-semibold ${isDark ? "border-white/10 bg-white/[0.04]" : "border-[#ded8cc] bg-white"}`}>
-            <Upload className="size-4" />
-            {imageUploadStatus === "uploading" ? "Uploading..." : settings.aboutImageUrl ? "Replace photo" : "Upload photo"}
+          <span className={`relative flex h-10 items-center gap-2 overflow-hidden rounded-md border px-3 text-sm font-semibold focus-within:ring-2 focus-within:ring-[#d8a84f] ${isDark ? "border-white/10 bg-white/[0.04]" : "border-[#ded8cc] bg-white"}`}>
+            <Upload className="pointer-events-none size-4" />
+            <span className="pointer-events-none">
+              {imageUploadStatus === "uploading" ? "Uploading..." : settings.aboutImageUrl ? "Replace photo" : "Upload photo"}
+            </span>
             <input
               accept="image/jpeg,image/png,image/webp,image/avif"
-              className="sr-only"
+              aria-label={settings.aboutImageUrl ? "Replace About page photo" : "Upload About page photo"}
+              className="absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
               disabled={imageUploadStatus === "uploading"}
               onChange={(event) => {
                 const file = event.currentTarget.files?.[0]
@@ -105,7 +108,7 @@ export function WebsiteAboutControls({
               }}
               type="file"
             />
-          </label>
+          </span>
 
           {settings.aboutVideoUrl ? (
             <button

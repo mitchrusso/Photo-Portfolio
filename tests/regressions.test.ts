@@ -3290,6 +3290,14 @@ test("website About image previews bypass the unauthenticated image optimizer", 
   assert.match(canvasSource, /alt="About page portrait"[\s\S]*?src=\{websiteSettings\.aboutImageUrl\}[\s\S]*?unoptimized/)
 })
 
+test("About photo picker uses a direct native file-input click target", () => {
+  const controlsSource = readFileSync(join(process.cwd(), "src/components/portfolio/website-builder/website-about-controls.tsx"), "utf8")
+
+  assert.match(controlsSource, /aria-label=\{settings\.aboutImageUrl \? "Replace About page photo" : "Upload About page photo"\}/)
+  assert.match(controlsSource, /className="absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed"/)
+  assert.doesNotMatch(controlsSource, /<Upload className="size-4" \/>/)
+})
+
 test("Home and custom Home blocks expose direct-to-editor canvas help", () => {
   const dashboardSource = readFileSync(join(process.cwd(), "src/components/portfolio/portfolio-dashboard.tsx"), "utf8")
   const canvasSource = readFileSync(join(process.cwd(), "src/components/portfolio/website-builder/website-live-canvas.tsx"), "utf8")
