@@ -275,6 +275,16 @@ test("verified escalated questions are recovered and queued for delivery", () =>
   assert.match(watchdog, /deliverSupportEmailOutbox\(\{ limit: 30, now: new Date\(\) \}\)/)
 })
 
+test("the watchdog drains bounded case batches before declaring the queue overdue", () => {
+  const watchdog = read("src/lib/support-watchdog.ts")
+  assert.match(watchdog, /MAX_CASE_BATCHES_PER_CYCLE = 4/)
+  assert.match(watchdog, /CASE_BATCH_SIZE = 25/)
+  assert.match(watchdog, /batch < MAX_CASE_BATCHES_PER_CYCLE/)
+  assert.match(watchdog, /processSupportCaseQueue\(\{ limit: CASE_BATCH_SIZE, now \}\)/)
+  assert.match(watchdog, /cases\.push\(\.\.\.batchCases\)/)
+  assert.match(watchdog, /batchCases\.length === 0/)
+})
+
 test("verified support matching ignores quoted email history", () => {
   const source = read("src/lib/support-engine.ts")
   const state = read("src/lib/support-case-state.ts")

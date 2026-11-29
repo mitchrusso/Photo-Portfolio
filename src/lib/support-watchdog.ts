@@ -11,6 +11,8 @@ export const EXTERNAL_WORKER_NAME = "photoview-external-support-watchdog"
 const STALE_WORKER_MS = 15 * 60 * 1000
 const STALE_EXTERNAL_WORKER_MS = 45 * 60 * 1000
 const DELIVERY_SLA_MS = 60 * 60 * 1000
+const MAX_CASE_BATCHES_PER_CYCLE = 4
+const CASE_BATCH_SIZE = 25
 
 type WatchdogIssue = {
   fingerprint: string
@@ -149,7 +151,15 @@ export async function runSupportEngineCycle(now = new Date()) {
   })
   try {
     const mailbox = await syncSupportMailbox({ limit: 5_000 })
-    const cases = await processSupportCaseQueue({ limit: 20, now })
+    // A mailbox sync can surface more cases than one queue batch. Drain a
+    // bounded backlog before checking health so the watchdog does not report a
+    // false outage merely because case 21 had to wait for another cycle.
+    const cases: Awaited<ReturnType<typeof processSupportCaseQueue>> = []
+    for (let batch = 0; batch < MAX_CASE_BATCHES_PER_CYCLE; batch += 1) {
+      const batchCases = await processSupportCaseQueue({ limit: CASE_BATCH_SIZE, now })
+      cases.push(...batchCases)
+      if (batchCases.length === 0) break
+    }
     const recoveredQuestions = await recoverVerifiedEscalatedQuestions({ limit: 20 })
     // Recovery can create an outbox row after this cycle's start time. Use a
     // fresh delivery cutoff so that verified answers leave in this same cycle.
