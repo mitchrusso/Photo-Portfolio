@@ -8,9 +8,29 @@ const read = (path: string) => readFileSync(join(root, path), "utf8")
 
 test("homepage blocks framing and cross-origin resource embedding without breaking public embed routes", () => {
   const nextConfig = read("next.config.ts")
+  assert.match(nextConfig, /Access-Control-Allow-Origin[\s\S]+https:\/\/photoview\.io[\s\S]+source: "\/"/)
+  assert.doesNotMatch(nextConfig, /Access-Control-Allow-Origin[\s\S]+value: "\*"/)
   assert.match(nextConfig, /Cross-Origin-Resource-Policy[\s\S]+same-origin[\s\S]+source: "\/"/)
   assert.match(nextConfig, /X-Frame-Options[\s\S]+DENY[\s\S]+source: "\/"/)
   assert.doesNotMatch(nextConfig, /"\/embed\/:path\*"[\s\S]+X-Frame-Options/)
+})
+
+test("stored article HTML is sanitized again at the final render boundary", () => {
+  const articlePage = read("src/app/articles/[slug]/page.tsx")
+  assert.match(articlePage, /sanitizeBabyLoveGrowthHtml\(article\.html\)/)
+  assert.match(articlePage, /dangerouslySetInnerHTML=\{\{ __html: safeArticleHtml \}\}/)
+  assert.doesNotMatch(articlePage, /dangerouslySetInnerHTML=\{\{ __html: article\.html/)
+})
+
+test("all marketing JSON-LD escapes HTML opening delimiters", () => {
+  for (const path of [
+    "src/app/articles/page.tsx",
+    "src/app/portfolio-comparison/page.tsx",
+    "src/app/tutorials/[slug]/page.tsx",
+  ]) {
+    const source = read(path)
+    assert.match(source, /JSON\.stringify\([^)]*\)\.replace\(\/<\/g, "\\\\u003c"\)/)
+  }
 })
 
 test("optional analytics load only after affirmative consent and Global Privacy Control is honored", () => {

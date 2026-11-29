@@ -95,7 +95,7 @@ export default async function TutorialPage({ params }: TutorialPageProps) {
   return (
     <main className="min-h-screen bg-[#fbfaf7] text-[#1f211e]">
       <SiteHeader />
-      <script dangerouslySetInnerHTML={{ __html: JSON.stringify(tutorialJsonLd) }} type="application/ld+json" />
+      <script dangerouslySetInnerHTML={{ __html: JSON.stringify(tutorialJsonLd).replace(/</g, "\\u003c") }} type="application/ld+json" />
       <article className="mx-auto max-w-5xl px-6 py-10 md:px-10 md:py-14">
         <Link className="inline-flex items-center gap-2 text-sm font-semibold text-[#5f594f] hover:text-[#1f211e]" href="/tutorials">
           <ArrowLeft className="size-4" />

@@ -120,7 +120,7 @@ export default function PortfolioComparisonPage() {
   return (
     <main className="min-h-screen bg-[#fbfaf7] text-[#1f211e]">
       <SiteHeader />
-      <script dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} type="application/ld+json" />
+      <script dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} type="application/ld+json" />
       <section className="border-b border-[#ded8cc] bg-[#f5f1ea] px-6 py-16 md:px-10">
         <div className="mx-auto max-w-6xl">
           <p className="text-sm uppercase tracking-[0.2em] text-[#b37a1a]">Portfolio comparison</p>

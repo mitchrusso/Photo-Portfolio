@@ -48,7 +48,7 @@ export default async function ArticlesPage() {
     <main className="min-h-screen bg-[#fbfaf7] text-[#1f211e]">
       <SiteHeader />
       <script
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionJsonLd).replace(/</g, "\\u003c") }}
         type="application/ld+json"
       />
       <section className="border-b border-[#ded8cc] bg-[#f5f1ea] px-6 py-16 md:px-10">

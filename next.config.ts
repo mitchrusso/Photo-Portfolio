@@ -77,6 +77,9 @@ const nextConfig: NextConfig = {
       },
       {
         headers: [
+          // Public marketing HTML is not a cross-origin API. Override any
+          // platform default wildcard while preserving same-site requests.
+          { key: "Access-Control-Allow-Origin", value: "https://photoview.io" },
           { key: "Content-Security-Policy", value: protectedContentSecurityPolicy },
           { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
           { key: "X-Frame-Options", value: "DENY" },

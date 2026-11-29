@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react"
 import { SiteFooter } from "@/components/site/site-footer"
 import { SiteHeader } from "@/components/site/site-header"
 import { getArticleImage } from "@/data/article-images"
+import { sanitizeBabyLoveGrowthHtml } from "@/lib/babylovegrowth-content"
 import { getMarketingArticle, getPublishedMarketingArticles, PHOTOVIEW_ARTICLE_AUTHOR } from "@/lib/marketing-articles"
 
 export const dynamic = "force-dynamic"
@@ -64,6 +65,10 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   }
 
   const articleImage = getArticleImage(article.slug)
+  // Imported article HTML is sanitized before storage. Sanitize it again at
+  // the final render boundary so legacy or manually edited rows cannot inject
+  // executable markup.
+  const safeArticleHtml = article.html ? sanitizeBabyLoveGrowthHtml(article.html) : ""
 
   const heroImageUrl = articleImage?.src || article.heroImageUrl
   const heroImageAlt = articleImage?.alt || `Featured photograph for ${article.title}`
@@ -155,7 +160,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
         ) : (
           <div
             className="mt-9 space-y-5 text-lg leading-8 text-[#5f594f] [&_a]:font-semibold [&_a]:text-[#1d2b22] [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:border-[#d8a84f] [&_blockquote]:pl-5 [&_figcaption]:text-sm [&_h2]:pt-5 [&_h2]:text-3xl [&_h2]:font-semibold [&_h3]:pt-3 [&_h3]:text-2xl [&_h3]:font-semibold [&_img]:h-auto [&_img]:max-w-full [&_li]:ml-6 [&_ol]:list-decimal [&_p]:my-4 [&_table]:w-full [&_ul]:list-disc"
-            dangerouslySetInnerHTML={{ __html: article.html || "" }}
+            dangerouslySetInnerHTML={{ __html: safeArticleHtml }}
           />
         )}
 
