@@ -1824,13 +1824,30 @@ export function PortfolioDashboard({
       setWebsiteBuilderSection(getWebsiteBuilderSectionForPage(pageKey))
     }
   }
-  const showWebsiteControl = (sectionKey: WebsiteSectionOrderKey, control: WebsiteControlTarget) => {
+  const showWebsiteControl = (sectionKey: WebsiteSectionOrderKey, control: WebsiteControlTarget, customBlockId?: string) => {
+    if (customBlockId) {
+      setWebsiteBuilderTool("pages")
+      setWebsiteBuilderPage("home")
+      setWebsiteInspectorOpen(false)
+      setWebsiteCanvasHint(null)
+      window.setTimeout(() => {
+        const controls = [...document.querySelectorAll<HTMLDetailsElement>("[data-website-custom-block]")]
+          .find((candidate) => candidate.dataset.websiteCustomBlock === customBlockId)
+        if (!controls) return
+        controls.open = true
+        controls.scrollIntoView({ behavior: "smooth", block: "center" })
+        const selector = control === "body" ? "textarea" : control === "headline" ? "input" : "input, textarea, select, button"
+        controls.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true })
+      }, 100)
+      return
+    }
     selectWebsiteSection(sectionKey)
     setPendingWebsiteControl({ control, sectionKey })
     setWebsiteCanvasHint(null)
   }
-  const getWebsiteCanvasMenuPath = (sectionKey: WebsiteSectionOrderKey, control: WebsiteControlTarget) => {
-    const sectionLabel = getWebsiteSectionLabel(sectionKey)
+  const getWebsiteCanvasMenuPath = (sectionKey: WebsiteSectionOrderKey, control: WebsiteControlTarget, customBlockId?: string) => {
+    const customBlock = customBlockId ? websiteSettings.customBlocks.find((block) => block.id === customBlockId) : null
+    const sectionLabel = customBlock?.title.trim() || (customBlock?.type === "portfolio" ? "Portfolio collection" : customBlock ? "Text block" : getWebsiteSectionLabel(sectionKey))
     const controlLabel = {
       body: "Body text",
       content: "Content",
@@ -1842,7 +1859,19 @@ export function PortfolioDashboard({
     const menuGroup = sectionKey.startsWith("home:") ? "Home page blocks" : "Pages"
     return `${menuGroup} → ${sectionLabel} → ${controlLabel}`
   }
-  const inferWebsiteCanvasTarget = (target: HTMLElement): { control: WebsiteControlTarget; sectionKey: WebsiteSectionOrderKey } | null => {
+  const inferWebsiteCanvasTarget = (target: HTMLElement): { control: WebsiteControlTarget; customBlockId?: string; sectionKey: WebsiteSectionOrderKey } | null => {
+    const explicitCustomSection = target.closest<HTMLElement>("[data-website-custom-section]")
+    const explicitCustomControl = target.closest<HTMLElement>("[data-website-edit-control]")
+    const customBlockId = explicitCustomSection?.dataset.websiteCustomSection
+    const customBlock = customBlockId ? websiteSettings.customBlocks.find((block) => block.id === customBlockId) : null
+    if (customBlockId && customBlock) {
+      return {
+        control: (explicitCustomControl?.dataset.websiteEditControl as WebsiteControlTarget | undefined) ?? "section",
+        customBlockId,
+        sectionKey: customBlock.type === "portfolio" ? "home:portfolioGrid" : "home:textBlock",
+      }
+    }
+
     const explicitSection = target.closest<HTMLElement>("[data-website-section]")
     const explicitControl = target.closest<HTMLElement>("[data-website-edit-control]")
     if (explicitSection) {
@@ -1902,7 +1931,7 @@ export function PortfolioDashboard({
 
     const resolvedTarget = inferWebsiteCanvasTarget(target)
     if (!resolvedTarget) return
-    const { control, sectionKey } = resolvedTarget
+    const { control, customBlockId, sectionKey } = resolvedTarget
     if (!DEFAULT_WEBSITE_SECTION_ORDER.includes(sectionKey)) return
 
     const editTarget = target.closest<HTMLElement>("[data-website-edit-control]")
@@ -1919,8 +1948,9 @@ export function PortfolioDashboard({
         ? rect.left - tooltipWidth - 10
         : Math.max(12, Math.min(window.innerWidth - tooltipWidth - 12, rect.left))
     const top = Math.max(12, Math.min(window.innerHeight - tooltipHeight - 12, rect.top))
-    const copy = getWebsiteEditHint(getWebsiteSectionLabel(sectionKey), control)
-    const menuPath = getWebsiteCanvasMenuPath(sectionKey, control)
+    const customBlock = customBlockId ? websiteSettings.customBlocks.find((block) => block.id === customBlockId) : null
+    const copy = getWebsiteEditHint(customBlock?.title.trim() || getWebsiteSectionLabel(sectionKey), control)
+    const menuPath = getWebsiteCanvasMenuPath(sectionKey, control, customBlockId)
 
     setWebsiteCanvasHint((current) => (
       current?.sectionKey === sectionKey
@@ -1930,6 +1960,7 @@ export function PortfolioDashboard({
         ? current
         : {
             control,
+            customBlockId,
             description: copy.description,
             height: rect.height,
             highlightLeft: rect.left,

@@ -37,6 +37,7 @@ import {
   type WebsiteBuilderPageKey,
   type WebsiteCustomPage,
   type WebsiteHomeBlockOrderKey,
+  type WebsiteHomeSectionKey,
   type WebsiteSectionOrderKey,
 } from "@/lib/website-builder-rules"
 import { orderWebsitePortfolios } from "@/lib/website-portfolio-order"
@@ -197,6 +198,19 @@ export function WebsiteLiveCanvas({
   websiteWorkGalleries,
   websiteVisibleWorkGalleries,
 }: WebsiteLiveCanvasProps) {
+  const firstVisibleHomeBlock = websiteSettings.homeBlockOrder.find((blockKey) => {
+    if (blockKey.startsWith("custom:")) {
+      const customBlock = websiteSettings.customBlocks.find((block) => block.id === blockKey.slice("custom:".length))
+      return Boolean(customBlock?.visible && (websiteSupportsCustomBlocks || customBlock.type === "email-signup"))
+    }
+    return websiteSettings.enabledBlocks[blockKey as WebsiteHomeSectionKey]
+  })
+  const homeNavCustomBlockId = firstVisibleHomeBlock?.startsWith("custom:")
+    ? firstVisibleHomeBlock.slice("custom:".length)
+    : undefined
+  const homeNavSection = firstVisibleHomeBlock && !homeNavCustomBlockId
+    ? `home:${firstVisibleHomeBlock}` as WebsiteSectionOrderKey
+    : undefined
   const websiteFilmStripGallery = galleries.find((gallery) => gallery.id === websiteSettings.filmStripGalleryId) ?? galleries[0]
   const accessibleSiteTextColor = getAccessibleWebsiteTextColor(
     websiteSettings.siteBackgroundColor,
@@ -362,6 +376,9 @@ export function WebsiteLiveCanvas({
                             {orderedWebsiteNavItems.filter((item) => websiteNavigationPlacementIncludesTop(item.placement)).map((item) => (
                               <button
                                 className="hover:opacity-100"
+                                data-website-custom-section={item.pageKey === "home" ? homeNavCustomBlockId : undefined}
+                                data-website-edit-control={item.pageKey === "home" ? "section" : undefined}
+                                data-website-section={item.pageKey === "home" ? homeNavSection : undefined}
                                 key={item.id}
                                 onClick={() => item.customPageId
                                   ? selectWebsiteCustomPage(item.customPageId)
@@ -782,8 +799,8 @@ export function WebsiteLiveCanvas({
                                 key={block.id}
                                 style={{ order: websiteHomeBlockOrderIndex(`custom:${block.id}`) }}
                               >
-                                {block.title && <h4 className={`text-2xl font-semibold ${websiteHeadingClass}`}>{block.title}</h4>}
-                                {block.body && <p className="mt-3 max-w-3xl whitespace-pre-line text-base leading-7 opacity-75">{block.body}</p>}
+                                {block.title && <h4 className={`text-2xl font-semibold ${websiteHeadingClass}`} data-website-edit-control="headline">{block.title}</h4>}
+                                {block.body && <p className="mt-3 max-w-3xl whitespace-pre-line text-base leading-7 opacity-75" data-website-edit-control="body">{block.body}</p>}
                                 {block.type === "email-signup" && <EmailSignupEmbed embedCode={block.embedCode} interactive={false} />}
                                 {block.type === "portfolio" && (
                                   selectedGalleries.length > 0 ? (

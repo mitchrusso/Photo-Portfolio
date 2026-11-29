@@ -8,6 +8,7 @@ import type { WebsiteSectionOrderKey } from "@/lib/website-builder-rules"
 
 export type WebsiteCanvasHintState = {
   control: WebsiteControlTarget
+  customBlockId?: string
   description: string
   height: number
   left: number
@@ -27,7 +28,7 @@ export function WebsiteCanvasHint({
 }: {
   hint: WebsiteCanvasHintState | null
   onClose: () => void
-  onShowMe: (sectionKey: WebsiteSectionOrderKey, control: WebsiteControlTarget) => void
+  onShowMe: (sectionKey: WebsiteSectionOrderKey, control: WebsiteControlTarget, customBlockId?: string) => void
 }) {
   if (!hint || typeof document === "undefined") return null
 
@@ -65,7 +66,7 @@ export function WebsiteCanvasHint({
       </div>
       <button
         className="mt-3 flex h-9 w-full items-center justify-center gap-2 rounded-md bg-[#1f2a24] px-3 text-xs font-semibold text-white"
-        onClick={() => onShowMe(hint.sectionKey, hint.control)}
+        onClick={() => onShowMe(hint.sectionKey, hint.control, hint.customBlockId)}
         type="button"
       >
         <Edit3 className="size-3.5" />

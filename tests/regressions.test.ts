@@ -3290,6 +3290,21 @@ test("website About image previews bypass the unauthenticated image optimizer", 
   assert.match(canvasSource, /alt="About page portrait"[\s\S]*?src=\{websiteSettings\.aboutImageUrl\}[\s\S]*?unoptimized/)
 })
 
+test("Home and custom Home blocks expose direct-to-editor canvas help", () => {
+  const dashboardSource = readFileSync(join(process.cwd(), "src/components/portfolio/portfolio-dashboard.tsx"), "utf8")
+  const canvasSource = readFileSync(join(process.cwd(), "src/components/portfolio/website-builder/website-live-canvas.tsx"), "utf8")
+  const hintSource = readFileSync(join(process.cwd(), "src/components/website/website-canvas-hint.tsx"), "utf8")
+
+  assert.match(canvasSource, /data-website-custom-section=\{item\.pageKey === "home" \? homeNavCustomBlockId : undefined\}/)
+  assert.match(canvasSource, /data-website-section=\{item\.pageKey === "home" \? homeNavSection : undefined\}/)
+  assert.match(canvasSource, /data-website-custom-section=\{block\.id\}/)
+  assert.match(canvasSource, /data-website-edit-control="headline"/)
+  assert.match(canvasSource, /data-website-edit-control="body"/)
+  assert.match(dashboardSource, /querySelectorAll<HTMLDetailsElement>\("\[data-website-custom-block\]"\)/)
+  assert.match(dashboardSource, /candidate\.dataset\.websiteCustomBlock === customBlockId/)
+  assert.match(hintSource, /onShowMe\(hint\.sectionKey, hint\.control, hint\.customBlockId\)/)
+})
+
 test("custom watermark uploads are discoverable, private, and stored as managed gallery assets", async () => {
   const originalFetch = globalThis.fetch
   const requests: Array<{ input: string; init?: RequestInit }> = []
