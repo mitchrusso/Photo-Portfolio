@@ -86,7 +86,9 @@ import {
   createDefaultWebsiteGearCategories,
   getCompletedWebsiteGearCategories,
   normalizeWebsiteGearCategories,
+  normalizeWebsiteGearItemSize,
   type WebsiteGearCategory,
+  type WebsiteGearItemSize,
 } from "@/lib/website-gear"
 import {
   DEFAULT_WEBSITE_STORY_ACCORDION,
@@ -358,6 +360,7 @@ type WebsiteBuilderSettings = {
   filmStripImageCount: number
   footerSize: WebsiteFooterSize
   gearCategories: WebsiteGearCategory[]
+  gearItemSize: WebsiteGearItemSize
   heroButtonLabel: string
   heroButtonUrl: string
   heroEyebrow: string
@@ -377,6 +380,7 @@ type WebsiteBuilderSettings = {
   heroVideoUrl: string
   hidePhotoNavigationButtons: boolean
   hideWebsitePhotoFileNames: boolean
+  includeHomeInFooter: boolean
   heroLibraryPhotoKey: string
   homeSectionOrder: WebsiteHomeSectionKey[]
   homeBlockOrder: WebsiteHomeBlockOrderKey[]
@@ -507,7 +511,9 @@ function createDefaultWebsiteSettings(galleries: PortfolioGallery[]): WebsiteBui
     filmStripGalleryId: galleries[0]?.id ?? "",
     filmStripImageCount: 8,
     footerSize: "standard",
+    includeHomeInFooter: false,
     gearCategories: createDefaultWebsiteGearCategories(),
+    gearItemSize: "medium",
     heroButtonLabel: "View portfolios",
     heroButtonUrl: "#portfolios",
     heroEyebrow: "",
@@ -651,6 +657,7 @@ function mergeWebsitePreviewSettings(
     aboutBodyFontSize: normalizeWebsiteAboutBodyFontSize(parsedSettings.aboutBodyFontSize, defaults.aboutBodyFontSize),
     contentWidthMode: normalizeWebsiteContentWidthMode(parsedSettings.contentWidthMode),
     footerSize: normalizeWebsiteFooterSize(parsedSettings.footerSize),
+    includeHomeInFooter: parsedSettings.includeHomeInFooter === true,
     customBlocks,
     customPageTitle: isLegacyDefaultCustomTrips
       ? defaults.customPageTitle
@@ -707,6 +714,7 @@ function mergeWebsitePreviewSettings(
       ...normalizedLegacyAboutButton,
     },
     gearCategories: normalizeWebsiteGearCategories(parsedSettings.gearCategories),
+    gearItemSize: normalizeWebsiteGearItemSize(parsedSettings.gearItemSize),
     heroImageFit:
       parsedSettings.heroImageFit === "contain" || parsedSettings.heroImageFit === "cover"
         ? parsedSettings.heroImageFit
@@ -2462,7 +2470,7 @@ export function WebsiteDraftPreview({
           )}
           {(settings.showSectionBodies["page:gear"] ?? true) && settings.pageCopy.gearBody && <p className={`mt-5 text-lg leading-8 ${mutedClass}`}>{settings.pageCopy.gearBody}</p>}
           {completedGearCategories.length > 0 && (
-            <WebsiteGearGrid categories={settings.gearCategories} mutedClass={mutedClass} />
+            <WebsiteGearGrid categories={settings.gearCategories} itemSize={settings.gearItemSize} mutedClass={mutedClass} />
           )}
         </section>
       )}
@@ -2533,8 +2541,21 @@ export function WebsiteDraftPreview({
               </span>
             </div>
           ) : null}
-          {footerNavItems.length > 0 ? (
+          {settings.includeHomeInFooter || footerNavItems.length > 0 ? (
             <nav aria-label="Subscriber footer navigation" className={`${settings.footerSize === "compact" ? "mb-3 gap-y-1" : settings.footerSize === "spacious" ? "mb-8 gap-y-4" : "mb-6 gap-y-3"} flex flex-wrap gap-x-6 font-medium`}>
+              {settings.includeHomeInFooter ? (
+                <a
+                  aria-current={activePage === "home" ? "page" : undefined}
+                  className={`${activePage === "home" ? "font-semibold" : ""} inline-flex min-h-11 items-center hover:underline sm:min-h-0`}
+                  href="#home"
+                  onClick={(event) => {
+                    event.preventDefault()
+                    openPreviewPage("home", "#home")
+                  }}
+                >
+                  Home
+                </a>
+              ) : null}
               {footerNavItems.map((page) => (
                 <a
                   aria-current={activePage === page.key ? "page" : undefined}

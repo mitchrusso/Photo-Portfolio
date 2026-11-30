@@ -32,7 +32,7 @@ import type {
   WebsiteSectionOrderKey,
   WebsiteTemplate,
 } from "@/lib/website-builder-rules"
-import type { WebsiteGearCategory } from "@/lib/website-gear"
+import type { WebsiteGearCategory, WebsiteGearItemSize } from "@/lib/website-gear"
 import type { WebsiteStoryAccordionSettings } from "@/lib/website-story-accordion"
 
 export type WebsiteHeroVerticalAlignment = "top" | "middle" | "bottom"
@@ -80,6 +80,7 @@ export type WebsiteBuilderSettings = {
   footerSize: WebsiteFooterSize
   gearAffiliate: GearAffiliateSettings
   gearCategories: WebsiteGearCategory[]
+  gearItemSize: WebsiteGearItemSize
   headlineAlignment: Record<WebsiteSectionOrderKey, WebsiteHeadlineAlignment>
   headlineSize: Record<WebsiteSectionOrderKey, number>
   heroButtonLabel: string
@@ -103,6 +104,7 @@ export type WebsiteBuilderSettings = {
   heroVideoUrl: string
   hidePhotoNavigationButtons: boolean
   hideWebsitePhotoFileNames: boolean
+  includeHomeInFooter: boolean
   homeBlockOrder: WebsiteHomeBlockOrderKey[]
   homeSectionOrder: WebsiteHomeSectionKey[]
   imageFrame: WebsiteImageFrame

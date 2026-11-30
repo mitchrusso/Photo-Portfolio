@@ -911,16 +911,32 @@ export function WebsiteLiveCanvas({
                               <p className="mt-5 text-lg leading-8 opacity-75" data-website-edit-control="body">{websiteSettings.pageCopy.gearBody}</p>
                             )}
                             {websiteBuilderPage === "gear" && websiteBuilderSection === "gear" ? (
-                              <WebsiteGearEditor
-                                categories={websiteSettings.gearCategories}
-                                onChange={(gearCategories) => setWebsiteSettings((current) => ({ ...current, gearCategories }))}
-                                onSave={(gearCategories) => saveWebsiteDraft({ ...websiteSettings, gearCategories }, { requireRemote: true })}
-                                onUploadImage={uploadWebsiteGearImage}
-                                variant="canvas"
-                              />
+                              <>
+                                <div className="mt-6 flex flex-wrap items-center gap-2" role="group" aria-label="Gear item size">
+                                  <span className="mr-1 text-xs font-semibold uppercase tracking-[0.12em] opacity-60">Item size</span>
+                                  {(["small", "medium", "large"] as const).map((size) => (
+                                    <button
+                                      aria-pressed={websiteSettings.gearItemSize === size}
+                                      className={`rounded-md border px-3 py-1.5 text-xs font-semibold capitalize ${websiteSettings.gearItemSize === size ? "border-[#b08336] bg-[#fff8e8] text-[#1e211d]" : "border-current/20"}`}
+                                      key={size}
+                                      onClick={() => setWebsiteSettings((current) => ({ ...current, gearItemSize: size }))}
+                                      type="button"
+                                    >
+                                      {size}
+                                    </button>
+                                  ))}
+                                </div>
+                                <WebsiteGearEditor
+                                  categories={websiteSettings.gearCategories}
+                                  onChange={(gearCategories) => setWebsiteSettings((current) => ({ ...current, gearCategories }))}
+                                  onSave={(gearCategories) => saveWebsiteDraft({ ...websiteSettings, gearCategories }, { requireRemote: true })}
+                                  onUploadImage={uploadWebsiteGearImage}
+                                  variant="canvas"
+                                />
+                              </>
                             ) : (
                               <>
-                                <WebsiteGearGrid categories={websiteSettings.gearCategories} interactive={false} />
+                                <WebsiteGearGrid categories={websiteSettings.gearCategories} interactive={false} itemSize={websiteSettings.gearItemSize} />
                                 {getCompletedWebsiteGearCategories(websiteSettings.gearCategories).length === 0 && (
                                   <div className="mt-6 rounded-md border border-dashed border-current/20 p-4 text-sm opacity-60">
                                     Select this section to add camera bodies, lenses, and travel accessories.
@@ -1072,8 +1088,17 @@ export function WebsiteLiveCanvas({
                         )}
                         </div>
                         <footer className={`${websiteContentWidthClass} border-t border-current/10 px-6 text-xs opacity-75 ${websiteSettings.footerSize === "compact" ? "py-3" : websiteSettings.footerSize === "spacious" ? "py-10" : "py-6"}`}>
-                          {orderedWebsiteNavItems.some((item) => websiteNavigationPlacementIncludesBottom(item.placement)) && (
+                          {(websiteSettings.includeHomeInFooter || orderedWebsiteNavItems.some((item) => websiteNavigationPlacementIncludesBottom(item.placement))) && (
                             <nav aria-label="Website footer navigation" className={`${websiteSettings.footerSize === "compact" ? "mb-3" : websiteSettings.footerSize === "spacious" ? "mb-7" : "mb-5"} flex flex-wrap gap-x-5 gap-y-2 font-medium`}>
+                              {websiteSettings.includeHomeInFooter ? (
+                                <button
+                                  className="font-medium hover:underline"
+                                  onClick={() => selectWebsiteBuilderPage("home")}
+                                  type="button"
+                                >
+                                  Home
+                                </button>
+                              ) : null}
                               {orderedWebsiteNavItems.filter((item) => websiteNavigationPlacementIncludesBottom(item.placement)).map((item) => (
                                 <button
                                   className="font-medium hover:underline"

@@ -7,6 +7,12 @@ export type WebsiteGearItem = {
   url: string
 }
 
+export type WebsiteGearItemSize = "small" | "medium" | "large"
+
+export function normalizeWebsiteGearItemSize(value: unknown): WebsiteGearItemSize {
+  return value === "small" || value === "large" ? value : "medium"
+}
+
 export type WebsiteGearCategory = {
   id: string
   items: WebsiteGearItem[]

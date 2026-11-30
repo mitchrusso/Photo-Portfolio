@@ -169,6 +169,7 @@ import {
   getMeteredPhotoUrl,
   getPhotoCover,
   getThumbnailUrl,
+  type PhotoLabelField,
   isRenderableImage,
   isRenderableAsset,
   isPublicPortfolioGallery,
@@ -194,6 +195,7 @@ import { getWebsitePhotoDisplayLabel } from "@/lib/website-photo-labels"
 import {
   createDefaultWebsiteGearCategories,
   normalizeWebsiteGearCategories,
+  normalizeWebsiteGearItemSize,
   type WebsiteGearCategory,
 } from "@/lib/website-gear"
 import {
@@ -869,6 +871,7 @@ function createDefaultWebsiteSettings(galleries: Gallery[], subscriberName = "Ph
       retailer: "",
     },
     gearCategories: createDefaultWebsiteGearCategories(),
+    gearItemSize: "medium",
     heroButtonLabel: "View portfolios",
     heroButtonUrl: "#portfolios",
     heroEyebrow: "",
@@ -887,6 +890,7 @@ function createDefaultWebsiteSettings(galleries: Gallery[], subscriberName = "Ph
     heroVideoPosterUrl: "",
     heroVideoUrl: "",
     hidePhotoNavigationButtons: false,
+    includeHomeInFooter: false,
     hideWebsitePhotoFileNames: false,
     heroLibraryPhotoKey: "",
     homeSectionOrder: [...DEFAULT_WEBSITE_HOME_SECTION_ORDER],
@@ -1012,10 +1016,12 @@ function mergeWebsiteBuilderSettings(
     aboutBodyFontSize: normalizeWebsiteAboutBodyFontSize(parsedSettings.aboutBodyFontSize, current.aboutBodyFontSize),
     contentWidthMode: normalizeWebsiteContentWidthMode(parsedSettings.contentWidthMode),
     footerSize: normalizeWebsiteFooterSize(parsedSettings.footerSize),
+    includeHomeInFooter: parsedSettings.includeHomeInFooter === true,
     siteFontSize: normalizeWebsiteFontSize(parsedSettings.siteFontSize, current.siteFontSize),
     customBlocks,
     customPageTitle: isLegacyDefaultCustomTrips ? current.customPageTitle : parsedSettings.customPageTitle ?? current.customPageTitle,
     customPages: normalizeWebsiteCustomPages(parsedSettings.customPages, legacyCustomPage),
+    gearItemSize: normalizeWebsiteGearItemSize(parsedSettings.gearItemSize),
     enabledBlocks: {
       ...current.enabledBlocks,
       ...parsedSettings.enabledBlocks,
@@ -6384,6 +6390,21 @@ export function PortfolioDashboard({
                     ? "Library"
                     : activeGallery.name}
                 </h1>
+                {activePanel === "settings" && (
+                  <label className={`hidden min-w-0 items-center gap-2 text-xs font-medium md:flex ${mutedTextClass}`}>
+                    <span className="shrink-0">Portfolio</span>
+                    <select
+                      aria-label="Portfolio being edited in settings"
+                      className={`h-9 min-w-0 max-w-56 rounded-md border px-2 text-sm font-medium outline-none ${fieldClass}`}
+                      onChange={(event) => setActiveGalleryId(event.target.value)}
+                      value={activeGallery.id}
+                    >
+                      {galleries.map((gallery) => (
+                        <option key={gallery.id} value={gallery.id}>{gallery.name}</option>
+                      ))}
+                    </select>
+                  </label>
+                )}
                 <div className={`hidden min-w-0 border-l pl-3 sm:block ${isDark ? "border-white/15" : "border-[#ded8cc]"}`}>
                   <p className={`truncate text-xs ${mutedTextClass}`}>
                     {syncStatus === "syncing"
@@ -11304,34 +11325,71 @@ export function PortfolioDashboard({
                       Favorites lets visitors mark images they like. Use this as a lightweight way to see which photos resonate without turning the portfolio into a client-proofing workflow.
                     </p>
 
-                    <label className="grid gap-2 rounded-md border border-[#e5ded2] p-3 text-sm font-medium">
+                    <fieldset className="grid gap-3 rounded-md border border-[#e5ded2] p-3 text-sm font-medium">
                       <span className="flex items-center gap-3">
-                        {(activeGallery.photoLabelMode ?? (activeGallery.showFileNames === false ? "none" : "file-name")) === "none" ? (
+                        {(activeGallery.photoLabelFields ?? (
+                          (activeGallery.photoLabelMode ?? (activeGallery.showFileNames === false ? "none" : "file-name")) === "none"
+                            ? []
+                            : [activeGallery.photoLabelMode ?? "file-name"]
+                        )).length === 0 ? (
                           <EyeOff className="size-4 text-[#99702d]" />
                         ) : (
                           <Eye className="size-4 text-[#99702d]" />
                         )}
                         Photo display text
                       </span>
-                      <select
-                        className={`h-9 rounded-md border px-2 text-sm font-normal outline-none ${fieldClass}`}
-                        onChange={(event) => {
-                          const photoLabelMode = event.target.value as Gallery["photoLabelMode"]
+                      <div className="grid gap-2 sm:grid-cols-3">
+                        {([
+                          ["title", "Title"],
+                          ["caption", "Caption"],
+                          ["file-name", "File name"],
+                        ] as const).map(([field, label]) => {
+                          const selectedFields: PhotoLabelField[] = activeGallery.photoLabelFields ?? (
+                            (activeGallery.photoLabelMode ?? (activeGallery.showFileNames === false ? "none" : "file-name")) === "none"
+                              ? []
+                              : [(activeGallery.photoLabelMode ?? "file-name") as PhotoLabelField]
+                          )
+                          return (
+                            <label className={`flex items-center gap-2 rounded-md border px-3 py-2 font-normal ${fieldClass}`} key={field}>
+                              <input
+                                checked={selectedFields.includes(field)}
+                                className="size-4 accent-[#d8a84f]"
+                                onChange={(event) => {
+                                  const nextSelectedFields = event.target.checked
+                                    ? [...selectedFields, field]
+                                    : selectedFields.filter((selectedField) => selectedField !== field)
+                                  const photoLabelFields = (["title", "caption", "file-name"] as const)
+                                    .filter((candidate) => nextSelectedFields.includes(candidate))
+                                  const photoLabelMode = photoLabelFields[0] ?? "none"
+                                  updateActiveGallery({
+                                    photoLabelFields,
+                                    photoLabelMode,
+                                    showFileNames: photoLabelFields.length > 0,
+                                  })
+                                }}
+                                type="checkbox"
+                              />
+                              {label}
+                            </label>
+                          )
+                        })}
+                      </div>
+                      <button
+                        className="w-fit text-xs font-medium text-[#99702d] hover:underline"
+                        onClick={() => {
                           updateActiveGallery({
-                            photoLabelMode,
-                            showFileNames: photoLabelMode !== "none",
+                            photoLabelFields: [],
+                            photoLabelMode: "none",
+                            showFileNames: false,
                           })
                         }}
-                        value={activeGallery.photoLabelMode ?? (activeGallery.showFileNames === false ? "none" : "file-name")}
+                        type="button"
                       >
-                        <option value="caption">Caption</option>
-                        <option value="title">Title</option>
-                        <option value="file-name">File name</option>
-                        <option value="none">Nothing</option>
-                      </select>
-                    </label>
+                        Show no photo text
+                      </button>
+                    </fieldset>
                     <p className={`-mt-1 rounded-md border border-[#e5ded2] px-3 py-2 text-xs leading-5 ${mutedTextClass}`}>
-                      Choose exactly what visitors see under the displayed photo for this portfolio. Caption shows the Lightroom caption or PhotoView caption, Title shows the Lightroom title or PhotoView title, File name shows the uploaded file name, and Nothing removes that text row completely.
+                      Choose one or more details to show under each displayed photo. Selected values appear together in the order shown; clear all choices to remove the text row.
                     </p>
 
                     <div className="grid gap-3 rounded-md border border-[#e5ded2] p-3">

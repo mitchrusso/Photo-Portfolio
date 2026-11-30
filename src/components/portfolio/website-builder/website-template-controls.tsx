@@ -45,6 +45,7 @@ export type WebsiteTemplateControlSettings = {
   footerSize: WebsiteFooterSize
   hidePhotoNavigationButtons: boolean
   hideWebsitePhotoFileNames: boolean
+  includeHomeInFooter: boolean
   imageFrame: WebsiteImageFrame
   imageFrameThickness: number
   imageShape: WebsiteImageShape
@@ -257,6 +258,25 @@ export function WebsiteTemplateControls({
               Changes footer height and spacing without removing navigation, attribution, or policy links.
             </p>
           </div>
+
+          <label
+            className="flex items-start gap-3 rounded-md border border-[#ded8cc] bg-white p-3 text-[#1e211d]"
+            data-testid="include-home-in-footer-control"
+          >
+            <input
+              aria-label="Include Home link in website footer"
+              checked={settings.includeHomeInFooter}
+              className="mt-0.5 size-4 accent-[#d8a84f]"
+              onChange={(event) => onUpdate({ includeHomeInFooter: event.target.checked })}
+              type="checkbox"
+            />
+            <span>
+              <span className="block text-xs font-semibold">Include Home in footer</span>
+              <span className="mt-1 block text-[11px] leading-4 text-[#756c60]">
+                Adds a Home link before the other footer navigation without changing the top menu.
+              </span>
+            </span>
+          </label>
 
           <label
             className="flex items-start gap-3 rounded-md border border-[#ded8cc] bg-white p-3 text-[#1e211d]"

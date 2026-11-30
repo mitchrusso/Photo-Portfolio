@@ -201,6 +201,7 @@ import {
   getSafeWebsiteGearImageUrl,
   getSafeWebsiteGearLink,
   getWebsiteGearItemValidationIssues,
+  normalizeWebsiteGearItemSize,
   normalizeWebsiteGearCategories,
   removeWebsiteGearItem,
 } from "../src/lib/website-gear.ts"
@@ -651,15 +652,26 @@ test("website footer size is adjustable without removing required footer content
   assert.match(controlsSource, /Compact/)
   assert.match(controlsSource, /Standard/)
   assert.match(controlsSource, /Spacious/)
+  assert.match(controlsSource, /aria-label="Include Home link in website footer"/)
   assert.match(dashboardSource, /footerSize: normalizeWebsiteFooterSize/)
+  assert.match(dashboardSource, /includeHomeInFooter: parsedSettings\.includeHomeInFooter === true/)
   assert.match(dashboardSource, /websiteSettings\.footerSize === "compact"/)
   assert.match(previewSource, /settings\.footerSize === "compact"/)
   assert.match(previewSource, /data-testid="subscriber-website-footer"/)
   assert.match(previewSource, /footerNavItems\.map/)
+  assert.match(previewSource, /openPreviewPage\("home", "#home"\)/)
   assert.match(storySource, /footerSize === "compact"/)
   assert.match(previewSource, /Created with PhotoView\.io/)
   assert.match(previewSource, /Copyright &amp; DMCA/)
   assert.match(helpSource, /Compact, Standard, or Spacious under Footer size/)
+})
+
+test("Settings lets subscribers switch the portfolio being edited without leaving the page", () => {
+  const dashboardSource = readWebsiteBuilderImplementation()
+
+  assert.match(dashboardSource, /aria-label="Portfolio being edited in settings"/)
+  assert.match(dashboardSource, /onChange=\{\(event\) => setActiveGalleryId\(event\.target\.value\)\}/)
+  assert.match(dashboardSource, /\{galleries\.map\(\(gallery\) => \(/)
 })
 
 test("story templates keep every enabled website link and defer to the shared site footer", () => {
@@ -3512,6 +3524,20 @@ test("published gear cards keep differently shaped product images inside a unifo
   assert.match(gearGridSource, /className="absolute inset-0 h-full w-full object-contain p-4"/)
 })
 
+test("What's in My Bag supports persisted small, medium, and large product cards", () => {
+  const canvasSource = readFileSync(join(process.cwd(), "src/components/portfolio/website-builder/website-live-canvas.tsx"), "utf8")
+  const gearGridSource = readFileSync(join(process.cwd(), "src/components/website/website-gear-grid.tsx"), "utf8")
+  const previewSource = readFileSync(join(process.cwd(), "src/components/site/website-draft-preview.tsx"), "utf8")
+
+  assert.equal(normalizeWebsiteGearItemSize("small"), "small")
+  assert.equal(normalizeWebsiteGearItemSize("large"), "large")
+  assert.equal(normalizeWebsiteGearItemSize("unexpected"), "medium")
+  assert.match(canvasSource, /aria-label="Gear item size"/)
+  assert.match(gearGridSource, /itemSize === "small" \? "sm:grid-cols-2 lg:grid-cols-4"/)
+  assert.match(gearGridSource, /itemSize === "large" \? "lg:grid-cols-2"/)
+  assert.match(previewSource, /itemSize=\{settings\.gearItemSize\}/)
+})
+
 test("new gear cards remain visible and Preview never falls through to stale sample content", () => {
   const dashboardSource = readWebsiteBuilderImplementation()
   const gearEditorSource = readFileSync(join(process.cwd(), "src/components/portfolio/website-gear-editor.tsx"), "utf8")
@@ -3980,9 +4006,18 @@ test("visitor-facing photo labels honor Title, Caption, File name, and Nothing e
   assert.equal(getPortfolioPhotoDisplayLabel({ photoLabelMode: "title" }, photo), "Sloss Furnaces at dusk")
   assert.equal(getPortfolioPhotoDisplayLabel({ photoLabelMode: "file-name" }, photo), "Sloss-4.jpg")
   assert.equal(getPortfolioPhotoDisplayLabel({ photoLabelMode: "none" }, photo), "")
+  assert.equal(
+    getPortfolioPhotoDisplayLabel({ photoLabelFields: ["title", "caption", "file-name"] }, photo),
+    "Sloss Furnaces at dusk · Industrial color study · Sloss-4.jpg",
+  )
+  assert.equal(getPortfolioPhotoDisplayLabel({ photoLabelFields: [] }, photo), "")
   assert.equal(getWebsitePhotoDisplayLabel({ photoLabelMode: "file-name" }, photo, false), "Sloss-4.jpg")
   assert.equal(getWebsitePhotoDisplayLabel({ photoLabelMode: "file-name" }, photo, true), "")
   assert.equal(getWebsitePhotoDisplayLabel({ photoLabelMode: "caption" }, photo, true), "Industrial color study")
+  assert.equal(
+    getWebsitePhotoDisplayLabel({ photoLabelFields: ["title", "file-name"] }, photo, true),
+    "Sloss Furnaces at dusk",
+  )
   assert.match(storySource, /story\.summary \? <p/)
   assert.doesNotMatch(storySource, /story\.photos\[0\]\?\.title && story\.photos\[0\]\.title !== story\.name/)
   assert.match(dashboardSource, /summary: getWebsitePhotoDisplayLabel\(gallery, coverPhoto, websiteSettings\.hideWebsitePhotoFileNames\)/)

@@ -122,6 +122,7 @@ function gallerySettings(gallery: PortfolioGallery) {
     infoNotes: gallery.infoNotes,
     infoPaneEnabled: gallery.infoPaneEnabled ?? false,
     infoTime: gallery.infoTime,
+    photoLabelFields: gallery.photoLabelFields,
     photoLabelMode: gallery.photoLabelMode ?? (gallery.showFileNames === false ? "none" : "file-name"),
     captionAlignment: gallery.captionAlignment ?? "left",
     captionSize: gallery.captionSize ?? "medium",
@@ -281,6 +282,11 @@ function galleryFromDb(gallery: DbGallery): PortfolioGallery {
     ? String(coverPhotoMetadata.externalId ?? resolvedCoverPhoto.id)
     : undefined
   const legacyShowFileNames = typeof settings.showFileNames === "boolean" ? settings.showFileNames : true
+  const photoLabelFields = Array.isArray(settings.photoLabelFields)
+    ? settings.photoLabelFields.filter((field): field is "caption" | "title" | "file-name" =>
+        field === "caption" || field === "title" || field === "file-name",
+      )
+    : undefined
   const photoLabelMode =
     settings.photoLabelMode === "caption" || settings.photoLabelMode === "title" || settings.photoLabelMode === "file-name" || settings.photoLabelMode === "none"
       ? settings.photoLabelMode
@@ -329,6 +335,7 @@ function galleryFromDb(gallery: DbGallery): PortfolioGallery {
     infoTime: settings.infoTime as string | undefined,
     name: gallery.name,
     password: undefined,
+    photoLabelFields,
     photoLabelMode,
     captionAlignment,
     captionSize,

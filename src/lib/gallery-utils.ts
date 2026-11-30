@@ -507,6 +507,7 @@ export type PortfolioGallerySettings = {
   infoPaneEnabled?: boolean
   infoTime?: string
   password?: string
+  photoLabelFields?: PhotoLabelField[]
   photoLabelMode?: "caption" | "title" | "file-name" | "none"
   captionAlignment?: "left" | "center" | "right"
   captionSize?: "small" | "medium" | "large"
@@ -529,6 +530,8 @@ export type PortfolioGallerySettings = {
   watermarkSize?: number
   watermarkText?: string
 }
+
+export type PhotoLabelField = "caption" | "title" | "file-name"
 
 export type PortfolioGallery = {
   accessId?: string
@@ -560,9 +563,21 @@ export function isPublicPortfolioGallery(gallery: Pick<PortfolioGallery, "privac
 }
 
 export function getPortfolioPhotoDisplayLabel(
-  gallery: Pick<PortfolioGallery, "photoLabelMode" | "showFileNames">,
+  gallery: Pick<PortfolioGallery, "photoLabelFields" | "photoLabelMode" | "showFileNames">,
   photo?: PortfolioPhoto,
 ) {
+  const explicitFields = gallery.photoLabelFields
+  if (explicitFields) {
+    return explicitFields
+      .map((field) => {
+        if (field === "caption") return photo?.caption?.trim() ?? ""
+        if (field === "title") return photo?.title?.trim() ?? ""
+        return photo?.fileName?.trim() ?? ""
+      })
+      .filter((value, index, values) => Boolean(value) && values.indexOf(value) === index)
+      .join(" · ")
+  }
+
   const mode = gallery.photoLabelMode ?? (gallery.showFileNames === false ? "none" : "file-name")
 
   if (mode === "caption") return photo?.caption?.trim() ?? ""
