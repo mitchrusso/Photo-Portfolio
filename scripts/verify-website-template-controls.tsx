@@ -132,6 +132,7 @@ const baseSettings = {
   heroHeadline: "Verification hero headline",
   heroSubhead: "Verification hero supporting copy",
   pageCopy: {
+    featuredWorkBody: "Verification featured description",
     featuredWorkHeadline: "Verification featured headline",
     introBody: "Verification introduction body",
     introHeadline: "Verification introduction headline",
@@ -443,6 +444,11 @@ for (const template of SELECTABLE_WEBSITE_TEMPLATE_IDS) {
     if (capabilities.headlineBlocks.includes("featuredPortfolio")) {
       assertRenderedText(template, "featured work headline", "Changed featured headline", {
         pageCopy: { ...baseSettings.pageCopy, featuredWorkHeadline: "Changed featured headline" },
+      })
+    }
+    if (capabilities.bodyBlocks.includes("featuredPortfolio")) {
+      assertRenderedText(template, "featured work description", "Changed featured description", {
+        pageCopy: { ...baseSettings.pageCopy, featuredWorkBody: "Changed featured description" },
       })
     }
     assertRenderedChange(template, baseline, "featured portfolio selection", {

@@ -338,6 +338,7 @@ export function WebsiteLiveCanvas({
                             }}
                             showHero={websiteSettings.enabledBlocks.hero}
                             showFeaturedHeadline={websiteSettings.showSectionHeadings["home:featuredPortfolio"] ?? true}
+                            showFeaturedBody={websiteSettings.showSectionBodies["home:featuredPortfolio"] ?? true}
                             showFeaturedPortfolio={websiteSettings.enabledBlocks.featuredPortfolio}
                             showFilmStripHeadline={websiteSettings.showSectionHeadings["home:filmStrip"] ?? true}
                             showHeroBody={websiteSettings.showSectionBodies["home:hero"] ?? true}

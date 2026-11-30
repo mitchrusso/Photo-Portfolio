@@ -81,7 +81,7 @@ function props(compact: boolean): React.ComponentProps<typeof StoryPortfolioExpe
     introBody: "", introHeadline: "", introHeadlineAlignment: "left", introHeadlineStyle: {},
     navItems: [], onNavigate: () => {}, portfolioGridHeadline: "",
     portfolioGridHeadlineAlignment: "left", portfolioGridHeadlineStyle: {},
-    showFeaturedHeadline: false, showFeaturedPortfolio: false, showFilmStrip: true,
+    showFeaturedBody: false, showFeaturedHeadline: false, showFeaturedPortfolio: false, showFilmStrip: true,
     showFilmStripHeadline: false, showHero: true, showHeroBody: false, showHeroButton: false,
     showHeroEyebrow: false, showHeroHeadline: false, showIntro: false, showIntroBody: false,
     showIntroHeadline: false, showPortfolioGrid: false, showPortfolioGridHeadline: false,

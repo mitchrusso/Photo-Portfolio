@@ -1913,6 +1913,7 @@ export function WebsiteDraftPreview({
           onNavigate={(key, href) => openPreviewPage(key as WebsitePreviewPageKey, href)}
           showHero={settings.enabledBlocks.hero}
           showFeaturedHeadline={settings.showSectionHeadings["home:featuredPortfolio"] ?? true}
+          showFeaturedBody={settings.showSectionBodies["home:featuredPortfolio"] ?? true}
           showFeaturedPortfolio={settings.enabledBlocks.featuredPortfolio || quietSequenceUsesPortfolioGrid}
           showFilmStripHeadline={settings.showSectionHeadings["home:filmStrip"] ?? true}
           showHeroBody={settings.showSectionBodies["home:hero"] ?? true}

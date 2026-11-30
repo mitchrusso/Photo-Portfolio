@@ -117,6 +117,7 @@ type StoryPortfolioExperienceProps = {
   showFilmStrip: boolean
   showFilmStripHeadline: boolean
   showFeaturedHeadline: boolean
+  showFeaturedBody: boolean
   showFeaturedPortfolio: boolean
   showHeroBody: boolean
   showHeroButton: boolean
@@ -168,6 +169,7 @@ function ScrollStackExperience({
   navItems,
   onNavigate,
   showFilmStrip,
+  showFeaturedBody,
   showFilmStripHeadline,
   showFeaturedHeadline,
   showFeaturedPortfolio,
@@ -340,7 +342,7 @@ function ScrollStackExperience({
                 {featuredHeadline}
               </h2>
             ) : null}
-            {featuredBody ? (
+            {showFeaturedBody && featuredBody ? (
               <p className={`mb-12 max-w-3xl leading-7 opacity-65 ${compact ? "text-sm" : "text-lg"}`} style={{ textAlign: featuredHeadlineAlignment }}>
                 {featuredBody}
               </p>
@@ -834,6 +836,7 @@ export function StoryPortfolioExperience({
   showFilmStrip,
   showFilmStripHeadline,
   showFeaturedHeadline,
+  showFeaturedBody,
   showFeaturedPortfolio,
   showHeroBody,
   showHeroButton,
@@ -1001,6 +1004,7 @@ export function StoryPortfolioExperience({
         showFilmStrip={showFilmStrip}
         showFilmStripHeadline={showFilmStripHeadline}
         showFeaturedHeadline={showFeaturedHeadline}
+        showFeaturedBody={showFeaturedBody}
         showFeaturedPortfolio={showFeaturedPortfolio}
         showHero={showHero}
         showHeroBody={showHeroBody}

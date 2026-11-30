@@ -37,7 +37,7 @@ function props(compact: boolean, showFeaturedPortfolio: boolean, showPortfolioGr
     introBody: "", introHeadline: "", introHeadlineAlignment: "left", introHeadlineStyle: {},
     navItems: [], onNavigate: () => {}, portfolioGridHeadline: "More portfolios",
     portfolioGridHeadlineAlignment: "left", portfolioGridHeadlineStyle: {},
-    showFeaturedHeadline: true, showFeaturedPortfolio, showFilmStrip: false,
+    showFeaturedBody: true, showFeaturedHeadline: true, showFeaturedPortfolio, showFilmStrip: false,
     showFilmStripHeadline: false, showHero: true, showHeroBody: false, showHeroButton: true,
     showHeroEyebrow: false, showHeroHeadline: true, showIntro: false, showIntroBody: false,
     showIntroHeadline: false, showPortfolioGrid, showPortfolioGridHeadline: true,
