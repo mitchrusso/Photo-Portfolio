@@ -10,11 +10,9 @@ import { MetaPixel } from "@/components/analytics/meta-pixel"
 import { OpenAiQPixel } from "@/components/analytics/openai-q-pixel"
 import { RedditPixel } from "@/components/analytics/reddit-pixel"
 import { VisitorAnalytics } from "@/components/analytics/visitor-analytics"
+import { PRIVACY_CONSENT_EVENT, PRIVACY_CONSENT_KEY, type PrivacyConsent } from "@/lib/privacy-consent"
 
-export const PRIVACY_CONSENT_KEY = "photoview-analytics-consent"
-export const PRIVACY_CONSENT_EVENT = "photoview:privacy-consent"
-
-export type PrivacyConsent = "denied" | "granted"
+export { PRIVACY_CONSENT_EVENT, PRIVACY_CONSENT_KEY, type PrivacyConsent } from "@/lib/privacy-consent"
 
 const excludedTrackingSurfaces = [
   "/account",

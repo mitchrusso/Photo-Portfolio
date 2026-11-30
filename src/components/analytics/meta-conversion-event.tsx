@@ -1,7 +1,7 @@
 "use client"
 
-import { useEffect } from "react"
-import { trackMetaConversionEvent } from "@/components/analytics/meta-pixel"
+import { useEffect, useRef } from "react"
+import { createMetaEventId, trackMetaConversionEvent } from "@/components/analytics/meta-pixel"
 import type { MetaConversionEventName } from "@/components/analytics/meta-pixel"
 
 export function MetaConversionEvent({
@@ -11,7 +11,10 @@ export function MetaConversionEvent({
   dedupeKey: string
   eventName: MetaConversionEventName
 }) {
+  const eventId = useRef<string | null>(null)
+
   useEffect(() => {
+    eventId.current ??= createMetaEventId(eventName)
     const storageKey = `photoview:meta:${eventName}:${dedupeKey}`
     let attempts = 0
 
@@ -23,7 +26,7 @@ export function MetaConversionEvent({
 
     const sendEvent = () => {
       attempts += 1
-      if (!trackMetaConversionEvent(eventName)) return false
+      if (!trackMetaConversionEvent(eventName, eventId.current!)) return false
 
       try {
         window.sessionStorage.setItem(storageKey, "1")

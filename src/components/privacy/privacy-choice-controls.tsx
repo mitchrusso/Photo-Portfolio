@@ -46,7 +46,7 @@ export function PrivacyChoiceControls() {
     <section className="rounded-md border border-[#ded8cc] bg-white p-6 shadow-sm" aria-labelledby="analytics-choice-heading">
       <h2 className="text-2xl font-semibold" id="analytics-choice-heading">Optional analytics and advertising</h2>
       <p className="mt-3 leading-7 text-[#514b42]">
-        Google Analytics, Rybbit, Meta Pixel, and Reddit Pixel remain off unless you accept. Rejecting them does not affect login, subscriptions, uploads, portfolios, or security features.
+        Google Analytics, Rybbit, Meta Pixel and Conversions API, and Reddit Pixel remain off unless you accept. Rejecting them does not affect login, subscriptions, uploads, portfolios, or security features.
       </p>
       {globalPrivacyControl ? (
         <p className="mt-4 rounded-md border border-[#b9c8bf] bg-[#f1f7f4] p-3 text-sm font-semibold text-[#294436]" role="status">
