@@ -2,6 +2,7 @@ import { SELECTABLE_WEBSITE_TEMPLATE_IDS } from "@/lib/website-builder-rules"
 import { Aperture, AppWindow, ArrowRight, LayoutTemplate, MonitorSmartphone } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
+import { HomeHeroVideo } from "@/components/site/home-hero-video"
 
 const marketingImages = {
   hero: "/marketing-preview/myanmar-temple.webp",
@@ -111,19 +112,7 @@ export function HomeHero() {
         </div>
 
         <div className="relative min-w-0">
-          <div className="overflow-hidden rounded-md border border-[#d8a84f]/70 bg-black shadow-2xl shadow-[#d8a84f]/10 ring-1 ring-[#d8a84f]/25">
-            <video
-              aria-label="PhotoView.io overview film"
-              className="aspect-video h-auto w-full bg-black object-contain"
-              controls
-              playsInline
-              poster="/marketing-preview/myanmar-temple.webp"
-              preload="metadata"
-              src="/videos/photoview-home-film.mp4"
-            >
-              Your browser does not support embedded video.
-            </video>
-          </div>
+          <HomeHeroVideo />
         </div>
       </div>
     </section>
