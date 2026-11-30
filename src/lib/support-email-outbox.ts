@@ -1,5 +1,6 @@
 import { getPrismaClient } from "@/lib/db"
 import { createEmailUnsubscribeToken } from "@/lib/email-unsubscribe-token"
+import { linkifySupportEmailHtml } from "@/lib/support-email-linkify"
 import { recordOperationalEvent, resolveOperationalEventByFingerprint } from "@/lib/operational-monitoring"
 import { canAdvanceSupportStatus, isCurrentSupportResponse } from "@/lib/support-case-state"
 import {
@@ -41,10 +42,7 @@ function supportEmailHtml(body: string, unsubscribeUrl?: string, preferenceReaso
     .split(/\n{2,}/)
     .map((paragraph) => {
       const escaped = escapeSupportEmailHtml(paragraph)
-      const linked = escaped.replace(
-        /https:\/\/[^\s<]+/g,
-        (url) => `<a href="${url}" style="color:#1769aa;text-decoration:underline;">${url}</a>`,
-      )
+      const linked = linkifySupportEmailHtml(escaped)
       return `<p style="margin:0 0 16px;white-space:pre-wrap">${linked}</p>`
     })
     .join("")
