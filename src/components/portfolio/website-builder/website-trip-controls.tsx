@@ -1,6 +1,6 @@
 "use client"
 
-import { ImagePlus, Plus, X } from "lucide-react"
+import { ArrowDown, ArrowUp, ImagePlus, Plus, X } from "lucide-react"
 import Image from "next/image"
 import { useMemo, useState } from "react"
 
@@ -50,6 +50,14 @@ export function WebsiteTripControls({
   }, [libraryItems, photoQuery])
   const updateTrip = (tripId: string, patch: Partial<WebsiteTripEntry>) => {
     onChange(tripEntries.map((entry) => (entry.id === tripId ? { ...entry, ...patch } : entry)))
+  }
+  const moveTrip = (tripIndex: number, offset: -1 | 1) => {
+    const destinationIndex = tripIndex + offset
+    if (destinationIndex < 0 || destinationIndex >= tripEntries.length) return
+    const reordered = [...tripEntries]
+    const [entry] = reordered.splice(tripIndex, 1)
+    reordered.splice(destinationIndex, 0, entry)
+    onChange(reordered)
   }
 
   const chooseLibraryPhoto = (tripId: string, item: WebsiteTripLibraryItem) => {
@@ -108,13 +116,35 @@ export function WebsiteTripControls({
           <div className={`rounded-md border p-3 ${isDark ? "border-white/10 bg-black/20" : "border-[#ded8cc] bg-white"}`} key={trip.id}>
             <div className="flex items-center justify-between gap-3">
               <p className="text-xs font-semibold">Trip {tripIndex + 1}</p>
-              <button
-                className="text-xs font-semibold text-[#a43b2f]"
-                onClick={() => onChange(tripEntries.filter((entry) => entry.id !== trip.id))}
-                type="button"
-              >
-                Remove
-              </button>
+              <div className="flex items-center gap-1">
+                <button
+                  aria-label={`Move trip ${tripIndex + 1} up`}
+                  className={`flex size-8 items-center justify-center rounded-md border ${isDark ? "border-white/10" : "border-[#ded8cc]"} disabled:cursor-not-allowed disabled:opacity-35`}
+                  disabled={tripIndex === 0}
+                  onClick={() => moveTrip(tripIndex, -1)}
+                  title="Move this trip up"
+                  type="button"
+                >
+                  <ArrowUp className="size-3.5" />
+                </button>
+                <button
+                  aria-label={`Move trip ${tripIndex + 1} down`}
+                  className={`flex size-8 items-center justify-center rounded-md border ${isDark ? "border-white/10" : "border-[#ded8cc]"} disabled:cursor-not-allowed disabled:opacity-35`}
+                  disabled={tripIndex === tripEntries.length - 1}
+                  onClick={() => moveTrip(tripIndex, 1)}
+                  title="Move this trip down"
+                  type="button"
+                >
+                  <ArrowDown className="size-3.5" />
+                </button>
+                <button
+                  className="ml-2 text-xs font-semibold text-[#a43b2f]"
+                  onClick={() => onChange(tripEntries.filter((entry) => entry.id !== trip.id))}
+                  type="button"
+                >
+                  Remove
+                </button>
+              </div>
             </div>
             <div className="mt-3 grid gap-2">
               <input

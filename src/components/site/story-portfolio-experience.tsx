@@ -84,6 +84,7 @@ type StoryPortfolioExperienceProps = {
   backgroundColor: string
   compact?: boolean
   editing?: boolean
+  featuredBody?: string
   featuredHeadline: string
   featuredHeadlineAlignment: "left" | "center" | "right"
   featuredHeadlineStyle: CSSProperties
@@ -141,6 +142,7 @@ function ScrollStackExperience({
   compact = false,
   editing = false,
   featuredHeadline,
+  featuredBody,
   featuredHeadlineAlignment,
   featuredHeadlineStyle,
   footerSize,
@@ -337,6 +339,11 @@ function ScrollStackExperience({
               >
                 {featuredHeadline}
               </h2>
+            ) : null}
+            {featuredBody ? (
+              <p className={`mb-12 max-w-3xl leading-7 opacity-65 ${compact ? "text-sm" : "text-lg"}`} style={{ textAlign: featuredHeadlineAlignment }}>
+                {featuredBody}
+              </p>
             ) : null}
             <div className={compact ? "space-y-7" : "relative space-y-7 md:space-y-[12vh] md:pb-[10vh]"}>
             {featuredStories.map((story, index) => (
@@ -795,6 +802,7 @@ export function StoryPortfolioExperience({
   compact: compactOverride,
   editing = false,
   featuredHeadline,
+  featuredBody,
   featuredHeadlineAlignment,
   featuredHeadlineStyle,
   footerSize,
@@ -962,6 +970,7 @@ export function StoryPortfolioExperience({
         compact={compact}
         editing={editing}
         featuredHeadline={featuredHeadline}
+        featuredBody={featuredBody}
         featuredHeadlineAlignment={featuredHeadlineAlignment}
         featuredHeadlineStyle={featuredHeadlineStyle}
         footerSize={footerSize}

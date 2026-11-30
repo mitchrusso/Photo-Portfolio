@@ -401,6 +401,7 @@ type WebsiteBuilderSettings = {
     contactIntro: string
     contactHeadline: string
     customBody: string
+    featuredWorkBody: string
     featuredWorkHeadline: string
     gearBody: string
     gearHeadline: string
@@ -553,6 +554,7 @@ function createDefaultWebsiteSettings(galleries: PortfolioGallery[]): WebsiteBui
       contactIntro: "Use this form for print questions, licensing, assignments, or travel and photography conversations.",
       contactHeadline: "Start a conversation.",
       customBody: "Use this page for anything that belongs on the photographer's site: workshops, print information, project notes, licensing details, or a personal introduction.",
+      featuredWorkBody: "",
       featuredWorkHeadline: "Start with the strongest work.",
       gearBody: "List the cameras, lenses, bags, software, and field tools you recommend. This can later support affiliate links.",
       gearHeadline: "What's in my bag",
@@ -1868,6 +1870,7 @@ export function WebsiteDraftPreview({
           accentColor={settings.siteAccentColor}
           backgroundColor={settings.siteBackgroundColor}
           featuredHeadline={settings.pageCopy.featuredWorkHeadline}
+          featuredBody={settings.pageCopy.featuredWorkBody}
           featuredHeadlineAlignment={settings.headlineAlignment["home:featuredPortfolio"]}
           featuredHeadlineStyle={getWebsiteSectionHeadlineSizeStyle(settings.headlineSize["home:featuredPortfolio"], settings.siteFontSize)}
           footerSize={settings.footerSize}
@@ -2122,6 +2125,11 @@ export function WebsiteDraftPreview({
                   <h2 className="mt-2 text-3xl font-semibold" style={{ ...getWebsiteSectionHeadlineSizeStyle(settings.headlineSize["home:featuredPortfolio"], settings.siteFontSize), textAlign: settings.headlineAlignment["home:featuredPortfolio"] }}>{settings.pageCopy.featuredWorkHeadline}</h2>
                 </div>
               </div>
+            )}
+            {(settings.showSectionBodies["home:featuredPortfolio"] ?? true) && settings.pageCopy.featuredWorkBody.trim() && (
+              <p className={`mb-5 max-w-3xl text-base leading-7 ${mutedClass}`} style={{ textAlign: settings.headlineAlignment["home:featuredPortfolio"] }}>
+                {settings.pageCopy.featuredWorkBody}
+              </p>
             )}
             {settings.workDisplayMode === "slideshow" && (
             <Link className={`group block overflow-hidden bg-transparent ${shapeClass} ${frameClass}`} href={primaryWorkPhotoHref(primaryWorkImage)} style={frameStyle}>

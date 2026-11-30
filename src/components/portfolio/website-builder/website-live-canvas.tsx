@@ -297,6 +297,7 @@ export function WebsiteLiveCanvas({
                             compact={websitePreviewDevice === "mobile"}
                             editing
                             featuredHeadline={websiteSettings.pageCopy.featuredWorkHeadline}
+                            featuredBody={websiteSettings.pageCopy.featuredWorkBody}
                             featuredHeadlineAlignment={websiteSettings.headlineAlignment["home:featuredPortfolio"]}
                             featuredHeadlineStyle={getWebsiteSectionHeadlineSizeStyle(websiteSettings.headlineSize["home:featuredPortfolio"], websiteSettings.siteFontSize)}
                             footerSize={websiteSettings.footerSize}
@@ -581,6 +582,9 @@ export function WebsiteLiveCanvas({
                                   <div className="min-w-0 flex-1">
                                     {websiteSettings.showSectionHeadings["home:featuredPortfolio"] && websiteSettings.pageCopy.featuredWorkHeadline && (
                                       <h4 className={`text-2xl font-semibold ${websiteHeadingClass}`} data-website-edit-control="headline" style={{ ...getWebsiteSectionHeadlineSizeStyle(websiteSettings.headlineSize["home:featuredPortfolio"], websiteSettings.siteFontSize), textAlign: websiteSettings.headlineAlignment["home:featuredPortfolio"] }}>{websiteSettings.pageCopy.featuredWorkHeadline}</h4>
+                                    )}
+                                    {(websiteSettings.showSectionBodies["home:featuredPortfolio"] ?? true) && websiteSettings.pageCopy.featuredWorkBody && (
+                                      <p className="mt-2 text-sm leading-6 opacity-70" data-website-edit-control="body" style={{ textAlign: websiteSettings.headlineAlignment["home:featuredPortfolio"] }}>{websiteSettings.pageCopy.featuredWorkBody}</p>
                                     )}
                                   </div>
                               </div>

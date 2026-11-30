@@ -40,7 +40,7 @@ test("Portfolio photos enlarge on double-click and collapse to the grid with one
 })
 
 test("What's new announces the faster enlarged photo viewer", () => {
-  assert.match(releaseNotificationsSource, /2026-11-25-faster-photo-viewing/)
+  assert.match(releaseNotificationsSource, /2026-11-30-lightroom-sync/)
   assert.match(releaseNotificationsSource, /Review photographs faster/)
   assert.match(releaseNotificationsSource, /See an immediate preview while the sharper display image loads/)
   assert.match(releaseNotificationsSource, /Use the left and right controls—or your keyboard arrows—to browse/)

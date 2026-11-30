@@ -68,7 +68,7 @@ const includedFeatureGroups = [
     title: "Finished photographs, without busywork",
     features: [
       "Photo and video portfolios",
-      "Lightroom Classic and Adobe Bridge imports",
+      "Lightroom Classic and Adobe Bridge imports, including Publish Service sync",
       "Phone uploads and watched Smart Folders",
       "A central library shared across your websites",
       "Original files preserved securely",
@@ -359,10 +359,10 @@ const homepageWebsiteTemplates: Array<{ id: WebsiteTemplate; label: string }> = 
 ]
 
 const websiteBuilderPages = [
-  { label: "Home", detail: "Hero image or video, galleries, and featured work." },
+  { label: "Home", detail: "Hero image or video, galleries, and featured work with its own description." },
   { label: "About me", detail: "Your story, portrait, and creative point of view." },
   { label: "What's in My Bag", detail: "Gear, recommendations, and product links." },
-  { label: "Trips / Blog", detail: "Stories linked to the portfolios that illustrate them." },
+  { label: "Trips / Blog", detail: "Reorderable stories linked to the photographs or portfolios that illustrate them." },
   { label: "Useful Articles", detail: "Original writing for visitors and search engines." },
   { label: "Contact", detail: "A contact form delivered to your private email." },
   { label: "Custom pages", detail: "Add up to five pages for workshops, services, press, licensing, or anything else." },
@@ -372,7 +372,7 @@ const websiteBuilderPages = [
 const visitorIntentPaths = [
   { icon: LayoutTemplate, title: "Build a portfolio website", body: `Compare ${SELECTABLE_WEBSITE_TEMPLATE_IDS.length} presentation styles made for finished photography.`, href: "/photography-website-templates", cta: "Explore templates" },
   { icon: Images, title: "Find a presentation style", body: "See how different portfolio patterns support different kinds of work.", href: "/articles/photography-portfolio-examples", cta: "See examples" },
-  { icon: UploadCloud, title: "Publish from Lightroom", body: "Move finished photographs from Lightroom Classic into a responsive portfolio.", href: "/solutions/lightroom-portfolio-website", cta: "View the workflow" },
+  { icon: UploadCloud, title: "Sync from Lightroom", body: "Publish finished photographs, replacements, and removals from Lightroom Classic into a responsive portfolio.", href: "/solutions/lightroom-portfolio-website", cta: "View the workflow" },
   { icon: Link2, title: "Improve an existing website", body: "Place a live PhotoView portfolio inside the website you already use.", href: "/solutions/embed-photography-portfolio", cta: "Explore live embeds" },
   { icon: LockKeyhole, title: "Share photographs privately", body: "Choose public, private, password, or verified email access.", href: "/solutions/private-photo-sharing-for-photographers", cta: "Explore private sharing" },
   { icon: Smartphone, title: "Present work on mobile", body: "Keep a responsive, selected portfolio ready for the moment someone asks.", href: "/solutions/mobile-photography-portfolio", cta: "Explore mobile presentation" },
@@ -432,8 +432,8 @@ const presentationCards = [
 const importMethods = [
   {
     icon: Aperture,
-    title: "Publish directly from Lightroom Classic",
-    body: "Select finished photographs, choose a new or existing PhotoView portfolio, and export rendered files up to 50 MB without resizing or cropping them.",
+    title: "Publish and synchronize from Lightroom Classic",
+    body: "Use the PhotoView Publish Service to add finished photographs, replace revised files in place, and remove unpublished work. Rendered files up to 50 MB arrive without resizing or cropping.",
   },
   {
     icon: RefreshCw,
@@ -842,7 +842,7 @@ export default function HomePage() {
             ))}
           </div>
           <p className="mt-6 text-center text-sm leading-6 text-[#6f685d]">
-            Titles, captions, capture dates, and original filenames travel with supported Lightroom imports when available.
+            Titles, captions, capture dates, and original filenames travel with supported Lightroom publishing when available. Replacements keep their PhotoView position and identity.
           </p>
         </div>
       </section>
@@ -1257,7 +1257,7 @@ export default function HomePage() {
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#76500b]">Pricing</p>
             <h2 className="mt-3 text-3xl font-semibold md:text-4xl">Choose how much storage you need. Everything else comes with it.</h2>
             <p className="mt-4 text-lg leading-8 text-[#5f594f]">
-              Every plan includes all {SELECTABLE_WEBSITE_TEMPLATE_IDS.length} templates, the complete website builder, hosting and SSL, custom domains, embeds, Lightroom, Adobe Bridge and Smart Folder imports, guided help, sharing controls, and desktop and mobile presentation.
+              Every plan includes all {SELECTABLE_WEBSITE_TEMPLATE_IDS.length} templates, the complete website builder, hosting and SSL, custom domains, embeds, Lightroom Publish Service syncing, Adobe Bridge and Smart Folder imports, guided help, sharing controls, and desktop and mobile presentation.
             </p>
             <p className="mt-4 text-base leading-7 text-[#5f594f]">
               Create unlimited website drafts from the same account. The first live website is included, and each additional activated website is $1.29 per month with its own PhotoView.io address and optional custom domain.

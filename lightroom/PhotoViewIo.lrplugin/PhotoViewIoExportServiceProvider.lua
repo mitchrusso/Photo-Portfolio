@@ -196,7 +196,7 @@ local function responseError(body, fallback)
   return fallback
 end
 
-local CURRENT_PLUGIN_VERSION = "0.3.1.5"
+local CURRENT_PLUGIN_VERSION = "0.4.0.0"
 local PLUGIN_DOWNLOAD_URL = "https://photoview.io/downloads/PhotoViewIo-Lightroom-Plugin.zip"
 
 local function versionParts(value)
@@ -524,6 +524,7 @@ local function uploadRendition(endpointUrl, apiKey, propertyTable, rendition, pa
     caption = photo:getFormattedMetadata("caption") or "",
     captureTime = photo:getFormattedMetadata("dateTimeOriginal") or "",
     fileName = fileName,
+    publishedPhotoId = rendition.publishedPhotoId or "",
   }
   local initiateValues = {}
   for key, value in pairs(commonValues) do initiateValues[key] = value end
@@ -577,7 +578,12 @@ local function uploadRendition(endpointUrl, apiKey, propertyTable, rendition, pa
     return false, responseError(result, "PhotoView.io received the image but could not add it to the portfolio.")
   end
 
-  return true, result
+  local resultDecoded, published = LrTasks.pcall(decodeJson, result)
+  if not resultDecoded or type(published) ~= "table" or not published.photo or not published.photo.id then
+    return false, "PhotoView.io saved the image but did not return its publishing identity. Try publishing it again."
+  end
+
+  return true, tostring(published.photo.id)
 end
 
 function exportServiceProvider.processRenderedPhotos(functionContext, exportContext)
@@ -630,6 +636,9 @@ function exportServiceProvider.processRenderedPhotos(functionContext, exportCont
       local callSuccess, uploadSuccess, result = LrTasks.pcall(uploadRendition, endpointUrl, propertyTable.apiKey, propertyTable, rendition, pathOrMessage)
 
       if callSuccess and uploadSuccess then
+        if type(rendition.recordPublishedPhotoId) == "function" then
+          rendition:recordPublishedPhotoId(result)
+        end
         uploaded = uploaded + 1
       else
         failed = failed + 1
@@ -654,6 +663,42 @@ function exportServiceProvider.processRenderedPhotos(functionContext, exportCont
     completionMessage = completionMessage .. "\n\nWhy files failed:\n- " .. table.concat(failureMessages, "\n- ")
   end
   LrDialogs.message("PhotoView.io", completionMessage, failed > 0 and "warning" or "info")
+end
+
+function exportServiceProvider.deletePhotosFromPublishedCollection(publishSettings, arrayOfPhotoIds, deletedCallback, localCollectionId)
+  local baseUrl = normalizeBaseUrl(publishSettings.apiBaseUrl)
+  local apiKey = publishSettings.apiKey or ""
+  if baseUrl == "" or apiKey == "" or not isAllowedBaseUrl(baseUrl) then
+    LrDialogs.message("PhotoView.io", "PhotoView could not remove the published photographs. Check the API URL and private key in this Publish Service.", "critical")
+    return
+  end
+
+  local photoIds = {}
+  for _, photoId in ipairs(arrayOfPhotoIds or {}) do
+    if photoId and tostring(photoId) ~= "" then table.insert(photoIds, tostring(photoId)) end
+  end
+  if #photoIds == 0 then return end
+
+  LrTasks.startAsyncTask(function()
+    local encodedIds = {}
+    for _, photoId in ipairs(photoIds) do table.insert(encodedIds, encodeJsonString(photoId)) end
+    local body, responseHeaders = LrHttp.post(
+      baseUrl .. "/api/lightroom/import",
+      "{\"photoIds\":[" .. table.concat(encodedIds, ",") .. "]}",
+      {
+        { field = "Accept", value = "application/json" },
+        { field = "Content-Type", value = "application/json" },
+        { field = "x-photoviewpro-key", value = apiKey },
+      },
+      "DELETE",
+      60
+    )
+    if not body or not responseHeaders or responseHeaders.status < 200 or responseHeaders.status >= 300 then
+      LrDialogs.message("PhotoView.io", responseError(body, "PhotoView could not remove the published photographs. Try again."), "critical")
+      return
+    end
+    for _, photoId in ipairs(photoIds) do deletedCallback(photoId) end
+  end)
 end
 
 return exportServiceProvider

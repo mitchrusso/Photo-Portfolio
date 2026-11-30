@@ -16,7 +16,7 @@ export type WebsiteTemplateHomeCapabilities = {
 const flexibleCapabilities: WebsiteTemplateHomeCapabilities = {
   blocks: ["hero", "filmStrip", "textBlock", "featuredPortfolio", "portfolioGrid"],
   headlineBlocks: ["hero", "textBlock", "featuredPortfolio", "portfolioGrid"],
-  bodyBlocks: ["hero", "textBlock"],
+  bodyBlocks: ["hero", "textBlock", "featuredPortfolio"],
   heroButton: true,
   heroEyebrow: false,
   reorderable: true,

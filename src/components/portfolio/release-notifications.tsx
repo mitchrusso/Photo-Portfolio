@@ -4,7 +4,7 @@ import { Bell, Check, Sparkles, X } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 
-const RELEASE_BUNDLE_ID = "2026-11-25-faster-photo-viewing"
+const RELEASE_BUNDLE_ID = "2026-11-30-lightroom-sync"
 const RELEASE_READ_STORAGE_KEY = "photoview:release-notifications:read"
 const RELEASE_DISMISSED_STORAGE_KEY = "photoview:release-notifications:dismissed"
 
@@ -18,6 +18,20 @@ type ReleaseNotification = {
 }
 
 export const releaseNotifications: ReleaseNotification[] = [
+  {
+    actionHref: "/dashboard?panel=settings&settings=imports&import=lightroom",
+    actionLabel: "Download the Lightroom update",
+    details: [
+      "Use PhotoView.io as a Lightroom Classic Publish Service",
+      "Republish a revised photograph to replace it in place",
+      "Remove a photograph from the published collection to remove it from PhotoView",
+      "Reorder Trips / Blog entries with the new up and down controls",
+      "Add descriptive copy beneath Featured Work in flexible homepage templates",
+    ],
+    eyebrow: "Subscriber-requested improvements",
+    title: "Lightroom sync and better website storytelling",
+    summary: "PhotoView now supports synchronized Lightroom replacements and removals without an Adobe developer account. Website builders can also reorder Trips / Blog entries and add context beneath Featured Work.",
+  },
   {
     actionHref: "/dashboard?panel=library",
     actionLabel: "Open the Library",

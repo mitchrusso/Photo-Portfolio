@@ -9,6 +9,7 @@ import {
   getPhotoObjectBytes,
   getPhotoObjectMetadata,
   resolveR2ObjectReference,
+  uniqueManagedPhotoReferences,
   uploadPhotoObject,
 } from "@/lib/photo-storage"
 import { TECHNICAL_UPLOAD_SAFETY_BYTES } from "@/lib/plans"
@@ -18,6 +19,7 @@ import { getWorkspaceEntitlement } from "@/lib/subscription-entitlements"
 import { subscriptionWriteBlockResponse } from "@/lib/subscription-api"
 import { activationEventTypes, recordActivationEvent } from "@/lib/activation-analytics"
 import { extractEmbeddedPhotoCaption, resolveImportedCaption } from "@/lib/photo-caption-metadata"
+import { processStorageDeletionJobs } from "@/lib/storage-deletion"
 
 const ALLOWED_CONTENT_TYPES = new Set([
   "image/jpeg",
@@ -43,7 +45,38 @@ type DirectPhotoImportRequest = {
   gallerySlug?: string
   makePublic?: boolean
   photoTitle?: string
+  publishedPhotoId?: string
   reference?: string
+}
+
+function importedPhotoStorageBytes(photo: { bytes: bigint; displayBytes: bigint; thumbnailBytes: bigint }) {
+  return Number(photo.bytes + photo.displayBytes + photo.thumbnailBytes)
+}
+
+function isLightroomManagedPhoto(metadata: unknown) {
+  return Boolean(metadata && typeof metadata === "object" && !Array.isArray(metadata)
+    && (metadata as Record<string, unknown>).importSource === "lightroom")
+}
+
+async function findLightroomPublishedPhoto(workspaceId: string, photoId: string | undefined) {
+  if (!photoId?.trim()) return null
+  const photo = await getPrismaClient().photo.findFirst({
+    select: {
+      bytes: true,
+      displayBytes: true,
+      displayUrl: true,
+      downloadUrl: true,
+      galleryId: true,
+      id: true,
+      metadata: true,
+      originalUrl: true,
+      sourceUrl: true,
+      thumbnailBytes: true,
+      thumbnailUrl: true,
+    },
+    where: { id: photoId.trim(), workspaceId },
+  })
+  return photo && isLightroomManagedPhoto(photo.metadata) ? photo : null
 }
 
 export async function listImportPortfolios(request: Request): Promise<NextResponse> {
@@ -262,7 +295,11 @@ async function initiateDirectPhotoImport(request: Request, source: "bridge" | "l
   if (!Number.isSafeInteger(fileSize) || fileSize <= 0 || fileSize > LIGHTROOM_IMPORT_MAX_BYTES) {
     return NextResponse.json({ error: `${sourceLabel} images must be no larger than 50 MB.` }, { status: 413 })
   }
-  if (access.entitlement.storageUsedBytes + fileSize > access.entitlement.storageLimitBytes) {
+  const replacement = source === "lightroom"
+    ? await findLightroomPublishedPhoto(access.credential.workspaceId, body.publishedPhotoId)
+    : null
+  const replacedBytes = replacement ? importedPhotoStorageBytes(replacement) : 0
+  if (access.entitlement.storageUsedBytes - replacedBytes + fileSize > access.entitlement.storageLimitBytes) {
     return NextResponse.json(
       { error: "This import would exceed the account storage allowance. Upgrade storage before importing." },
       { status: 413 },
@@ -309,7 +346,14 @@ async function finalizeDirectPhotoImport(request: Request, source: "bridge" | "l
     if (stored.contentLength <= 0 || stored.contentLength > LIGHTROOM_IMPORT_MAX_BYTES) {
       throw new Error(`The uploaded ${sourceLabel} image is empty or exceeds 50 MB.`)
     }
-    if (access.entitlement.storageUsedBytes + stored.contentLength > access.entitlement.storageLimitBytes) {
+    const replacement = source === "lightroom"
+      ? await findLightroomPublishedPhoto(access.credential.workspaceId, body.publishedPhotoId)
+      : null
+    if (body.publishedPhotoId && !replacement) {
+      throw new Error("The Lightroom-published photo no longer exists in this PhotoView account. Mark it to republish as a new photo in Lightroom.")
+    }
+    const replacedBytes = replacement ? importedPhotoStorageBytes(replacement) : 0
+    if (access.entitlement.storageUsedBytes - replacedBytes + stored.contentLength > access.entitlement.storageLimitBytes) {
       throw new Error("This import would exceed the account storage allowance. Upgrade storage before importing.")
     }
     const imageMetadata = await validateImportedImage(
@@ -335,12 +379,18 @@ async function finalizeDirectPhotoImport(request: Request, source: "bridge" | "l
       photoTitle: cleanText(body.photoTitle, ""),
       size: stored.contentLength,
       source,
+      replacePhotoId: replacement?.id,
       storageLimitBytes: access.entitlement.storageLimitBytes,
       storedUrl: reference,
       width: imageMetadata.width,
       workspaceId: access.credential.workspaceId,
     })
     shouldDelete = false
+    if (persisted.deletionJobIds.length > 0) {
+      await processStorageDeletionJobs({ jobIds: persisted.deletionJobIds }).catch((error) => {
+        console.error("Immediate Lightroom replacement cleanup failed; the cleanup worker will retry it", error)
+      })
+    }
     console.info(`Direct ${sourceLabel} import completed`, {
       bytes: stored.contentLength,
       gallerySlug,
@@ -479,13 +529,36 @@ type PersistImportedPhotoInput = {
   width: number | null
   workspaceId: string
   externalId?: string
+  replacePhotoId?: string
   sourceUrl?: string
 }
 
 export async function persistImportedPhoto(input: PersistImportedPhotoInput) {
   const prisma = getPrismaClient()
-  const existingGallery = await prisma.gallery.findUnique({
-    select: { id: true, name: true },
+  const replacementPhoto = input.replacePhotoId ? await prisma.photo.findFirst({
+    select: {
+      bytes: true,
+      displayBytes: true,
+      displayUrl: true,
+      downloadUrl: true,
+      fileName: true,
+      gallery: { select: { coverImageUrl: true, coverPhotoId: true, id: true, name: true } },
+      galleryId: true,
+      id: true,
+      metadata: true,
+      originalUrl: true,
+      sortOrder: true,
+      sourceUrl: true,
+      thumbnailBytes: true,
+      thumbnailUrl: true,
+    },
+    where: { id: input.replacePhotoId, workspaceId: input.workspaceId },
+  }) : null
+  if (input.replacePhotoId && (!replacementPhoto || !isLightroomManagedPhoto(replacementPhoto.metadata))) {
+    throw new Error("The Lightroom-published photo could not be matched for replacement.")
+  }
+  const existingGallery = replacementPhoto?.gallery ?? await prisma.gallery.findUnique({
+    select: { coverImageUrl: true, coverPhotoId: true, id: true, name: true },
     where: { workspaceId_slug: { slug: input.gallerySlug, workspaceId: input.workspaceId } },
   })
 
@@ -506,7 +579,8 @@ export async function persistImportedPhoto(input: PersistImportedPhotoInput) {
       where: { id: input.workspaceId },
     })
     if (!workspace) throw new Error("The subscriber workspace could not be found.")
-    if (workspace.storageUsedBytes + BigInt(input.size) > BigInt(input.storageLimitBytes)) {
+    const replacementBytes = replacementPhoto ? BigInt(importedPhotoStorageBytes(replacementPhoto)) : BigInt(0)
+    if (workspace.storageUsedBytes - replacementBytes + BigInt(input.size) > BigInt(input.storageLimitBytes)) {
       throw new Error("This import would exceed the account storage allowance. Upgrade storage before importing.")
     }
 
@@ -525,7 +599,7 @@ export async function persistImportedPhoto(input: PersistImportedPhotoInput) {
     const resolvedGalleryName = input.destinationMode === "existing" && existingGallery
       ? existingGallery.name
       : input.galleryName
-    const gallery = await tx.gallery.upsert({
+    const gallery = replacementPhoto ? replacementPhoto.gallery : await tx.gallery.upsert({
       create: {
         clientId,
         name: resolvedGalleryName,
@@ -545,8 +619,7 @@ export async function persistImportedPhoto(input: PersistImportedPhotoInput) {
       where: { galleryId: gallery.id },
     })
     const title = input.photoTitle || input.fileName.replace(/\.[^/.]+$/, "") || input.fileName
-    const photo = await tx.photo.create({
-      data: {
+    const photoData = {
         bytes: BigInt(input.size),
         caption: input.caption || null,
         downloadUrl: input.storedUrl,
@@ -560,22 +633,33 @@ export async function persistImportedPhoto(input: PersistImportedPhotoInput) {
           importSource: input.source,
         },
         originalUrl: input.storedUrl,
-        sortOrder: (currentSort._max.sortOrder ?? -1) + 1,
+        sortOrder: replacementPhoto?.sortOrder ?? (currentSort._max.sortOrder ?? -1) + 1,
         sourceUrl: input.sourceUrl || input.storedUrl,
         title,
         width: input.width,
         workspaceId: input.workspaceId,
-      },
-    })
+      }
+    const photo = replacementPhoto
+      ? await tx.photo.update({
+          data: {
+            ...photoData,
+            displayBytes: BigInt(0),
+            displayUrl: null,
+            thumbnailBytes: BigInt(0),
+            thumbnailUrl: null,
+          },
+          where: { id: replacementPhoto.id },
+        })
+      : await tx.photo.create({ data: photoData })
     if (!gallery.coverPhotoId && !gallery.coverImageUrl) {
       await tx.gallery.update({ data: { coverPhotoId: photo.id }, where: { id: gallery.id } })
     }
     await tx.storageUsageEvent.create({
       data: {
-        bytesDelta: BigInt(input.size),
+        bytesDelta: BigInt(input.size) - replacementBytes,
         galleryId: gallery.id,
         photoId: photo.id,
-        type: "IMPORTED",
+        type: replacementPhoto ? "ADJUSTMENT" : "IMPORTED",
         workspaceId: input.workspaceId,
       },
     })
@@ -596,12 +680,101 @@ export async function persistImportedPhoto(input: PersistImportedPhotoInput) {
       where: { id: input.workspaceId },
     })
 
+    const previousReferences = replacementPhoto
+      ? uniqueManagedPhotoReferences([
+          replacementPhoto.originalUrl,
+          replacementPhoto.displayUrl,
+          replacementPhoto.thumbnailUrl,
+          replacementPhoto.downloadUrl,
+          replacementPhoto.sourceUrl,
+        ]).filter((reference) => reference !== input.storedUrl)
+      : []
+    const deletionJobs = await Promise.all(previousReferences.map((reference) => tx.storageDeletionJob.create({
+      data: {
+        galleryId: gallery.id,
+        photoId: photo.id,
+        reference,
+        workspaceId: input.workspaceId,
+      },
+      select: { id: true },
+    })))
+
     return {
+      deletionJobIds: deletionJobs.map((job) => job.id),
       deliveryUrl: `/api/media/${encodeURIComponent(gallery.id)}/${encodeURIComponent(photo.id)}`,
       galleryName: gallery.name,
       photoId: photo.id,
     }
   }, { isolationLevel: "Serializable" })
+}
+
+export async function deleteLightroomPublishedPhotos(request: Request): Promise<NextResponse> {
+  const access = await directImportAccess(request, "lightroom-publish-delete", "Lightroom")
+  if (access instanceof NextResponse) return access
+  const body = await request.json().catch(() => ({})) as { photoId?: unknown; photoIds?: unknown }
+  const requestedIds = Array.from(new Set([
+    ...(typeof body.photoId === "string" ? [body.photoId] : []),
+    ...(Array.isArray(body.photoIds) ? body.photoIds.filter((value): value is string => typeof value === "string") : []),
+  ].map((value) => value.trim()).filter(Boolean))).slice(0, 250)
+  if (requestedIds.length === 0) return NextResponse.json({ error: "At least one published Lightroom photo ID is required." }, { status: 400 })
+
+  const prisma = getPrismaClient()
+  const candidates = await prisma.photo.findMany({
+    select: {
+      bytes: true,
+      displayBytes: true,
+      displayUrl: true,
+      downloadUrl: true,
+      gallery: { select: { coverPhotoId: true, id: true } },
+      galleryId: true,
+      id: true,
+      metadata: true,
+      originalUrl: true,
+      sourceUrl: true,
+      thumbnailBytes: true,
+      thumbnailUrl: true,
+    },
+    where: { id: { in: requestedIds }, workspaceId: access.credential.workspaceId },
+  })
+  const photos = candidates.filter((photo) => isLightroomManagedPhoto(photo.metadata))
+  const jobIds = await prisma.$transaction(async (tx) => {
+    const jobs: string[] = []
+    for (const photo of photos) {
+      for (const reference of uniqueManagedPhotoReferences([photo.originalUrl, photo.displayUrl, photo.thumbnailUrl, photo.downloadUrl, photo.sourceUrl])) {
+        const job = await tx.storageDeletionJob.create({
+          data: { galleryId: photo.galleryId, photoId: photo.id, reference, workspaceId: access.credential.workspaceId },
+          select: { id: true },
+        })
+        jobs.push(job.id)
+      }
+      await tx.photo.delete({ where: { id: photo.id } })
+      if (photo.gallery.coverPhotoId === photo.id) await tx.gallery.update({ data: { coverPhotoId: null }, where: { id: photo.galleryId } })
+      await tx.storageUsageEvent.create({
+        data: {
+          bytesDelta: BigInt(-importedPhotoStorageBytes(photo)),
+          galleryId: photo.galleryId,
+          photoId: photo.id,
+          type: "FILE_DELETED",
+          workspaceId: access.credential.workspaceId,
+        },
+      })
+    }
+    for (const galleryId of new Set(photos.map((photo) => photo.galleryId))) {
+      const totals = await tx.photo.aggregate({ _sum: { bytes: true, displayBytes: true, thumbnailBytes: true }, where: { galleryId } })
+      await tx.gallery.update({
+        data: { storageUsedBytes: (totals._sum.bytes ?? BigInt(0)) + (totals._sum.displayBytes ?? BigInt(0)) + (totals._sum.thumbnailBytes ?? BigInt(0)) },
+        where: { id: galleryId },
+      })
+    }
+    const workspaceTotals = await tx.gallery.aggregate({ _sum: { storageUsedBytes: true }, where: { workspaceId: access.credential.workspaceId } })
+    await tx.workspace.update({ data: { storageUsedBytes: workspaceTotals._sum.storageUsedBytes ?? BigInt(0) }, where: { id: access.credential.workspaceId } })
+    return jobs
+  }, { isolationLevel: "Serializable" })
+
+  await processStorageDeletionJobs({ jobIds }).catch((error) => {
+    console.error("Immediate Lightroom removal cleanup failed; the cleanup worker will retry it", error)
+  })
+  return NextResponse.json({ alreadyDeleted: requestedIds.length - photos.length, deleted: photos.map((photo) => photo.id), ok: true })
 }
 
 function getFormValue(formData: FormData, key: string, fallback: string): string {

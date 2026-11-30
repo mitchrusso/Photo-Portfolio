@@ -247,7 +247,7 @@ test("public portfolio caption questions route to the verified display-text cont
     "Open Settings > Portfolio.",
     "Select the portfolio you want to change.",
     "Find Photo display text.",
-    "Choose Title for Lightroom titles, Caption for descriptions, File name, or Nothing.",
+    "Select any combination of Title, Caption, and File name, or clear all three.",
   ])
 })
 
@@ -257,8 +257,8 @@ test("Lightroom title display questions route to the title-aware photo-label ins
   )
   assert.ok(answer)
   assert.equal(answer.recipe.id, "photo-labels")
-  assert.match(answer.recipe.steps.join(" "), /Choose Title for Lightroom titles/)
-  assert.match(answer.recipe.steps.join(" "), /Caption for descriptions/)
+  assert.match(answer.recipe.steps.join(" "), /Select any combination of Title, Caption, and File name/)
+  assert.match(answer.recipe.steps.join(" "), /clear all three/)
 })
 
 test("verified escalated questions are recovered and queued for delivery", () => {

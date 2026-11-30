@@ -912,6 +912,7 @@ function createDefaultWebsiteSettings(galleries: Gallery[], subscriberName = "Ph
       contactIntro: "Use this form for print questions, licensing, assignments, or travel and photography conversations.",
       contactHeadline: "Start a conversation.",
       customBody: "Use this page for anything that belongs on the photographer's site: workshops, print information, project notes, licensing details, or a personal introduction.",
+      featuredWorkBody: "",
       featuredWorkHeadline: "Start with the strongest work.",
       gearBody: "List the cameras, lenses, bags, software, and field tools you recommend. This can later support affiliate links.",
       gearHeadline: "What's in my bag",
@@ -2652,6 +2653,8 @@ export function PortfolioDashboard({
         return websiteSettings.heroSubhead
       case "home:textBlock":
         return websiteSettings.pageCopy.introBody
+      case "home:featuredPortfolio":
+        return websiteSettings.pageCopy.featuredWorkBody
       case "page:about":
         return websiteSettings.pageCopy.aboutBody
       case "page:gear":
@@ -2715,6 +2718,8 @@ export function PortfolioDashboard({
           return { ...current, heroSubhead: value }
         case "home:textBlock":
           return { ...current, pageCopy: { ...current.pageCopy, introBody: value } }
+        case "home:featuredPortfolio":
+          return { ...current, pageCopy: { ...current.pageCopy, featuredWorkBody: value } }
         case "page:about":
           return { ...current, pageCopy: { ...current.pageCopy, aboutBody: value } }
         case "page:gear":
@@ -9583,7 +9588,7 @@ export function PortfolioDashboard({
                     <div>
                       <h2 className="text-lg font-semibold">Lightroom Classic to PhotoView.io</h2>
                       <p className={`mt-2 max-w-3xl text-sm leading-6 ${mutedTextClass}`}>
-                        Select finished photographs in your Lightroom library, choose whether to create a new PhotoView.io portfolio or add to an existing one, and publish them without exporting and uploading the files by hand. Each rendered image can be up to 50 MB.
+                        Select finished photographs in Lightroom Classic, then use either one-time Export or the PhotoView Publish Service. A Publish Service keeps its PhotoView identity so revised photographs replace the same item and removals are synchronized. Each rendered image can be up to 50 MB.
                       </p>
                     </div>
                     <div className="flex items-center gap-3">
@@ -9740,7 +9745,7 @@ export function PortfolioDashboard({
                             Beginner’s Lightroom guide
                           </div>
                           <p className={`mt-1 text-xs leading-5 ${mutedTextClass}`}>
-                            Complete setup once. After that, sending a selected group of photographs takes only a few clicks.
+                            Complete setup once. Use Export for one-time transfers or a Publish Service for replacements and removals that stay synchronized.
                           </p>
                         </div>
                         <a
@@ -9776,8 +9781,8 @@ export function PortfolioDashboard({
                         {[
                           [Images, "1", "Select photos", "In Lightroom Library"],
                           [Folder, "2", "Choose destination", "New or existing portfolio"],
-                          [Upload, "3", "Click Export", "Plugin sends the files"],
-                          [Check, "4", "Portfolio ready", "Review in PhotoView.io"],
+                          [Upload, "3", "Publish", "Plugin sends the files"],
+                          [Check, "4", "Keep it current", "Republish or remove in Lightroom"],
                         ].map(([Icon, number, title, detail], index) => {
                           const WorkflowIcon = Icon as typeof Images
                           return (
@@ -9808,7 +9813,7 @@ export function PortfolioDashboard({
                           <span className="font-semibold text-current">2. Add it to Lightroom Classic.</span> Open <code>File &gt; Plug-in Manager</code>, click <code>Add</code>, select the <code>PhotoViewIo.lrplugin</code> item itself, and click <strong>Add Plug-in</strong>. Do not double-click it in Finder. Confirm that Lightroom reports <strong>Installed and running</strong>.
                         </li>
                         <li className="rounded-md bg-current/5 p-3">
-                          <span className="font-semibold text-current">3. Connect your account once.</span> On the left, click <strong>Generate key</strong>, turn on Lightroom imports, and save. In Lightroom, select any photo, open <code>File &gt; Export</code>, set <code>Export To</code> to <code>PhotoView.io</code>, then paste the API URL and private import key from this page. Paste that private key into Lightroom’s <strong>API Key</strong> field. No client ID or Adobe developer credentials are used.
+                          <span className="font-semibold text-current">3. Connect your account once.</span> On the left, click <strong>Generate key</strong>, turn on Lightroom imports, and save. For a one-time transfer, open <code>File &gt; Export</code> and choose <code>PhotoView.io</code>. For synchronization, add <strong>PhotoView.io</strong> under Lightroom’s <strong>Publish Services</strong>. In either place, paste the API URL and private import key from this page. No client ID or Adobe developer credentials are used.
                         </li>
                         <li className="rounded-md bg-current/5 p-3">
                           <span className="font-semibold text-current">4. Select the photographs.</span> In Lightroom’s Library module, highlight the edited photos you want to send. You may select individual photographs or all photographs in a collection, then open <code>File &gt; Export</code>.
@@ -9817,10 +9822,10 @@ export function PortfolioDashboard({
                           <span className="font-semibold text-current">5. Choose the PhotoView.io destination.</span> Choose <strong>Create a new portfolio</strong> and enter its name, or choose <strong>Add to an existing portfolio</strong>, click <strong>Refresh portfolios</strong>, and select the destination from the list. This choice is made inside Lightroom.
                         </li>
                         <li className="rounded-md bg-current/5 p-3">
-                          <span className="font-semibold text-current">6. Click Export.</span> Lightroom renders the selected photographs and securely transfers each original rendered file—up to 50 MB—directly to PhotoView storage. PhotoView does not resize or crop the import. Titles, captions, capture dates, and original file names travel with the images when available.
+                          <span className="font-semibold text-current">6. Export or Publish.</span> Lightroom renders the selected photographs and securely transfers each original rendered file—up to 50 MB—directly to PhotoView storage. PhotoView does not resize or crop the import. Titles, captions, capture dates, and original file names travel with the images when available.
                         </li>
                         <li className="rounded-md bg-current/5 p-3">
-                          <span className="font-semibold text-current">7. Review the result.</span> Wait for the upload-complete message, then open PhotoView.io. A new destination appears as a draft portfolio; an existing destination keeps its current access settings and receives the new photographs at the end.
+                          <span className="font-semibold text-current">7. Keep a Publish Service synchronized.</span> After changing an edited photograph, mark it to republish; PhotoView replaces the existing item without moving it. Remove a photograph from the published collection to remove it from PhotoView. A one-time Export still adds new items at the end of the destination portfolio.
                         </li>
                       </ol>
 

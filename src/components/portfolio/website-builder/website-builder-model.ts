@@ -124,6 +124,7 @@ export type WebsiteBuilderSettings = {
     contactHeadline: string
     contactIntro: string
     customBody: string
+    featuredWorkBody: string
     featuredWorkHeadline: string
     gearBody: string
     gearHeadline: string
