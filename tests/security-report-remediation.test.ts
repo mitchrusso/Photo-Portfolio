@@ -15,6 +15,15 @@ test("homepage blocks framing and cross-origin resource embedding without breaki
   assert.doesNotMatch(nextConfig, /"\/embed\/:path\*"[\s\S]+X-Frame-Options/)
 })
 
+test("public cacheable pages bypass Auth.js middleware cookies", () => {
+  const proxy = read("src/proxy.ts")
+  assert.match(proxy, /const authenticatedRequest = auth\(/)
+  assert.match(proxy, /export default function proxy\(req: NextRequest, event: NextFetchEvent\)/)
+  assert.match(proxy, /if \(!isProtectedRoute && !isProtectedApiRoute\) \{[\s\S]*return NextResponse\.next\(\)/)
+  assert.match(proxy, /return authenticatedRequest\(req, event\)/)
+  assert.doesNotMatch(proxy, /export default auth\(/)
+})
+
 test("stored article HTML is sanitized again at the final render boundary", () => {
   const articlePage = read("src/app/articles/[slug]/page.tsx")
   assert.match(articlePage, /sanitizeBabyLoveGrowthHtml\(article\.html\)/)
