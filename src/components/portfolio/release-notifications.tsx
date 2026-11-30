@@ -4,7 +4,7 @@ import { Bell, Check, Sparkles, X } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 
-const RELEASE_BUNDLE_ID = "2026-11-30-lightroom-sync"
+const RELEASE_BUNDLE_ID = "2026-11-30-ordered-useful-articles"
 const RELEASE_READ_STORAGE_KEY = "photoview:release-notifications:read"
 const RELEASE_DISMISSED_STORAGE_KEY = "photoview:release-notifications:dismissed"
 
@@ -18,6 +18,19 @@ type ReleaseNotification = {
 }
 
 export const releaseNotifications: ReleaseNotification[] = [
+  {
+    actionHref: "/dashboard?panel=website&page=articles",
+    actionLabel: "Open Useful Articles",
+    details: [
+      "Keep the familiar single article page until you choose Add another article",
+      "Create, edit, show, hide, remove, and reorder multiple articles",
+      "Choose an optional cover image from the Library without changing a portfolio",
+      "Give visitors a clean article index with links to the complete writing",
+    ],
+    eyebrow: "Subscriber-requested website improvement",
+    title: "Publish multiple ordered Useful Articles",
+    summary: "Useful Articles can now grow from one simple page into an ordered collection. Existing websites remain unchanged until their owner explicitly adds another article.",
+  },
   {
     actionHref: "/dashboard?panel=settings&settings=imports&import=lightroom",
     actionLabel: "Download the Lightroom update",

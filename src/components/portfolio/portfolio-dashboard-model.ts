@@ -213,3 +213,15 @@ export type WebsiteTripEntry = {
   meta: string
   title: string
 }
+
+export type WebsiteArticleEntry = {
+  body: string
+  id: string
+  imageAlt?: string
+  imageGalleryId?: string
+  imagePhotoId?: string
+  imageUrl?: string
+  summary: string
+  title: string
+  visible: boolean
+}

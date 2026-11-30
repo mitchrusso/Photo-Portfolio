@@ -363,7 +363,7 @@ const websiteBuilderPages = [
   { label: "About me", detail: "Your story, portrait, and creative point of view." },
   { label: "What's in My Bag", detail: "Gear, recommendations, and product links." },
   { label: "Trips / Blog", detail: "Reorderable stories linked to the photographs or portfolios that illustrate them." },
-  { label: "Useful Articles", detail: "Original writing for visitors and search engines." },
+  { label: "Useful Articles", detail: "Publish one simple article or an ordered collection with summaries and Library cover images." },
   { label: "Contact", detail: "A contact form delivered to your private email." },
   { label: "Custom pages", detail: "Add up to five pages for workshops, services, press, licensing, or anything else." },
   { label: "Custom branding", detail: "Your logo, site name, colors, typography, and image style." },

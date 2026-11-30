@@ -1050,11 +1050,24 @@ export function WebsiteLiveCanvas({
                             tabIndex={0}
                             role="button"
                           >
-                            {websiteSettings.showSectionHeadings["page:articles"] && websiteSettings.pageCopy.articlesHeadline && (
+                            {websiteSettings.articleEntries.length < 2 && websiteSettings.showSectionHeadings["page:articles"] && websiteSettings.pageCopy.articlesHeadline && (
                               <h4 className="text-4xl font-semibold" data-website-edit-control="headline" style={{ ...getWebsiteSectionHeadlineSizeStyle(websiteSettings.headlineSize["page:articles"], websiteSettings.siteFontSize), textAlign: websiteSettings.headlineAlignment["page:articles"] }}>{websiteSettings.pageCopy.articlesHeadline}</h4>
                             )}
-                            {(websiteSettings.showSectionBodies["page:articles"] ?? true) && websiteSettings.pageCopy.articlesBody && (
+                            {websiteSettings.articleEntries.length < 2 && (websiteSettings.showSectionBodies["page:articles"] ?? true) && websiteSettings.pageCopy.articlesBody && (
                               <p className="mt-5 whitespace-pre-wrap text-lg leading-8 opacity-75" data-website-edit-control="body">{websiteSettings.pageCopy.articlesBody}</p>
+                            )}
+                            {websiteSettings.articleEntries.length >= 2 && (
+                              <div>
+                                <h4 className="text-4xl font-semibold">{websiteSettings.navigationLabels.articles || "Useful Articles"}</h4>
+                                <div className="mt-6 grid gap-4 md:grid-cols-2">
+                                  {websiteSettings.articleEntries.filter((entry) => entry.visible).map((entry, index) => (
+                                    <article className="overflow-hidden rounded-lg border border-current/15" key={entry.id}>
+                                      {entry.imageUrl ? <div className="relative aspect-[16/9] bg-black"><Image alt={entry.imageAlt || entry.title} className="object-cover" fill sizes="(max-width: 768px) 100vw, 50vw" src={entry.imageUrl} /></div> : null}
+                                      <div className="p-5"><p className="text-xs font-semibold uppercase tracking-[0.14em] opacity-55">Article {index + 1}</p><h5 className="mt-2 text-2xl font-semibold">{entry.title}</h5>{entry.summary ? <p className="mt-3 leading-7 opacity-75">{entry.summary}</p> : null}<p className="mt-4 text-sm font-semibold underline">Read article</p></div>
+                                    </article>
+                                  ))}
+                                </div>
+                              </div>
                             )}
                           </section>
                         )}

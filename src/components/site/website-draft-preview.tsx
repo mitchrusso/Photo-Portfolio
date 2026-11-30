@@ -315,6 +315,17 @@ type WebsiteBuilderSettings = {
   aboutBodyFontSize: number
   aboutImageUrl: string
   aboutVideoUrl: string
+  articleEntries: Array<{
+    body: string
+    id: string
+    imageAlt?: string
+    imageGalleryId?: string
+    imagePhotoId?: string
+    imageUrl?: string
+    summary: string
+    title: string
+    visible: boolean
+  }>
   contentWidthMode: WebsiteContentWidthMode
   customDomain: string
   customBlocks: WebsiteCustomBlock[]
@@ -454,6 +465,7 @@ function createDefaultWebsiteSettings(galleries: PortfolioGallery[]): WebsiteBui
     aboutBodyFontSize: DEFAULT_WEBSITE_ABOUT_BODY_FONT_SIZE,
     aboutImageUrl: "",
     aboutVideoUrl: "",
+    articleEntries: [],
     contentWidthMode: "adaptive",
     customDomain: "",
     customBlocks: [],
@@ -656,6 +668,7 @@ function mergeWebsitePreviewSettings(
   return {
     ...defaults,
     ...parsedSettings,
+    articleEntries: Array.isArray(parsedSettings.articleEntries) ? parsedSettings.articleEntries : defaults.articleEntries,
     aboutBodyFontSize: normalizeWebsiteAboutBodyFontSize(parsedSettings.aboutBodyFontSize, defaults.aboutBodyFontSize),
     contentWidthMode: normalizeWebsiteContentWidthMode(parsedSettings.contentWidthMode),
     footerSize: normalizeWebsiteFooterSize(parsedSettings.footerSize),
@@ -2485,10 +2498,33 @@ export function WebsiteDraftPreview({
 
       {(showPageOnHome("articles") || showStandalonePage("articles")) && (
         <section className={`${contentWidthClass} scroll-mt-28 p-8`} id="articles" style={{ order: sectionOrderIndex("page:articles") }}>
-          {settings.showSectionHeadings["page:articles"] && settings.pageCopy.articlesHeadline && (
+          {settings.articleEntries.length < 2 && settings.showSectionHeadings["page:articles"] && settings.pageCopy.articlesHeadline && (
             <h2 className="text-4xl font-semibold" style={{ ...getWebsiteSectionHeadlineSizeStyle(settings.headlineSize["page:articles"], settings.siteFontSize), textAlign: settings.headlineAlignment["page:articles"] }}>{settings.pageCopy.articlesHeadline}</h2>
           )}
-          {(settings.showSectionBodies["page:articles"] ?? true) && settings.pageCopy.articlesBody && <p className={`mt-5 whitespace-pre-wrap text-lg leading-8 ${mutedClass}`}>{settings.pageCopy.articlesBody}</p>}
+          {settings.articleEntries.length < 2 && (settings.showSectionBodies["page:articles"] ?? true) && settings.pageCopy.articlesBody && <p className={`mt-5 whitespace-pre-wrap text-lg leading-8 ${mutedClass}`}>{settings.pageCopy.articlesBody}</p>}
+          {settings.articleEntries.length >= 2 && (
+            <div>
+              <h2 className="text-4xl font-semibold">{settings.navigationLabels.articles || "Useful Articles"}</h2>
+              <div className="mt-7 grid gap-5 md:grid-cols-2">
+                {settings.articleEntries.filter((entry) => entry.visible).map((entry, index) => (
+                  <article className={`overflow-hidden rounded-xl border ${borderClass}`} key={entry.id}>
+                    {entry.imageUrl ? <div className="relative aspect-[16/9] bg-black"><Image alt={entry.imageAlt || entry.title} className="object-cover" fill sizes="(max-width: 768px) 100vw, 50vw" src={entry.imageUrl} /></div> : null}
+                    <div className="p-6"><p className={`text-xs font-semibold uppercase tracking-[0.14em] ${mutedClass}`}>Article {index + 1}</p><h3 className="mt-2 text-2xl font-semibold">{entry.title}</h3>{entry.summary ? <p className={`mt-3 leading-7 ${mutedClass}`}>{entry.summary}</p> : null}<a className="mt-4 inline-flex text-sm font-semibold underline" href={`#article-${entry.id}`}>Read article</a></div>
+                  </article>
+                ))}
+              </div>
+              <div className="mt-12 space-y-12">
+                {settings.articleEntries.filter((entry) => entry.visible).map((entry) => (
+                  <article className="scroll-mt-28 border-t border-current/15 pt-8" id={`article-${entry.id}`} key={entry.id}>
+                    <h3 className="text-3xl font-semibold">{entry.title}</h3>
+                    {entry.imageUrl ? <div className="relative mt-6 aspect-[16/9] overflow-hidden rounded-xl bg-black"><Image alt={entry.imageAlt || entry.title} className="object-cover" fill sizes="(max-width: 1100px) 100vw, 1100px" src={entry.imageUrl} /></div> : null}
+                    <p className={`mt-6 whitespace-pre-wrap text-lg leading-8 ${mutedClass}`}>{entry.body}</p>
+                    <a className="mt-5 inline-flex text-sm font-semibold underline" href="#articles">Back to articles</a>
+                  </article>
+                ))}
+              </div>
+            </div>
+          )}
         </section>
       )}
 

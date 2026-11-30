@@ -806,6 +806,7 @@ function createDefaultWebsiteSettings(galleries: Gallery[], subscriberName = "Ph
     aboutBodyFontSize: DEFAULT_WEBSITE_ABOUT_BODY_FONT_SIZE,
     aboutImageUrl: "",
     aboutVideoUrl: "",
+    articleEntries: [],
     contentWidthMode: "adaptive",
     customDomain: "",
     customBlocks: [],
@@ -1014,6 +1015,7 @@ function mergeWebsiteBuilderSettings(
   return {
     ...current,
     ...parsedSettings,
+    articleEntries: Array.isArray(parsedSettings.articleEntries) ? parsedSettings.articleEntries : current.articleEntries,
     aboutBodyFontSize: normalizeWebsiteAboutBodyFontSize(parsedSettings.aboutBodyFontSize, current.aboutBodyFontSize),
     contentWidthMode: normalizeWebsiteContentWidthMode(parsedSettings.contentWidthMode),
     footerSize: normalizeWebsiteFooterSize(parsedSettings.footerSize),

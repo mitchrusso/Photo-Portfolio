@@ -1,4 +1,5 @@
 import type {
+  WebsiteArticleEntry,
   WebsiteTripEntry,
   WebsiteWorkPhotoItem,
 } from "@/components/portfolio/portfolio-dashboard-model"
@@ -41,6 +42,7 @@ export type WebsiteBuilderSettings = {
   aboutBodyFontSize: number
   aboutImageUrl: string
   aboutVideoUrl: string
+  articleEntries: WebsiteArticleEntry[]
   contentWidthMode: WebsiteContentWidthMode
   contactEmail: string
   customDomain: string

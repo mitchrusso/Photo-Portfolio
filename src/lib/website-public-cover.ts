@@ -39,8 +39,15 @@ export function publishedWebsiteIncludesBlogPhoto(
     const settings = asRecord(JSON.parse(body))
     const enabledPages = asRecord(settings.enabledPages)
     const visiblePages = asRecord(settings.visiblePages)
-    if (enabledPages.blog !== true && visiblePages.blog !== true) return false
-    const entries = Array.isArray(settings.tripEntries) ? settings.tripEntries : []
+    const blogIsPublic = enabledPages.blog === true || visiblePages.blog === true
+    const articlesArePublic = enabledPages.articles === true || visiblePages.articles === true
+    if (!blogIsPublic && !articlesArePublic) return false
+    const entries = [
+      ...(blogIsPublic && Array.isArray(settings.tripEntries) ? settings.tripEntries : []),
+      ...(articlesArePublic && Array.isArray(settings.articleEntries)
+        ? settings.articleEntries.filter((candidate) => asRecord(candidate).visible !== false)
+        : []),
+    ]
     const galleries = new Set(galleryRefs.map((value) => value.trim()).filter(Boolean))
     const photos = new Set(photoRefs.map((value) => value.trim()).filter(Boolean))
 

@@ -16,6 +16,7 @@ import {
   type WebsiteBuilderSettings,
   type WebsiteBuilderTool,
 } from "@/components/portfolio/website-builder/website-builder-model"
+import { WebsiteArticleControls } from "@/components/portfolio/website-builder/website-article-controls"
 import { WebsiteContactControls } from "@/components/portfolio/website-builder/website-contact-controls"
 import { WebsiteHeadlineControls } from "@/components/portfolio/website-builder/website-headline-controls"
 import {
@@ -262,7 +263,7 @@ export function WebsiteSectionEditor({
                             </>
                             )}
 
-                            {(activeWebsiteHomeBlock === null || showActiveHeadlineControl) && activeWebsiteHomeBlock !== "filmStrip" ? (
+                            {(activeWebsiteHomeBlock === null || showActiveHeadlineControl) && activeWebsiteHomeBlock !== "filmStrip" && !(activeWebsiteSectionKey === "page:articles" && websiteSettings.articleEntries.length >= 2) ? (
                             <WebsiteHeadlineControls
                               accentColor={websiteSettings.siteAccentColor}
                               alignment={activeWebsiteHeadlineAlignment}
@@ -323,7 +324,7 @@ export function WebsiteSectionEditor({
                               templateHasPositionableHeroCopy={websiteTemplateHasPositionableHeroCopy}
                             />
                             ) : null}
-                            {(activeWebsiteHomeBlock === null || showActiveBodyControl) && activeWebsiteHomeBlock !== "filmStrip" ? (
+                            {(activeWebsiteHomeBlock === null || showActiveBodyControl) && activeWebsiteHomeBlock !== "filmStrip" && !(activeWebsiteSectionKey === "page:articles" && websiteSettings.articleEntries.length >= 2) ? (
                             <WebsiteSectionBodyControls
                               body={activeWebsiteSectionBody}
                               fieldClass={fieldClass}
@@ -632,6 +633,24 @@ export function WebsiteSectionEditor({
                             mutedTextClass={mutedTextClass}
                             onChange={(tripEntries) => setWebsiteSettings((current) => ({ ...current, tripEntries }))}
                             tripEntries={websiteSettings.tripEntries}
+                          />
+                        )}
+
+                        {websiteBuilderPage === "articles" && (
+                          <WebsiteArticleControls
+                            articleEntries={websiteSettings.articleEntries}
+                            fieldClass={fieldClass}
+                            isDark={isDark}
+                            libraryItems={websiteTripLibraryItems}
+                            mutedTextClass={mutedTextClass}
+                            onChange={(articleEntries) => setWebsiteSettings((current) => ({ ...current, articleEntries }))}
+                            onReturnToSingle={(entry) => setWebsiteSettings((current) => ({
+                              ...current,
+                              articleEntries: [],
+                              pageCopy: { ...current.pageCopy, articlesBody: entry.body, articlesHeadline: entry.title },
+                            }))}
+                            singleBody={websiteSettings.pageCopy.articlesBody}
+                            singleTitle={websiteSettings.pageCopy.articlesHeadline}
                           />
                         )}
 

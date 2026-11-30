@@ -72,3 +72,17 @@ test("a Library photo stops being public when its blog page is not published", (
 
   assert.equal(publishedWebsiteIncludesBlogPhoto(hiddenBlog, ["gallery"], ["photo"]), false)
 })
+
+test("published Useful Articles expose only images attached to visible articles", () => {
+  const publishedBody = JSON.stringify({
+    articleEntries: [
+      { id: "article-1", imageGalleryId: "library", imagePhotoId: "visible", visible: true },
+      { id: "article-2", imageGalleryId: "library", imagePhotoId: "hidden", visible: false },
+    ],
+    enabledPages: { articles: true, blog: false },
+    visiblePages: { articles: true, blog: false },
+  })
+
+  assert.equal(publishedWebsiteIncludesBlogPhoto(publishedBody, ["library"], ["visible"]), true)
+  assert.equal(publishedWebsiteIncludesBlogPhoto(publishedBody, ["library"], ["hidden"]), false)
+})

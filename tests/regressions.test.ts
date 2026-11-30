@@ -3046,7 +3046,8 @@ test("dashboard release notifications announce recent features and persist read 
   assert.match(notificationSource, /Complete illustrated tutorial series/)
   assert.match(notificationSource, /View all tutorials/)
   assert.match(notificationSource, /href=\{notification\.actionHref\}/)
-  assert.match(notificationSource, /2026-11-30-lightroom-sync/)
+  assert.match(notificationSource, /2026-11-30-ordered-useful-articles/)
+  assert.match(notificationSource, /Publish multiple ordered Useful Articles/)
   assert.match(notificationSource, /Lightroom sync and better website storytelling/)
   assert.match(notificationSource, /Publish directly from Adobe Bridge/)
   assert.match(notificationSource, /A roomier workspace for photo details/)
@@ -4648,6 +4649,20 @@ test("Useful Articles preserves subscriber paragraph spacing in the builder and 
   assert.match(previewSource, /whitespace-pre-wrap text-lg leading-8 \$\{mutedClass\}[^]*articlesBody/)
   assert.match(previewSource, /flex w-full min-w-0 items-center gap-3 text-left sm:w-auto/)
   assert.match(previewSource, /min-w-0 truncate text-base font-semibold/)
+})
+
+test("Useful Articles adds an ordered collection without changing existing single article pages", () => {
+  const controlsSource = readFileSync(join(process.cwd(), "src/components/portfolio/website-builder/website-article-controls.tsx"), "utf8")
+  const editorSource = readFileSync(join(process.cwd(), "src/components/portfolio/website-builder/website-section-editor.tsx"), "utf8")
+  const previewSource = readFileSync(join(process.cwd(), "src/components/site/website-draft-preview.tsx"), "utf8")
+
+  assert.match(controlsSource, /Add another article/)
+  assert.match(controlsSource, /onReturnToSingle\(next\[0\]\)/)
+  assert.match(controlsSource, /Move article \$\{index \+ 1\} up/)
+  assert.match(controlsSource, /Optional Library image/)
+  assert.match(editorSource, /articleEntries\.length >= 2/)
+  assert.match(previewSource, /articleEntries\.length < 2[^]*articlesHeadline/)
+  assert.match(previewSource, /href=\{`#article-\$\{entry\.id\}`\}/)
 })
 
 test("homepage replaces the long workflow checklist with a five-stage visual ribbon", () => {
