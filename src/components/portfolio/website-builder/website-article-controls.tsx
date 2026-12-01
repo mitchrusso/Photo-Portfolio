@@ -41,12 +41,21 @@ export function WebsiteArticleControls({
   singleTitle,
 }: Props) {
   const [editingId, setEditingId] = useState(articleEntries[0]?.id ?? "")
+  const [photoGalleryId, setPhotoGalleryId] = useState("")
   const [photoPickerId, setPhotoPickerId] = useState("")
   const [photoQuery, setPhotoQuery] = useState("")
+  const libraryGalleries = useMemo(() => {
+    const seen = new Map<string, string>()
+    for (const item of libraryItems) seen.set(item.galleryId, item.galleryName)
+    return [...seen.entries()].sort((left, right) => left[1].localeCompare(right[1]))
+  }, [libraryItems])
   const filteredLibraryItems = useMemo(() => {
     const query = photoQuery.trim().toLowerCase()
-    return libraryItems.filter((item) => !query || `${item.title} ${item.galleryName}`.toLowerCase().includes(query)).slice(0, 80)
-  }, [libraryItems, photoQuery])
+    return libraryItems
+      .filter((item) => !photoGalleryId || item.galleryId === photoGalleryId)
+      .filter((item) => !query || `${item.title} ${item.galleryName}`.toLowerCase().includes(query))
+      .slice(0, 80)
+  }, [libraryItems, photoGalleryId, photoQuery])
 
   const updateEntry = (id: string, patch: Partial<WebsiteArticleEntry>) => {
     onChange(articleEntries.map((entry) => entry.id === id ? { ...entry, ...patch } : entry))
@@ -126,16 +135,19 @@ export function WebsiteArticleControls({
         <p className="text-xs font-semibold">Editing article {editingIndex + 1}</p>
         <input aria-label="Article title" className={`h-10 rounded-md border px-3 text-sm outline-none ${fieldClass}`} onChange={(event) => updateEntry(editingEntry.id, { title: event.target.value })} placeholder="Article title" value={editingEntry.title} />
         <textarea aria-label="Article summary" className={`min-h-20 resize-y rounded-md border px-3 py-2 text-sm leading-6 outline-none ${fieldClass}`} onChange={(event) => updateEntry(editingEntry.id, { summary: event.target.value })} placeholder="Short description for the article index" value={editingEntry.summary} />
-        <textarea aria-label="Article body" className={`min-h-48 resize-y rounded-md border px-3 py-2 text-sm leading-6 outline-none ${fieldClass}`} onChange={(event) => updateEntry(editingEntry.id, { body: event.target.value })} placeholder="Full article" value={editingEntry.body} />
+        <div className="max-w-full overflow-x-auto pb-1">
+          <textarea aria-label="Article body" className={`min-h-48 min-w-full resize rounded-md border px-3 py-2 text-sm leading-6 outline-none ${fieldClass}`} onChange={(event) => updateEntry(editingEntry.id, { body: event.target.value })} placeholder="Full article" value={editingEntry.body} />
+        </div>
+        <p className={`text-[11px] leading-4 ${mutedTextClass}`}>Drag the lower-right corner to widen the writing area. Paste a full https:// link anywhere in the article to make it clickable.</p>
         <label className="flex items-center gap-2 text-xs font-semibold"><input checked={editingEntry.visible} onChange={(event) => updateEntry(editingEntry.id, { visible: event.target.checked })} type="checkbox" /> Show this article on the website</label>
 
         <div className={`rounded-md border p-3 ${isDark ? "border-white/10" : "border-[#ded8cc] bg-[#fbfaf7]"}`}>
           <div className="flex items-center justify-between gap-3">
             <div><p className="text-xs font-semibold">Optional Library image</p><p className={`mt-1 text-[11px] ${mutedTextClass}`}>Adds a cover image without changing any portfolio.</p></div>
-            <button className="flex h-9 items-center gap-2 rounded-md border px-3 text-xs font-semibold" onClick={() => setPhotoPickerId(photoPickerId === editingEntry.id ? "" : editingEntry.id)} type="button"><ImagePlus className="size-3.5" /> {editingEntry.imageUrl ? "Replace" : "Choose"}</button>
+            <button className="flex h-9 items-center gap-2 rounded-md border px-3 text-xs font-semibold" onClick={() => { setPhotoGalleryId(""); setPhotoQuery(""); setPhotoPickerId(photoPickerId === editingEntry.id ? "" : editingEntry.id) }} type="button"><ImagePlus className="size-3.5" /> {editingEntry.imageUrl ? "Replace" : "Choose"}</button>
           </div>
           {editingEntry.imageUrl ? <div className="mt-3 grid gap-2 sm:grid-cols-[9rem_1fr]"><div className="relative aspect-[4/3] overflow-hidden rounded-md bg-black"><Image alt={editingEntry.imageAlt || editingEntry.title} className="object-cover" fill sizes="144px" src={editingEntry.imageUrl} /></div><div className="grid content-start gap-2"><input aria-label="Article image alternative text" className={`h-10 rounded-md border px-3 text-sm outline-none ${fieldClass}`} onChange={(event) => updateEntry(editingEntry.id, { imageAlt: event.target.value })} placeholder="Describe the image" value={editingEntry.imageAlt ?? ""} /><button className="flex h-9 items-center justify-center gap-2 rounded-md border border-[#d9a29d] text-xs font-semibold text-[#9f1f17]" onClick={() => updateEntry(editingEntry.id, { imageAlt: "", imageGalleryId: "", imagePhotoId: "", imageUrl: "" })} type="button"><X className="size-3.5" /> Remove image</button></div></div> : null}
-          {photoPickerId === editingEntry.id ? <div className="mt-3"><input className={`h-10 w-full rounded-md border px-3 text-sm outline-none ${fieldClass}`} onChange={(event) => setPhotoQuery(event.target.value)} placeholder="Search your Library" value={photoQuery} /><div className="mt-2 grid max-h-72 grid-cols-2 gap-2 overflow-y-auto">{filteredLibraryItems.map((item) => <button className="group relative aspect-[4/3] overflow-hidden rounded-md bg-black" key={item.key} onClick={() => { updateEntry(editingEntry.id, { imageAlt: item.title, imageGalleryId: item.galleryId, imagePhotoId: item.photoId, imageUrl: item.source }); setPhotoPickerId(""); setPhotoQuery("") }} type="button"><Image alt={item.title} className="object-cover" fill sizes="150px" src={item.source} /><span className="absolute inset-x-0 bottom-0 truncate bg-black/70 px-2 py-1 text-left text-[11px] text-white">{item.title}</span></button>)}</div></div> : null}
+          {photoPickerId === editingEntry.id ? <div className="mt-3"><label className="grid gap-1 text-xs font-medium">Portfolio<select className={`h-10 rounded-md border px-3 text-sm font-normal outline-none ${fieldClass}`} onChange={(event) => setPhotoGalleryId(event.target.value)} value={photoGalleryId}><option value="">All portfolios</option>{libraryGalleries.map(([galleryId, galleryName]) => <option key={galleryId} value={galleryId}>{galleryName}</option>)}</select></label><input className={`mt-3 h-10 w-full rounded-md border px-3 text-sm outline-none ${fieldClass}`} onChange={(event) => setPhotoQuery(event.target.value)} placeholder="Search your Library" value={photoQuery} /><div className="mt-2 grid max-h-72 grid-cols-2 gap-2 overflow-y-auto">{filteredLibraryItems.map((item) => <button className="group relative aspect-[4/3] overflow-hidden rounded-md bg-black" key={item.key} onClick={() => { updateEntry(editingEntry.id, { imageAlt: item.title, imageGalleryId: item.galleryId, imagePhotoId: item.photoId, imageUrl: item.source }); setPhotoPickerId(""); setPhotoGalleryId(""); setPhotoQuery("") }} type="button"><Image alt={item.title} className="object-cover" fill sizes="150px" src={item.source} /><span className="absolute inset-x-0 bottom-0 bg-black/70 px-2 py-1 text-left text-[11px] text-white"><span className="block truncate">{item.title}</span><span className="block truncate font-normal text-white/70">{item.galleryName}</span></span></button>)}</div>{filteredLibraryItems.length === 0 ? <p className={`mt-3 text-xs ${mutedTextClass}`}>No Library images match that portfolio and search.</p> : null}</div> : null}
         </div>
       </div>
     </div>

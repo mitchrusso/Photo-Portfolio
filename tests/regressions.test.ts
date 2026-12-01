@@ -3526,7 +3526,8 @@ test("manual affiliate gear cards expose explicit upload and save confirmation",
 test("published gear cards keep differently shaped product images inside a uniform thumbnail frame", () => {
   const gearGridSource = readFileSync(join(process.cwd(), "src/components/website/website-gear-grid.tsx"), "utf8")
 
-  assert.match(gearGridSource, /className="relative aspect-\[4\/3\] overflow-hidden border-b border-black\/10 bg-white"/)
+  assert.match(gearGridSource, /relative overflow-hidden border-b border-black\/10 bg-white/)
+  assert.match(gearGridSource, /itemSize === "small" \? "aspect-square" : "aspect-\[4\/3\]"/)
   assert.match(gearGridSource, /className="absolute inset-0 h-full w-full object-contain p-4"/)
 })
 
@@ -3539,8 +3540,8 @@ test("What's in My Bag supports persisted small, medium, and large product cards
   assert.equal(normalizeWebsiteGearItemSize("large"), "large")
   assert.equal(normalizeWebsiteGearItemSize("unexpected"), "medium")
   assert.match(canvasSource, /aria-label="Gear item size"/)
-  assert.match(gearGridSource, /itemSize === "small" \? "sm:grid-cols-2 lg:grid-cols-4"/)
-  assert.match(gearGridSource, /itemSize === "large" \? "lg:grid-cols-2"/)
+  assert.match(gearGridSource, /itemSize === "small" \? "grid-cols-2 lg:grid-cols-4"/)
+  assert.match(gearGridSource, /itemSize === "large" \? "grid-cols-1 lg:grid-cols-2"/)
   assert.match(previewSource, /itemSize=\{settings\.gearItemSize\}/)
 })
 
@@ -4648,7 +4649,7 @@ test("Useful Articles preserves subscriber paragraph spacing in the builder and 
   const previewSource = readFileSync(join(process.cwd(), "src/components/site/website-draft-preview.tsx"), "utf8")
 
   assert.match(liveCanvasSource, /whitespace-pre-wrap text-lg leading-8 opacity-75[^]*articlesBody/)
-  assert.match(previewSource, /whitespace-pre-wrap text-lg leading-8 \$\{mutedClass\}[^]*articlesBody/)
+  assert.match(previewSource, /WebsiteArticleBody body=\{settings\.pageCopy\.articlesBody\}[^]*whitespace-pre-wrap/)
   assert.match(previewSource, /flex w-full min-w-0 items-center gap-3 text-left sm:w-auto/)
   assert.match(previewSource, /min-w-0 truncate text-base font-semibold/)
 })
@@ -4664,7 +4665,25 @@ test("Useful Articles adds an ordered collection without changing existing singl
   assert.match(controlsSource, /Optional Library image/)
   assert.match(editorSource, /articleEntries\.length >= 2/)
   assert.match(previewSource, /articleEntries\.length < 2[^]*articlesHeadline/)
-  assert.match(previewSource, /href=\{`#article-\$\{entry\.id\}`\}/)
+  assert.match(previewSource, /onClick=\{\(\) => openArticle\(entry\.id\)\}/)
+  assert.match(previewSource, /selectedArticle \? \(/)
+  assert.match(previewSource, /WebsiteArticleBody body=\{selectedArticle\.body\}/)
+  assert.match(previewSource, /object-contain[^]*selectedArticle\.imageUrl/)
+  assert.doesNotMatch(previewSource, /visibleArticleEntries\.map[^]*entry\.imageUrl[^]*Read article/)
+})
+
+test("approved Larry website improvements keep image selection orderly and gear sizing responsive", () => {
+  const articleControls = readFileSync(join(process.cwd(), "src/components/portfolio/website-builder/website-article-controls.tsx"), "utf8")
+  const tripControls = readFileSync(join(process.cwd(), "src/components/portfolio/website-builder/website-trip-controls.tsx"), "utf8")
+  const gearGrid = readFileSync(join(process.cwd(), "src/components/website/website-gear-grid.tsx"), "utf8")
+
+  assert.match(articleControls, /Portfolio<select/)
+  assert.match(articleControls, /item\.galleryId === photoGalleryId/)
+  assert.match(articleControls, /Drag the lower-right corner to widen the writing area/)
+  assert.match(tripControls, />All portfolios</)
+  assert.match(tripControls, /item\.galleryId === photoGalleryId/)
+  assert.match(gearGrid, /itemSize === "small" \? "grid-cols-2 lg:grid-cols-4"/)
+  assert.match(gearGrid, /itemSize === "large" \? "grid-cols-1 lg:grid-cols-2"/)
 })
 
 test("homepage replaces the long workflow checklist with a five-stage visual ribbon", () => {

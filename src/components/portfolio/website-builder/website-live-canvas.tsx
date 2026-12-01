@@ -1015,7 +1015,7 @@ export function WebsiteLiveCanvas({
                                       <div className="relative aspect-[16/9] overflow-hidden rounded-md bg-black/10">
                                         <Image
                                           alt={trip.imageAlt || trip.title}
-                                          className="object-cover"
+                                          className="object-contain"
                                           fill
                                           sizes="(max-width: 768px) 100vw, 900px"
                                           src={trip.imageUrl}
@@ -1063,7 +1063,6 @@ export function WebsiteLiveCanvas({
                                 <div className="mt-6 grid gap-4 md:grid-cols-2">
                                   {websiteSettings.articleEntries.filter((entry) => entry.visible).map((entry, index) => (
                                     <article className="overflow-hidden rounded-lg border border-current/15" key={entry.id}>
-                                      {entry.imageUrl ? <div className="relative aspect-[16/9] bg-black"><Image alt={entry.imageAlt || entry.title} className="object-cover" fill sizes="(max-width: 768px) 100vw, 50vw" src={entry.imageUrl} /></div> : null}
                                       <div className="p-5"><p className="text-xs font-semibold uppercase tracking-[0.14em] opacity-55">Article {index + 1}</p><h5 className="mt-2 text-2xl font-semibold">{entry.title}</h5>{entry.summary ? <p className="mt-3 leading-7 opacity-75">{entry.summary}</p> : null}<p className="mt-4 text-sm font-semibold underline">Read article</p></div>
                                     </article>
                                   ))}

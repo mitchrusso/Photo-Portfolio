@@ -226,11 +226,43 @@ const websitePageByHash: Record<string, WebsitePreviewPageKey> = {
 }
 
 function getWebsitePageFromHash(hash: string): WebsitePreviewPageKey {
+  if (hash.startsWith("#article-") && hash.length > "#article-".length) return "articles"
   if (hash.startsWith("#custom-") && hash.length > "#custom-".length) {
     return `custom:${hash.slice("#custom-".length)}`
   }
 
   return websitePageByHash[hash] ?? "home"
+}
+
+function getArticleIdFromHash(hash: string) {
+  if (!hash.startsWith("#article-")) return ""
+  try {
+    return decodeURIComponent(hash.slice("#article-".length))
+  } catch {
+    return ""
+  }
+}
+
+function WebsiteArticleBody({ body, className }: { body: string; className: string }) {
+  const linkPattern = /(\[[^\]]+\]\(https:\/\/[^\s)]+\)|https:\/\/[^\s]+)/g
+
+  return (
+    <div className={className}>
+      {body.split("\n").map((line, lineIndex) => {
+        const parts = line.split(linkPattern)
+        return (
+          <p className={line ? undefined : "min-h-[1em]"} key={`${lineIndex}-${line.slice(0, 24)}`}>
+            {parts.map((part, partIndex) => {
+              const markdownLink = part.match(/^\[([^\]]+)\]\((https:\/\/[^\s)]+)\)$/)
+              const href = markdownLink?.[2] ?? (part.startsWith("https://") ? part : "")
+              if (!href) return part
+              return <a className="font-semibold underline underline-offset-4" href={href} key={`${partIndex}-${href}`} rel="noreferrer" target="_blank">{markdownLink?.[1] ?? part}</a>
+            })}
+          </p>
+        )
+      })}
+    </div>
+  )
 }
 
 function getSubscriberTripMeta(meta: string) {
@@ -1344,6 +1376,7 @@ export function WebsiteDraftPreview({
   const [isDraftLoading, setIsDraftLoading] = useState(mode === "preview")
   const [draftLoadError, setDraftLoadError] = useState("")
   const [activePage, setActivePage] = useState<WebsitePreviewPageKey>("home")
+  const [selectedArticleId, setSelectedArticleId] = useState("")
   const [previewGallery, setPreviewGallery] = useState<PortfolioGallery | null>(null)
   const [publishStatus, setPublishStatus] = useState<"idle" | "publishing" | "published" | "error">("idle")
   const [publishMessage, setPublishMessage] = useState("")
@@ -1446,7 +1479,11 @@ export function WebsiteDraftPreview({
   }
 
   useEffect(() => {
-    const syncPageFromHash = () => setActivePage(getWebsitePageFromHash(window.location.hash))
+    const syncPageFromHash = () => {
+      const hash = window.location.hash
+      setActivePage(getWebsitePageFromHash(hash))
+      setSelectedArticleId(getArticleIdFromHash(hash))
+    }
     syncPageFromHash()
     window.addEventListener("hashchange", syncPageFromHash)
     return () => window.removeEventListener("hashchange", syncPageFromHash)
@@ -1467,6 +1504,8 @@ export function WebsiteDraftPreview({
     () => getCompletedWebsiteGearCategories(settings.gearCategories),
     [settings.gearCategories],
   )
+  const visibleArticleEntries = settings.articleEntries.filter((entry) => entry.visible)
+  const selectedArticle = visibleArticleEntries.find((entry) => entry.id === selectedArticleId)
 
   const selectedGallery = galleries.find((gallery) => gallery.id === settings.selectedGalleryId) ?? galleries[0]
   const filmStripGallery = galleries.find((gallery) => gallery.id === settings.filmStripGalleryId) ?? galleries[0]
@@ -1711,11 +1750,18 @@ export function WebsiteDraftPreview({
     if (typeof document !== "undefined") {
       document.querySelector<HTMLDetailsElement>("[data-articles-submenu]")?.removeAttribute("open")
     }
+    setSelectedArticleId("")
     setActivePage(page)
     const nextHref = href ?? (page.startsWith("custom:")
       ? `#custom-${page.slice("custom:".length)}`
       : pageMeta[page as WebsiteBuilderPageKey].href)
     window.history.replaceState(null, "", nextHref)
+    window.scrollTo({ behavior: "smooth", top: 0 })
+  }
+  const openArticle = (articleId: string) => {
+    setActivePage("articles")
+    setSelectedArticleId(articleId)
+    window.history.replaceState(null, "", `#article-${encodeURIComponent(articleId)}`)
     window.scrollTo({ behavior: "smooth", top: 0 })
   }
   const handleWebsiteActionClick = (event: MouseEvent<HTMLAnchorElement>, url: string) => {
@@ -2457,7 +2503,7 @@ export function WebsiteDraftPreview({
                       <div className="relative aspect-[16/9] overflow-hidden rounded-md bg-black/10">
                         <Image
                           alt={trip.imageAlt || trip.title}
-                          className="object-cover"
+                          className="object-contain"
                           fill
                           sizes="(max-width: 768px) 100vw, 1100px"
                           src={trip.imageUrl}
@@ -2502,28 +2548,28 @@ export function WebsiteDraftPreview({
           {settings.articleEntries.length < 2 && settings.showSectionHeadings["page:articles"] && settings.pageCopy.articlesHeadline && (
             <h2 className="text-4xl font-semibold" style={{ ...getWebsiteSectionHeadlineSizeStyle(settings.headlineSize["page:articles"], settings.siteFontSize), textAlign: settings.headlineAlignment["page:articles"] }}>{settings.pageCopy.articlesHeadline}</h2>
           )}
-          {settings.articleEntries.length < 2 && (settings.showSectionBodies["page:articles"] ?? true) && settings.pageCopy.articlesBody && <p className={`mt-5 whitespace-pre-wrap text-lg leading-8 ${mutedClass}`}>{settings.pageCopy.articlesBody}</p>}
+          {settings.articleEntries.length < 2 && (settings.showSectionBodies["page:articles"] ?? true) && settings.pageCopy.articlesBody && <WebsiteArticleBody body={settings.pageCopy.articlesBody} className={`mt-5 whitespace-pre-wrap space-y-4 text-lg leading-8 ${mutedClass}`} />}
           {settings.articleEntries.length >= 2 && (
             <div>
-              <h2 className="text-4xl font-semibold">{settings.navigationLabels.articles || "Useful Articles"}</h2>
-              <div className="mt-7 grid gap-5 md:grid-cols-2">
-                {settings.articleEntries.filter((entry) => entry.visible).map((entry, index) => (
-                  <article className={`overflow-hidden rounded-xl border ${borderClass}`} key={entry.id}>
-                    {entry.imageUrl ? <div className="relative aspect-[16/9] bg-black"><Image alt={entry.imageAlt || entry.title} className="object-cover" fill sizes="(max-width: 768px) 100vw, 50vw" src={entry.imageUrl} /></div> : null}
-                    <div className="p-6"><p className={`text-xs font-semibold uppercase tracking-[0.14em] ${mutedClass}`}>Article {index + 1}</p><h3 className="mt-2 text-2xl font-semibold">{entry.title}</h3>{entry.summary ? <p className={`mt-3 leading-7 ${mutedClass}`}>{entry.summary}</p> : null}<a className="mt-4 inline-flex text-sm font-semibold underline" href={`#article-${entry.id}`}>Read article</a></div>
-                  </article>
-                ))}
-              </div>
-              <div className="mt-12 space-y-12">
-                {settings.articleEntries.filter((entry) => entry.visible).map((entry) => (
-                  <article className="scroll-mt-28 border-t border-current/15 pt-8" id={`article-${entry.id}`} key={entry.id}>
-                    <h3 className="text-3xl font-semibold">{entry.title}</h3>
-                    {entry.imageUrl ? <div className="relative mt-6 aspect-[16/9] overflow-hidden rounded-xl bg-black"><Image alt={entry.imageAlt || entry.title} className="object-cover" fill sizes="(max-width: 1100px) 100vw, 1100px" src={entry.imageUrl} /></div> : null}
-                    <p className={`mt-6 whitespace-pre-wrap text-lg leading-8 ${mutedClass}`}>{entry.body}</p>
-                    <a className="mt-5 inline-flex text-sm font-semibold underline" href="#articles">Back to articles</a>
-                  </article>
-                ))}
-              </div>
+              {selectedArticle ? (
+                <article key={selectedArticle.id}>
+                  <button className="inline-flex min-h-11 items-center text-sm font-semibold underline" onClick={() => openPreviewPage("articles")} type="button">Back to articles</button>
+                  <h2 className="mt-5 text-4xl font-semibold">{selectedArticle.title}</h2>
+                  {selectedArticle.imageUrl ? <div className="relative mt-6 aspect-[16/9] overflow-hidden rounded-xl bg-black"><Image alt={selectedArticle.imageAlt || selectedArticle.title} className="object-contain" fill sizes="(max-width: 1100px) 100vw, 1100px" src={selectedArticle.imageUrl} /></div> : null}
+                  <WebsiteArticleBody body={selectedArticle.body} className={`mt-6 whitespace-pre-wrap space-y-4 text-lg leading-8 ${mutedClass}`} />
+                </article>
+              ) : (
+                <>
+                  <h2 className="text-4xl font-semibold">{settings.navigationLabels.articles || "Useful Articles"}</h2>
+                  <div className="mt-7 grid gap-5 md:grid-cols-2">
+                    {visibleArticleEntries.map((entry, index) => (
+                      <article className={`rounded-xl border ${borderClass}`} key={entry.id}>
+                        <div className="p-6"><p className={`text-xs font-semibold uppercase tracking-[0.14em] ${mutedClass}`}>Article {index + 1}</p><h3 className="mt-2 text-2xl font-semibold">{entry.title}</h3>{entry.summary ? <p className={`mt-3 leading-7 ${mutedClass}`}>{entry.summary}</p> : null}<button className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold underline" onClick={() => openArticle(entry.id)} type="button">Read article</button></div>
+                      </article>
+                    ))}
+                  </div>
+                </>
+              )}
             </div>
           )}
         </section>

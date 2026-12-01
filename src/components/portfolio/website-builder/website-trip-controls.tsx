@@ -38,16 +38,21 @@ export function WebsiteTripControls({
   tripEntries,
 }: WebsiteTripControlsProps) {
   const [photoPickerTripId, setPhotoPickerTripId] = useState("")
+  const [photoGalleryId, setPhotoGalleryId] = useState("")
   const [photoQuery, setPhotoQuery] = useState("")
   const selectableGalleries = galleries.filter((gallery) => gallery.privacy === "Public")
+  const libraryGalleries = useMemo(() => {
+    const seen = new Map<string, string>()
+    for (const item of libraryItems) seen.set(item.galleryId, item.galleryName)
+    return [...seen.entries()].sort((left, right) => left[1].localeCompare(right[1]))
+  }, [libraryItems])
   const filteredLibraryItems = useMemo(() => {
     const query = photoQuery.trim().toLowerCase()
-    if (!query) return libraryItems.slice(0, 80)
-
     return libraryItems
+      .filter((item) => !photoGalleryId || item.galleryId === photoGalleryId)
       .filter((item) => [item.title, item.galleryName].some((value) => value.toLowerCase().includes(query)))
       .slice(0, 80)
-  }, [libraryItems, photoQuery])
+  }, [libraryItems, photoGalleryId, photoQuery])
   const updateTrip = (tripId: string, patch: Partial<WebsiteTripEntry>) => {
     onChange(tripEntries.map((entry) => (entry.id === tripId ? { ...entry, ...patch } : entry)))
   }
@@ -69,6 +74,7 @@ export function WebsiteTripControls({
       imageUrl: item.source,
     })
     setPhotoPickerTripId("")
+    setPhotoGalleryId("")
     setPhotoQuery("")
   }
 
@@ -179,6 +185,7 @@ export function WebsiteTripControls({
                     className={`flex h-9 shrink-0 items-center gap-2 rounded-md border px-3 text-xs font-semibold ${isDark ? "border-white/10" : "border-[#ded8cc] bg-white"}`}
                     onClick={() => {
                       setPhotoQuery("")
+                      setPhotoGalleryId("")
                       setPhotoPickerTripId((current) => current === trip.id ? "" : trip.id)
                     }}
                     type="button"
@@ -229,6 +236,17 @@ export function WebsiteTripControls({
                 {photoPickerTripId === trip.id ? (
                   <div className={`mt-3 rounded-md border p-3 ${isDark ? "border-white/10 bg-black/20" : "border-[#ded8cc] bg-white"}`}>
                     <label className="grid gap-1 text-xs font-medium">
+                      Portfolio
+                      <select
+                        className={`h-10 rounded-md border px-3 text-sm font-normal outline-none ${fieldClass}`}
+                        onChange={(event) => setPhotoGalleryId(event.target.value)}
+                        value={photoGalleryId}
+                      >
+                        <option value="">All portfolios</option>
+                        {libraryGalleries.map(([galleryId, galleryName]) => <option key={galleryId} value={galleryId}>{galleryName}</option>)}
+                      </select>
+                    </label>
+                    <label className="mt-3 grid gap-1 text-xs font-medium">
                       Search your Library
                       <input
                         className={`h-10 rounded-md border px-3 text-sm font-normal outline-none ${fieldClass}`}
