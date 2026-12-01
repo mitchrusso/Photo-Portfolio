@@ -154,19 +154,19 @@ export function PrivacyConsentManager() {
         <section
           aria-label="Privacy choices"
           aria-live="polite"
-          className="fixed inset-x-4 bottom-4 z-[120] mx-auto max-w-3xl rounded-xl border border-[#b9c8bf] bg-white p-5 text-[#1f211e] shadow-2xl md:flex md:items-center md:gap-6"
+          className="fixed inset-x-3 bottom-3 z-[120] mx-auto max-w-3xl rounded-xl border border-[#b9c8bf] bg-white p-4 text-[#1f211e] shadow-2xl sm:inset-x-4 sm:bottom-4 sm:p-5 md:flex md:items-center md:gap-6"
           role="dialog"
         >
           <div className="flex-1">
-            <h2 className="text-lg font-semibold">Your privacy choices</h2>
-            <p className="mt-2 text-sm leading-6 text-[#514b42]">
+            <h2 className="text-base font-semibold sm:text-lg">Your privacy choices</h2>
+            <p className="mt-1 text-xs leading-5 text-[#514b42] sm:mt-2 sm:text-sm sm:leading-6">
               PhotoView uses optional analytics and advertising tools to understand visits and improve campaigns. They stay off unless you accept. Essential account and security features always work.
             </p>
-            <Link className="mt-2 inline-block text-sm font-semibold underline underline-offset-4" href="/privacy-choices">
+            <Link className="mt-1 inline-block text-xs font-semibold underline underline-offset-4 sm:mt-2 sm:text-sm" href="/privacy-choices">
               Review privacy choices
             </Link>
           </div>
-          <div className="mt-4 flex flex-col gap-2 sm:flex-row md:mt-0 md:flex-col">
+          <div className="mt-3 grid grid-cols-2 gap-2 sm:mt-4 sm:flex sm:flex-row md:mt-0 md:flex-col">
             <button
               className="min-h-11 rounded-md border border-[#a49a8c] px-4 text-sm font-semibold hover:bg-[#f6f3ed]"
               onClick={() => choose("denied")}

@@ -3,6 +3,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { ArrowRight, Camera, Eye, MessageCircleQuestion, ShieldCheck } from "lucide-react"
 import { SiteFooter } from "@/components/site/site-footer"
+import { FounderLinkedInLink } from "@/components/site/founder-social-link"
 import { SiteHeader } from "@/components/site/site-header"
 
 const title = "About PhotoView and Founder Mitch Russo"
@@ -55,7 +56,10 @@ export default function AboutPage() {
                 PhotoView is built on commercial cloud infrastructure with protected storage and operational safeguards. I also added built-in AI guidance and practical support tools so subscribers can get clear answers without having to master another complicated system. I am proud of what PhotoView has become and grateful to every photographer helping make it better.
               </p>
             </div>
-            <p className="mt-8 text-base font-semibold">— Mitch Russo, founder of PhotoView.io</p>
+            <div className="mt-8 flex items-center gap-3">
+              <p className="text-base font-semibold">— Mitch Russo, founder of PhotoView.io</p>
+              <FounderLinkedInLink />
+            </div>
           </div>
         </div>
       </section>

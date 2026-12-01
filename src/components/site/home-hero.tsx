@@ -59,18 +59,18 @@ export function HomePortfolioPreview() {
 export function HomeHero() {
   return (
     <section className="relative overflow-hidden border-b border-[#d9ddd8] bg-[linear-gradient(115deg,#edf8f4_0%,#fff8f3_52%,#f4f1fa_100%)]">
-      <div className="mx-auto grid min-h-[78vh] w-full min-w-0 max-w-7xl gap-10 px-6 py-14 md:px-10 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-center lg:py-16">
+      <div className="mx-auto grid w-full min-w-0 max-w-7xl gap-10 px-6 py-8 sm:py-10 md:px-10 md:py-14 lg:min-h-[78vh] lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-center lg:py-16">
         <div className="min-w-0 max-w-2xl">
-          <p className="flex w-full max-w-xl items-center justify-center gap-2 rounded-full border border-[#f0bd3b] bg-[#17241d] px-5 py-3 text-center text-xs font-black uppercase leading-5 tracking-[0.16em] text-[#ffd86a] shadow-lg shadow-[#d8a84f]/20 ring-2 ring-[#f6cb58]/20 sm:text-sm sm:leading-6">
+          <p className="flex w-full max-w-xl items-center justify-center gap-2 rounded-full border border-[#f0bd3b] bg-[#17241d] px-4 py-2 text-center text-[11px] font-black uppercase leading-4 tracking-[0.16em] text-[#ffd86a] shadow-lg shadow-[#d8a84f]/20 ring-2 ring-[#f6cb58]/20 sm:px-5 sm:py-3 sm:text-sm sm:leading-6">
             <span className="min-w-0">Portfolio websites for serious photographers</span>
           </p>
-          <h1 className="mt-5 max-w-2xl text-4xl font-semibold leading-[1.08] text-[#1f211e] md:text-5xl xl:text-[3.25rem]">
+          <h1 className="mt-4 max-w-2xl text-[1.9rem] font-semibold leading-[1.08] text-[#1f211e] sm:mt-5 sm:text-4xl md:text-5xl xl:text-[3.25rem]">
             A portfolio website as passionate as your photography.
           </h1>
-          <p className="mt-5 max-w-xl text-base leading-7 text-[#5f594f] md:text-lg md:leading-8">
+          <p className="mt-4 max-w-xl text-[15px] leading-6 text-[#5f594f] sm:mt-5 sm:text-base sm:leading-7 md:text-lg md:leading-8">
             Turn finished photographs into a gorgeous website, mobile portfolio, and live embeds. Update your work once in PhotoView and every presentation stays current.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-6 flex flex-wrap gap-3 sm:mt-8">
             <Link
               className="inline-flex h-12 items-center gap-2 rounded-md bg-[#1d2b22] px-5 text-sm font-semibold text-white hover:bg-[#26382d]"
               data-analytics-event="SIGNUP_CLICK"

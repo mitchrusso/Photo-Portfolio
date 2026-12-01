@@ -155,7 +155,7 @@ export function SiteHeader() {
         </nav>
         <nav aria-label="Mobile navigation" className="flex shrink-0 items-center gap-1.5 text-xs xl:hidden">
           <Link
-            className="inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-md bg-[#1d2b22] px-2 font-semibold text-white hover:bg-[#26382d]"
+            className="inline-flex h-11 shrink-0 items-center whitespace-nowrap rounded-md bg-[#1d2b22] px-2 font-semibold text-white hover:bg-[#26382d]"
             data-analytics-event="SIGNUP_CLICK"
             data-analytics-label="Mobile header start free trial"
             href="/register"
@@ -163,7 +163,7 @@ export function SiteHeader() {
             Start your free trial
           </Link>
           <Link
-            className="inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-md border border-[#d7cec0] px-2 text-[#1f211e] hover:bg-[#f1ece3]"
+            className="inline-flex h-11 shrink-0 items-center whitespace-nowrap rounded-md border border-[#d7cec0] px-2 text-[#1f211e] hover:bg-[#f1ece3]"
             href={isSubscriber ? "/account" : "/login"}
           >
             {isSubscriber ? "Account" : "Login"}

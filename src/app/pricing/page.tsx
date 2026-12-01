@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import Link from "next/link"
 import { PricingPlanGrid } from "@/components/site/pricing-plan-grid"
 import { SiteFooter } from "@/components/site/site-footer"
 import { SiteHeader } from "@/components/site/site-header"
@@ -78,14 +79,22 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
       <script dangerouslySetInnerHTML={{ __html: JSON.stringify(pricingStructuredData).replace(/</g, "\\u003c") }} type="application/ld+json" />
       <script dangerouslySetInnerHTML={{ __html: JSON.stringify(marketingFaqStructuredData("https://photoview.io/pricing")).replace(/</g, "\\u003c") }} type="application/ld+json" />
       <SiteHeader />
-      <section className="border-b border-[#ded8cc] bg-[linear-gradient(115deg,#edf8f4_0%,#fff8f3_52%,#f4f1fa_100%)] px-6 py-16 text-center md:px-10">
+      <section className="border-b border-[#ded8cc] bg-[linear-gradient(115deg,#edf8f4_0%,#fff8f3_52%,#f4f1fa_100%)] px-6 py-8 text-center sm:py-10 md:px-10 md:py-16">
         <div className="mx-auto max-w-4xl">
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#76500b]">Simple portfolio pricing</p>
-          <h1 className="mt-4 text-4xl font-semibold leading-tight md:text-6xl">Choose your storage. Every creative tool comes with it.</h1>
-          <p className="mx-auto mt-5 max-w-3xl text-lg leading-8 text-[#5f594f]">
+          <h1 className="mt-3 text-[1.9rem] font-semibold leading-tight sm:mt-4 sm:text-4xl md:text-6xl">Choose your storage. Every creative tool comes with it.</h1>
+          <p className="mx-auto mt-4 max-w-3xl text-sm leading-6 text-[#5f594f] sm:mt-5 sm:text-base sm:leading-7 md:text-lg md:leading-8">
             Every plan includes all {SELECTABLE_WEBSITE_TEMPLATE_IDS.length} website designs, custom domains, photo and video portfolios, Lightroom and Smart Folder imports, live embeds, and guided help.
           </p>
-          <p className="mt-4 font-semibold text-[#1d2b22]">Build and publish free for 14 days. Cancel before day 14 and pay nothing.</p>
+          <p className="mt-3 text-sm font-semibold text-[#1d2b22] sm:mt-4 sm:text-base">Build and publish free for 14 days. Cancel before day 14 and pay nothing.</p>
+          <Link
+            className="mt-4 inline-flex h-12 items-center justify-center rounded-md bg-[#1d2b22] px-5 text-sm font-semibold text-white hover:bg-[#26382d] sm:mt-6"
+            data-analytics-event="SIGNUP_CLICK"
+            data-analytics-label="Pricing hero start free trial"
+            href="/register"
+          >
+            Start your free trial
+          </Link>
         </div>
       </section>
 

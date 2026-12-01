@@ -1,5 +1,6 @@
 import Image from "next/image"
 import Link from "next/link"
+import { FounderLinkedInLink } from "@/components/site/founder-social-link"
 
 const legalLinks = [
   ["Website Templates", "/photography-website-templates"],
@@ -34,7 +35,10 @@ export function SiteFooter() {
             />
           </Link>
           <p className="mt-2 text-sm">Copyright © 2026 PhotoView.io. All rights reserved.</p>
-          <p className="mt-1 text-sm">Founded by <Link className="font-semibold underline decoration-[#d8a84f] underline-offset-4" href="/about">Mitch Russo</Link>.</p>
+          <div className="mt-1 flex items-center gap-2 text-sm">
+            <p>Founded by <Link className="font-semibold underline decoration-[#d8a84f] underline-offset-4" href="/about">Mitch Russo</Link>.</p>
+            <FounderLinkedInLink className="size-11 bg-white/70" />
+          </div>
         </div>
         <nav aria-label="Footer navigation" className="flex flex-wrap gap-4 text-sm">
           {legalLinks.map(([label, href]) => (

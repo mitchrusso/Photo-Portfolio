@@ -21,6 +21,7 @@ import {
   Code2,
   GalleryHorizontalEnd,
   Globe2,
+  Gauge,
   GripVertical,
   Images,
   Layers3,
@@ -423,6 +424,11 @@ const presentationCards = [
     body: "Give phone visitors a full-screen, swipeable presentation with clear navigation and mobile-optimized display files that never compete with the photograph.",
   },
   {
+    icon: Gauge,
+    title: "Photographs that load fast on phones",
+    body: "PhotoView serves right-sized display files in modern WebP format, so mobile visitors can move through your galleries without downloading every full-size original.",
+  },
+  {
     icon: Code2,
     title: "Live embeds for sites you already use",
     body: "Place one portfolio or your complete portfolio grid in an existing website, blog, Shopify page, or campaign. Update PhotoView once and every connected embed updates.",
@@ -471,7 +477,8 @@ export default function HomePage() {
         >
           <span className="shrink-0 uppercase tracking-[0.16em]">New</span>
           <span aria-hidden="true" className="shrink-0 text-[#b37a1a]">·</span>
-          <span className="min-w-0">Build multiple photography websites from one PhotoView account</span>
+          <span className="min-w-0 sm:hidden">Multiple websites. One PhotoView account.</span>
+          <span className="hidden min-w-0 sm:inline">Build multiple photography websites from one PhotoView account</span>
           <ArrowRight aria-hidden="true" className="hidden size-4 shrink-0 transition-transform group-hover:translate-x-0.5 sm:block" />
         </Link>
       </div>

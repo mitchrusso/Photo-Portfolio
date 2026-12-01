@@ -45,6 +45,29 @@ test("audit conversion pages expose specific metadata, pricing offers, and FAQ s
   assert.match(headerSource, /\["Pricing", "\/pricing"\]/)
 })
 
+test("founder trust links and mobile conversion controls stay explicit", () => {
+  const aboutSource = readFileSync(new URL("../src/app/about/page.tsx", import.meta.url), "utf8")
+  const founderSocialSource = readFileSync(new URL("../src/components/site/founder-social-link.tsx", import.meta.url), "utf8")
+  const footerSource = readFileSync(new URL("../src/components/site/site-footer.tsx", import.meta.url), "utf8")
+  const headerSource = readFileSync(new URL("../src/components/site/site-header.tsx", import.meta.url), "utf8")
+  const privacySource = readFileSync(new URL("../src/components/privacy/privacy-consent-manager.tsx", import.meta.url), "utf8")
+  const pricingSource = readFileSync(new URL("../src/app/pricing/page.tsx", import.meta.url), "utf8")
+
+  assert.match(founderSocialSource, /https:\/\/www\.linkedin\.com\/in\/mitch-russo/)
+  assert.match(founderSocialSource, /aria-label="Mitch Russo on LinkedIn"/)
+  assert.match(aboutSource, /<FounderLinkedInLink \/>/)
+  assert.match(footerSource, /<FounderLinkedInLink/)
+  assert.match(headerSource, /Mobile navigation[\s\S]*h-11[\s\S]*Start your free trial[\s\S]*h-11[\s\S]*Login/)
+  assert.match(privacySource, /grid grid-cols-2 gap-2/)
+  assert.match(pricingSource, /Pricing hero start free trial/)
+})
+
+test("homepage names the mobile gallery performance mechanism", () => {
+  assert.match(homepageSource, /Photographs that load fast on phones/)
+  assert.match(homepageSource, /right-sized display files in modern WebP format/)
+  assert.match(homepageSource, /without downloading every full-size original/)
+})
+
 test("audited public routes have canonical metadata and truthful structured data", () => {
   const routes = ["tutorials", "license/2026-07-16", "terms", "contact", "whats-in-my-bag", "privacy", "trips", "portfolio", "copyright"]
 

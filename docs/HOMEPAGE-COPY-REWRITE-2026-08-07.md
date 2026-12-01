@@ -22,27 +22,27 @@ Primary button:
 
 Eyebrow:
 
-**STORE · CURATE · DISPLAY · SHARE**
+**PORTFOLIO WEBSITES FOR SERIOUS PHOTOGRAPHERS**
 
 Headline:
 
-# Your photography deserves a presentation as beautiful as the work itself.
+# A portfolio website as passionate as your photography.
 
 Supporting copy:
 
-PhotoView.io gives passionate photographers one gorgeous home for their finished photographs and video. Build a distinctive portfolio website, publish it on your own domain, embed selected work on sites you already use, and give every visitor a full-frame experience on desktop and mobile.
+Turn finished photographs into a gorgeous website, mobile portfolio, and live embeds. Update your work once in PhotoView and every presentation stays current.
 
 Primary button:
 
-**Start your 14-day free trial**
+**Build your portfolio**
 
 Secondary button:
 
-**Explore all 30 templates**
+**Explore all available designs**
 
 Reassurance:
 
-A payment method starts the trial, but you are not charged until the 14 days end. Cancel before then and pay nothing. Your originals remain preserved, and you can connect your own domain whenever you are ready.
+Build and publish free for 14 days. Payment method required. Cancel before day 14 and pay nothing.
 
 Proof strip:
 
@@ -101,6 +101,10 @@ Show photographs at full frame with cinematic lightboxes, clean navigation, capt
 ### Mobile that feels designed—not reduced
 
 Give phone visitors a full-screen, swipeable presentation with clear navigation and mobile-optimized display files that never compete with the photograph.
+
+### Photographs that load fast on phones
+
+PhotoView serves right-sized display files in modern WebP format, so mobile visitors can move through your galleries without downloading every full-size original.
 
 ### Live embeds for websites you already use
 
