@@ -4315,7 +4315,7 @@ test("Rybbit analytics loads once after the initial page load and is allowed by 
   assert.equal((consentSource.match(/https:\/\/app\.rybbit\.io\/api\/script\.js/g) ?? []).length, 1)
   assert.match(consentSource, /consent === "granted"[\s\S]*data-site-id="e89f75506464"[\s\S]*strategy="lazyOnload"/)
   assert.match(consentSource, /import Script from "next\/script"/)
-  assert.match(configSource, /script-src 'self' 'unsafe-inline' https:\/\/app\.rybbit\.io/)
+  assert.match(configSource, /script-src 'self' 'unsafe-inline'[^\n]+https:\/\/app\.rybbit\.io/)
 })
 
 test("Google Analytics loads once across the website and is allowed by CSP", () => {

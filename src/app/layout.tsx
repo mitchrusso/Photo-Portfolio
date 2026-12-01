@@ -1,6 +1,5 @@
 import type { Metadata } from "next"
 import { Inter, JetBrains_Mono } from "next/font/google"
-import Script from "next/script"
 import "./globals.css"
 import { PrivacyConsentManager } from "@/components/privacy/privacy-consent-manager"
 
@@ -51,12 +50,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <Script
-        async
-        id="builderify-connect"
-        src="https://app.builderify.com/bdf-connect.js?id=79644150-45b0-4df5-8a80-7ea26d118545"
-        strategy="beforeInteractive"
-      />
+      <head>
+        <script
+          async
+          id="builderify-connect"
+          src="https://app.builderify.com/bdf-connect.js?id=79644150-45b0-4df5-8a80-7ea26d118545"
+        />
+      </head>
       <body className={`${inter.variable} ${jetbrainsMono.variable} font-sans antialiased`} suppressHydrationWarning>
         {children}
         <PrivacyConsentManager />

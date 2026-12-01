@@ -1,6 +1,5 @@
 "use client"
 
-import { analytics } from "@heycatch/sdk"
 import { GoogleAnalytics } from "@next/third-parties/google"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -13,6 +12,14 @@ import { VisitorAnalytics } from "@/components/analytics/visitor-analytics"
 import { PRIVACY_CONSENT_EVENT, PRIVACY_CONSENT_KEY, type PrivacyConsent } from "@/lib/privacy-consent"
 
 export { PRIVACY_CONSENT_EVENT, PRIVACY_CONSENT_KEY, type PrivacyConsent } from "@/lib/privacy-consent"
+
+type HeyCatchAnalytics = typeof import("@heycatch/sdk")["analytics"]
+let heyCatchAnalyticsPromise: Promise<HeyCatchAnalytics> | null = null
+
+function loadHeyCatchAnalytics() {
+  heyCatchAnalyticsPromise ??= import("@heycatch/sdk").then((module) => module.analytics)
+  return heyCatchAnalyticsPromise
+}
 
 const excludedTrackingSurfaces = [
   "/account",
@@ -82,9 +89,16 @@ export function PrivacyConsentManager() {
       const nextValue = value === "granted" ? "granted" : "denied"
       if (heyCatchConsent.current === nextValue) return
 
-      if (nextValue === "granted") analytics.optInCapturing()
-      else analytics.optOutCapturing()
       heyCatchConsent.current = nextValue
+
+      if (nextValue === "granted") {
+        void loadHeyCatchAnalytics().then((analytics) => {
+          if (heyCatchConsent.current === "granted") analytics.optInCapturing()
+          else analytics.optOutCapturing()
+        })
+      } else if (heyCatchAnalyticsPromise) {
+        void heyCatchAnalyticsPromise.then((analytics) => analytics.optOutCapturing())
+      }
     }
 
     const trackingSurface = isTrackingSurface(pathname)
