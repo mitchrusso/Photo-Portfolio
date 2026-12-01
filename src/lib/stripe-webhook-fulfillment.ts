@@ -6,6 +6,7 @@ import {
 } from "@/lib/plans"
 import { resolveStripePlan } from "@/lib/stripe-plan-resolution"
 import { markReferralConvertedByEmail, markReferralTrialingByEmail } from "@/lib/referrals"
+import { persistTrialRegistration } from "@/lib/subscriber-onboarding"
 import {
   getInvoiceSubscriptionStatus,
   isStripeSubscriptionCancellationScheduled,
@@ -234,7 +235,66 @@ async function fulfillCheckoutCompleted(session: JsonRecord): Promise<Fulfillmen
   const billingCycle = asString(metadata.billingCycle) === "monthly" ? "MONTHLY" : "ANNUAL"
   const plan = getSubscriberPlan(planSlug)
   const priceId = getPlanPriceId(plan, billingCycle === "MONTHLY" ? "monthly" : "annual") ?? null
-  const subscriptionRecordId = await findSubscriptionTarget({ checkoutSessionId, customerId, email, subscriptionId })
+  let subscriptionRecordId = await findSubscriptionTarget({ checkoutSessionId, customerId, email, subscriptionId })
+
+  if (!subscriptionRecordId && asString(metadata.source) === "trial_registration") {
+    if (asString(session.payment_status) === "unpaid") {
+      return { handled: true, persisted: false, reason: "Checkout is still unpaid; account provisioning is waiting for Stripe payment confirmation." }
+    }
+
+    const pendingTrialSignupId = asString(metadata.pendingTrialSignupId)
+    const pendingSignup = pendingTrialSignupId
+      ? await getPrismaClient().trialSignup.findFirst({
+          where: {
+            id: pendingTrialSignupId,
+            stripeCheckoutSessionId: checkoutSessionId,
+            userId: null,
+            workspaceId: null,
+          },
+        })
+      : null
+
+    if (!pendingSignup) {
+      return { handled: true, persisted: false, reason: "No matching pending registration was found for this checkout session." }
+    }
+
+    const activatedAt = new Date()
+    const activatedTrialEndsAt = new Date(activatedAt)
+    activatedTrialEndsAt.setDate(activatedTrialEndsAt.getDate() + plan.trialDays)
+    const activated = await persistTrialRegistration({
+      acceptableUseAcceptedAt: pendingSignup.acceptableUseAcceptedAt ?? activatedAt,
+      acceptableUseVersion: pendingSignup.acceptableUseVersion ?? "2026-07-06",
+      autoresponderStatus: pendingSignup.autoresponderStatus,
+      initialStatus: "TRIALING",
+      plan,
+      prospect: {
+        billingCycle: pendingSignup.billingCycle === "MONTHLY" ? "monthly" : "annual",
+        email: pendingSignup.email,
+        firstName: pendingSignup.firstName,
+        lastName: pendingSignup.lastName,
+        marketingConsent: pendingSignup.marketingConsent,
+        phone: pendingSignup.phone ?? undefined,
+        planSlug: pendingSignup.planSlug,
+        startupSequenceEnabled: pendingSignup.startupSequenceEnabled,
+        storageRequested: pendingSignup.storageRequested ?? undefined,
+        studioName: pendingSignup.studioName ?? undefined,
+        website: pendingSignup.website ?? undefined,
+      },
+      subscriberLicenseAcceptedAt: pendingSignup.subscriberLicenseAcceptedAt ?? activatedAt,
+      subscriberLicenseSignerName: pendingSignup.subscriberLicenseSignerName ?? `${pendingSignup.firstName} ${pendingSignup.lastName}`,
+      subscriberLicenseVersion: pendingSignup.subscriberLicenseVersion ?? "2026-07-16",
+      termsAcceptedAt: pendingSignup.termsAcceptedAt ?? activatedAt,
+      termsVersion: pendingSignup.termsVersion ?? "2026-07-06",
+      trialEndsAt: activatedTrialEndsAt,
+      trialSignupId: pendingSignup.id,
+      trialStartedAt: activatedAt,
+    })
+
+    if (!activated.persisted) {
+      return { handled: true, persisted: false, reason: activated.reason }
+    }
+    subscriptionRecordId = activated.subscriptionId
+  }
 
   if (!subscriptionRecordId) {
     return { handled: true, persisted: false, reason: "No matching subscriber record was found for this checkout session." }
@@ -543,7 +603,7 @@ export async function fulfillStripeWebhookEvent(event: StripeWebhookEvent): Prom
   }
 
   const metadata = getMetadata(event.data.object)
-  if (event.type === "checkout.session.completed" && metadata.purpose === "lifetime_additional_website") {
+  if (["checkout.session.completed", "checkout.session.async_payment_succeeded"].includes(event.type) && metadata.purpose === "lifetime_additional_website") {
     return fulfillLifetimeWebsiteCheckout(event.data.object)
   }
   if (["customer.subscription.created", "customer.subscription.updated", "customer.subscription.deleted"].includes(event.type) && metadata.purpose === "lifetime_additional_website") {
@@ -556,7 +616,10 @@ export async function fulfillStripeWebhookEvent(event: StripeWebhookEvent): Prom
 
   switch (event.type) {
     case "checkout.session.completed":
+    case "checkout.session.async_payment_succeeded":
       return fulfillCheckoutCompleted(event.data.object)
+    case "checkout.session.async_payment_failed":
+      return { handled: true, persisted: false, reason: "Stripe reported that the Checkout payment method failed." }
     case "customer.subscription.created":
     case "customer.subscription.updated":
     case "customer.subscription.deleted":

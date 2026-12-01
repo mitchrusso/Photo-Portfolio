@@ -33,6 +33,21 @@ type PersistTrialRegistrationInput = {
   trialStartedAt: Date
   termsAcceptedAt: Date
   termsVersion: string
+  trialSignupId?: string
+}
+
+type PendingTrialCheckoutInput = Omit<PersistTrialRegistrationInput, "initialStatus" | "plan" | "trialSignupId"> & {
+  prospect: TrialProspect
+}
+
+export type PendingTrialCheckoutRecord = {
+  persisted: true
+  trialSignupId: string
+}
+
+export type SkippedPendingTrialCheckout = {
+  persisted: false
+  reason: string
 }
 
 export type PersistedTrialRegistration = {
@@ -83,7 +98,7 @@ function slugify(value: string) {
     .replace(/(^-|-$)+/g, "")
 }
 
-function toBillingCycle(value: "monthly" | "annual") {
+function toBillingCycle(value: "monthly" | "annual"): "MONTHLY" | "ANNUAL" {
   return value === "monthly" ? "MONTHLY" : "ANNUAL"
 }
 
@@ -146,6 +161,7 @@ export async function persistTrialRegistration({
   trialStartedAt,
   termsAcceptedAt,
   termsVersion,
+  trialSignupId,
 }: PersistTrialRegistrationInput): Promise<TrialRegistrationRecord> {
   if (!process.env.DATABASE_URL) {
     return {
@@ -297,8 +313,7 @@ export async function persistTrialRegistration({
       where: { workspaceId: workspace.id },
     })
 
-    const trialSignup = await tx.trialSignup.create({
-      data: {
+    const trialSignupData = {
         acceptableUseAcceptedAt,
         acceptableUseVersion,
         autoresponderStatus,
@@ -324,8 +339,13 @@ export async function persistTrialRegistration({
         userId: user.id,
         website: clean(prospect.website),
         workspaceId: workspace.id,
-      },
-    })
+      }
+    const trialSignup = trialSignupId
+      ? await tx.trialSignup.update({
+          data: trialSignupData,
+          where: { id: trialSignupId },
+        })
+      : await tx.trialSignup.create({ data: trialSignupData })
 
     return {
       persisted: true,
@@ -335,6 +355,81 @@ export async function persistTrialRegistration({
       userId: user.id,
       workspaceId: workspace.id,
     }
+  })
+}
+
+/**
+ * Records an abandoned-checkout prospect without creating a PhotoView user,
+ * workspace, or subscription. Account provisioning happens only after a
+ * signed Stripe webhook confirms Checkout completion.
+ */
+export async function persistPendingTrialCheckout({
+  acceptableUseAcceptedAt,
+  acceptableUseVersion,
+  autoresponderStatus = "PENDING_CHECKOUT",
+  prospect,
+  subscriberLicenseAcceptedAt,
+  subscriberLicenseSignerName,
+  subscriberLicenseVersion,
+  trialEndsAt,
+  trialStartedAt,
+  termsAcceptedAt,
+  termsVersion,
+}: PendingTrialCheckoutInput): Promise<PendingTrialCheckoutRecord | SkippedPendingTrialCheckout> {
+  if (!process.env.DATABASE_URL) {
+    return {
+      persisted: false,
+      reason: "DATABASE_URL is not configured, so the pending checkout was not written.",
+    }
+  }
+
+  const signup = await getPrismaClient().trialSignup.create({
+    data: {
+      acceptableUseAcceptedAt,
+      acceptableUseVersion,
+      autoresponderStatus,
+      billingCycle: toBillingCycle(prospect.billingCycle),
+      email: prospect.email.trim().toLowerCase(),
+      firstName: prospect.firstName.trim(),
+      lastName: prospect.lastName.trim(),
+      marketingConsent: prospect.marketingConsent,
+      phone: clean(prospect.phone),
+      planSlug: prospect.planSlug,
+      storageRequested: clean(prospect.storageRequested),
+      studioName: clean(prospect.studioName),
+      startupSequenceEnabled: prospect.startupSequenceEnabled ?? true,
+      subscriberLicenseAcceptedAt,
+      subscriberLicenseSignerName,
+      subscriberLicenseVersion,
+      trialEndsAt,
+      trialStartedAt,
+      termsAcceptedAt,
+      termsVersion,
+      website: clean(prospect.website),
+    },
+    select: { id: true },
+  })
+
+  return { persisted: true, trialSignupId: signup.id }
+}
+
+export async function updatePendingTrialCheckoutExternalStatus(
+  record: PendingTrialCheckoutRecord | SkippedPendingTrialCheckout,
+  {
+    autoresponderStatus,
+    checkoutSessionId,
+  }: {
+    autoresponderStatus?: string
+    checkoutSessionId?: string | null
+  },
+) {
+  if (!record.persisted) return
+  await getPrismaClient().trialSignup.update({
+    data: {
+      autoresponderStatus,
+      stripeCheckoutSessionId: checkoutSessionId,
+    },
+    where: { id: record.trialSignupId },
   })
 }
 

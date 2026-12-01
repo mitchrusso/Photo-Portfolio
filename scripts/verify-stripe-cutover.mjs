@@ -2,6 +2,8 @@ import { pathToFileURL } from "node:url"
 
 export const REQUIRED_WEBHOOK_EVENTS = [
   "checkout.session.completed",
+  "checkout.session.async_payment_succeeded",
+  "checkout.session.async_payment_failed",
   "customer.subscription.created",
   "customer.subscription.deleted",
   "customer.subscription.updated",

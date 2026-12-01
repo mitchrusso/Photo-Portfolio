@@ -2036,6 +2036,8 @@ test("Stripe cutover validation checks plan prices and required webhook events",
   assert.match(validatePrice({ ...validPrice, unit_amount: 499 }, expected, "live").join(" "), /expected 399/)
   assert.deepEqual(missingWebhookEvents(["*"]), [])
   assert.deepEqual(missingWebhookEvents(["checkout.session.completed"]), [
+    "checkout.session.async_payment_succeeded",
+    "checkout.session.async_payment_failed",
     "customer.subscription.created",
     "customer.subscription.deleted",
     "customer.subscription.updated",

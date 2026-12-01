@@ -10,7 +10,9 @@ import {
   CouponUnavailableError,
   findExistingSubscriberRegistration,
   OneTimeAccessCodeUnavailableError,
+  persistPendingTrialCheckout,
   persistTrialRegistration,
+  updatePendingTrialCheckoutExternalStatus,
   updateTrialRegistrationExternalStatus,
 } from "@/lib/subscriber-onboarding"
 import { createStripeCheckoutSession, hasStripeCheckoutConfig } from "@/lib/stripe-rest"
@@ -155,30 +157,41 @@ export async function POST(request: Request) {
     termsVersion: "2026-07-06",
   }
 
-  let subscriberRecord
+  let subscriberRecord = null
+  let pendingCheckoutRecord = null
 
   try {
-    subscriberRecord = await persistTrialRegistration({
-      acceptableUseAcceptedAt: trialStartedAt,
-      acceptableUseVersion: "2026-07-06",
-      initialStatus: requiresCheckout ? "INCOMPLETE" : "TRIALING",
-      plan,
-      prospect: {
-        ...prospect,
-        couponCode: appliedCoupon?.code,
-        couponCodeId: appliedCoupon?.couponId ?? undefined,
-        oneTimeAccessCodeId: appliedCoupon?.oneTimeAccessCodeId ?? undefined,
-        planSlug: plan.slug,
-        startupSequenceEnabled: appliedCoupon?.startupSequenceEnabled ?? true,
-      },
-      trialEndsAt,
-      trialStartedAt,
-      subscriberLicenseAcceptedAt: trialStartedAt,
-      subscriberLicenseSignerName: `${prospect.firstName.trim()} ${prospect.lastName.trim()}`,
-      subscriberLicenseVersion: SUBSCRIBER_LICENSE_VERSION,
-      termsAcceptedAt: trialStartedAt,
-      termsVersion: "2026-07-06",
-    })
+    const persistenceInput = {
+        acceptableUseAcceptedAt: trialStartedAt,
+        acceptableUseVersion: "2026-07-06",
+        prospect: {
+          ...prospect,
+          couponCode: appliedCoupon?.code,
+          couponCodeId: appliedCoupon?.couponId ?? undefined,
+          oneTimeAccessCodeId: appliedCoupon?.oneTimeAccessCodeId ?? undefined,
+          planSlug: plan.slug,
+          startupSequenceEnabled: appliedCoupon?.startupSequenceEnabled ?? true,
+        },
+        trialEndsAt,
+        trialStartedAt,
+        subscriberLicenseAcceptedAt: trialStartedAt,
+        subscriberLicenseSignerName: `${prospect.firstName.trim()} ${prospect.lastName.trim()}`,
+        subscriberLicenseVersion: SUBSCRIBER_LICENSE_VERSION,
+        termsAcceptedAt: trialStartedAt,
+        termsVersion: "2026-07-06",
+      }
+    if (requiresCheckout) {
+      pendingCheckoutRecord = await persistPendingTrialCheckout(persistenceInput)
+      if (!pendingCheckoutRecord.persisted) {
+        throw new Error(pendingCheckoutRecord.reason)
+      }
+    } else {
+      subscriberRecord = await persistTrialRegistration({
+        ...persistenceInput,
+        initialStatus: "TRIALING",
+        plan,
+      })
+    }
   } catch (error) {
     if (error instanceof CouponUnavailableError || error instanceof OneTimeAccessCodeUnavailableError) {
       return NextResponse.json({
@@ -201,7 +214,9 @@ export async function POST(request: Request) {
     }, { status: 500 })
   }
 
-  const autoresponderStatus = appliedCoupon?.startupSequenceEnabled === false
+  const autoresponderStatus = requiresCheckout
+    ? "PENDING_CHECKOUT"
+    : appliedCoupon?.startupSequenceEnabled === false
     ? "DISABLED_BY_ADMIN"
     : await notifyAutoresponder({
         addTags: [
@@ -266,6 +281,7 @@ export async function POST(request: Request) {
           planSlug: plan.slug,
           storageLimitBytes: String(plan.storageLimitBytes),
           referralCode: prospect.referralCode ?? "",
+          pendingTrialSignupId: pendingCheckoutRecord?.persisted ? pendingCheckoutRecord.trialSignupId : "",
           source: "trial_registration",
           studioName: prospect.studioName ?? "",
           acceptableUseAcceptedAt,
@@ -310,9 +326,9 @@ export async function POST(request: Request) {
         metadata: { billingCycle: prospect.billingCycle, planSlug: plan.slug },
         severity: "CRITICAL",
         source: "/api/trial/register",
-        workspaceId: subscriberRecord.persisted ? subscriberRecord.workspaceId : null,
+        workspaceId: null,
       })
-      await updateTrialRegistrationExternalStatus(subscriberRecord, {
+      if (pendingCheckoutRecord) await updatePendingTrialCheckoutExternalStatus(pendingCheckoutRecord, {
         autoresponderStatus,
       })
 
@@ -320,19 +336,26 @@ export async function POST(request: Request) {
         autoresponderStatus,
         lifecycleEmailStatus,
         error: "Stripe Checkout could not be started. Please try again.",
-        message: "Registration was captured, but Stripe Checkout could not be created.",
+        message: "Your account was not created because Stripe Checkout could not be started.",
       }, { status: 502 })
     }
   }
 
-  await updateTrialRegistrationExternalStatus(subscriberRecord, {
-    autoresponderStatus,
-    checkoutSessionId,
-  })
+  if (pendingCheckoutRecord) {
+    await updatePendingTrialCheckoutExternalStatus(pendingCheckoutRecord, {
+      autoresponderStatus,
+      checkoutSessionId,
+    })
+  } else if (subscriberRecord) {
+    await updateTrialRegistrationExternalStatus(subscriberRecord, {
+      autoresponderStatus,
+      checkoutSessionId,
+    })
+  }
 
-  if (subscriberRecord.persisted) {
+  if (subscriberRecord?.persisted) {
     await recordActivationEvent({
-      eventType: requiresCheckout ? activationEventTypes.registrationCaptured : activationEventTypes.trialStarted,
+      eventType: activationEventTypes.trialStarted,
       metadata: {
         billingCycle: prospect.billingCycle,
         couponApplied: Boolean(appliedCoupon),
@@ -351,7 +374,7 @@ export async function POST(request: Request) {
     await markAbandonedCheckoutStatus(prospect.email, "CONVERTED")
   }
 
-  if (!requiresCheckout && subscriberRecord.persisted) {
+  if (!requiresCheckout && subscriberRecord?.persisted) {
     await sendTrialSignupAlert({
       subscriptionId: subscriberRecord.subscriptionId,
       workspaceId: subscriberRecord.workspaceId,
@@ -359,7 +382,7 @@ export async function POST(request: Request) {
   }
 
   let loginEmailSent = false
-  if (appliedCoupon && subscriberRecord.persisted) {
+  if (appliedCoupon && subscriberRecord?.persisted) {
     try {
       const login = await requestMagicLogin(prospect.email, { forceResend: true })
       loginEmailSent = login.sent
@@ -386,7 +409,7 @@ export async function POST(request: Request) {
     lifecycleEmailStatus,
     loginEmailSent,
     message: checkoutUrl
-      ? "Trial registered. Continue to Stripe to activate billing."
+      ? "Continue to Stripe to provide a payment method. Your PhotoView account and 14-day trial will be created only after Checkout is completed."
       : appliedCoupon
         ? loginEmailSent
           ? `Your ${plan.name} access is active through ${trialEndsAt.toLocaleDateString()}. A secure login link has been sent to your email.`

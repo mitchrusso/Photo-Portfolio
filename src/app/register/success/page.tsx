@@ -21,14 +21,14 @@ export default async function RegisterSuccessPage({
             <Camera className="size-5" />
           </span>
           <div>
-            <h1 className="text-xl font-semibold">Congratulations, you are ready.</h1>
-            <p className="text-sm text-white/55">Welcome to PhotoView.io</p>
+            <h1 className="text-xl font-semibold">Checkout complete.</h1>
+            <p className="text-sm text-white/55">We are activating your PhotoView.io account</p>
           </div>
         </div>
         <div className="mt-6 rounded-md border border-white/10 bg-white/[0.03] p-4">
           <CheckCircle2 className="size-5 text-[#d8a84f]" />
           <p className="mt-3 text-sm leading-7 text-white/68">
-            You are now ready to start uploading your photography and showing your portfolio the way it was meant to be seen. Over the next few days, we will send tips and ideas to help you get even more from PhotoView.io.
+            Your account and 14-day trial are created after PhotoView receives Stripe&apos;s secure confirmation. We are sending a login link to your verified email address now. This normally takes only a few seconds.
           </p>
           <p className="mt-3 text-sm leading-7 text-white/68">
             Thanks for subscribing.
@@ -37,8 +37,8 @@ export default async function RegisterSuccessPage({
           </p>
         </div>
         <div className="mt-5">
-          <Link className="flex h-12 items-center justify-center rounded-md bg-white text-sm font-semibold text-black hover:bg-white/88" href="/dashboard">
-            Start using PhotoView.io now
+          <Link className="flex h-12 items-center justify-center rounded-md bg-white text-sm font-semibold text-black hover:bg-white/88" href="/login">
+            Open secure login
           </Link>
         </div>
       </div>

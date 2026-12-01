@@ -20,6 +20,7 @@ import {
 } from "@/lib/stripe-webhook-signature"
 import { sendTrialSignupAlert } from "@/lib/trial-signup-alert"
 import { activationEventTypes, recordActivationEvent } from "@/lib/activation-analytics"
+import { requestMagicLogin } from "@/lib/magic-login"
 
 async function sendActivatedTrialAlert(fulfillment: {
   subscriptionId?: string | null
@@ -46,6 +47,12 @@ function getStripeObjectEmail(object: Record<string, unknown>) {
 
 function asMetadataString(value: unknown) {
   return typeof value === "string" ? value : null
+}
+
+function getStripeObjectMetadata(object: Record<string, unknown>) {
+  return typeof object.metadata === "object" && object.metadata !== null
+    ? object.metadata as Record<string, unknown>
+    : {}
 }
 
 export async function POST(request: Request) {
@@ -116,11 +123,14 @@ export async function POST(request: Request) {
     }
 
     switch (event.type) {
-      case "checkout.session.completed": {
+      case "checkout.session.completed":
+      case "checkout.session.async_payment_succeeded": {
         const session = event.data.object
         const email = fulfillment.email ?? getStripeObjectEmail(session)
+        const source = asMetadataString(getStripeObjectMetadata(session).source)
+        const isTrialCheckout = source === "trial_registration" || source === "comeback_trial_2026_11"
 
-        if (email) {
+        if (email && fulfillment.persisted && isTrialCheckout) {
           await notifyAutoresponder({
             addTags: [autoresponderTags.billingConnected, autoresponderTags.trial],
             email,
@@ -136,15 +146,36 @@ export async function POST(request: Request) {
           })
           await markAbandonedCheckoutStatus(email, "CONVERTED")
         }
-        await sendActivatedTrialAlert(fulfillment)
-        await recordActivationEvent({
-          eventType: activationEventTypes.trialStarted,
-          metadata: { stripeEventId: event.id },
-          path: "/api/stripe/webhook",
-          workspaceId: fulfillment.workspaceId,
-        })
+        if (email && fulfillment.persisted && isTrialCheckout) {
+          await sendBillingLifecycleEmail({
+            email,
+            firstName: fulfillment.firstName,
+            kind: "trial_started",
+            metadata: {
+              stripeCheckoutSessionId: asMetadataString(session.id),
+              stripeCustomerId: asMetadataString(session.customer),
+              stripeSubscriptionId: asMetadataString(session.subscription),
+            },
+            planName: fulfillment.planName,
+            subscriptionId: fulfillment.subscriptionId,
+            trialEndsAt: fulfillment.trialEndsAt,
+            workspaceId: fulfillment.workspaceId,
+          })
+          await requestMagicLogin(email)
+        }
+        if (fulfillment.persisted && isTrialCheckout) {
+          await sendActivatedTrialAlert(fulfillment)
+          await recordActivationEvent({
+            eventType: activationEventTypes.trialStarted,
+            metadata: { stripeEventId: event.id },
+            path: "/api/stripe/webhook",
+            workspaceId: fulfillment.workspaceId,
+          })
+        }
         break
       }
+      case "checkout.session.async_payment_failed":
+        break
       case "customer.subscription.created": {
         const subscription = event.data.object
         const email = fulfillment.email ?? getStripeObjectEmail(subscription)

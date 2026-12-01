@@ -19,6 +19,8 @@ test("registration requires mailbox verification before lead capture and account
   assert.match(registrationRoute, /emailVerificationToken: z\.string\(\)\.trim\(\)\.min\(32\)/)
   assert.match(registrationRoute, /validateRegistrationEmailVerification\(prospect\.email, emailVerificationToken\)/)
   assert.match(registrationRoute, /consumeRegistrationEmailVerification\(emailVerification\.id\)/)
+  assert.match(registrationRoute, /persistPendingTrialCheckout\(persistenceInput\)/)
+  assert.match(registrationRoute, /pendingTrialSignupId:/)
   assert.doesNotMatch(registrationRoute, /const prospect = parsed\.data/)
 
   assert.match(registrationPage, /"contact" \| "verify" \| "details"/)
@@ -26,6 +28,19 @@ test("registration requires mailbox verification before lead capture and account
   assert.match(registrationPage, /action: "verify"/)
   assert.match(registrationPage, /emailVerificationToken/)
   assert.match(registrationPage, /Six-digit verification code/)
+})
+
+test("paid registrations provision accounts only after a signed Stripe checkout webhook", () => {
+  const registrationRoute = source("src/app/api/trial/register/route.ts")
+  const fulfillment = source("src/lib/stripe-webhook-fulfillment.ts")
+  const subscriberAccess = source("src/lib/subscriber-access.ts")
+
+  assert.match(registrationRoute, /if \(requiresCheckout\) \{\s*pendingCheckoutRecord = await persistPendingTrialCheckout/)
+  assert.match(fulfillment, /workspaceId: null/)
+  assert.match(fulfillment, /trialSignupId: pendingSignup\.id/)
+  assert.match(fulfillment, /persistTrialRegistration\(\{/)
+  assert.doesNotMatch(subscriberAccess, /"INCOMPLETE",/)
+  assert.match(subscriberAccess, /status === "INCOMPLETE"\s*\? Boolean\(subscription\.stripeCustomerId\)/)
 })
 
 test("verification tokens are hashed, expire, have attempt limits, and are single-use", () => {

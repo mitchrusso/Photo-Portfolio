@@ -8,7 +8,6 @@ const allowedSubscriptionStatuses = new Set([
   "PAST_DUE",
   "UNPAID",
   "CANCELED",
-  "INCOMPLETE",
 ])
 
 export type SubscriberAccess = {
@@ -64,13 +63,17 @@ export async function findSubscriberAccessByEmail(email: string): Promise<Subscr
   if (!user) return null
 
   const membership = user.memberships.find(({ role, workspace }) => {
-    const status = workspace.subscription?.status
+    const subscription = workspace.subscription
+    const status = subscription?.status
     const workspaceCanLogin = workspace.accessDisabledAt === null || isInternalSubscriberEmail(user.email)
-    return workspaceCanLogin
-      && role !== "CLIENT"
-      && status
-      ? allowedSubscriptionStatuses.has(status)
-      : false
+    if (!workspaceCanLogin || role === "CLIENT" || !status) return false
+
+    // A Stripe customer with an incomplete subscription must still be able to
+    // repair billing. A pre-Checkout shell with no Stripe customer must not be
+    // treated as a PhotoView account.
+    return status === "INCOMPLETE"
+      ? Boolean(subscription.stripeCustomerId)
+      : allowedSubscriptionStatuses.has(status)
   })
 
   if (!membership?.workspace.subscription) return null
