@@ -1,6 +1,7 @@
 import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto"
 
 import { getPrismaClient } from "@/lib/db"
+import { isBlockedIdentity } from "@/lib/blocked-identities"
 import { sendRegistrationEmailVerificationEmail } from "@/lib/lifecycle-email"
 
 const CODE_TTL_MINUTES = 10
@@ -33,6 +34,9 @@ function futureDate(minutes: number) {
 
 export async function sendRegistrationEmailVerification(email: string) {
   const normalized = normalizeEmail(email)
+  if (isBlockedIdentity(normalized)) {
+    throw new Error("Registration is unavailable for this email address.")
+  }
   const code = String(randomInt(100000, 1000000))
   await getPrismaClient().registrationEmailVerification.updateMany({
     data: { expiresAt: new Date() },
@@ -56,6 +60,7 @@ export async function sendRegistrationEmailVerification(email: string) {
 
 export async function verifyRegistrationEmailCode(email: string, code: string) {
   const normalized = normalizeEmail(email)
+  if (isBlockedIdentity(normalized)) return null
   const verification = await getPrismaClient().registrationEmailVerification.findFirst({
     orderBy: { createdAt: "desc" },
     where: { consumedAt: null, email: normalized, expiresAt: { gt: new Date() }, verifiedAt: null },
@@ -80,6 +85,9 @@ export async function verifyRegistrationEmailCode(email: string, code: string) {
 
 export async function issueVerifiedRegistrationToken(email: string) {
   const normalized = normalizeEmail(email)
+  if (isBlockedIdentity(normalized)) {
+    throw new Error("Registration is unavailable for this email address.")
+  }
   const token = randomBytes(32).toString("base64url")
   await getPrismaClient().registrationEmailVerification.create({
     data: {
@@ -95,6 +103,7 @@ export async function issueVerifiedRegistrationToken(email: string) {
 
 export async function validateRegistrationEmailVerification(email: string, token: string) {
   const normalized = normalizeEmail(email)
+  if (isBlockedIdentity(normalized)) return null
   if (!token.trim()) return null
   return getPrismaClient().registrationEmailVerification.findFirst({
     select: { id: true },

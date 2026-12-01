@@ -1,5 +1,6 @@
 import Stripe from "stripe"
 
+import { isBlockedIdentity } from "@/lib/blocked-identities"
 import { getPrismaClient } from "@/lib/db"
 
 export class SubscriberAccountDeletionError extends Error {
@@ -67,6 +68,94 @@ export async function cancelAndDeleteEmptySubscriberAccount({
       409,
     )
   }
+
+  if (isBlockedIdentity(user.email) && subscription?.status === "INCOMPLETE" && !subscription.stripeSubscriptionId) {
+    const stripe = stripeClient()
+    const customers = await stripe.customers.list({ email: user.email, limit: 100 })
+    const deletedCustomerIds: string[] = []
+
+    for (const customer of customers.data) {
+      const checkoutSessions = await stripe.checkout.sessions.list({ customer: customer.id, limit: 100 })
+      for (const checkoutSession of checkoutSessions.data) {
+        if (checkoutSession.status === "open") {
+          await stripe.checkout.sessions.expire(
+            checkoutSession.id,
+            {},
+            { idempotencyKey: `blocked-registration-expire:${checkoutSession.id}` },
+          )
+        }
+      }
+      const deletedCustomer = await stripe.customers.del(
+        customer.id,
+        {},
+        { idempotencyKey: `blocked-registration-delete:${customer.id}` },
+      )
+      if (deletedCustomer.deleted) deletedCustomerIds.push(customer.id)
+    }
+
+    const anonymizedEmail = `deleted-${user.id}@photoview.invalid`
+    await prisma.$transaction(async (tx) => {
+      await tx.emailAutomationDelivery.deleteMany({
+        where: {
+          OR: [
+            { email: user.email },
+            { subscriptionId: subscription.id },
+            { workspaceId: workspace.id },
+          ],
+        },
+      })
+      await tx.cancellationSurvey.deleteMany({
+        where: {
+          OR: [
+            { email: user.email },
+            { subscriptionId: subscription.id },
+            { workspaceId: workspace.id },
+          ],
+        },
+      })
+      await tx.registrationEmailVerification.deleteMany({ where: { email: user.email } })
+      await tx.leadCapture.deleteMany({ where: { email: user.email } })
+      await tx.oneTimeAccessCode.deleteMany({ where: { recipientEmail: user.email } })
+      await tx.trialSignup.deleteMany({
+        where: {
+          OR: [
+            { email: user.email },
+            { userId: user.id },
+            { workspaceId: workspace.id },
+          ],
+        },
+      })
+      await tx.subscriberFeedbackReport.updateMany({
+        data: {
+          reporterEmail: anonymizedEmail,
+          reporterName: "Deleted subscriber",
+          userId: null,
+          workspaceId: null,
+          workspaceLabel: null,
+        },
+        where: {
+          OR: [
+            { reporterEmail: user.email },
+            { userId: user.id },
+            { workspaceId: workspace.id },
+          ],
+        },
+      })
+      await tx.workspace.delete({ where: { id: workspace.id } })
+      await tx.user.delete({ where: { id: user.id } })
+    })
+
+    return {
+      canceledAt: new Date().toISOString(),
+      email: user.email,
+      stripeCustomerId: deletedCustomerIds.join(",") || null,
+      stripeStatus: "deleted_unpaid_customer",
+      stripeSubscriptionId: null,
+      userId: user.id,
+      workspaceId: workspace.id,
+    }
+  }
+
   if (!subscription?.stripeSubscriptionId || !subscription.stripeCustomerId) {
     throw new SubscriberAccountDeletionError("billing_identity_missing", "The Stripe billing identity is incomplete.", 409)
   }

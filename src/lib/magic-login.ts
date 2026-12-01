@@ -1,4 +1,5 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto"
+import { isBlockedIdentity } from "@/lib/blocked-identities"
 import { getPrismaClient } from "@/lib/db"
 import { sendMagicLoginEmail } from "@/lib/lifecycle-email"
 import { findLoginAccessByEmail } from "@/lib/subscriber-access"
@@ -27,6 +28,13 @@ export async function requestMagicLogin(
   options: { forceResend?: boolean; testimonial?: boolean } = {},
 ) {
   const normalizedEmail = email.trim().toLowerCase()
+  if (isBlockedIdentity(normalizedEmail)) {
+    return {
+      email: normalizedEmail,
+      sent: false,
+      status: "invalid_subscriber" as const,
+    }
+  }
   const subscriber = await findLoginAccessByEmail(normalizedEmail)
 
   if (!subscriber) {
@@ -122,6 +130,8 @@ async function getMagicLoginSubscriber(token: string, consume: boolean) {
   if (!loginToken || loginToken.usedAt || loginToken.expiresAt <= new Date()) {
     return null
   }
+
+  if (isBlockedIdentity(loginToken.email)) return null
 
   if (!safeEquals(loginToken.tokenHash, tokenHash)) {
     return null
