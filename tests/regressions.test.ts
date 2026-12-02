@@ -71,6 +71,7 @@ import {
 } from "../src/lib/photo-storage.ts"
 import { findStoredCoverPhotoId, findStoredCoverPhotoIdByUrl } from "../src/lib/portfolio-cover.ts"
 import { formatGalleryPosition, formatImageCount } from "../src/lib/portfolio-counts.ts"
+import { resolvePortfolioGroupName } from "../src/lib/portfolio-grouping.ts"
 import { isAllowedPortfolioImageContentType } from "../src/lib/portfolio-upload-rules.ts"
 import {
   isPhotoshopContentType,
@@ -5752,8 +5753,18 @@ test("Gallery counts and portfolio lists follow stable Gallery IDs before legacy
   const dashboardSource = readFileSync(join(process.cwd(), "src/components/portfolio/portfolio-dashboard.tsx"), "utf8")
 
   assert.match(dashboardSource, /galleryNameById = new Map\(namedGalleries\.map/)
-  assert.match(dashboardSource, /portfolio\.portfolioGroupId \? galleryNameById\.get\(portfolio\.portfolioGroupId\)/)
+  assert.match(dashboardSource, /resolvePortfolioGroupName\(portfolio, galleryNameById\)/)
   assert.match(dashboardSource, /const currentPortfolioGroupCount = currentGalleryPortfolios\.length/)
   assert.match(dashboardSource, /groupedPortfolios\.find\(\(\[groupName\]\) => groupName === choice\.name\)\?\.\[1\]\.length \?\? 0/)
   assert.doesNotMatch(dashboardSource, /galleries\.filter\(\(portfolio\) => portfolio\.galleryName === choice\.name\)\.length/)
+})
+
+test("blank legacy Gallery names remain visible in the Unfiled portfolios sidebar", () => {
+  const galleryNameById = new Map([["group-1", "  Landscapes  "]])
+
+  assert.equal(resolvePortfolioGroupName({ galleryName: "" }, galleryNameById), "Unfiled portfolios")
+  assert.equal(resolvePortfolioGroupName({ galleryName: "   " }, galleryNameById), "Unfiled portfolios")
+  assert.equal(resolvePortfolioGroupName({ galleryName: "Legacy" }, galleryNameById), "Legacy")
+  assert.equal(resolvePortfolioGroupName({ portfolioGroupId: "group-1", galleryName: "Legacy" }, galleryNameById), "Landscapes")
+  assert.equal(resolvePortfolioGroupName({ portfolioGroupId: "missing", galleryName: "" }, galleryNameById), "Unfiled portfolios")
 })

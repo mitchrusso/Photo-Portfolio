@@ -118,6 +118,7 @@ import { ToursWalkthrough } from "@/components/website/merlin-walkthrough"
 import { TestimonialBell } from "@/components/testimonials/testimonial-bell"
 import { WebsiteCanvasHint } from "@/components/website/website-canvas-hint"
 import { type ClientPhotoUploadResult, uploadPhotoFromClient } from "@/lib/client-photo-upload"
+import { resolvePortfolioGroupName } from "@/lib/portfolio-grouping"
 import { uploadPortfolioVideo } from "@/lib/client-video-upload"
 import { persistDashboardTheme, restoreDashboardTheme } from "@/lib/dashboard-theme-preference"
 import {
@@ -3748,9 +3749,7 @@ export function PortfolioDashboard({
     const groups = new Map<string, Gallery[]>()
     const galleryNameById = new Map(namedGalleries.map((gallery) => [gallery.id, gallery.name.trim()]))
     galleries.forEach((portfolio) => {
-      const groupName = (portfolio.portfolioGroupId ? galleryNameById.get(portfolio.portfolioGroupId) : null)
-        ?? portfolio.galleryName?.trim()
-        ?? "Unfiled portfolios"
+      const groupName = resolvePortfolioGroupName(portfolio, galleryNameById)
       groups.set(groupName, [...(groups.get(groupName) ?? []), portfolio])
     })
     return Array.from(groups.entries())
