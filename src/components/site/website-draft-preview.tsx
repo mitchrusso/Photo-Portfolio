@@ -481,6 +481,7 @@ type WebsiteBuilderSettings = {
   template: WebsiteTemplate
   storyAccordion: WebsiteStoryAccordionSettings
   tripEntries: WebsiteTripEntry[]
+  tripSecureShareUrls: Record<string, string>
   workDisplayMode: WebsiteWorkDisplayMode
   workSourceMode: WebsiteWorkSourceMode
 }
@@ -663,6 +664,7 @@ function createDefaultWebsiteSettings(galleries: PortfolioGallery[]): WebsiteBui
         title: "Featured trip",
       },
     ],
+    tripSecureShareUrls: {},
     workDisplayMode: "thumbnail-grid",
     workSourceMode: "featured",
   }
@@ -849,6 +851,11 @@ function mergeWebsitePreviewSettings(
     },
     storyAccordion: normalizeWebsiteStoryAccordion(parsedSettings.storyAccordion ?? defaults.storyAccordion),
     tripEntries: Array.isArray(parsedSettings.tripEntries) ? parsedSettings.tripEntries : defaults.tripEntries,
+    tripSecureShareUrls: parsedSettings.tripSecureShareUrls && typeof parsedSettings.tripSecureShareUrls === "object"
+      ? Object.fromEntries(Object.entries(parsedSettings.tripSecureShareUrls).filter(
+          (entry): entry is [string, string] => typeof entry[1] === "string" && entry[1].startsWith("/s/"),
+        ))
+      : defaults.tripSecureShareUrls,
   } satisfies WebsiteBuilderSettings
 }
 
@@ -2492,9 +2499,10 @@ export function WebsiteDraftPreview({
           <div className="mt-8 grid gap-4">
             {settings.tripEntries.map((trip) => {
               const linkedGallery = galleries.find((gallery) => gallery.id === trip.galleryId)
-              const tripLinkUrl = linkedGallery
-                ? publicGalleryPath(linkedGallery.id, linkedGallery.workspaceSlug)
-                : getSafeWebsiteActionUrl(trip.linkUrl)
+              const tripLinkUrl = settings.tripSecureShareUrls[trip.id]
+                ?? (linkedGallery
+                  ? publicGalleryPath(linkedGallery.id, linkedGallery.workspaceSlug)
+                  : getSafeWebsiteActionUrl(trip.linkUrl))
 
               return (
                 <article className="rounded-md border border-current/15 bg-black/[0.03] p-4" key={trip.id}>
