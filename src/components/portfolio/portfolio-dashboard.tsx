@@ -1713,7 +1713,7 @@ export function PortfolioDashboard({
             galleryName: gallery.name,
             key: `${gallery.id}:${photo.id}`,
             photoId: photo.id,
-            source: `/api/media/${encodeURIComponent(gallery.id)}/${encodeURIComponent(photo.id)}?variant=display`,
+            source: `/api/media/${encodeURIComponent(gallery.accessId ?? gallery.id)}/${encodeURIComponent(photo.id)}?variant=display`,
             title: photo.title || photo.fileName || gallery.name,
           }))
       ),
