@@ -552,7 +552,7 @@ export async function reconcileSupportEmailDelivery(options: { limit?: number; n
   return outcomes
 }
 
-export async function deliverSupportEmailOutbox(options: { limit?: number; now?: Date } = {}) {
+export async function deliverSupportEmailOutbox(options: { deliveryKey?: string; limit?: number; now?: Date } = {}) {
   const prisma = getPrismaClient()
   const now = options.now ?? new Date()
   const leaseCutoff = new Date(now.getTime() - PROCESSING_LEASE_MS)
@@ -560,6 +560,7 @@ export async function deliverSupportEmailOutbox(options: { limit?: number; now?:
     orderBy: { createdAt: "asc" },
     take: Math.min(50, Math.max(1, options.limit ?? 20)),
     where: {
+      ...(options.deliveryKey ? { deliveryKey: options.deliveryKey } : {}),
       OR: [
         { status: { in: ["PENDING", "RETRY"] }, nextAttemptAt: { lte: now } },
         { processingStartedAt: { lte: leaseCutoff }, status: "PROCESSING" },
@@ -660,6 +661,6 @@ export async function deliverSupportEmailOutbox(options: { limit?: number; now?:
     outcomes.push({ id: candidate.id, state: terminal ? "failed" : "retry" })
   }
 
-  const reconciled = await reconcileSupportEmailDelivery({ limit: options.limit, now })
+  const reconciled = options.deliveryKey ? [] : await reconcileSupportEmailDelivery({ limit: options.limit, now })
   return [...outcomes, ...reconciled]
 }

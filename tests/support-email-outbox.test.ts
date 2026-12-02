@@ -19,6 +19,7 @@ test("support replies use a durable authenticated outbox", () => {
   const monitoring = read("src/lib/operational-monitoring.ts")
 
   assert.match(worker, /deliveryKey/)
+  assert.match(worker, /options\.deliveryKey \? \{ deliveryKey: options\.deliveryKey \} : \{\}/)
   assert.match(worker, /sendSupportGmail/)
   assert.match(worker, /deliveryKey: candidate\.deliveryKey/)
   assert.doesNotMatch(worker, /sendTransactionalEmail/)
@@ -58,6 +59,8 @@ test("support replies use a durable authenticated outbox", () => {
   assert.match(worker, /message\.source === OWNER_COMPLETION_COPY_SOURCE/)
   assert.match(worker, /where: \{ deliveryKey: ownerCopy\.deliveryKey \}/)
   assert.match(route, /hasAuthorizedBearerSecret/)
+  assert.match(route, /searchParams\.get\("deliveryKey"\)/)
+  assert.match(route, /\{ deliveryKey: requestedDeliveryKey, limit: 1 \}/)
   assert.match(config, /\/api\/email\/support-outbox/)
   assert.match(config, /\*\/5 \* \* \* \*/)
   assert.match(script, /body-base64/)
