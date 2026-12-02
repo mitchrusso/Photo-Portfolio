@@ -196,7 +196,7 @@ local function responseError(body, fallback)
   return fallback
 end
 
-local CURRENT_PLUGIN_VERSION = "0.4.0.0"
+local CURRENT_PLUGIN_VERSION = "0.4.0.1"
 local PLUGIN_DOWNLOAD_URL = "https://photoview.io/downloads/PhotoViewIo-Lightroom-Plugin.zip"
 
 local function versionParts(value)
@@ -589,6 +589,7 @@ end
 function exportServiceProvider.processRenderedPhotos(functionContext, exportContext)
   local propertyTable = exportContext.propertyTable
   local baseUrl = normalizeBaseUrl(propertyTable.apiBaseUrl)
+  local isPublishOperation = propertyTable.LR_isExportForPublish == true
 
   if baseUrl == "" then
     LrDialogs.message("PhotoView.io", "Enter your PhotoView.io API URL before exporting.", "critical")
@@ -636,7 +637,7 @@ function exportServiceProvider.processRenderedPhotos(functionContext, exportCont
       local callSuccess, uploadSuccess, result = LrTasks.pcall(uploadRendition, endpointUrl, propertyTable.apiKey, propertyTable, rendition, pathOrMessage)
 
       if callSuccess and uploadSuccess then
-        if type(rendition.recordPublishedPhotoId) == "function" then
+        if isPublishOperation and type(rendition.recordPublishedPhotoId) == "function" then
           rendition:recordPublishedPhotoId(result)
         end
         uploaded = uploaded + 1
