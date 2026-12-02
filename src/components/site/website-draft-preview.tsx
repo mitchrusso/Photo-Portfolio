@@ -57,6 +57,7 @@ import {
   DEFAULT_WEBSITE_NAVIGATION_PLACEMENT,
   DEFAULT_WEBSITE_SECTION_ORDER,
   DEFAULT_WEBSITE_PAGE_ORDER,
+  getWebsiteHomePageSectionOrder,
   getWebsiteContentWidthClass,
   getWebsiteCustomPortfolioBlockIds,
   normalizeWebsiteContentWidthMode,
@@ -78,6 +79,7 @@ import {
   type WebsiteCustomBlock,
   type WebsiteCustomPage,
   type WebsiteHomeBlockOrderKey,
+  type WebsiteHomePageSectionOrderKey,
   type WebsiteHeadlineAlignment,
   type WebsiteNavigationPlacement,
   type WebsiteSectionOrderKey,
@@ -1702,6 +1704,7 @@ export function WebsiteDraftPreview({
     settings.customBlocks,
     settings.homeSectionOrder,
   )
+  const homePageSectionOrder = getWebsiteHomePageSectionOrder(sectionOrder, homeBlockOrder)
   const supportsCustomBlocks = getWebsiteTemplateHomeCapabilities(settings.template).supportsCustomBlocks
   const pageMeta: Record<WebsiteBuilderPageKey, { href: string; key: WebsiteBuilderPageKey; label: string }> = {
     about: { href: "#about", key: "about", label: settings.navigationLabels.about || "About" },
@@ -1735,12 +1738,17 @@ export function WebsiteDraftPreview({
     return items
   }, [])
   const sectionOrderIndex = (sectionKey: WebsiteSectionOrderKey) => {
-    const index = sectionOrder.indexOf(sectionKey)
+    const homePageSectionKey = sectionKey.startsWith("home:")
+      ? sectionKey.slice("home:".length) as WebsiteHomeSectionKey
+      : sectionKey as WebsiteHomePageSectionOrderKey
+    const index = activePage === "home"
+      ? homePageSectionOrder.indexOf(homePageSectionKey)
+      : sectionOrder.indexOf(sectionKey)
 
     return index === -1 ? 99 : index
   }
   const homeBlockOrderIndex = (blockKey: WebsiteHomeBlockOrderKey) => {
-    const index = homeBlockOrder.indexOf(blockKey)
+    const index = homePageSectionOrder.indexOf(blockKey)
 
     return index === -1 ? 99 : index
   }

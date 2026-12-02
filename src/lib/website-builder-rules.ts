@@ -35,6 +35,7 @@ export type WebsiteCustomBlock = {
   visible: boolean
 }
 export type WebsiteHomeBlockOrderKey = WebsiteHomeSectionKey | `custom:${string}`
+export type WebsiteHomePageSectionOrderKey = WebsiteHomeBlockOrderKey | `page:${Exclude<WebsiteBuilderPageKey, "home">}`
 export type WebsiteCustomPage = {
   body: string
   headlineAlignment: WebsiteHeadlineAlignment
@@ -195,6 +196,46 @@ export function normalizeWebsiteHomeBlockOrder(
   }
 
   return normalized
+}
+
+export function getWebsiteHomePageSectionOrder(
+  sectionOrder: readonly WebsiteSectionOrderKey[],
+  homeBlockOrder: readonly WebsiteHomeBlockOrderKey[],
+): WebsiteHomePageSectionOrderKey[] {
+  const blocksByBuiltInSection = new Map<WebsiteHomeSectionKey, WebsiteHomeBlockOrderKey[]>()
+  const leadingCustomBlocks: WebsiteHomeBlockOrderKey[] = []
+  let currentBuiltInSection: WebsiteHomeSectionKey | null = null
+
+  for (const blockKey of homeBlockOrder) {
+    if (DEFAULT_WEBSITE_HOME_SECTION_ORDER.includes(blockKey as WebsiteHomeSectionKey)) {
+      currentBuiltInSection = blockKey as WebsiteHomeSectionKey
+      blocksByBuiltInSection.set(currentBuiltInSection, [currentBuiltInSection])
+      continue
+    }
+
+    if (currentBuiltInSection) {
+      blocksByBuiltInSection.get(currentBuiltInSection)?.push(blockKey)
+    } else {
+      leadingCustomBlocks.push(blockKey)
+    }
+  }
+
+  const ordered: WebsiteHomePageSectionOrderKey[] = []
+  let insertedLeadingBlocks = false
+  for (const sectionKey of sectionOrder) {
+    if (sectionKey.startsWith("home:")) {
+      if (!insertedLeadingBlocks) {
+        ordered.push(...leadingCustomBlocks)
+        insertedLeadingBlocks = true
+      }
+      const homeKey = sectionKey.slice("home:".length) as WebsiteHomeSectionKey
+      ordered.push(...(blocksByBuiltInSection.get(homeKey) ?? [homeKey]))
+      continue
+    }
+    ordered.push(sectionKey as `page:${Exclude<WebsiteBuilderPageKey, "home">}`)
+  }
+
+  return ordered
 }
 
 export function normalizeWebsiteContentWidthMode(value: unknown): WebsiteContentWidthMode {

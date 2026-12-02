@@ -169,6 +169,7 @@ import {
   DEFAULT_WEBSITE_PAGE_ORDER,
   carryWebsiteTemplateSettings,
   getWebsiteContentWidthClass,
+  getWebsiteHomePageSectionOrder,
   getWebsiteTemplateEnabledBlocks,
   getWebsiteTemplateHomeSectionOrder,
   MAX_WEBSITE_CUSTOM_BLOCKS,
@@ -515,6 +516,43 @@ test("custom Home blocks support text separators and curated portfolio grids acr
   assert.match(previewSource, /getWebsiteTemplateHomeCapabilities\(settings\.template\)\.supportsCustomBlocks/)
   assert.match(previewSource, /id=\{`custom-block-\$\{block\.id\}`\}/)
   assert.match(previewSource, /publicGalleryPath\(gallery\.id, gallery\.workspaceSlug\)/)
+})
+
+test("custom Home blocks remain ahead of a Contact section placed after the Home content", () => {
+  const homeBlockOrder = [
+    "hero",
+    "filmStrip",
+    "textBlock",
+    "featuredPortfolio",
+    "portfolioGrid",
+    "custom:fauna-heading",
+    "custom:fauna-portfolios",
+    "custom:flora-heading",
+    "custom:flora-portfolios",
+    "custom:landscapes-heading",
+    "custom:landscapes-portfolios",
+    "custom:abstracts-heading",
+    "custom:abstracts-portfolios",
+    "custom:travel-heading",
+    "custom:travel-portfolios",
+  ] as const
+
+  const order = getWebsiteHomePageSectionOrder([
+    "home:hero",
+    "home:filmStrip",
+    "home:textBlock",
+    "home:featuredPortfolio",
+    "home:portfolioGrid",
+    "page:about",
+    "page:gear",
+    "page:blog",
+    "page:articles",
+    "page:custom",
+    "page:contact",
+  ], homeBlockOrder)
+
+  assert.ok(order.indexOf("custom:travel-portfolios") < order.indexOf("page:contact"))
+  assert.equal(order.at(-1), "page:contact")
 })
 
 test("website section editors isolate reordering, preserve multiline copy, and close at either end", () => {
