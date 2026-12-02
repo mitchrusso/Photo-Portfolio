@@ -1211,6 +1211,7 @@ test("trip entries can link directly to a selected subscriber portfolio", () => 
 test("published blog links keep private-link portfolios protected and usable on mobile", () => {
   const publicationSource = readFileSync(join(process.cwd(), "src/lib/website-publication.ts"), "utf8")
   const previewSource = readFileSync(join(process.cwd(), "src/components/site/website-draft-preview.tsx"), "utf8")
+  const persistenceSource = readFileSync(join(process.cwd(), "src/lib/portfolio-persistence.ts"), "utf8")
 
   assert.match(publicationSource, /privacy: \{ in: \["UNLISTED", "PASSWORD"\] \}/)
   assert.match(publicationSource, /workspaceId: workspace\.id/)
@@ -1218,6 +1219,7 @@ test("published blog links keep private-link portfolios protected and usable on 
   assert.match(publicationSource, /enabledPages\.blog !== true && visiblePages\.blog !== true/)
   assert.match(previewSource, /settings\.tripSecureShareUrls\[trip\.id\]/)
   assert.match(previewSource, /entry\[1\]\.startsWith\("\/s\/"\)/)
+  assert.match(persistenceSource, /blobUrl: deliveryUrl,\s+deliveryUrl,\s+displayUrl: deliveryUrl,/)
 })
 
 test("website builder keeps Trips and Contact forms in focused editor components", () => {

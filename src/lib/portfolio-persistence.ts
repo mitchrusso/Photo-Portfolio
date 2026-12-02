@@ -404,6 +404,7 @@ function publicGalleryWithVisiblePhotos(
     return {
       ...photo,
       blobUrl: deliveryUrl,
+      deliveryUrl,
       displayUrl: deliveryUrl,
       downloadUrl: `${deliveryUrl}${deliveryUrl.includes("?") ? "&" : "?"}variant=download`,
       sourceUrl: deliveryUrl,
