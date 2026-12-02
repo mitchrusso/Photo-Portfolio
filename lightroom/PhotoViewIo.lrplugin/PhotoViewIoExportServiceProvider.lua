@@ -196,7 +196,7 @@ local function responseError(body, fallback)
   return fallback
 end
 
-local CURRENT_PLUGIN_VERSION = "0.4.0.1"
+local CURRENT_PLUGIN_VERSION = "0.4.0.2"
 local PLUGIN_DOWNLOAD_URL = "https://photoview.io/downloads/PhotoViewIo-Lightroom-Plugin.zip"
 
 local function versionParts(value)
@@ -229,6 +229,11 @@ exportServiceProvider.exportPresetFields = {
   { key = "clientName", default = "" },
   { key = "makePublic", default = false },
 }
+
+-- Lightroom discovers Publish Services through LrExportServiceProvider.
+-- Declaring incremental-publish support keeps PhotoView.io available in the
+-- regular Export dialog and also registers it in Library > Publish Services.
+exportServiceProvider.supportsIncrementalPublish = true
 
 local function normalizeBaseUrl(value)
   local baseUrl = value or ""

@@ -9,15 +9,10 @@ return {
     file = "PhotoViewIoExportServiceProvider.lua",
   },
 
-  LrPublishServiceProvider = {
-    title = "PhotoView.io",
-    file = "PhotoViewIoExportServiceProvider.lua",
-  },
-
   VERSION = {
     major = 0,
     minor = 4,
     revision = 0,
-    build = 1,
+    build = 2,
   },
 }
