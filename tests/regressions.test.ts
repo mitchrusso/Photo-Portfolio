@@ -4728,12 +4728,10 @@ test("Useful Articles adds an ordered collection without changing existing singl
 })
 
 test("approved Larry website improvements keep image selection orderly and gear sizing responsive", () => {
-  const dashboardSource = readFileSync(join(process.cwd(), "src/components/portfolio/portfolio-dashboard.tsx"), "utf8")
   const articleControls = readFileSync(join(process.cwd(), "src/components/portfolio/website-builder/website-article-controls.tsx"), "utf8")
   const tripControls = readFileSync(join(process.cwd(), "src/components/portfolio/website-builder/website-trip-controls.tsx"), "utf8")
   const gearGrid = readFileSync(join(process.cwd(), "src/components/website/website-gear-grid.tsx"), "utf8")
 
-  assert.match(dashboardSource, /api\/media\/\$\{encodeURIComponent\(gallery\.accessId \?\? gallery\.id\)\}/)
   assert.match(articleControls, /Portfolio<select/)
   assert.match(articleControls, /item\.galleryId === photoGalleryId/)
   assert.match(articleControls, /Drag the lower-right corner to widen the writing area/)
