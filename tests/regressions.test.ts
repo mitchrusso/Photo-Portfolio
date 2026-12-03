@@ -157,7 +157,7 @@ import { isSubscriberLifecycleVerificationObject } from "../src/lib/stripe-webho
 import { verifyStripeWebhookSignature } from "../src/lib/stripe-webhook-signature.ts"
 import { buildTrialSignupAlert } from "../src/lib/trial-signup-alert-message.ts"
 import { resolveTrialSignupAlertEmail } from "../src/lib/trial-signup-alert-recipient.ts"
-import { getSafeWebsiteActionUrl } from "../src/lib/website-url-safety.ts"
+import { getSafeWebsiteActionUrl, getSafeWebsiteTripLinkUrl } from "../src/lib/website-url-safety.ts"
 import { evaluateSubscriptionAccess } from "../src/lib/subscription-access-rules.ts"
 import {
   getCanonicalPlanSlug,
@@ -3265,6 +3265,22 @@ test("published website actions reject scriptable and credential-bearing URLs", 
   assert.equal(getSafeWebsiteActionUrl("data:text/html,unsafe", "#safe"), "#safe")
   assert.equal(getSafeWebsiteActionUrl("//evil.example/path", "#safe"), "#safe")
   assert.equal(getSafeWebsiteActionUrl("https://user:secret@example.com", "#safe"), "#safe")
+})
+
+test("published Trips keep PhotoView secure shares on the website host", () => {
+  assert.equal(
+    getSafeWebsiteTripLinkUrl("https://photoview.io/s/private-token?source=trip#photo"),
+    "/s/private-token?source=trip#photo",
+  )
+  assert.equal(
+    getSafeWebsiteTripLinkUrl("https://www.photoview.io/s/private-token"),
+    "/s/private-token",
+  )
+  assert.equal(
+    getSafeWebsiteTripLinkUrl("https://portfolio.example/s/private-token"),
+    "https://portfolio.example/s/private-token",
+  )
+  assert.equal(getSafeWebsiteTripLinkUrl("javascript:alert(1)", "#safe"), "#safe")
 })
 
 test("feedback attachments require matching safe formats and file signatures", () => {

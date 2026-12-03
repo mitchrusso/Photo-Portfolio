@@ -21,7 +21,7 @@ import { getWebsiteTemplateHomeCapabilities } from "@/lib/website-template-capab
 import { getAccessibleWebsiteTextColor } from "@/lib/website-color-contrast"
 import { formatImageCount } from "@/lib/portfolio-counts"
 import { getWebsiteImageFramePresentation, type WebsiteImageFrame } from "@/lib/website-image-frame"
-import { getSafeWebsiteActionUrl } from "@/lib/website-url-safety"
+import { getSafeWebsiteActionUrl, getSafeWebsiteTripLinkUrl } from "@/lib/website-url-safety"
 import {
   DEFAULT_WEBSITE_HERO_HEADLINE_SIZE,
   DEFAULT_WEBSITE_HERO_SCROLL_SLOWDOWN,
@@ -2510,7 +2510,7 @@ export function WebsiteDraftPreview({
               const tripLinkUrl = settings.tripSecureShareUrls[trip.id]
                 ?? (linkedGallery
                   ? publicGalleryPath(linkedGallery.id, linkedGallery.workspaceSlug)
-                  : getSafeWebsiteActionUrl(trip.linkUrl))
+                  : getSafeWebsiteTripLinkUrl(trip.linkUrl))
 
               return (
                 <article className="rounded-md border border-current/15 bg-black/[0.03] p-4" key={trip.id}>

@@ -17,3 +17,20 @@ export function getSafeWebsiteActionUrl(value: unknown, fallback = "") {
 
   return fallback
 }
+
+export function getSafeWebsiteTripLinkUrl(value: unknown, fallback = "") {
+  const safeUrl = getSafeWebsiteActionUrl(value, fallback)
+  if (!safeUrl || safeUrl.startsWith("/") || safeUrl.startsWith("#")) return safeUrl
+
+  try {
+    const url = new URL(safeUrl)
+    const isPhotoViewAppHost = url.hostname === "photoview.io" || url.hostname === "www.photoview.io"
+    if (url.protocol === "https:" && isPhotoViewAppHost && url.pathname.startsWith("/s/")) {
+      return `${url.pathname}${url.search}${url.hash}`
+    }
+  } catch {
+    return fallback
+  }
+
+  return safeUrl
+}
