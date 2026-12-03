@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { cookies } from "next/headers"
+import { cookies, headers } from "next/headers"
 import { notFound } from "next/navigation"
 import { PublicGalleryView } from "@/components/portfolio/public-gallery-view"
 import { PublicPortfolioGrid } from "@/components/portfolio/public-portfolio-grid"
@@ -13,7 +13,9 @@ import {
   getPublicWorkspacePortfolioGalleries,
   getSecureSharedPortfolioGallery,
 } from "@/lib/portfolio-persistence"
+import { getPublicWebsiteHomeHref } from "@/lib/public-site-navigation"
 import { createSecureShareToken, parseSecureShareToken, secureSharePath } from "@/lib/secure-share-links"
+import { getPublishedWebsite } from "@/lib/website-publication"
 
 type SecureSharePageProps = { params: Promise<{ token: string }> }
 
@@ -85,7 +87,20 @@ export default async function SecureSharePage({ params }: SecureSharePageProps) 
     )
   }
 
-  const cookieStore = await cookies()
+  const [cookieStore, requestHeaders, publishedWebsite] = await Promise.all([
+    cookies(),
+    headers(),
+    share.gallery.websiteSubdomain
+      ? getPublishedWebsite(share.gallery.websiteSubdomain)
+      : Promise.resolve(null),
+  ])
+  const websiteHomeHref = share.gallery.workspaceSlug && publishedWebsite
+    ? getPublicWebsiteHomeHref(
+        requestHeaders.get("host"),
+        share.gallery.workspaceSlug,
+        share.gallery.websiteSubdomain,
+      )
+    : undefined
   const parentProtection = share.gallery.parentGalleryProtection
   const galleryUnlocked = !parentProtection || verifyPortfolioGroupAccessToken(
     cookieStore.get(portfolioGroupAccessCookieName(parentProtection.id))?.value,
@@ -109,6 +124,7 @@ export default async function SecureSharePage({ params }: SecureSharePageProps) 
       gallery={gallery}
       galleryGridHref={galleryGridHref}
       initialAccess={{ galleryUnlocked, portfolioUnlocked }}
+      websiteHomeHref={websiteHomeHref}
     />
   )
 }

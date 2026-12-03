@@ -79,9 +79,11 @@ async function renderAllPortfolios(galleries: galleryUtils.PortfolioGallery[]) {
     "@/components/portfolio/public-portfolio-grid": { PublicPortfolioGrid },
     "@/lib/gallery-access": {},
     "@/lib/portfolio-persistence": { getPublicWorkspacePortfolioGalleries: async () => galleries },
+    "@/lib/public-site-navigation": {},
     "@/lib/secure-share-links": {
       parseSecureShareToken: () => ({ type: "workspace", workspaceSlug: "photographer" }),
     },
+    "@/lib/website-publication": {},
   })
   return renderToStaticMarkup(await SecureSharePage({ params: Promise.resolve({ token: "test-share" }) }))
 }

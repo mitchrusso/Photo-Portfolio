@@ -7,7 +7,6 @@ import { FormEvent, type MouseEvent, useCallback, useEffect, useMemo, useRef, us
 import { SafeImage } from "@/components/portfolio/safe-image"
 import { formatGalleryPosition } from "@/lib/portfolio-counts"
 import {
-  defaultSiteSettings,
   galleryAccessPath,
   getPhotoCover,
   getMeteredDisplayUrl,
@@ -639,16 +638,16 @@ export function PublicGalleryView({
         <div className="flex flex-col gap-3">
           <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
             <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h1 className="text-2xl font-semibold">{activeGallery.name}</h1>
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="min-w-0 break-words text-2xl font-semibold">{activeGallery.name}</h1>
                 <span className={`rounded-full border px-2 py-0.5 text-[11px] ${chromeButtonClass}`}>{activeGallery.privacy}</span>
               </div>
             </div>
             <div className="flex flex-col gap-2 md:items-end">
-              <div className="flex flex-wrap gap-2 md:justify-end">
+              <div className="flex max-w-full flex-wrap gap-2 md:justify-end">
             {websiteHomeHref && (
               <Link
-                className={`flex h-10 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold ${chromeButtonClass}`}
+                className={`flex h-10 shrink-0 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold ${chromeButtonClass}`}
                 href={websiteHomeHref}
               >
                 <House className="size-4" />
@@ -656,14 +655,14 @@ export function PublicGalleryView({
               </Link>
             )}
             <Link
-              className={`flex h-10 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold ${chromeButtonClass}`}
+              className={`flex h-10 shrink-0 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold ${chromeButtonClass}`}
               href={galleryGridHref}
             >
               <Grid2X2 className="size-4" />
               Gallery grid
             </Link>
             <button
-              className={`flex h-10 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold ${chromeButtonClass}`}
+              className={`flex h-10 shrink-0 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold ${chromeButtonClass}`}
               onClick={() => setPortfolioViewMode((current) => current === "viewer" ? "thumbnail-grid" : "viewer")}
               type="button"
             >
@@ -673,7 +672,7 @@ export function PublicGalleryView({
             {shareUrl && (
               <>
                 <button
-                  className={`flex h-10 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold ${chromeButtonClass}`}
+                  className={`flex h-10 shrink-0 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold ${chromeButtonClass}`}
                   onClick={(event) => openShareDialog(event, "share")}
                   type="button"
                 >
@@ -681,7 +680,7 @@ export function PublicGalleryView({
                   Share gallery
                 </button>
                 <button
-                  className={`flex h-10 items-center justify-center rounded-md border px-3 text-sm font-semibold ${chromeButtonClass}`}
+                  className={`flex h-10 shrink-0 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold ${chromeButtonClass}`}
                   onClick={(event) => openShareDialog(event, "qr")}
                   type="button"
                 >
@@ -691,7 +690,7 @@ export function PublicGalleryView({
               </>
             )}
             <button
-              className={`flex h-10 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold ${chromeButtonClass}`}
+              className={`flex h-10 shrink-0 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold ${chromeButtonClass}`}
               onClick={openLightbox}
               type="button"
             >
@@ -700,7 +699,7 @@ export function PublicGalleryView({
             </button>
             {allowFavorites && (
               <button
-                className={`flex h-10 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold ${
+                className={`flex h-10 shrink-0 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold ${
                   isFavorite ? "border-[#f4d47e] bg-[#d8a84f] text-[#171814]" : "border-white/15 text-white"
                 }`}
                 onClick={toggleFavorite}
@@ -712,7 +711,7 @@ export function PublicGalleryView({
             )}
             {allowDownloads && (
               <a
-                className="flex h-10 items-center justify-center gap-2 rounded-md bg-white px-3 text-sm font-semibold text-black"
+                className="flex h-10 shrink-0 items-center justify-center gap-2 rounded-md bg-white px-3 text-sm font-semibold text-black"
                 data-analytics-event="DOWNLOAD_CLICK"
                 data-analytics-label={activeGallery.name}
                 href={demoMode
