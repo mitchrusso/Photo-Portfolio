@@ -1666,7 +1666,7 @@ test("public gallery navigation returns to a real portfolio grid and accepts web
   assert.match(secureSharePageSource, /getPublishedWebsite\(share\.gallery\.websiteSubdomain\)/)
   assert.match(secureSharePageSource, /getPublicWebsiteHomeHref\(/)
   assert.match(secureSharePageSource, /websiteHomeHref=\{websiteHomeHref\}/)
-  assert.match(publicGalleryViewSource, /flex max-w-full flex-wrap gap-2 md:justify-end/)
+  assert.match(publicGalleryViewSource, /flex w-full min-w-0 flex-wrap gap-2 md:w-auto md:justify-end/)
   assert.match(publicGalleryViewSource, /h-10 shrink-0 items-center/)
   assert.match(persistenceSource, /\{ websiteSubdomain: workspaceSlug \}/)
 })
@@ -5679,7 +5679,7 @@ test("public gallery navigation stays above long portfolio descriptions", () => 
   assert.notEqual(headerStart, -1)
   assert.notEqual(headerEnd, -1)
   assert.match(headerSource, /md:items-start md:justify-between/)
-  assert.match(headerSource, /flex max-w-full flex-wrap gap-2 md:justify-end/)
+  assert.match(headerSource, /flex w-full min-w-0 flex-wrap gap-2 md:w-auto md:justify-end/)
   assert.ok(headerSource.indexOf("Share gallery") < headerSource.indexOf("{activeGallery.description}"))
 })
 

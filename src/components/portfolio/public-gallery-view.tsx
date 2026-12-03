@@ -643,8 +643,8 @@ export function PublicGalleryView({
                 <span className={`rounded-full border px-2 py-0.5 text-[11px] ${chromeButtonClass}`}>{activeGallery.privacy}</span>
               </div>
             </div>
-            <div className="flex flex-col gap-2 md:items-end">
-              <div className="flex max-w-full flex-wrap gap-2 md:justify-end">
+            <div className="flex w-full min-w-0 flex-col gap-2 md:w-auto md:items-end">
+              <div className="flex w-full min-w-0 flex-wrap gap-2 md:w-auto md:justify-end">
             {websiteHomeHref && (
               <Link
                 className={`flex h-10 shrink-0 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold ${chromeButtonClass}`}
