@@ -6,6 +6,7 @@ import test from "node:test"
 import { rankAiHelpRecipes } from "../src/lib/ai-help-recipes.ts"
 import { getSupportBrand } from "../src/lib/support-brands.ts"
 import { classifySupportDeliveryNotice } from "../src/lib/support-delivery-notice.ts"
+import { buildSupportMailboxSearchQuery } from "../src/lib/support-gmail-query.ts"
 import { ignoreSupportMailboxMessage } from "../src/lib/support-mail-filter.ts"
 
 function read(path: string) {
@@ -317,12 +318,12 @@ test("bug completion waits for verified response delivery", () => {
   assert.match(workflow, /feedback-bug-fixed:\$\{report\.id\}:\$\{latestInbound\.providerMessageId\}/)
 })
 
-test("mailbox ingestion captures unread or read inbox messages and preserves replies", () => {
+test("mailbox ingestion captures all customer-authored mail states and preserves replies", () => {
   const gmail = read("src/lib/support-gmail.ts")
   const engine = read("src/lib/support-engine.ts")
   const outbox = read("src/lib/support-email-outbox.ts")
   const state = read("src/lib/support-case-state.ts")
-  assert.match(gmail, /in:inbox after:/)
+  assert.match(gmail, /buildSupportMailboxSearchQuery/)
   assert.doesNotMatch(gmail, /is:unread/)
   assert.match(gmail, /listSupportOwnerReplyMessageIds/)
   assert.match(gmail, /in:sent after:/)
@@ -359,6 +360,16 @@ test("mailbox ingestion captures unread or read inbox messages and preserves rep
   assert.match(outbox, /report\.gmailThreadId/)
   assert.match(outbox, /supportGmailMessageId\(latestOutgoing\.deliveryKey\)/)
   assert.match(outbox, /threadId: candidate\.gmailThreadId/)
+})
+
+test("support mailbox search includes archived, Spam, and Trash messages without re-reading sent support mail", () => {
+  const query = buildSupportMailboxSearchQuery(
+    " Support@PhotoView.io ",
+    new Date("2026-12-05T12:00:00.000Z"),
+  )
+
+  assert.equal(query, "in:anywhere after:1796472000 -from:support@photoview.io")
+  assert.doesNotMatch(query, /in:inbox|is:unread/)
 })
 
 test("support Gmail health reports a rejected Google authorization as disconnected", () => {

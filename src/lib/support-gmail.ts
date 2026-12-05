@@ -5,6 +5,7 @@ import { buildGmailRawMessage } from "@/lib/partnership-crm/gmail-message"
 import { decryptGoogleSecret, encryptGoogleSecret, googleRedirectUri, GMAIL_READ_SCOPE, GMAIL_SEND_SCOPE, hasRequiredGmailScopes } from "@/lib/partnership-crm/google"
 import { supportEmailAddress } from "@/lib/support-email-branding"
 import { MAX_SUPPORT_ATTACHMENT_BYTES, supportAttachmentIsSafe } from "@/lib/support-attachment-policy"
+import { buildSupportMailboxSearchQuery } from "@/lib/support-gmail-query"
 
 const AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 const TOKEN_URL = "https://oauth2.googleapis.com/token"
@@ -253,8 +254,12 @@ function parseMailbox(value: string) {
 export async function listSupportInboxMessageIds(options: { after?: Date; limit?: number } = {}) {
   const google = await getSupportGoogleAccess()
   if (!google) return { configured: false as const, messages: [] as Array<{ id: string; threadId: string }> }
-  const after = Math.floor((options.after ?? new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)).getTime() / 1000)
-  const query = encodeURIComponent(`in:inbox after:${after} -from:${google.email}`)
+  const after = options.after ?? new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
+  // Subscriber mail can be read, archived, placed in Spam, or moved to Trash
+  // before the worker sees it. Search the complete mailbox so those messages
+  // still enter the durable support queue; downstream classification records
+  // automated and unsolicited marketing mail without creating support cases.
+  const query = encodeURIComponent(buildSupportMailboxSearchQuery(google.email, after))
   const limit = Math.min(5_000, Math.max(1, options.limit ?? 1_000))
   const messages: Array<{ id: string; threadId: string }> = []
   let pageToken = ""
@@ -268,7 +273,7 @@ export async function listSupportInboxMessageIds(options: { after?: Date; limit?
       cache: "no-store",
       headers: { Authorization: `Bearer ${google.accessToken}` },
     })
-    if (!response.ok) throw new Error(`Support Gmail inbox scan failed (${response.status}).`)
+    if (!response.ok) throw new Error(`Support Gmail mailbox scan failed (${response.status}).`)
     const result = await response.json() as { messages?: Array<{ id: string; threadId: string }>; nextPageToken?: string }
     messages.push(...(result.messages ?? []))
     pageToken = result.nextPageToken ?? ""
