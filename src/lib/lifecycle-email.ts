@@ -1,6 +1,7 @@
 import { createCancellationSurveyToken } from "@/lib/cancellation-survey-token"
 import { createEmailUnsubscribeToken } from "@/lib/email-unsubscribe-token"
 import type { FeatureAcademyKey } from "@/lib/feature-academy"
+import type { IncompleteCheckoutReminderKey } from "@/lib/incomplete-checkout-reminders"
 import {
   sendTransactionalEmail,
   type TransactionalEmailStatus,
@@ -41,6 +42,15 @@ type CustomerLifecycleInput = {
   accountUrl: string
   firstName?: string | null
   surveyUrl?: string
+}
+
+type CheckoutCompletionReminderInput = {
+  billingCycle?: "ANNUAL" | "MONTHLY" | null
+  checkoutUrl: string
+  firstName?: string | null
+  key: IncompleteCheckoutReminderKey
+  planName: string
+  trialDays: number
 }
 
 type HelpNudgeInput = {
@@ -650,6 +660,46 @@ export function sendPaymentFailedEmail(to: string, input: CustomerLifecycleInput
     text: `Hi ${input.firstName || "there"},\n\nWe could not complete the latest PhotoView.io payment. Please update your payment method so your portfolios stay available.\n\nManage billing: ${input.accountUrl}`,
     to,
   }, { essential: true, idempotencyKey, messageType: "payment_failed" })
+}
+
+export function sendCheckoutCompletionReminderEmail(
+  to: string,
+  input: CheckoutCompletionReminderInput,
+  idempotencyKey?: string,
+) {
+  const firstName = escapeHtml(input.firstName?.trim() || "there")
+  const planName = escapeHtml(input.planName)
+  const checkoutUrl = escapeHtml(input.checkoutUrl)
+  const billingLabel = input.billingCycle === "ANNUAL"
+    ? "annual billing"
+    : input.billingCycle === "MONTHLY"
+      ? "monthly billing"
+      : "your preferred billing option"
+  const isFinal = input.key === "checkout_completion_reminder_3"
+  const heading = isFinal ? "A final reminder about your PhotoView.io trial" : "Finish starting your PhotoView.io trial"
+  const preview = isFinal
+    ? "Your saved PhotoView.io checkout is still waiting."
+    : "Return to PhotoView.io to finish starting your free trial."
+
+  return sendLifecycleEmail({
+    html: layout({
+      preview,
+      html: `
+        <h1 style="margin:18px 0 16px;font-size:28px;line-height:1.2;color:#1f211e;">${heading}</h1>
+        <p>Hi ${firstName},</p>
+        <p>You began signing up for the <strong>${planName}</strong> plan with ${billingLabel}, but checkout was not completed.</p>
+        <p>If you still want to try PhotoView.io, return to the registration page and verify your email to continue. Your <strong>${input.trialDays}-day free trial</strong> starts only after checkout is completed, and you can cancel before it ends to pay nothing.</p>
+        <p style="margin:28px 0;">
+          <a href="${checkoutUrl}" style="display:inline-block;background:#1d2b22;color:#ffffff;text-decoration:none;border-radius:8px;padding:12px 18px;font-weight:700;">Continue checkout</a>
+        </p>
+        <p>If you decided not to continue, no action is needed.</p>
+      `,
+    }),
+    preview,
+    subject: isFinal ? "Final reminder: your PhotoView.io checkout is incomplete" : "Complete your PhotoView.io trial signup",
+    text: `Hi ${input.firstName || "there"},\n\nYou began signing up for the ${input.planName} plan with ${billingLabel}, but checkout was not completed.\n\nIf you still want to try PhotoView.io, return to the registration page and verify your email to continue. Your ${input.trialDays}-day free trial starts only after checkout is completed, and you can cancel before it ends to pay nothing.\n\nContinue checkout: ${input.checkoutUrl}\n\nIf you decided not to continue, no action is needed.`,
+    to,
+  }, { idempotencyKey, messageType: "checkout_completion_reminder" })
 }
 
 export function sendSubscriptionCanceledEmail(

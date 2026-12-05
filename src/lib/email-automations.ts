@@ -1,15 +1,22 @@
 import type { Prisma } from "@/generated/prisma/client"
 import { getPrismaClient } from "@/lib/db"
 import { createCancellationSurveyToken } from "@/lib/cancellation-survey-token"
+import { isBlockedIdentity } from "@/lib/blocked-identities"
 import { isDeliverableAutomationEmail } from "@/lib/email-address-safety"
 import { claimEmailDelivery, finishEmailDelivery } from "@/lib/email-delivery-idempotency"
 import { isEmailSuppressed } from "@/lib/email-suppression"
+import {
+  getNextIncompleteCheckoutReminder,
+  incompleteCheckoutReminderStages,
+  isIncompleteCheckoutEligible,
+} from "@/lib/incomplete-checkout-reminders"
 import {
   featureAcademyLaunchAt,
   featureAcademySequence,
   type FeatureAcademyKey,
 } from "@/lib/feature-academy"
 import {
+  sendCheckoutCompletionReminderEmail,
   sendHelpNudgeEmail,
   sendPaidWelcomeEmail,
   sendPaymentFailedEmail,
@@ -103,7 +110,7 @@ async function getSubscriberSubscriptions() {
     },
     where: {
       status: {
-        in: ["ACTIVE", "TRIALING", "PAST_DUE"],
+        in: ["ACTIVE", "TRIALING", "PAST_DUE", "INCOMPLETE"],
       },
     },
   })
@@ -226,6 +233,59 @@ async function sendHelpNudgeIfDue({
   return providerStatus === "sent" ? "sent" as const : "failed" as const
 }
 
+async function sendIncompleteCheckoutReminderIfDue({
+  deliveries,
+  email,
+  firstName,
+  now,
+  subscription,
+}: {
+  deliveries: Array<{ automationKey: string; sentAt: Date | null; status: string }>
+  email: string
+  firstName?: string | null
+  now: Date
+  subscription: SubscriptionForAutomation
+}) {
+  if (!isIncompleteCheckoutEligible(subscription)) return "skipped" as const
+
+  const reminder = getNextIncompleteCheckoutReminder({
+    createdAt: subscription.createdAt,
+    deliveries,
+    now,
+  })
+  if (!reminder) return "skipped" as const
+
+  const deliveryKey = buildDeliveryKey(subscription.id, reminder.key)
+  const claim = await claimEmailDelivery({
+    automationKey: reminder.key,
+    deliveryKey,
+    email,
+    event: "incomplete_checkout_reminder",
+    metadata: {
+      billingCycle: subscription.billingCycle,
+      planSlug: subscription.plan.slug,
+      reminderStage: reminder.stage,
+    },
+    subscriptionId: subscription.id,
+    workspaceId: subscription.workspaceId,
+  })
+  if (!claim.acquired) return "skipped" as const
+
+  const billing = subscription.billingCycle === "ANNUAL" ? "annual" : "monthly"
+  const checkoutUrl = `${getAppUrl()}/register?plan=${encodeURIComponent(subscription.plan.slug)}&billing=${billing}`
+  const providerStatus = await sendCheckoutCompletionReminderEmail(email, {
+    billingCycle: subscription.billingCycle,
+    checkoutUrl,
+    firstName,
+    key: reminder.key,
+    planName: subscription.plan.name,
+    trialDays: subscription.plan.trialDays,
+  }, deliveryKey)
+
+  await finishEmailDelivery({ deliveryKey, providerStatus })
+  return providerStatus === "sent" ? "sent" as const : "failed" as const
+}
+
 export async function runEmailAutomations(now = new Date()): Promise<AutomationRunResult> {
   if (!process.env.DATABASE_URL) {
     return { checked: 0, failed: 0, sent: 0, skipped: 0 }
@@ -233,11 +293,23 @@ export async function runEmailAutomations(now = new Date()): Promise<AutomationR
 
   const subscriptions = await getSubscriberSubscriptions()
   const result: AutomationRunResult = { checked: subscriptions.length, failed: 0, sent: 0, skipped: 0 }
+  const incompleteSubscriptionIds = subscriptions
+    .filter(isIncompleteCheckoutEligible)
+    .map((subscription) => subscription.id)
+  const incompleteDeliveries = incompleteSubscriptionIds.length === 0
+    ? []
+    : await getPrismaClient().emailAutomationDelivery.findMany({
+        select: { automationKey: true, sentAt: true, status: true, subscriptionId: true },
+        where: {
+          automationKey: { in: incompleteCheckoutReminderStages.map((stage) => stage.key) },
+          subscriptionId: { in: incompleteSubscriptionIds },
+        },
+      })
 
   for (const subscription of subscriptions) {
     const owner = getOwner(subscription)
     const email = getEmail(subscription)
-    if (!email || !isDeliverableAutomationEmail(email)) {
+    if (!email || !isDeliverableAutomationEmail(email) || isBlockedIdentity(email)) {
       result.skipped += 1
       continue
     }
@@ -255,6 +327,18 @@ export async function runEmailAutomations(now = new Date()): Promise<AutomationR
 
     if (subscription.workspace.trialSignups[0]?.startupSequenceEnabled === false) {
       result.skipped += 1
+      continue
+    }
+
+    if (subscription.status === "INCOMPLETE") {
+      const status = await sendIncompleteCheckoutReminderIfDue({
+        deliveries: incompleteDeliveries.filter((delivery) => delivery.subscriptionId === subscription.id),
+        email,
+        firstName,
+        now,
+        subscription,
+      })
+      result[status === "sent" ? "sent" : status === "failed" ? "failed" : "skipped"] += 1
       continue
     }
 

@@ -83,6 +83,10 @@ export default function RegisterPage() {
     if (plan && subscriberPlans.some((subscriberPlan) => subscriberPlan.slug === plan)) {
       queueMicrotask(() => setSelectedPlan(plan as typeof subscriberPlans[number]["slug"]))
     }
+    const billing = params.get("billing")
+    if (billing === "monthly" || billing === "annual") {
+      queueMicrotask(() => setBillingCycle(billing))
+    }
     const ref = params.get("ref")
     if (ref) {
       queueMicrotask(() => setReferralCode(ref.trim().toLowerCase()))
