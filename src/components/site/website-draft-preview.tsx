@@ -16,6 +16,7 @@ import { WebsiteStoryAccordion } from "@/components/website/website-story-accord
 import { migratedGalleries } from "@/data/migrated-galleries"
 import { getDisplayUrl, getThumbnailUrl, isPublicPortfolioGallery, isVisibleRenderableImage, photoMatchesCover, publicGalleryPath, publicGalleryPhotoPath, type PortfolioGallery, type PortfolioPhoto } from "@/lib/gallery-utils"
 import { getWebsitePhotoDisplayLabel } from "@/lib/website-photo-labels"
+import { trackHeyCatchProductEvent } from "@/lib/heycatch-product-events"
 import { normalizeWebsitePortfolioOrder, orderWebsitePortfolios } from "@/lib/website-portfolio-order"
 import { getWebsiteTemplateHomeCapabilities } from "@/lib/website-template-capabilities"
 import { getAccessibleWebsiteTextColor } from "@/lib/website-color-contrast"
@@ -1469,13 +1470,21 @@ export function WebsiteDraftPreview({
         credentials: "same-origin",
         method: "POST",
       })
-      const payload = await response.json() as { adjustments?: string[]; error?: string; issues?: string[]; url?: string }
+      const payload = await response.json() as { adjustments?: string[]; error?: string; issues?: string[]; publishedAt?: string; url?: string }
       if (!response.ok || !payload.url) {
         const details = Array.isArray(payload.issues) ? payload.issues.join(" ") : ""
         throw new Error([payload.error || "Could not publish website", details].filter(Boolean).join(" "))
       }
       setPublishedUrl(payload.url)
       setPublishStatus("published")
+      void trackHeyCatchProductEvent(
+        "website_published",
+        {
+          adjustment_count: payload.adjustments?.length ?? 0,
+          publication_result: payload.adjustments?.length ? "published_with_adjustments" : "published",
+        },
+        payload.publishedAt ?? payload.url,
+      )
       setPublishMessage(
         payload.adjustments?.length
           ? `Published. These items still need setup and were left off the live site: ${payload.adjustments.join(", ")}. Complete them and publish again whenever you are ready.`

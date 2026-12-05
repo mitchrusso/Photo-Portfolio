@@ -13,6 +13,7 @@ import {
   type WebsiteWalkthroughDestination,
   type WebsiteWalkthroughGoal,
 } from "@/lib/website-walkthroughs"
+import { getTourAdvanceAction } from "@/lib/tour-progress"
 
 type WalkthroughResponse = WebsiteWalkthrough & { error?: string; mode?: "ai" | "local" }
 
@@ -86,6 +87,18 @@ export function ToursWalkthrough({
       setError(caughtError instanceof Error ? caughtError.message : "We could not build that tour.")
       setStatus("error")
     }
+  }
+
+  function advanceWalkthrough() {
+    if (!walkthrough) return
+
+    const action = getTourAdvanceAction(currentStep, walkthrough.steps.length)
+    if (action.kind === "close") {
+      setIsOpen(false)
+      return
+    }
+
+    setCurrentStep(action.step)
   }
 
   const step = walkthrough?.steps[currentStep]
@@ -181,8 +194,8 @@ export function ToursWalkthrough({
             <button aria-label="Previous tour step" className="grid size-9 place-items-center rounded-md border border-[#d7d0c4] disabled:opacity-40" disabled={currentStep === 0} onClick={() => setCurrentStep((current) => Math.max(0, current - 1))} type="button">
               <ArrowLeft className="size-4" />
             </button>
-            <button className="flex h-9 items-center gap-2 rounded-md bg-[#d8a84f] px-3 text-xs font-semibold text-[#171814]" onClick={() => setCurrentStep((current) => current + 1)} type="button">
-              {currentStep >= walkthrough.steps.length - 1 ? "Finish" : "Next"}
+            <button className="flex h-9 items-center gap-2 rounded-md bg-[#d8a84f] px-3 text-xs font-semibold text-[#171814]" onClick={advanceWalkthrough} type="button">
+              {currentStep >= walkthrough.steps.length ? "Close" : currentStep === walkthrough.steps.length - 1 ? "Finish" : "Next"}
               <ArrowRight className="size-3.5" />
             </button>
           </div>

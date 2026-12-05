@@ -15,6 +15,7 @@ import { MetaConversionEvent } from "@/components/analytics/meta-conversion-even
 import { trackMetaConversionEvent } from "@/components/analytics/meta-pixel"
 import { RedditConversionEvent } from "@/components/analytics/reddit-conversion-event"
 import { trackRedditConversionEvent } from "@/components/analytics/reddit-pixel"
+import { trackHeyCatchProductEvent } from "@/lib/heycatch-product-events"
 import {
   SUBSCRIBER_LICENSE_EFFECTIVE_DATE,
   SUBSCRIBER_LICENSE_PATH,
@@ -330,13 +331,26 @@ export default function RegisterPage() {
       return
     }
 
+    trackRedditConversionEvent("SignUp")
+    trackMetaConversionEvent("CompleteRegistration")
+    await trackHeyCatchProductEvent(
+      "subscription_started",
+      {
+        activation_type: couponCode ? "access_code" : "direct",
+        billing_cycle: billingCycle,
+        plan: selectedPlan,
+        subscription_stage: "trial",
+      },
+      "non-stripe-registration",
+    )
+
     if (result.loginEmailSent) {
-      window.location.href = `/login?sent=1&email=${encodeURIComponent(payload.email)}`
+      window.setTimeout(() => {
+        window.location.href = `/login?sent=1&email=${encodeURIComponent(payload.email)}`
+      }, 150)
       return
     }
 
-    trackRedditConversionEvent("SignUp")
-    trackMetaConversionEvent("CompleteRegistration")
     setStatus("ready")
     setMessage(result.message ?? "Trial registered. Stripe still needs to be configured.")
   }
@@ -416,7 +430,7 @@ export default function RegisterPage() {
               </h2>
               <p className="mt-2 text-sm leading-6 text-[#6b6257]">
                 {registrationStep === "contact"
-                  ? "Tell us a little about what you want to publish. We will verify the address before saving a signup or starting billing."
+                  ? "Enter your name and email address. We will verify the address before saving a signup or starting billing."
                   : registrationStep === "verify"
                     ? `Enter the six-digit code sent to ${email}. This prevents registrations with mistyped or unauthorized addresses.`
                     : "Your email is verified. Pick a plan and review everything before continuing to secure payment."}
@@ -461,39 +475,8 @@ export default function RegisterPage() {
                     />
                   </label>
                 </div>
-                <fieldset className="mt-5">
-                  <legend className="text-sm font-semibold">What do you want PhotoView to help you publish?</legend>
-                  <div className="mt-3 grid gap-2 sm:grid-cols-3">
-                    {[
-                      ["personal_portfolio", "A personal portfolio"],
-                      ["client_work", "Client work"],
-                      ["lightroom_publishing", "From Lightroom"],
-                    ].map(([value, label]) => (
-                      <button
-                        aria-pressed={useCase === value}
-                        className={`min-h-12 rounded-md border px-3 py-2 text-sm font-semibold ${useCase === value ? "border-[#d8a84f] bg-[#fff8e8]" : "border-[#d7cec0] bg-[#fbfaf7]"}`}
-                        key={value}
-                        onClick={() => setUseCase(value as typeof useCase)}
-                        type="button"
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                </fieldset>
-                <label className="mt-5 flex items-start gap-3 rounded-md border border-[#d7cec0] bg-[#fbfaf7] p-4 text-sm leading-6 text-[#5f574c]">
-                  <input
-                    checked={marketingConsent}
-                    className="mt-1 size-4 shrink-0 accent-[#d8a84f]"
-                    onChange={(event) => setMarketingConsent(event.target.checked)}
-                    type="checkbox"
-                  />
-                  <span>
-                    Email me a secure link to resume checkout plus a short series of PhotoView portfolio tips and reminders. I can unsubscribe anytime.
-                  </span>
-                </label>
                 <p className="mt-3 text-xs leading-5 text-[#756c60]">
-                  We save your name, email, selection, and campaign source so you can continue. Read our <Link className="font-semibold underline" href="/privacy" target="_blank">Privacy Policy</Link>.
+                  We use these details to verify the signup and continue securely. Read our <Link className="font-semibold underline" href="/privacy" target="_blank">Privacy Policy</Link>.
                 </p>
                 <button
                   className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-md bg-[#1a211b] px-4 text-sm font-semibold text-white disabled:opacity-55"
@@ -582,22 +565,10 @@ export default function RegisterPage() {
                 </button>
               ) : null}
             </section>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4">
               <label className="grid gap-2 text-sm font-medium">
                 Last name
                 <input className="h-11 rounded-md border border-[#d7cec0] bg-[#fbfaf7] px-3 font-normal outline-none focus:border-[#d8a84f]" name="lastName" required />
-              </label>
-              <label className="grid gap-2 text-sm font-medium">
-                Phone <span className="font-normal text-[#8a8072]">(optional)</span>
-                <input className="h-11 rounded-md border border-[#d7cec0] bg-[#fbfaf7] px-3 font-normal outline-none focus:border-[#d8a84f]" name="phone" type="tel" />
-              </label>
-              <label className="grid gap-2 text-sm font-medium">
-                Photographer or portfolio name
-                <input className="h-11 rounded-md border border-[#d7cec0] bg-[#fbfaf7] px-3 font-normal outline-none focus:border-[#d8a84f]" name="studioName" />
-              </label>
-              <label className="grid gap-2 text-sm font-medium">
-                Website
-                <input className="h-11 rounded-md border border-[#d7cec0] bg-[#fbfaf7] px-3 font-normal outline-none focus:border-[#d8a84f]" name="website" placeholder="https://example.com" type="url" />
               </label>
             </div>
 
@@ -659,6 +630,9 @@ export default function RegisterPage() {
                   </button>
                 ))}
               </div>
+              <p className="mt-3 text-xs leading-5 text-[#756c60]">
+                Need more than {CUSTOM_STORAGE_THRESHOLD_GB} GB/year? <Link className="font-semibold underline decoration-[#d8a84f] underline-offset-4" href="/storage-contact">Tell us what you need</Link> after choosing the closest plan.
+              </p>
             </div>
 
             <section className="mt-5 rounded-md border border-[#e0bd69] bg-[#fff8e8] p-4">
@@ -707,18 +681,6 @@ export default function RegisterPage() {
                 </p>
               </section>
             ) : null}
-
-            <label className="mt-5 grid gap-2 text-sm font-medium">
-              Storage needs or question <span className="font-normal text-[#8a8072]">(optional)</span>
-              <textarea
-                className="min-h-20 rounded-md border border-[#d7cec0] bg-[#fbfaf7] p-3 font-normal outline-none focus:border-[#d8a84f]"
-                name="storageRequested"
-                placeholder={`Tell us if you expect to need more than ${CUSTOM_STORAGE_THRESHOLD_GB} GB/year or have a storage question.`}
-              />
-              <span className="text-xs font-normal leading-5 text-[#8a8072]">
-                This note is saved with your name and email so the PhotoView.io team can reply directly.
-              </span>
-            </label>
 
             <p className="mt-5 rounded-md border border-[#d7cec0] bg-[#fbfaf7] p-4 text-sm leading-6 text-[#6b6257]">
               We will send essential account, billing, security, setup, and trial education emails to the address above.

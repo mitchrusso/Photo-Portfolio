@@ -26,6 +26,6 @@ test("pricing, contact, account, and registration share the custom storage thres
   assert.match(pricingGrid, /plan\.storage\.toLowerCase\(\)/)
   assert.match(storageContact, /Need more than \{CUSTOM_STORAGE_THRESHOLD_GB\} GB\?/)
   assert.match(account, /Request more than \{CUSTOM_STORAGE_THRESHOLD_GB\} GB/)
-  assert.match(register, /more than \$\{CUSTOM_STORAGE_THRESHOLD_GB\} GB\/year/)
+  assert.match(register, /more than \{CUSTOM_STORAGE_THRESHOLD_GB\} GB\/year/)
   assert.doesNotMatch(combined, /more than 100 GB|above 100 GB/i)
 })

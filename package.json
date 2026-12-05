@@ -10,7 +10,7 @@
     "db:migrate:deploy": "prisma migrate deploy",
     "db:migrate:status": "prisma migrate status",
     "start": "next start",
-    "test": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types --test tests/*.test.ts && tsx --test tests/story-portfolio-captions.test.tsx",
+    "test": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types --test tests/*.test.ts && tsx --test tests/story-portfolio-captions.test.tsx tests/conversion-funnel.test.tsx",
     "test:website-templates": "tsx scripts/verify-website-template-controls.tsx",
     "test:story-captions": "tsx --test tests/story-portfolio-captions.test.tsx",
     "lint": "eslint",
