@@ -33,12 +33,12 @@ export function HomePortfolioPreview() {
           <div className="grid gap-5 p-4 lg:grid-cols-[1fr_220px]">
             <div className="min-w-0">
               <div className="relative aspect-[16/10] overflow-hidden rounded-sm border border-[#d8a84f]/35 bg-black">
-                <Image alt="PhotoView.io cinematic desktop portfolio preview" className="object-cover" fill sizes="(min-width: 1280px) 920px, (min-width: 1024px) 75vw, 92vw" src={marketingImages.hero} />
+                <Image alt="PhotoView.io cinematic desktop portfolio preview" className="h-full w-full object-cover" height={1000} sizes="(min-width: 1280px) 920px, (min-width: 1024px) 75vw, 92vw" src={marketingImages.hero} width={1600} />
               </div>
               <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {marketingImages.thumbnails.map((image) => (
                   <div className="relative aspect-[16/10] overflow-hidden rounded-sm border border-[#d8a84f]/35 bg-black" key={image.src}>
-                    <Image alt={image.alt} className="object-cover" fill sizes="(min-width: 1280px) 210px, (min-width: 640px) 21vw, 44vw" src={image.src} />
+                    <Image alt={image.alt} className="h-full w-full object-cover" height={1000} sizes="(min-width: 1280px) 210px, (min-width: 640px) 21vw, 44vw" src={image.src} width={1600} />
                   </div>
                 ))}
               </div>
@@ -46,7 +46,7 @@ export function HomePortfolioPreview() {
 
             <div className="mx-auto w-full max-w-[220px] self-center rounded-[1.75rem] border border-[#d8a84f]/45 bg-black p-3 shadow-2xl shadow-[#d8a84f]/10">
               <div className="relative aspect-[9/16] overflow-hidden rounded-[1.2rem] bg-black">
-                <Image alt="PhotoView.io mobile portrait lightbox preview" className="object-cover" fill sizes="220px" src={marketingImages.phone} />
+                <Image alt="PhotoView.io mobile portrait lightbox preview" className="h-full w-full object-cover" height={1600} sizes="220px" src={marketingImages.phone} width={900} />
               </div>
             </div>
           </div>

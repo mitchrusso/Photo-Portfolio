@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next"
 import { productTutorials } from "@/data/product-tutorials"
+import { ARTICLE_TOPICS } from "@/lib/article-audit"
 import { getPublishedMarketingArticles } from "@/lib/marketing-articles"
 import { marketingSolutions } from "@/data/marketing-solutions"
 import { SUBSCRIBER_SHOWCASE_ENABLED } from "@/lib/release-flags"
@@ -19,6 +20,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/photography-website-templates",
     "/pricing",
     "/about",
+    "/authors/mitch-russo",
+    "/editorial-standards",
     "/solutions",
     "/portfolio",
     ...(SUBSCRIBER_SHOWCASE_ENABLED ? ["/showcase"] : []),
@@ -43,6 +46,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(article.updatedAt),
       changeFrequency: "monthly" as const,
       priority: 0.75,
+    })),
+    ...ARTICLE_TOPICS.map((topic) => ({
+      url: `${baseUrl}/articles/topics/${topic.slug}`,
+      lastModified: new Date("2026-12-05"),
+      changeFrequency: "weekly" as const,
+      priority: 0.72,
     })),
     ...marketingSolutions.map((solution) => ({
       url: `${baseUrl}/solutions/${solution.slug}`,

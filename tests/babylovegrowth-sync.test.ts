@@ -101,6 +101,6 @@ test("BabyLoveGrowth routes require private bearer secrets and never publish pro
   assert.match(sync, /storedBySourceId/)
   assert.match(sync, /activeSourceIds\.length > 0/)
   assert.match(syncRoute, /isProviderThrottle \? "WARNING" : "CRITICAL"/)
-  assert.match(articlePage, /PHOTOVIEW_ARTICLE_AUTHOR/)
+  assert.match(articlePage, /ARTICLE_AUTHOR/)
   assert.doesNotMatch(articlePage, /author[^]*BabyLoveGrowth/)
 })

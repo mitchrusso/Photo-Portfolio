@@ -8,6 +8,7 @@ import { ThirdPartyValidationStrip } from "@/components/site/third-party-validat
 import { WebsiteTemplateMiniPreview } from "@/components/portfolio/website-template-mini-preview"
 import { marketingFaqs, marketingFaqStructuredData } from "@/data/marketing-faqs"
 import { TestimonialCarousel } from "@/components/testimonials/testimonial-carousel"
+import { ARTICLE_AUTHOR } from "@/lib/article-audit"
 import { SELECTABLE_WEBSITE_TEMPLATE_IDS, type WebsiteTemplate } from "@/lib/website-builder-rules"
 import {
   Aperture,
@@ -125,6 +126,7 @@ const homePageStructuredData = {
     {
       "@id": "https://photoview.io/#organization",
       "@type": "Organization",
+      founder: { "@type": "Person", name: ARTICLE_AUTHOR.name, sameAs: [...ARTICLE_AUTHOR.sameAs], url: ARTICLE_AUTHOR.url },
       name: "PhotoView.io",
       url: "https://photoview.io/",
     },
@@ -730,7 +732,7 @@ export default function HomePage() {
                             </div>
                           </div>
                           <div className="relative min-w-0 overflow-hidden">
-                            <Image alt={`${site.brand} ${site.title} photography website example`} className="object-cover transition-transform duration-500 hover:scale-[1.02]" fill loading="eager" sizes="(min-width: 1024px) 36vw, (min-width: 640px) 68vw, 64vw" src={site.image} />
+                            <Image alt={`${site.brand} ${site.title} photography website example`} className="h-full w-full object-cover transition-transform duration-500 hover:scale-[1.02]" height={1000} loading="eager" sizes="(min-width: 1024px) 36vw, (min-width: 640px) 68vw, 64vw" src={site.image} width={1600} />
                           </div>
                           </div>
                         </div>
@@ -754,7 +756,7 @@ export default function HomePage() {
                               </p>
                             </div>
                             <div className="relative min-w-0 overflow-hidden border-l-2 border-[#111]">
-                              <Image alt={`${site.brand} ${site.title} photography website example`} className="object-cover transition-transform duration-500 hover:scale-[1.02]" fill sizes="(min-width: 1024px) 30vw, (min-width: 640px) 54vw, 54vw" src={site.image} />
+                              <Image alt={`${site.brand} ${site.title} photography website example`} className="h-full w-full object-cover transition-transform duration-500 hover:scale-[1.02]" height={1000} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 54vw, 54vw" src={site.image} width={1600} />
                               <span className="absolute right-3 top-3 bg-white px-2 py-1 text-[6px] font-black uppercase tracking-[0.12em] text-black sm:text-[7px]">Selected project</span>
                             </div>
                           </div>
@@ -772,7 +774,7 @@ export default function HomePage() {
                           </header>
                           <div className="grid min-h-0 flex-1 grid-cols-[1.35fr_0.65fr]">
                             <div className="relative min-w-0 overflow-hidden border-r-2 border-[#65e4d1]">
-                              <Image alt={`${site.brand} ${site.title} photography website example`} className="object-cover transition-transform duration-500 hover:scale-[1.02]" fill sizes="(min-width: 1024px) 34vw, (min-width: 640px) 58vw, 58vw" src={site.image} />
+                              <Image alt={`${site.brand} ${site.title} photography website example`} className="h-full w-full object-cover transition-transform duration-500 hover:scale-[1.02]" height={1000} sizes="(min-width: 1024px) 34vw, (min-width: 640px) 58vw, 58vw" src={site.image} width={1600} />
                               <div className="absolute bottom-3 left-3 bg-[#65e4d1] px-2 py-1 text-[6px] font-black uppercase tracking-[0.12em] text-[#063579] sm:text-[7px]">Travel journal · 04</div>
                             </div>
                             <div className="flex min-w-0 flex-col justify-end bg-[#0757d6] p-3 sm:p-4">
@@ -1057,7 +1059,7 @@ export default function HomePage() {
             <div className="grid gap-2 pt-3 sm:grid-cols-2">
               {productShots.map((shot) => (
                 <div className="relative aspect-[16/10] overflow-hidden rounded-sm border border-white/10" key={shot.label}>
-                  {shot.image && <Image alt={`${shot.label} preview`} className="object-cover" fill sizes="420px" src={shot.image} />}
+                  {shot.image && <Image alt={`${shot.label} preview`} className="h-full w-full object-cover" height={1000} sizes="420px" src={shot.image} width={1600} />}
                   <div className="absolute inset-x-0 bottom-0 bg-black/64 px-3 py-2">
                     <p className="text-sm font-semibold">{shot.label}</p>
                     <p className="text-xs text-white/55">{shot.count}</p>
@@ -1153,7 +1155,7 @@ export default function HomePage() {
               <div className="mx-auto w-56 rounded-[2.85rem] bg-[#050505] p-3 shadow-2xl shadow-black/25 ring-1 ring-black/20">
                 <div className="relative aspect-[9/19.5] overflow-hidden rounded-[2.25rem] bg-black">
                   <div className="absolute left-1/2 top-2.5 z-20 h-4 w-20 -translate-x-1/2 rounded-full bg-black shadow-[0_0_0_1px_rgba(255,255,255,0.08)]" />
-                  <Image alt="Vertical phone lightbox preview with Milky Way tree photograph" className="object-cover" fill sizes="224px" src={mobilePreviewImages.portrait} />
+                  <Image alt="Vertical phone lightbox preview with Milky Way tree photograph" className="h-full w-full object-cover" height={1950} sizes="224px" src={mobilePreviewImages.portrait} width={900} />
                   <span aria-hidden="true" className="absolute left-3 top-1/2 z-10 -translate-y-1/2 text-black drop-shadow-[0_1px_1px_rgba(255,255,255,0.9)]">
                     <ChevronLeft className="size-7" strokeWidth={3} />
                   </span>
@@ -1166,7 +1168,7 @@ export default function HomePage() {
               <div className="mx-auto w-full max-w-sm rounded-[2.4rem] bg-[#050505] p-3 shadow-2xl shadow-black/25 ring-1 ring-black/20">
                 <div className="relative aspect-[19.5/9] overflow-hidden rounded-[1.8rem] bg-black">
                   <div className="absolute left-2.5 top-1/2 z-20 h-16 w-4 -translate-y-1/2 rounded-full bg-black shadow-[0_0_0_1px_rgba(255,255,255,0.08)]" />
-                  <Image alt="Landscape phone lightbox preview with blue ice cave photograph" className="object-cover" fill sizes="384px" src={mobilePreviewImages.landscape} />
+                  <Image alt="Landscape phone lightbox preview with blue ice cave photograph" className="h-full w-full object-cover" height={900} sizes="384px" src={mobilePreviewImages.landscape} width={1950} />
                   <span aria-hidden="true" className="absolute left-5 top-1/2 z-10 -translate-y-1/2 text-black drop-shadow-[0_1px_1px_rgba(255,255,255,0.9)]">
                     <ChevronLeft className="size-7" strokeWidth={3} />
                   </span>

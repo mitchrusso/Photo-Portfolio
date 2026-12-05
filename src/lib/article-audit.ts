@@ -1,0 +1,279 @@
+export const ARTICLE_AUTHOR = {
+  name: "Mitch Russo",
+  sameAs: ["https://www.linkedin.com/in/mitch-russo"],
+  url: "https://photoview.io/authors/mitch-russo",
+} as const
+
+export const ARTICLE_TOPICS = [
+  {
+    description: "Build, organize, and present a focused photography portfolio website.",
+    label: "Portfolio websites",
+    slug: "portfolio-websites",
+    terms: ["portfolio", "website", "gallery", "template", "showcase", "presentation"],
+  },
+  {
+    description: "Move finished photographs from Lightroom, Adobe Bridge, phones, and folders into PhotoView.",
+    label: "Lightroom and publishing workflow",
+    slug: "lightroom-publishing-workflow",
+    terms: ["lightroom", "adobe", "bridge", "workflow", "upload", "sync", "folder", "import"],
+  },
+  {
+    description: "Practical camera, editing, field, and presentation guidance for photographers.",
+    label: "Photography technique",
+    slug: "photography-technique",
+    terms: ["camera", "lens", "portrait", "landscape", "wildlife", "editing", "exposure", "photo"],
+  },
+  {
+    description: "Share work privately or publicly with clear controls for clients and viewers.",
+    label: "Sharing and privacy",
+    slug: "sharing-privacy",
+    terms: ["share", "sharing", "private", "privacy", "client", "download", "watermark", "qr"],
+  },
+  {
+    description: "Publish articles, trips, embeds, social posts, and business-ready photography pages.",
+    label: "Publishing and audience",
+    slug: "publishing-audience",
+    terms: ["blog", "article", "trip", "social", "embed", "shopify", "audience", "business", "seo"],
+  },
+] as const
+
+export type ArticleTopic = (typeof ARTICLE_TOPICS)[number]
+
+type ArticleLike = {
+  audience?: string
+  description?: string
+  keywords?: string[]
+  slug: string
+  title: string
+}
+
+type StructuredArticle = {
+  description: string
+  heroImageUrl: string | null
+  keywords: string[]
+  publishedAt: string
+  slug: string
+  title: string
+  updatedAt: string
+}
+
+export type EditorialIssue =
+  | "image-missing-dimensions"
+  | "insufficient-primary-links"
+  | "legacy-image-format"
+  | "missing-question-heading"
+  | "repetitive-ending"
+  | "thin-content"
+  | "vague-opening"
+
+const TITLE_MIN = 30
+const TITLE_MAX = 60
+
+function cleanTitle(value: string) {
+  return value.replace(/\s+/g, " ").trim().replace(/[.:;,–—-]+$/, "")
+}
+
+function truncateAtWord(value: string, maxLength: number) {
+  if (value.length <= maxLength) return value
+  const candidate = value.slice(0, maxLength + 1).replace(/\s+\S*$/, "").replace(/[,:;–—-]+$/, "").trim()
+  return candidate.length >= TITLE_MIN ? candidate : value.slice(0, maxLength).trim()
+}
+
+export function buildArticleMetadataTitle(title: string, slug = "") {
+  const original = cleanTitle(title)
+  const beforeColon = cleanTitle(original.split(":")[0] || original)
+  let result = beforeColon.length >= TITLE_MIN ? beforeColon : original
+
+  result = result
+    .replace(/\b(a practical|an evidence-aware|evidence-aware) guide\b/gi, "guide")
+    .replace(/\s+/g, " ")
+    .trim()
+  result = truncateAtWord(result, TITLE_MAX)
+
+  if (result.length < TITLE_MIN) {
+    const qualifier = /photo|camera|lightroom|portfolio|gallery/i.test(result)
+      ? " for Photographers"
+      : " Photography Guide"
+    result = truncateAtWord(`${result}${qualifier}`, TITLE_MAX)
+  }
+
+  if (result.length < TITLE_MIN && slug) {
+    result = truncateAtWord(`${result} | PhotoView.io`, TITLE_MAX)
+  }
+
+  return result
+}
+
+function articleSearchText(article: ArticleLike) {
+  return [article.title, article.description, article.audience, ...(article.keywords || [])]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase()
+}
+
+export function getArticleTopic(article: ArticleLike): ArticleTopic {
+  const haystack = articleSearchText(article)
+  const ranked = ARTICLE_TOPICS.map((topic, index) => ({
+    index,
+    score: topic.terms.reduce((score, term) => score + (haystack.includes(term) ? 1 : 0), 0),
+    topic,
+  })).sort((left, right) => right.score - left.score || left.index - right.index)
+
+  return ranked[0].topic
+}
+
+function normalizedKeywords(article: ArticleLike) {
+  return new Set((article.keywords || []).map((keyword) => keyword.toLowerCase().trim()).filter(Boolean))
+}
+
+export function getRelatedArticles<T extends ArticleLike>(current: T, articles: T[], limit = 4) {
+  const currentTopic = getArticleTopic(current).slug
+  const currentKeywords = normalizedKeywords(current)
+
+  return articles
+    .filter((article) => article.slug !== current.slug)
+    .map((article) => {
+      const sharedKeywords = [...normalizedKeywords(article)].filter((keyword) => currentKeywords.has(keyword)).length
+      const score = (getArticleTopic(article).slug === currentTopic ? 10 : 0) + sharedKeywords * 3
+      return { article, score }
+    })
+    .sort((left, right) => right.score - left.score || left.article.slug.localeCompare(right.article.slug))
+    .slice(0, Math.max(3, Math.min(5, limit)))
+    .map(({ article }) => article)
+}
+
+export function questionHeading(heading: string) {
+  const clean = cleanTitle(heading)
+  if (!clean) return heading
+  if (/\?$/.test(heading.trim())) return heading.trim()
+  if (/^(what|when|where|which|who|why|how|can|should|does|do|is|are|will)\b/i.test(clean)) return `${clean}?`
+  if (/^choose\b/i.test(clean)) return `How should you ${clean.charAt(0).toLowerCase()}${clean.slice(1)}?`
+  if (/^(a|an) practical\b/i.test(clean)) return `What does ${clean.toLowerCase()} look like?`
+  if (/^(the )?benefits?\b/i.test(clean)) return `What are ${clean.toLowerCase()}?`
+  if (/^(steps?|workflow|process|checklist)\b/i.test(clean)) return `How does the ${clean.toLowerCase()} work?`
+  return `What should photographers know about ${clean.toLowerCase()}?`
+}
+
+export function improveArticleHtmlHeadings(html: string) {
+  let converted = 0
+  return html.replace(/<(h2|h3)([^>]*)>([^<]+)<\/\1>/gi, (match, tag: string, attributes: string, text: string) => {
+    if (/\?\s*$/.test(text.trim())) return match
+    if (converted >= 2) return match
+    converted += 1
+    return `<${tag}${attributes}>${questionHeading(text)}</${tag}>`
+  })
+}
+
+function countWords(html: string) {
+  return html.replace(/<[^>]*>/g, " ").replace(/&[a-z0-9#]+;/gi, " ").split(/\s+/).filter(Boolean).length
+}
+
+function tagAttributes(tag: string) {
+  return Object.fromEntries([...tag.matchAll(/([a-z-]+)\s*=\s*["']([^"']*)["']/gi)].map((match) => [match[1].toLowerCase(), match[2]]))
+}
+
+export function evaluateArticleEditorialQuality({ contentHtml, title }: { contentHtml: string; title: string }) {
+  const issues = new Set<EditorialIssue>()
+  if (countWords(contentHtml) < 800) issues.add("thin-content")
+
+  const headings = [...contentHtml.matchAll(/<h[23][^>]*>([\s\S]*?)<\/h[23]>/gi)]
+  if (!headings.some((match) => /\?\s*(?:<[^>]+>\s*)*$/.test(match[1].replace(/<[^>]*>/g, "").trim()))) {
+    issues.add("missing-question-heading")
+  }
+
+  const externalHosts = new Set([...contentHtml.matchAll(/<a\b[^>]*href=["'](https:\/\/[^"']+)["'][^>]*>/gi)].flatMap((match) => {
+    try {
+      const host = new URL(match[1]).hostname.replace(/^www\./, "")
+      return host === "photoview.io" || host.endsWith(".photoview.io") ? [] : [host]
+    } catch {
+      return []
+    }
+  }))
+  if (externalHosts.size < 2) issues.add("insufficient-primary-links")
+
+  const firstParagraph = contentHtml.match(/<p[^>]*>([\s\S]*?)<\/p>/i)?.[1].replace(/<[^>]*>/g, "").trim() || ""
+  if (!title.trim() || !firstParagraph || /^(this|that|these|those|they|it|such)\b/i.test(firstParagraph)) issues.add("vague-opening")
+
+  const images = [...contentHtml.matchAll(/<img\b[^>]*>/gi)].map((match) => tagAttributes(match[0]))
+  if (images.some((image) => !image.width || !image.height)) issues.add("image-missing-dimensions")
+  if (images.length > 0) {
+    const modernCount = images.filter((image) => /\.(?:avif|webp)(?:[?#].*)?$/i.test(image.src || "")).length
+    if (modernCount / images.length < 0.5) issues.add("legacy-image-format")
+  }
+
+  if (/build a cleaner portfolio without rebuilding your whole website/i.test(contentHtml)) issues.add("repetitive-ending")
+
+  return { issues: [...issues].sort(), passes: issues.size === 0 }
+}
+
+export function publicationStateForSyndicatedArticle({
+  editorialPasses,
+  existingPublished,
+  sourcePublished,
+}: {
+  editorialPasses: boolean
+  existingPublished: boolean | null
+  sourcePublished: boolean
+}) {
+  if (!sourcePublished) return false
+  if (existingPublished !== null) return existingPublished
+  return editorialPasses
+}
+
+export function buildArticleStructuredData(article: StructuredArticle) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    author: {
+      "@type": "Person",
+      name: ARTICLE_AUTHOR.name,
+      sameAs: [...ARTICLE_AUTHOR.sameAs],
+      url: ARTICLE_AUTHOR.url,
+    },
+    dateModified: article.updatedAt,
+    datePublished: article.publishedAt,
+    description: article.description,
+    headline: article.title,
+    image: article.heroImageUrl,
+    keywords: article.keywords.join(", "),
+    mainEntityOfPage: `https://photoview.io/articles/${article.slug}`,
+    publisher: {
+      "@id": "https://photoview.io/#organization",
+      "@type": "Organization",
+      name: "PhotoView.io",
+      url: "https://photoview.io/",
+    },
+  }
+}
+
+export function getArticleNextStep(article: ArticleLike) {
+  const topic = getArticleTopic(article).slug
+  if (topic === "lightroom-publishing-workflow") {
+    return {
+      body: "Keep finishing photographs in the tools you know, then send only the selected work to PhotoView for presentation and publishing.",
+      heading: "Ready to shorten the path from edit to portfolio?",
+    }
+  }
+  if (topic === "sharing-privacy") {
+    return {
+      body: "PhotoView gives each portfolio its own visibility, download, watermark, and sharing controls without exposing the rest of your library.",
+      heading: "Ready to share the right work with the right people?",
+    }
+  }
+  if (topic === "photography-technique") {
+    return {
+      body: "Put the finished photographs into a focused sequence, review it on a phone, and publish only the work that supports the story.",
+      heading: "What should you do with the finished photographs?",
+    }
+  }
+  if (topic === "publishing-audience") {
+    return {
+      body: "Publish a complete photography website or place a live PhotoView portfolio inside the site you already use.",
+      heading: "Ready to publish the work where people will see it?",
+    }
+  }
+  return {
+    body: "Choose a responsive starting design, arrange the photographs once, and preview the complete portfolio on desktop and mobile.",
+    heading: "Ready to build a portfolio around the photographs?",
+  }
+}

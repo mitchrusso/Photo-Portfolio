@@ -53,10 +53,11 @@ export function HomeVideoShowcase() {
           <div className="relative mt-4 aspect-video overflow-hidden rounded-sm border border-[#d8a84f]/40 bg-black">
             <Image
               alt="Video poster inside a PhotoView.io portfolio"
-              className="object-cover"
-              fill
+              className="h-full w-full object-cover"
+              height={900}
               sizes="(min-width: 1024px) 55vw, 100vw"
               src="/marketing-preview/lofoten-aurora.webp"
+              width={1600}
             />
             <div className="absolute inset-0 bg-black/16" />
             <span className="absolute left-3 top-3 rounded-full bg-black/70 px-3 py-1 text-xs font-semibold text-white">
@@ -77,7 +78,7 @@ export function HomeVideoShowcase() {
           <div className="mt-3 grid grid-cols-4 gap-2" aria-label="Portfolio containing photographs and video">
             {videoShowcaseThumbnails.map((item) => (
               <div className="relative aspect-[16/10] overflow-hidden rounded-sm border border-white/10 bg-black" key={`${item.type}-${item.src}`}>
-                <Image alt={item.alt} className="object-cover" fill sizes="140px" src={item.src} />
+                <Image alt={item.alt} className="h-full w-full object-cover" height={1000} sizes="140px" src={item.src} width={1600} />
                 {item.type === "Video" ? (
                   <span className="absolute inset-0 flex items-center justify-center bg-black/18" aria-label="Video thumbnail">
                     <span className="flex size-7 items-center justify-center rounded-full bg-black/70">

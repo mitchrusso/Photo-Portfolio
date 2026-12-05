@@ -68,6 +68,15 @@ test("homepage names the mobile gallery performance mechanism", () => {
   assert.match(homepageSource, /without downloading every full-size original/)
 })
 
+test("article index cards open from the complete tile", () => {
+  const articlesSource = readFileSync(new URL("../src/app/articles/page.tsx", import.meta.url), "utf8")
+
+  assert.match(articlesSource, /aria-label=\{`Read \$\{article\.title\}`\}/)
+  assert.match(articlesSource, /className="group flex h-full min-h-\[390px\][^"]*"[\s\S]*href=\{`\/articles\/\$\{article\.slug\}`\}/)
+  assert.match(articlesSource, /<span className="mt-6 inline-flex[^"]*">[\s\S]*Read article or tutorial/)
+  assert.doesNotMatch(articlesSource, /<Link[^>]*>[\s\S]{0,240}Read article or tutorial[\s\S]{0,80}<\/Link>/)
+})
+
 test("audited public routes have canonical metadata and truthful structured data", () => {
   const routes = ["tutorials", "license/2026-07-16", "terms", "contact", "whats-in-my-bag", "privacy", "trips", "portfolio", "copyright"]
 

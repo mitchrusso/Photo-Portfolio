@@ -1,9 +1,10 @@
 import "server-only"
 
 import { getPublishedSeoArticles, getSeoArticle, getSeoArticlePublishTime, type SeoArticle } from "@/data/articles"
+import { ARTICLE_AUTHOR } from "@/lib/article-audit"
 import { getPrismaClient } from "@/lib/db"
 
-export const PHOTOVIEW_ARTICLE_AUTHOR = "PhotoView.io"
+export const PHOTOVIEW_ARTICLE_AUTHOR = ARTICLE_AUTHOR.name
 
 export type PublicMarketingArticle = {
   audience: string

@@ -158,13 +158,14 @@ export function PublicPortfolioGrid({
           ) : (
             <Image
               alt={`${gallery.name} cover`}
-              className={cn(imageFitClass, "transition duration-300 group-hover:scale-[1.03]")}
-              fill
+              className={cn(imageFitClass, "h-full w-full transition duration-300 group-hover:scale-[1.03]")}
+              height={1000}
               loading={index === 0 ? "eager" : "lazy"}
               priority={index === 0}
               sizes="(min-width: 1280px) 25vw, 90vw"
               src={demoMode ? (gallery.photos?.[0]?.thumbnailUrl ?? gallery.cover) : getPublicGalleryCoverUrl(gallery)}
               unoptimized
+              width={1600}
             />
           )}
           {(siteSettings.showGalleryLabels || siteSettings.showGalleryImageCounts) && (

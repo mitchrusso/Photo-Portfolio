@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, CheckCircle2, ClipboardCheck, Clock3, Lightbulb,
 import { SiteFooter } from "@/components/site/site-footer"
 import { SiteHeader } from "@/components/site/site-header"
 import { getProductTutorial, productTutorials } from "@/data/product-tutorials"
+import { buildArticleMetadataTitle } from "@/lib/article-audit"
 
 const tutorialSeoOverrides: Record<string, { title?: string; description?: string }> = {
   "my-website-beginners-tour": {
@@ -53,7 +54,7 @@ export async function generateMetadata({ params }: TutorialPageProps): Promise<M
   const seo = tutorialSeoOverrides[tutorial.slug]
 
   return {
-    title: seo?.title ?? `${tutorial.title} | PhotoView Help Center`,
+    title: { absolute: buildArticleMetadataTitle(seo?.title ?? tutorial.title, tutorial.slug) },
     description: seo?.description ?? tutorial.summary,
     alternates: {
       canonical: `/tutorials/${tutorial.slug}`,
@@ -141,11 +142,12 @@ export default async function TutorialPage({ params }: TutorialPageProps) {
           <div className="relative aspect-[16/9] bg-[#e9e5dd]">
             <Image
               alt={tutorial.screenshot.alt}
-              className="object-contain"
-              fill
+              className="h-full w-full object-contain"
+              height={900}
               priority
               sizes="(max-width: 1024px) 100vw, 1024px"
               src={tutorial.screenshot.src}
+              width={1600}
             />
           </div>
           <figcaption className="border-t border-[#ded8cc] px-5 py-4 text-sm leading-6 text-[#6f675d]">

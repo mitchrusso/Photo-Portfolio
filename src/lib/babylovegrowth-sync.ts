@@ -5,6 +5,7 @@ import { z } from "zod"
 import { seoArticles } from "@/data/articles"
 import { Prisma } from "@/generated/prisma/client"
 import { babyLoveGrowthRequest } from "@/lib/babylovegrowth-api"
+import { evaluateArticleEditorialQuality, publicationStateForSyndicatedArticle } from "@/lib/article-audit"
 import {
   babyLoveGrowthArticleSchema,
   contentFingerprint,
@@ -89,7 +90,11 @@ export async function storeBabyLoveGrowthArticle(input: unknown) {
       ? JSON.parse(JSON.stringify(prepared.faqJsonLd)) as Prisma.InputJsonValue
       : Prisma.JsonNull,
     heroImageUrl: prepared.heroImageUrl,
-    isPublished: prepared.isPublished,
+    isPublished: publicationStateForSyndicatedArticle({
+      editorialPasses: evaluateArticleEditorialQuality({ contentHtml: prepared.contentHtml, title: prepared.title }).passes,
+      existingPublished: existing?.isPublished ?? null,
+      sourcePublished: prepared.isPublished,
+    }),
     keywords: prepared.keywords,
     languageCode: prepared.languageCode,
     lastSyncedAt: new Date(),

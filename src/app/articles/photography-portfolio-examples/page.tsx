@@ -7,7 +7,7 @@ import { WebsiteTemplateMiniPreview } from "@/components/portfolio/website-templ
 import { JsonLd } from "@/components/seo/json-ld"
 import { SiteFooter } from "@/components/site/site-footer"
 import { SiteHeader } from "@/components/site/site-header"
-import { PHOTOVIEW_ARTICLE_AUTHOR } from "@/lib/marketing-articles"
+import { ARTICLE_AUTHOR } from "@/lib/article-audit"
 import type { WebsiteTemplate } from "@/lib/website-builder-rules"
 
 const title = "Photography Portfolio Examples and Presentation Ideas"
@@ -101,7 +101,7 @@ export default function PhotographyPortfolioExamplesPage() {
     "@graph": [
       {
         "@type": "Article",
-        author: { "@type": "Organization", name: PHOTOVIEW_ARTICLE_AUTHOR },
+        author: { "@type": "Person", name: ARTICLE_AUTHOR.name, sameAs: [...ARTICLE_AUTHOR.sameAs], url: ARTICLE_AUTHOR.url },
         dateModified: publishedAt,
         datePublished: publishedAt,
         description,
@@ -139,7 +139,8 @@ export default function PhotographyPortfolioExamplesPage() {
               </div>
               <div>
                 <p className="text-xl leading-9 text-[#5f594f]">{description}</p>
-                <p className="mt-4 text-xs uppercase tracking-[0.16em] text-[#8a8175]">By {PHOTOVIEW_ARTICLE_AUTHOR} · 8 min read</p>
+                <p className="mt-4 text-xs uppercase tracking-[0.16em] text-[#8a8175]">Edited by <Link className="font-semibold underline underline-offset-4" href="/authors/mitch-russo">{ARTICLE_AUTHOR.name}</Link> · 8 min read</p>
+                <p className="mt-3 text-sm leading-6 text-[#6f675d]">PhotoView articles may use AI assistance for research, outlining, or an early draft. Mitch Russo reviews and edits every published piece. <Link className="font-semibold underline underline-offset-4" href="/editorial-standards">Read our editorial standards.</Link></p>
               </div>
             </div>
           </div>

@@ -11,6 +11,8 @@ const legalLinks = [
   ["Portfolio Comparison", "/portfolio-comparison"],
   ["Pricing", "/pricing"],
   ["About PhotoView", "/about"],
+  ["Mitch Russo", "/authors/mitch-russo"],
+  ["Editorial Standards", "/editorial-standards"],
   ["Terms", "/terms"],
   ["License", "/license"],
   ["Privacy", "/privacy"],
