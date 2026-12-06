@@ -1,6 +1,6 @@
 "use client"
 
-import { Calendar, Check, ChevronLeft, ChevronRight, Clock, Copy, Download, Grid2X2, House, Info, Lock, Mail, MapPin, Maximize2, Play, Printer, QrCode, Share2, Star, StickyNote, X } from "lucide-react"
+import { Calendar, Check, ChevronLeft, ChevronRight, Clock, Copy, Download, Grid2X2, House, Info, Loader2, Lock, Mail, MapPin, Maximize2, Play, Printer, QrCode, Share2, Star, StickyNote, X } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { FormEvent, type MouseEvent, useCallback, useEffect, useMemo, useRef, useState } from "react"
@@ -122,7 +122,9 @@ export function PublicGalleryView({
   const activeImageSource = demoMode
     ? getPreferredDisplayUrl(activePhoto, siteSettings.preferHdrDisplay) ?? effectiveCover
     : getMeteredDisplayUrl(activeGallery.id, activePhoto, siteSettings.preferHdrDisplay) ?? effectiveCover ?? getMeteredGalleryCoverUrl(activeGallery)
+  const [loadedImageSource, setLoadedImageSource] = useState("")
   const activePhotoLabel = getWebsitePhotoDisplayLabel(activeGallery, activePhoto, hidePhotoFileNames)
+  const activeImageLoaded = activeIsVideo || loadedImageSource === activeImageSource
   const isCover = activePhotoIndex === -1 || Boolean(activePhoto && photoMatchesCover(activePhoto, activeGallery.cover, activeGallery.coverPhotoId))
   const itemCount = photos.length + (effectiveCover ? 1 : 0)
   const socialPreviewImage = activeGallery.socialImageUrl?.trim() || effectiveCover
@@ -199,6 +201,14 @@ export function PublicGalleryView({
 
   useEffect(() => {
     const image = viewerImageRef.current
+    if (activeIsVideo || !image?.complete || !image.naturalWidth) return
+
+    // Safari can finish a cached image before React attaches its load handler.
+    queueMicrotask(() => setLoadedImageSource(activeImageSource ?? ""))
+  }, [activeImageSource, activeIsVideo])
+
+  useEffect(() => {
+    const image = viewerImageRef.current
     if (!watermarkEnabled || activeIsVideo || !image) return
 
     function updateWatermarkBounds() {
@@ -259,6 +269,28 @@ export function PublicGalleryView({
       setPortfolioViewMode("viewer")
     })
   }, [photos, visibleCoverPhoto?.id])
+
+  useEffect(() => {
+    if (!demoMode || !activeImageLoaded || typeof window.Image !== "function") return
+
+    const nextPhoto = activePhotoIndex === -1 ? photos[0] : photos[activePhotoIndex + 1]
+    const nextImageSource = nextPhoto
+      ? getPreferredDisplayUrl(nextPhoto, siteSettings.preferHdrDisplay)
+      : effectiveCover
+    if (!nextImageSource || nextImageSource === activeImageSource) return
+
+    const preloader = new window.Image()
+    preloader.decoding = "async"
+    preloader.src = nextImageSource
+  }, [
+    activeImageLoaded,
+    activeImageSource,
+    activePhotoIndex,
+    demoMode,
+    effectiveCover,
+    photos,
+    siteSettings.preferHdrDisplay,
+  ])
 
   useEffect(() => {
     if (isUnlocked || demoMode) return
@@ -605,7 +637,7 @@ export function PublicGalleryView({
           )}
           {accessError && <p className="mt-2 text-xs text-red-300" role="alert">{accessError}</p>}
           <button
-            className="mt-4 h-10 w-full rounded-md bg-[#d8a84f] text-sm font-semibold text-[#171814] disabled:cursor-wait disabled:opacity-60"
+            className="mt-4 h-11 w-full rounded-md bg-[#d8a84f] text-sm font-semibold text-[#171814] disabled:cursor-wait disabled:opacity-60"
             disabled={accessStatus !== "idle"}
             type="submit"
           >
@@ -644,10 +676,13 @@ export function PublicGalleryView({
               </div>
             </div>
             <div className="flex w-full min-w-0 flex-col gap-2 md:w-auto md:items-end">
-              <div className="flex w-full min-w-0 flex-wrap gap-2 md:w-auto md:justify-end">
+              <nav
+                aria-label="Gallery actions"
+                className="flex w-full min-w-0 flex-nowrap gap-2 overflow-x-auto overscroll-x-contain pb-1 [scrollbar-width:none] md:w-auto md:flex-wrap md:justify-end md:overflow-visible md:pb-0 [&::-webkit-scrollbar]:hidden"
+              >
             {websiteHomeHref && (
               <Link
-                className={`flex h-10 shrink-0 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold ${chromeButtonClass}`}
+                className={`flex h-11 shrink-0 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold ${chromeButtonClass}`}
                 href={websiteHomeHref}
               >
                 <House className="size-4" />
@@ -655,14 +690,14 @@ export function PublicGalleryView({
               </Link>
             )}
             <Link
-              className={`flex h-10 shrink-0 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold ${chromeButtonClass}`}
+              className={`flex h-11 shrink-0 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold ${chromeButtonClass}`}
               href={galleryGridHref}
             >
               <Grid2X2 className="size-4" />
               Gallery grid
             </Link>
             <button
-              className={`flex h-10 shrink-0 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold ${chromeButtonClass}`}
+              className={`flex h-11 shrink-0 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold ${chromeButtonClass}`}
               onClick={() => setPortfolioViewMode((current) => current === "viewer" ? "thumbnail-grid" : "viewer")}
               type="button"
             >
@@ -672,7 +707,7 @@ export function PublicGalleryView({
             {shareUrl && (
               <>
                 <button
-                  className={`flex h-10 shrink-0 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold ${chromeButtonClass}`}
+                  className={`flex h-11 shrink-0 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold ${chromeButtonClass}`}
                   onClick={(event) => openShareDialog(event, "share")}
                   type="button"
                 >
@@ -680,7 +715,7 @@ export function PublicGalleryView({
                   Share gallery
                 </button>
                 <button
-                  className={`flex h-10 shrink-0 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold ${chromeButtonClass}`}
+                  className={`flex h-11 shrink-0 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold ${chromeButtonClass}`}
                   onClick={(event) => openShareDialog(event, "qr")}
                   type="button"
                 >
@@ -690,7 +725,7 @@ export function PublicGalleryView({
               </>
             )}
             <button
-              className={`flex h-10 shrink-0 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold ${chromeButtonClass}`}
+              className={`flex h-11 shrink-0 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold ${chromeButtonClass}`}
               onClick={openLightbox}
               type="button"
             >
@@ -699,7 +734,7 @@ export function PublicGalleryView({
             </button>
             {allowFavorites && (
               <button
-                className={`flex h-10 shrink-0 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold ${
+                className={`flex h-11 shrink-0 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold ${
                   isFavorite ? "border-[#f4d47e] bg-[#d8a84f] text-[#171814]" : "border-white/15 text-white"
                 }`}
                 onClick={toggleFavorite}
@@ -711,7 +746,7 @@ export function PublicGalleryView({
             )}
             {allowDownloads && (
               <a
-                className="flex h-10 shrink-0 items-center justify-center gap-2 rounded-md bg-white px-3 text-sm font-semibold text-black"
+                className="flex h-11 shrink-0 items-center justify-center gap-2 rounded-md bg-white px-3 text-sm font-semibold text-black"
                 data-analytics-event="DOWNLOAD_CLICK"
                 data-analytics-label={activeGallery.name}
                 href={demoMode
@@ -724,7 +759,7 @@ export function PublicGalleryView({
                 Download
               </a>
             )}
-              </div>
+              </nav>
             </div>
           </div>
           {activeGallery.description && (
@@ -810,13 +845,13 @@ export function PublicGalleryView({
                       <h3 className="mt-2 text-lg font-semibold">Scan to open this complete gallery</h3>
                       <p className="mt-2 text-sm leading-6 text-white/65">Display or print this code on another screen, sign, handout, or business card. A visitor points their phone camera at it and taps the link to open all {itemCount.toLocaleString()} {itemCount === 1 ? "image" : "images"}. On this same phone, use Copy link instead.</p>
                       <div className="mt-4 flex flex-wrap gap-2">
-                        <button className="flex h-10 items-center justify-center gap-2 rounded-md border border-white/15 px-3 text-sm font-semibold" onClick={() => void downloadQrCode()} type="button">
+                        <button className="flex h-11 items-center justify-center gap-2 rounded-md border border-white/15 px-3 text-sm font-semibold" onClick={() => void downloadQrCode()} type="button">
                           <Download className="size-4" /> Download PNG
                         </button>
-                        <button className="flex h-10 items-center justify-center gap-2 rounded-md border border-white/15 px-3 text-sm font-semibold" onClick={printQrCode} type="button">
+                        <button className="flex h-11 items-center justify-center gap-2 rounded-md border border-white/15 px-3 text-sm font-semibold" onClick={printQrCode} type="button">
                           <Printer className="size-4" /> Print
                         </button>
-                        <button className="flex h-10 items-center justify-center gap-2 rounded-md border border-white/15 px-3 text-sm font-semibold" onClick={() => void copyShareLink()} type="button">
+                        <button className="flex h-11 items-center justify-center gap-2 rounded-md border border-white/15 px-3 text-sm font-semibold" onClick={() => void copyShareLink()} type="button">
                           {shareCopyStatus === "copied" ? <Check className="size-4 text-[#d8a84f]" /> : <Copy className="size-4" />}
                           {shareCopyStatus === "copied" ? "Link copied" : "Copy link"}
                         </button>
@@ -873,7 +908,11 @@ export function PublicGalleryView({
             <ChevronLeft className="size-5" />
           </button>
         )}
-        <div className="relative h-[62vh] w-full max-w-6xl">
+        <div
+          aria-busy={!activeImageLoaded}
+          className="relative h-[62vh] w-full max-w-6xl"
+          data-gallery-image-status={activeImageLoaded ? "ready" : "loading"}
+        >
           {activeIsVideo ? (
             <video
               aria-label={activePhoto?.title ?? `${activeGallery.name} video`}
@@ -890,6 +929,8 @@ export function PublicGalleryView({
                 alt={activePhoto?.title ?? `${activeGallery.name} cover`}
                 className="object-contain"
                 fill
+                onError={() => setLoadedImageSource(activeImageSource ?? "")}
+                onLoad={() => setLoadedImageSource(activeImageSource ?? "")}
                 priority
                 ref={viewerImageRef}
                 sizes="100vw"
@@ -898,8 +939,19 @@ export function PublicGalleryView({
               />
             </button>
           )}
+          {!activeImageLoaded && !activeIsVideo && (
+            <div
+              className="pointer-events-none absolute inset-0 z-[6] grid place-items-center bg-black/35 text-white"
+              role="status"
+            >
+              <span className="flex items-center gap-2 rounded-full bg-black/75 px-4 py-2 text-sm font-semibold shadow-lg">
+                <Loader2 className="size-4 animate-spin" />
+                Loading photograph…
+              </span>
+            </div>
+          )}
           {isCover && (
-            <div className="absolute left-3 top-3 flex items-center gap-1.5 rounded-full border border-[#f4d47e] bg-[#d8a84f] px-3 py-1 text-xs font-semibold text-[#171814] shadow-lg">
+            <div className="absolute left-3 top-3 z-[7] flex items-center gap-1.5 rounded-full border border-[#f4d47e] bg-[#d8a84f] px-3 py-1 text-xs font-semibold text-[#171814] shadow-lg">
               <Star className="size-3.5 fill-current" />
               Cover
             </div>
@@ -936,6 +988,9 @@ export function PublicGalleryView({
               </div>
             </div>
           )}
+          <p className="pointer-events-none absolute bottom-3 left-1/2 z-[7] -translate-x-1/2 whitespace-nowrap rounded-full bg-black/65 px-3 py-1.5 text-[11px] font-semibold text-white sm:hidden">
+            Swipe or use arrows · Tap image for full screen
+          </p>
         </div>
         {itemCount > 1 && !hidePhotoNavigationButtons && (
           <button
@@ -1017,7 +1072,7 @@ export function PublicGalleryView({
             </div>
             {activeGallery.infoPaneEnabled && (
               <button
-                className="inline-flex h-9 items-center justify-center gap-2 rounded-full border border-white/15 px-3 text-xs font-semibold"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-white/15 px-3 text-xs font-semibold"
                 onClick={() => setIsInfoOpen((current) => !current)}
                 type="button"
               >
