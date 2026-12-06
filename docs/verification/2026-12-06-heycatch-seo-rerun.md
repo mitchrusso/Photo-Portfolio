@@ -53,7 +53,7 @@ Audit: `https://app.heycatch.ai/audit/hck_pk_7nWhwXJIidoRuE136LFSUsNH4fwQZvCc/se
 | Tutorial and topic hub | Remains available and concise; receives sources/metadata without filler | Local production rendered a 42-word tutorial answer, 50-word topic answer, 124/149-character metadata, and visible tutorial sources. |
 | Unsupported image host | Proxy rejects the request without server-side network access | Local production returned 400 for `https://example.com/private.jpg` before fetching it. |
 | Full regression/build | Existing product behavior remains intact | `npm test`: 627 server/data tests and 7 UI tests passed; TypeScript and changed-file ESLint passed; Next webpack production build generated 199 pages. |
-| Production alias/cache | Correct commit and canonical production output | Pending deployment |
+| Production alias/cache | Correct commit and canonical production output | Commit `05d2892` deployed as `dpl_4JMVDXCygHvKStNDo36BDCv51Yn6`; Vercel confirmed `photoview.io` on that deployment, and cache-busted production requests returned the corrected output. |
 
 ## Evidence log
 
@@ -67,4 +67,8 @@ Audit: `https://app.heycatch.ai/audit/hck_pk_7nWhwXJIidoRuE136LFSUsNH4fwQZvCc/se
 - Local production output verified 110–160-character descriptions on Articles, pricing, About, editorial standards, solution, tutorial, and topic routes.
 - Local production output verified 40–60-word direct openings on article, tutorial, and topic routes without truncated ellipses.
 - Local production output verified permanent redirects, primary-source presentation, WebP delivery/cache headers, and the unsupported-host rejection.
-- Deployment, production-alias proof, and audit rerun remain pending.
+- Commit `05d2892` was pushed to `origin/main` and deployed as Vercel production deployment `dpl_4JMVDXCygHvKStNDo36BDCv51Yn6`.
+- `npx vercel inspect https://photoview.io` confirmed the canonical domain aliases that deployment.
+- Cache-busted production checks verified the synchronized article path, article/tutorial/topic metadata and 40–60-word openings, all article image dimensions, five proxied inline images, primary sources, a 308 retired-article redirect, sitemap exclusion, an 87,698-byte cached WebP response, and 400 rejection for an unsupported image host.
+- Visual browser inspection of the deployed synchronized article confirmed the narrow/mobile article layout, typography, responsive content flow, related-article cards, and footer rendered without visible clipping or framework errors.
+- The post-deployment HeyCatch audit rerun remains pending.
