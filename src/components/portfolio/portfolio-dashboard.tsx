@@ -55,6 +55,7 @@ import {
   X,
 } from "lucide-react"
 import { isMovVideo, isSupportedHeroVideo, prepareHeroVideoForUpload } from "@/lib/client-video-conversion"
+import { createPhotoDragAutoScroller } from "@/lib/photo-drag-auto-scroll"
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -1542,6 +1543,24 @@ export function PortfolioDashboard({
   const [aiDescriptionUndo, setAiDescriptionUndo] = useState<{ galleryId: string; previousDescription: string } | null>(null)
   const portfolioDescriptionRef = useRef<HTMLTextAreaElement>(null)
   const [draggedPhotoId, setDraggedPhotoId] = useState<string | null>(null)
+  const photoDragAutoScrollRef = useRef<ReturnType<typeof createPhotoDragAutoScroller> | null>(null)
+  const getPhotoDragAutoScroller = useCallback(() => {
+    if (!photoDragAutoScrollRef.current) {
+      photoDragAutoScrollRef.current = createPhotoDragAutoScroller({
+        cancelFrame: (frame) => window.cancelAnimationFrame(frame),
+        getViewportHeight: () => window.innerHeight,
+        requestFrame: (callback) => window.requestAnimationFrame(callback),
+        scrollBy: (delta) => window.scrollBy({ behavior: "auto", top: delta }),
+      })
+    }
+    return photoDragAutoScrollRef.current
+  }, [])
+  const stopPhotoDragAutoScroll = useCallback(() => {
+    photoDragAutoScrollRef.current?.stop()
+  }, [])
+  const updatePhotoDragAutoScroll = useCallback((pointerY: number) => {
+    getPhotoDragAutoScroller().updatePointer(pointerY)
+  }, [getPhotoDragAutoScroller])
   const librarySplitRef = useRef<HTMLDivElement>(null)
   const libraryClickTimerRef = useRef<number | null>(null)
   const [mobileImportName, setMobileImportName] = useState("Phone Portfolio")
@@ -1551,6 +1570,15 @@ export function PortfolioDashboard({
   const [mobileImportStatus, setMobileImportStatus] = useState<"idle" | "uploading" | "done" | "error">("idle")
   const [mobileImportProgress, setMobileImportProgress] = useState({ completed: 0, failed: 0, total: 0 })
   const mobileImportPreviewUrlsRef = useRef<string[]>([])
+  useEffect(() => {
+    if (!draggedPhotoId) return
+    const handlePhotoDragOver = (event: DragEvent) => updatePhotoDragAutoScroll(event.clientY)
+    document.addEventListener("dragover", handlePhotoDragOver)
+    return () => {
+      document.removeEventListener("dragover", handlePhotoDragOver)
+      stopPhotoDragAutoScroll()
+    }
+  }, [draggedPhotoId, stopPhotoDragAutoScroll, updatePhotoDragAutoScroll])
   const activeGallery = galleries.find((gallery) => gallery.id === activeGalleryId) ?? galleries[0]
   const activeWebsiteTemplate = websiteTemplates.find((template) => template.id === websiteSettings.template) ?? websiteTemplates[0]
   const websitePublicGalleries = galleries.filter(isPublicPortfolioGallery)
@@ -8515,7 +8543,10 @@ export function PortfolioDashboard({
                                   draggedPhotoId === photo.id ? "opacity-45 ring-2 ring-[#d8a84f]/60" : isHidden ? "bg-black/5 opacity-70 grayscale" : isDark ? "bg-white/5" : "bg-white"
                                 }`}
                                 draggable
-                                onDragEnd={() => setDraggedPhotoId(null)}
+                                onDragEnd={() => {
+                                  stopPhotoDragAutoScroll()
+                                  setDraggedPhotoId(null)
+                                }}
                                 onDragOver={(event) => event.preventDefault()}
                                 onDragStart={(event) => {
                                   event.dataTransfer.effectAllowed = "move"
@@ -8524,6 +8555,7 @@ export function PortfolioDashboard({
                                 }}
                                 onDrop={(event) => {
                                   event.preventDefault()
+                                  stopPhotoDragAutoScroll()
                                   const droppedPhotoId = event.dataTransfer.getData("text/plain") || draggedPhotoId
                                   if (droppedPhotoId) reorderPortfolioPhoto(droppedPhotoId, photo.id)
                                   setDraggedPhotoId(null)
