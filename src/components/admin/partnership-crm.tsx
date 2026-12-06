@@ -3,13 +3,14 @@
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { ArrowLeft, BarChart3, BriefcaseBusiness, CalendarDays, Check, CheckSquare, ExternalLink, LayoutDashboard, Mail, Pause, Play, RefreshCw, Settings, Sparkles, Users } from "lucide-react"
+import { groupConversationThreads, type ConversationMessage } from "@/lib/partnership-crm/conversations"
 
 type Contact = { email: string | null; id: string; isPrimary: boolean; linkedin: string | null; name: string; role: string }
 type Activity = { detail: string; displayDate: string | null; id: string; title: string; type: string }
 type Note = { body: string; createdAt: string; id: string }
 type EmailStep = { body: string; id: string; lastError: string | null; position: number; scheduledAt: string; sentAt: string | null; status: string; subject: string }
 type EmailSequence = { approvedAt: string | null; completedAt: string | null; contact: Contact; createdAt: string; goal: string; id: string; pausedAt: string | null; status: string; steps: EmailStep[]; stopOnReply: boolean; tone: string }
-type Partner = { activities: Activity[]; category: string; company: string; contacts: Contact[]; emailSequences: EmailSequence[]; id: string; integration: string[]; nextStep: string; notes: Note[]; opportunity: string; painPoints: string[]; score: number; slug: string; stage: string; summary: string; valueCents: number; website: string }
+type Partner = { activities: Activity[]; category: string; company: string; contacts: Contact[]; emailSequences: EmailSequence[]; gmailMessages: ConversationMessage[]; id: string; integration: string[]; nextStep: string; notes: Note[]; opportunity: string; painPoints: string[]; score: number; slug: string; stage: string; summary: string; valueCents: number; website: string }
 type Task = { completedAt: string | null; dueAt: string | null; id: string; partner: { company: string; slug: string } | null; partnerId: string | null; priority: string; title: string }
 type Meeting = { id: string; notes: string | null; partner: { company: string; slug: string } | null; partnerId: string | null; startsAt: string; title: string }
 type Outreach = { body: string; createdAt: string; id: string; partner: { company: string; slug: string }; sentAt: string | null; status: string; subject: string }
@@ -33,6 +34,7 @@ export default function PartnershipCrm({ crmMessagingEmail, initialData }: { crm
   const searchParams = useSearchParams()
   const requested = searchParams.get("view")
   const [view, setView] = useState<View>(views.includes(requested as View) ? requested as View : "Dashboard")
+  const [analyticsMetric, setAnalyticsMetric] = useState(searchParams.get("metric") === "conversation" ? "conversation" : null)
   const [selectedPartnerId, setSelectedPartnerId] = useState<string | null>(null)
   const [query, setQuery] = useState("")
   const [error, setError] = useState("")
@@ -71,8 +73,20 @@ export default function PartnershipCrm({ crmMessagingEmail, initialData }: { crm
   }
 
   function chooseView(next: View) {
-    setView(next); setSelectedPartnerId(null)
-    const params = new URLSearchParams(searchParams.toString()); params.set("view", next)
+    setView(next); setSelectedPartnerId(null); setAnalyticsMetric(null)
+    const params = new URLSearchParams(searchParams.toString()); params.set("view", next); params.delete("metric")
+    router.replace(`/admin/partnerships?${params.toString()}`, { scroll: false })
+  }
+
+  function openConversationAnalytics() {
+    setAnalyticsMetric("conversation")
+    const params = new URLSearchParams(searchParams.toString()); params.set("view", "Analytics"); params.set("metric", "conversation")
+    router.replace(`/admin/partnerships?${params.toString()}`, { scroll: false })
+  }
+
+  function closeConversationAnalytics() {
+    setAnalyticsMetric(null)
+    const params = new URLSearchParams(searchParams.toString()); params.set("view", "Analytics"); params.delete("metric")
     router.replace(`/admin/partnerships?${params.toString()}`, { scroll: false })
   }
 
@@ -91,7 +105,31 @@ export default function PartnershipCrm({ crmMessagingEmail, initialData }: { crm
 
   function tasks() { return <ManagerForms kind="task" data={initialData} mutate={mutate} pending={pending} /> }
   function meetings() { return <ManagerForms kind="meeting" data={initialData} mutate={mutate} pending={pending} /> }
-  function analytics() { const stages = stageNames.map((stage) => [stage, initialData.partners.filter((p) => p.stage === stage).length] as const); return <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4"><article className={`${panel} p-5`}><p className="text-sm text-[#756c60]">Total pipeline</p><strong className="mt-2 block text-3xl">{money(pipelineValue)}</strong></article><article className={`${panel} p-5`}><p className="text-sm text-[#756c60]">Average score</p><strong className="mt-2 block text-3xl">{Math.round(initialData.partners.reduce((s,p) => s + p.score,0)/Math.max(1,initialData.partners.length))}</strong></article>{stages.map(([stage,count]) => <article className={`${panel} p-5`} key={stage}><p className="text-sm text-[#756c60]">{stage}</p><strong className="mt-2 block text-3xl">{count}</strong></article>)}</section> }
+  function conversationAnalytics() {
+    const ongoing = filtered.filter((partner) => partner.stage === "Conversation")
+    const previous = filtered.filter((partner) => partner.stage !== "Conversation" && (partner.stage === "Proposal" || partner.gmailMessages.length > 0))
+    const partners = [...ongoing, ...previous]
+    return <section className="space-y-4">
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div><p className="text-xs font-semibold uppercase tracking-wider text-[#b07a19]">Conversation pipeline</p><h2 className="mt-1 text-2xl font-semibold">Conversation history</h2><p className="mt-1 text-sm text-[#756c60]">{ongoing.length} ongoing and {previous.length} previous partner conversations. Expand a synchronized email thread to review its history.</p></div>
+        <button className="inline-flex h-11 items-center gap-2 rounded-lg border border-[#d7cec0] bg-white px-4 text-sm font-semibold" onClick={closeConversationAnalytics}><ArrowLeft className="size-4" />Back to analytics</button>
+      </header>
+      {partners.length === 0 ? <div className={`${panel} p-6 text-sm text-[#756c60]`}>No partners match the current search.</div> : partners.map((partner) => {
+        const contact = primaryContact(partner)
+        const threads = groupConversationThreads(partner.gmailMessages)
+        return <article className={`${panel} overflow-hidden`} key={partner.id}>
+          <header className="flex flex-col gap-3 border-b border-[#eee7dc] p-5 sm:flex-row sm:items-start sm:justify-between"><div><div className="flex flex-wrap items-center gap-2"><h3 className="text-lg font-semibold">{partner.company}</h3><span className="rounded-full bg-[#fff4d5] px-2.5 py-1 text-xs font-semibold text-[#75520c]">{partner.stage}</span></div><p className="mt-1 text-sm text-[#756c60]">{contact?.name || "Contact not identified"}{contact?.email ? ` · ${contact.email}` : ""}</p><p className="mt-2 text-sm"><span className="font-semibold">Next step:</span> {partner.nextStep}</p></div><button className="text-left text-sm font-semibold text-[#76500b] underline sm:text-right" onClick={() => setSelectedPartnerId(partner.id)}>Open partner workspace</button></header>
+          <div className="divide-y divide-[#eee7dc]">{threads.length === 0 ? <p className="p-5 text-sm text-[#756c60]">No synchronized Gmail thread is attached yet. Use Gmail → Sync Gmail now to import the conversation history.</p> : threads.map((thread) => <details className="group p-5" key={thread.id}><summary className="flex cursor-pointer list-none flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"><div><strong>{thread.subject}</strong><p className="mt-1 text-xs text-[#756c60]">{thread.messages.length} {thread.messages.length === 1 ? "message" : "messages"}</p></div><time className="text-xs text-[#756c60]">Last message {new Date(thread.lastMessageAt).toLocaleString()}</time></summary><div className="mt-4 space-y-3">{thread.messages.map((message) => <article className={`rounded-lg border p-4 ${message.direction === "SENT" ? "ml-0 border-[#ead6ab] bg-[#fff8e8] sm:ml-10" : "mr-0 border-[#d9e5da] bg-[#f1f7f2] sm:mr-10"}`} key={message.id}><div className="flex flex-col gap-1 text-xs text-[#756c60] sm:flex-row sm:items-center sm:justify-between"><span>{message.direction === "SENT" ? `From ${crmMessagingEmail}` : `From ${message.fromEmail}`}</span><time>{new Date(message.gmailDate).toLocaleString()}</time></div><p className="mt-2 text-sm leading-6">{message.snippet || "No preview is available for this message."}</p></article>)}</div></details>)}</div>
+        </article>
+      })}
+    </section>
+  }
+
+  function analytics() {
+    if (analyticsMetric === "conversation") return conversationAnalytics()
+    const stages = stageNames.map((stage) => [stage, initialData.partners.filter((p) => p.stage === stage).length] as const)
+    return <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4"><article className={`${panel} p-5`}><p className="text-sm text-[#756c60]">Total pipeline</p><strong className="mt-2 block text-3xl">{money(pipelineValue)}</strong></article><article className={`${panel} p-5`}><p className="text-sm text-[#756c60]">Average score</p><strong className="mt-2 block text-3xl">{Math.round(initialData.partners.reduce((s,p) => s + p.score,0)/Math.max(1,initialData.partners.length))}</strong></article>{stages.map(([stage,count]) => stage === "Conversation" ? <button aria-label={`Open ${count} ongoing conversations`} className={`${panel} p-5 text-left transition hover:-translate-y-0.5 hover:border-[#b58835] hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b58835]`} key={stage} onClick={openConversationAnalytics} type="button"><p className="text-sm text-[#756c60]">{stage}</p><strong className="mt-2 block text-3xl">{count}</strong><span className="mt-3 block text-xs font-semibold text-[#76500b]">View conversations →</span></button> : <article className={`${panel} p-5`} key={stage}><p className="text-sm text-[#756c60]">{stage}</p><strong className="mt-2 block text-3xl">{count}</strong></article>)}</section>
+  }
   function settings() { return <section className={`${panel} max-w-3xl p-6`}><p className="text-xs font-semibold uppercase tracking-wider text-[#b07a19]">Workspace settings</p><h2 className="mt-2 text-2xl font-semibold">PhotoView Partnership CRM</h2><div className="mt-6 rounded-lg border border-emerald-200 bg-emerald-50 p-4"><p className="text-xs font-semibold uppercase tracking-wider text-emerald-800">CRM email account</p><p className="mt-1 text-xl font-semibold text-emerald-950">{crmMessagingEmail}</p><p className="mt-1 text-sm leading-6 text-emerald-900">Partnership messages are composed, sent, and synchronized through this address. The separate SuperAdmin login is used only to protect access to the CRM.</p></div><dl className="mt-6 grid gap-4 sm:grid-cols-2"><div><dt className="text-xs uppercase text-[#756c60]">Administrator access</dt><dd className="mt-1 font-semibold">PhotoView SuperAdmin + MFA</dd></div><div><dt className="text-xs uppercase text-[#756c60]">Persistence</dt><dd className="mt-1 font-semibold">PhotoView PostgreSQL</dd></div><div><dt className="text-xs uppercase text-[#756c60]">Google callback</dt><dd className="mt-1 break-all text-sm">https://photoview.io/api/google/callback</dd></div><div><dt className="text-xs uppercase text-[#756c60]">Gmail permissions</dt><dd className="mt-1 text-sm">Search messages and send reviewed outreach</dd></div></dl><p className="mt-6 rounded-lg bg-[#fff8e8] p-4 text-sm leading-6 text-[#76500b]">Google client credentials and token-encryption secrets remain server-side environment variables. OAuth tokens are encrypted before database storage. The sender is fixed to {crmMessagingEmail}, and the CRM requires confirmation before each message is sent.</p></section> }
 
   let content = dashboard()

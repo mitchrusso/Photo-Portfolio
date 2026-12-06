@@ -43,6 +43,11 @@ export async function getPartnershipCrmData(userId: string) {
       activities: { orderBy: { createdAt: "desc" } },
       contacts: true,
       emailSequences: { include: { contact: true, steps: { orderBy: { position: "asc" } } }, orderBy: { createdAt: "desc" } },
+      gmailMessages: {
+        orderBy: { gmailDate: "desc" },
+        select: { direction: true, fromEmail: true, gmailDate: true, id: true, snippet: true, subject: true, threadId: true, toEmails: true },
+        where: { userId },
+      },
       notes: { orderBy: { createdAt: "desc" } },
     }, orderBy: [{ score: "desc" }, { company: "asc" }] }),
     prisma.crmTask.findMany({ include: { partner: { select: { company: true, slug: true } } }, orderBy: [{ completedAt: "asc" }, { dueAt: "asc" }] }),

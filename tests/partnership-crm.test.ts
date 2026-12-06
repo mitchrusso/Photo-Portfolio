@@ -121,6 +121,18 @@ test("integrated CRM has no localStorage persistence", () => {
   for (const file of files) assert.doesNotMatch(read(file), /localStorage/)
 })
 
+test("Analytics conversation metric opens synchronized conversation history", () => {
+  const component = read("src/components/admin/partnership-crm.tsx")
+  const data = read("src/lib/partnership-crm/data.ts")
+  assert.match(component, /Open \$\{count\} ongoing conversations/)
+  assert.match(component, /View conversations/)
+  assert.match(component, /groupConversationThreads\(partner\.gmailMessages\)/)
+  assert.match(component, /Open partner workspace/)
+  assert.match(component, /Conversation history/)
+  assert.match(component, /ongoing and \{previous\.length\} previous partner conversations/)
+  assert.match(data, /gmailMessages: \{[\s\S]*select: \{ direction: true,[\s\S]*where: \{ userId \}/)
+})
+
 test("CRM migration includes all preserved business records", () => {
   const schema = read("prisma/schema.prisma")
   for (const model of ["CrmPartner", "CrmContact", "CrmActivity", "CrmTask", "CrmMeeting", "CrmNote", "CrmOutreach", "CrmGoogleConnection"]) assert.match(schema, new RegExp(`model ${model}`))

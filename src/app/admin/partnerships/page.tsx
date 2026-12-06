@@ -24,6 +24,11 @@ export default async function PartnershipCrmPage() {
       activities: row.activities.map((activity) => ({ ...activity, createdAt: undefined, occurredAt: activity.occurredAt?.toISOString() ?? null })),
       contacts: row.contacts.map((contact) => ({ ...contact, createdAt: undefined, updatedAt: undefined })),
       createdAt: undefined,
+      gmailMessages: row.gmailMessages.map((message) => ({
+        ...message,
+        gmailDate: message.gmailDate.toISOString(),
+        toEmails: Array.isArray(message.toEmails) ? message.toEmails.filter((item): item is string => typeof item === "string") : [],
+      })),
       integration: Array.isArray(row.integration) ? row.integration.filter((item): item is string => typeof item === "string") : [],
       notes: row.notes.map((note) => ({ ...note, createdAt: note.createdAt.toISOString(), updatedAt: undefined })),
       emailSequences: row.emailSequences.map((sequence) => ({
