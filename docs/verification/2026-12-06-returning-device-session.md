@@ -33,13 +33,13 @@
 
 | Scenario | Exact state | Expected result | Pre-change | Post-change local | Production | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| Reported path | Returning builder on the same private device after more than 12 hours | Existing session reaches `/dashboard` without email | Session expired | Auth.js session and JWT policy both use 30 days; `/login` retains its signed-in redirect | Pending | Local policy pass |
-| Lifetime boundary | Session created less than 30 days ago | Auth.js accepts the JWT subject to current-access validation | Limited to 12 hours | Policy test confirms 2,592,000-second lifetime | Pending | Local pass |
-| Expired device | Session older than 30 days | `/login` requires a fresh secure link | Expired after 12 hours | Auth.js receives the same 30-day maximum for JWT and session cookie | Pending | Local policy pass |
-| Explicit logout | Subscriber selects Log out | Session is removed and `/login` requires a link | Existing behavior | Regression confirms `signOut({ redirect: false })` remains in the dashboard logout path | Pending | Local pass |
-| Revoked account | Removed, blocked, or mismatched identity with an unexpired cookie | JWT callback returns `null`; access is denied | Existing revalidation | Regression confirms every returning JWT still calls `findLoginAccessByEmail` and rejects missing/mismatched identity | Pending | Local pass |
-| Shared device | Subscriber reads login guidance | UI advises logout on a shared computer | No session-duration guidance | Production build browser shows 30-day/private-device guidance on `/login` and `/login/confirm` | Pending | Local pass |
-| Admin access | SuperAdmin has a longer primary session | MFA remains separately login-bound and required | Existing MFA | Four focused MFA regressions passed | Pending | Local pass |
+| Reported path | Returning builder on the same private device after more than 12 hours | Existing session reaches `/dashboard` without email | Session expired | Auth.js session and JWT policy both use 30 days; `/login` retains its signed-in redirect | Commit `4ad9af6` deployed; authenticated cookie reuse not exercised | Deployed, auth proof pending |
+| Lifetime boundary | Session created less than 30 days ago | Auth.js accepts the JWT subject to current-access validation | Limited to 12 hours | Policy test confirms 2,592,000-second lifetime | Exact commit passed both Vercel GitHub deployment checks | Deployed, auth proof pending |
+| Expired device | Session older than 30 days | `/login` requires a fresh secure link | Expired after 12 hours | Auth.js receives the same 30-day maximum for JWT and session cookie | Exact commit deployed; no production clock-warp/session mutation performed | Deployed, auth proof pending |
+| Explicit logout | Subscriber selects Log out | Session is removed and `/login` requires a link | Existing behavior | Regression confirms `signOut({ redirect: false })` remains in the dashboard logout path | Existing logout code shipped unchanged in `4ad9af6` | Pass by regression |
+| Revoked account | Removed, blocked, or mismatched identity with an unexpired cookie | JWT callback returns `null`; access is denied | Existing revalidation | Regression confirms every returning JWT still calls `findLoginAccessByEmail` and rejects missing/mismatched identity | Existing access revalidation shipped unchanged in `4ad9af6` | Pass by regression |
+| Shared device | Subscriber reads login guidance | UI advises logout on a shared computer | No session-duration guidance | Production build browser shows 30-day/private-device guidance on `/login` and `/login/confirm` | `https://photoview.io/login` and `/login/confirm` visibly serve the new guidance | Production pass |
+| Admin access | SuperAdmin has a longer primary session | MFA remains separately login-bound and required | Existing MFA | Four focused MFA regressions passed | Existing MFA enforcement shipped unchanged in `4ad9af6` | Pass by regression |
 
 ## External systems
 
@@ -62,6 +62,14 @@
 - Local authenticated cookie issuance was not exercised because the local production runtime has no `AUTH_SECRET` test credential. No production subscriber, email link, database record, or session cookie was created or modified for this check.
 - An already-expired session cannot be revived; the subscriber completes one more secure-link login and the newly issued session receives the longer lifetime.
 
+## Deployment evidence
+
+- Source commit: `4ad9af6` (`Extend returning-device login sessions`) on `main` and `origin/main`.
+- GitHub commit status: `Vercel – photo-portfolio` succeeded for this exact commit.
+- Secondary connected Vercel project status: `Vercel – photoview-ron-private-link-fix` also succeeded for this exact commit.
+- Production alias observation: `https://photoview.io/login` and `https://photoview.io/login/confirm` both displayed the new 30-day guidance.
+- Forbidden effects: 0 emails sent, 0 subscriber records changed, 0 sessions created or revoked, 0 billing/storage/content changes.
+
 ## Completion classification
 
-Correction implemented and verified locally at the policy, regression, build, and unauthenticated UI layers. Deployment identity and authenticated production cookie verification remain pending.
+Correction deployed from the verified source commit. Authenticated production cookie issuance and reuse verification remain pending.
