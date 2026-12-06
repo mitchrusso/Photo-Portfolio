@@ -340,19 +340,19 @@ test("active application source uses only the PhotoView.io subscriber-facing bra
 })
 
 test("subscriber registration requires and records a versioned license click-signature", () => {
-  const registerSource = readFileSync(join(process.cwd(), "src/app/register/page.tsx"), "utf8")
+  const registerSource = readFileSync(join(process.cwd(), "src/components/auth/registration-setup.tsx"), "utf8")
   const registrationRouteSource = readFileSync(join(process.cwd(), "src/app/api/trial/register/route.ts"), "utf8")
   const onboardingSource = readFileSync(join(process.cwd(), "src/lib/subscriber-onboarding.ts"), "utf8")
   const licenseSource = readFileSync(join(process.cwd(), "src/app/license/2026-07-16/page.tsx"), "utf8")
   const schemaSource = readFileSync(join(process.cwd(), "prisma/schema.prisma"), "utf8")
 
   assert.match(registerSource, /name="subscriberLicenseAccepted" required type="checkbox"/)
-  assert.match(registerSource, /I intend to electronically sign that agreement/)
+  assert.match(registerSource, /Checking this box is my electronic signature/)
   assert.match(registerSource, /href=\{SUBSCRIBER_LICENSE_PATH\}/)
-  assert.match(registerSource, /Subscriber License Agreement shown above/)
+  assert.match(registerSource, /Subscriber License Agreement shown above|Subscriber License Agreement shown/)
   assert.match(registerSource, /SUBSCRIBER_LICENSE_SECTIONS\.map/)
   assert.doesNotMatch(registerSource, /name="marketingConsent"/)
-  assert.match(registerSource, /setup, and trial education emails/)
+  assert.match(registerSource, /Essential account and billing emails are always sent/)
   assert.match(registrationRouteSource, /subscriberLicenseAccepted: z\.literal\(true\)/)
   assert.match(registrationRouteSource, /subscriberLicenseVersion: SUBSCRIBER_LICENSE_VERSION/)
   assert.match(onboardingSource, /subscriberLicenseSignerName/)
@@ -4432,12 +4432,13 @@ test("Reddit Pixel loads once across the website and is allowed by CSP", () => {
 
 test("Reddit receives lower-funnel registration events without customer identifiers", () => {
   const registrationSource = readFileSync(join(process.cwd(), "src/app/register/page.tsx"), "utf8")
+  const setupSource = readFileSync(join(process.cwd(), "src/components/auth/registration-setup.tsx"), "utf8")
   const successSource = readFileSync(join(process.cwd(), "src/app/register/success/page.tsx"), "utf8")
   const eventSource = readFileSync(join(process.cwd(), "src/components/analytics/reddit-conversion-event.tsx"), "utf8")
 
   assert.match(registrationSource, /eventName="ViewContent"/)
   assert.match(registrationSource, /trackRedditConversionEvent\("Lead"\)/)
-  assert.match(registrationSource, /trackRedditConversionEvent\("SignUp"\)/)
+  assert.match(setupSource, /trackRedditConversionEvent\("SignUp"\)/)
   assert.match(successSource, /eventName="SignUp"/)
   assert.match(eventSource, /window\.sessionStorage/)
   assert.doesNotMatch(eventSource, /email|phone|accountId/)

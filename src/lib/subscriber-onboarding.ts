@@ -248,6 +248,7 @@ export async function persistTrialRegistration({
         lastName,
         name: fullName,
         phone: clean(prospect.phone),
+        registrationSetup: { completedAt: new Date().toISOString(), status: "COMPLETE" },
       },
       where: { email },
     })

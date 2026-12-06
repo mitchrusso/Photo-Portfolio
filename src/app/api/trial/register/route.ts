@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
+import { auth } from "@/auth"
 import { markAbandonedCheckoutStatus } from "@/lib/abandoned-checkout"
 import { autoresponderAudiences, autoresponderTags, notifyAutoresponder } from "@/lib/autoresponder"
 import { cleanCouponCode, getCouponCodeFailureMessage, recordCouponLead, validateCouponCode } from "@/lib/coupons"
@@ -34,7 +35,7 @@ const trialRegistrationSchema = z.object({
   acceptableUseAccepted: z.literal(true),
   couponCode: z.string().trim().max(80).optional().or(z.literal("")),
   email: z.string().trim().email().max(320),
-  emailVerificationToken: z.string().trim().min(32).max(200),
+  emailVerificationToken: z.string().trim().max(200).optional().or(z.literal("")),
   firstName: z.string().trim().min(1).max(80),
   lastName: z.string().trim().min(1).max(80),
   phone: z.string().trim().min(7).max(30).optional().or(z.literal("")),
@@ -82,11 +83,16 @@ export async function POST(request: Request) {
       message: "Names and studio names cannot contain promotional links or advertising text.",
     }, { status: 400 })
   }
-  const emailVerification = await validateRegistrationEmailVerification(prospect.email, emailVerificationToken)
-  if (!emailVerification) {
+  const session = await auth()
+  const setupSessionVerified = session?.user?.subscriptionStatus === "SETUP_REQUIRED"
+    && session.user.email?.trim().toLowerCase() === prospect.email.trim().toLowerCase()
+  const emailVerification = setupSessionVerified
+    ? null
+    : await validateRegistrationEmailVerification(prospect.email, emailVerificationToken ?? "")
+  if (!setupSessionVerified && !emailVerification) {
     return NextResponse.json({
       error: "Email verification required",
-      message: "Verify your email address before starting a trial or activating an invitation.",
+      message: "Use the secure link sent to your email before starting a trial or activating an invitation.",
     }, { status: 403 })
   }
   const existingSubscriber = await findExistingSubscriberRegistration(prospect.email)
@@ -400,7 +406,7 @@ export async function POST(request: Request) {
     }
   }
 
-  await consumeRegistrationEmailVerification(emailVerification.id)
+  if (emailVerification) await consumeRegistrationEmailVerification(emailVerification.id)
 
   return NextResponse.json({
     autoresponderStatus,

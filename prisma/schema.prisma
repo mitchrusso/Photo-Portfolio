@@ -134,6 +134,7 @@ model User {
   firstName            String?
   lastName             String?
   phone                String?
+  registrationSetup    Json?
   image                String?
   authProviderId       String?               @unique
   systemRole           SystemRole            @default(USER)

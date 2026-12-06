@@ -24,15 +24,18 @@ class MemoryStorage implements Pick<Storage, "getItem" | "setItem"> {
   }
 }
 
-test("registration starts with only the identity fields needed for email verification", () => {
+test("registration starts with only first name and email before dashboard setup", () => {
   const markup = renderToStaticMarkup(<RegisterPage />)
   const source = fs.readFileSync(
     path.join(process.cwd(), "src/app/register/page.tsx"),
     "utf8",
   ) as string
 
-  assert.match(markup, /First name/)
   assert.match(markup, /Email/)
+  assert.match(markup, /First name/)
+  assert.doesNotMatch(markup, /Password/)
+  assert.doesNotMatch(markup, /type="password"/)
+  assert.doesNotMatch(markup, /Choose your plan/)
   assert.doesNotMatch(markup, /What do you want PhotoView to help you publish/)
   assert.doesNotMatch(markup, /Email me a secure link to resume checkout plus/)
   assert.doesNotMatch(source, /<input[^>]+name="(?:phone|studioName|website)"/)
@@ -64,11 +67,12 @@ test("product event dedupe is scoped to an event and action key", () => {
 
 test("successful trial and publication surfaces emit only non-personal product milestones", () => {
   const registration = fs.readFileSync(path.join(process.cwd(), "src/app/register/page.tsx"), "utf8")
+  const registrationSetup = fs.readFileSync(path.join(process.cwd(), "src/components/auth/registration-setup.tsx"), "utf8")
   const success = fs.readFileSync(path.join(process.cwd(), "src/app/register/success/page.tsx"), "utf8")
   const publication = fs.readFileSync(path.join(process.cwd(), "src/components/site/website-draft-preview.tsx"), "utf8")
-  const productEventSources = [registration, success, publication].join("\n")
+  const productEventSources = [registration, registrationSetup, success, publication].join("\n")
 
-  assert.match(registration, /"subscription_started"/)
+  assert.match(registrationSetup, /"subscription_started"/)
   assert.match(success, /event="subscription_started"/)
   assert.match(publication, /"website_published"/)
   assert.doesNotMatch(productEventSources, /trackHeyCatchProductEvent\([\s\S]{0,240}(?:email|firstName|lastName|phone|workspaceId)/)

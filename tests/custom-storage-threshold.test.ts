@@ -19,7 +19,7 @@ test("pricing, contact, account, and registration share the custom storage thres
   const pricingGrid = read("src/components/site/pricing-plan-grid.tsx")
   const storageContact = read("src/app/storage-contact/page.tsx")
   const account = read("src/app/account/page.tsx")
-  const register = read("src/app/register/page.tsx")
+  const register = read("src/components/auth/registration-setup.tsx")
   const combined = [pricing, pricingGrid, storageContact, account, register].join("\n")
 
   assert.match(pricing, /More than \$\{CUSTOM_STORAGE_THRESHOLD_GB\} GB/)

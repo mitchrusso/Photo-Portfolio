@@ -7,27 +7,31 @@ function source(path: string) {
   return readFileSync(join(process.cwd(), path), "utf8")
 }
 
-test("registration requires mailbox verification before lead capture and account activation", () => {
+test("registration uses the magic-link setup session as mailbox verification", () => {
+  const accountRoute = source("src/app/api/trial/account/route.ts")
   const leadRoute = source("src/app/api/trial/lead/route.ts")
   const registrationRoute = source("src/app/api/trial/register/route.ts")
   const registrationPage = source("src/app/register/page.tsx")
+  const registrationSetup = source("src/components/auth/registration-setup.tsx")
 
   assert.match(leadRoute, /emailVerificationToken: z\.string\(\)\.trim\(\)\.min\(32\)/)
   assert.match(leadRoute, /validateRegistrationEmailVerification\(email, emailVerificationToken\)/)
   assert.match(leadRoute, /issueVerifiedRegistrationToken\(lead\.email\)/)
 
-  assert.match(registrationRoute, /emailVerificationToken: z\.string\(\)\.trim\(\)\.min\(32\)/)
-  assert.match(registrationRoute, /validateRegistrationEmailVerification\(prospect\.email, emailVerificationToken\)/)
-  assert.match(registrationRoute, /consumeRegistrationEmailVerification\(emailVerification\.id\)/)
+  assert.match(accountRoute, /requestMagicLogin\(email, \{ forceResend: true \}\)/)
+  assert.match(registrationRoute, /const setupSessionVerified = session\?\.user\?\.subscriptionStatus === "SETUP_REQUIRED"/)
+  assert.match(registrationRoute, /validateRegistrationEmailVerification\(prospect\.email, emailVerificationToken \?\? ""\)/)
+  assert.match(registrationRoute, /if \(emailVerification\) await consumeRegistrationEmailVerification\(emailVerification\.id\)/)
   assert.match(registrationRoute, /persistPendingTrialCheckout\(persistenceInput\)/)
   assert.match(registrationRoute, /pendingTrialSignupId:/)
   assert.doesNotMatch(registrationRoute, /const prospect = parsed\.data/)
 
-  assert.match(registrationPage, /"contact" \| "verify" \| "details"/)
-  assert.match(registrationPage, /action: "send"/)
-  assert.match(registrationPage, /action: "verify"/)
-  assert.match(registrationPage, /emailVerificationToken/)
-  assert.match(registrationPage, /Six-digit verification code/)
+  assert.match(registrationPage, /fetch\("\/api\/trial\/account"/)
+  assert.doesNotMatch(registrationPage, /emailVerificationToken/)
+  assert.match(registrationSetup, /Your secure email link verified this address/)
+  assert.doesNotMatch(registrationSetup, /Six-digit verification code/)
+  assert.doesNotMatch(registrationSetup, /action: "send"/)
+  assert.doesNotMatch(registrationSetup, /action: "verify"/)
 })
 
 test("paid registrations provision accounts only after a signed Stripe checkout webhook", () => {

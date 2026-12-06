@@ -111,6 +111,7 @@ export async function findLoginAccessByEmail(email: string): Promise<SubscriberA
       id: true,
       lastName: true,
       name: true,
+      registrationSetup: true,
       systemRole: true,
     },
     where: {
@@ -118,7 +119,28 @@ export async function findLoginAccessByEmail(email: string): Promise<SubscriberA
     },
   })
 
-  if (!user || !["SUPERADMIN", "SUPPORT"].includes(user.systemRole)) return null
+  if (!user) return null
+
+  const registrationSetup = user.registrationSetup && typeof user.registrationSetup === "object" && !Array.isArray(user.registrationSetup)
+    ? user.registrationSetup as Record<string, unknown>
+    : null
+  if (registrationSetup?.status === "PENDING") {
+    return {
+      adminPermissions: [],
+      email: user.email,
+      id: user.id,
+      name: user.email,
+      planSlug: "setup",
+      role: "OWNER",
+      subscriptionStatus: "SETUP_REQUIRED",
+      systemRole: user.systemRole,
+      workspaceId: `registration:${user.id}`,
+      workspaceName: "Finish PhotoView setup",
+      workspaceSlug: "setup",
+    }
+  }
+
+  if (!["SUPERADMIN", "SUPPORT"].includes(user.systemRole)) return null
   if (user.systemRole === "SUPERADMIN" && !isPrimarySuperAdminEmail(user.email)) return null
 
   return {

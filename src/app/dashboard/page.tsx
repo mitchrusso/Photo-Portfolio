@@ -1,6 +1,7 @@
 import { auth } from "@/auth"
 import { DashboardTelemetry } from "@/components/analytics/dashboard-telemetry"
 import { SubscriberFeedback } from "@/components/feedback/subscriber-feedback"
+import { RegistrationSetup, type RegistrationContext } from "@/components/auth/registration-setup"
 import { PortfolioDashboard } from "@/components/portfolio/portfolio-dashboard"
 import { getWorkspacePortfolioGroups } from "@/lib/portfolio-groups"
 import { getWorkspacePortfolioGalleries } from "@/lib/portfolio-persistence"
@@ -8,6 +9,7 @@ import { getSubscriberOnboardingProgress } from "@/lib/onboarding-progress"
 import { getSubscriberServiceNotice } from "@/lib/operational-monitoring"
 import { isSubscriberWelcomeTourPending } from "@/lib/subscriber-welcome"
 import { getWorkspaceEntitlement } from "@/lib/subscription-entitlements"
+import { getPrismaClient } from "@/lib/db"
 
 type DashboardPageProps = {
   searchParams?: Promise<{ welcome?: string }>
@@ -16,6 +18,27 @@ type DashboardPageProps = {
 export default async function DashboardPage({ searchParams }: DashboardPageProps) {
   const resolvedSearchParams = await searchParams
   const session = await auth()
+  if (session?.user?.subscriptionStatus === "SETUP_REQUIRED") {
+    const account = await getPrismaClient().user.findUnique({
+      select: { registrationSetup: true },
+      where: { id: session.user.id },
+    })
+    const saved = account?.registrationSetup && typeof account.registrationSetup === "object" && !Array.isArray(account.registrationSetup)
+      ? account.registrationSetup as Record<string, unknown>
+      : {}
+    const initialContext: RegistrationContext = {
+      billingCycle: saved.billingCycle === "annual" ? "annual" : "monthly",
+      couponCode: typeof saved.couponCode === "string" ? saved.couponCode : "",
+      firstName: typeof saved.firstName === "string" ? saved.firstName : "",
+      planSlug: typeof saved.planSlug === "string" ? saved.planSlug : "starter",
+      referralCode: typeof saved.referralCode === "string" ? saved.referralCode : "",
+      utmCampaign: typeof saved.utmCampaign === "string" ? saved.utmCampaign : "",
+      utmContent: typeof saved.utmContent === "string" ? saved.utmContent : "",
+      utmMedium: typeof saved.utmMedium === "string" ? saved.utmMedium : "",
+      utmSource: typeof saved.utmSource === "string" ? saved.utmSource : "",
+    }
+    return <RegistrationSetup email={session.user.email?.trim() ?? ""} initialContext={initialContext} />
+  }
   const galleries = session?.user?.workspaceId
     ? await getWorkspacePortfolioGalleries(session.user.workspaceId)
     : []
