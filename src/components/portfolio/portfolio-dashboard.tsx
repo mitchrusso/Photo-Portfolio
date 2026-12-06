@@ -163,6 +163,7 @@ import {
   normalizeWebsiteStoryAccordion,
 } from "@/lib/website-story-accordion"
 import {
+  activeGalleryPhoto,
   defaultSiteSettings,
   embedPhotoKey,
   embedPortfolioPath,
@@ -2843,7 +2844,13 @@ export function PortfolioDashboard({
   const renderablePhotos = uniqueGalleryPhotos(activePhotos, activeGallery.cover, activeGallery.coverPhotoId)
   const visiblePhotoCount = activePhotos.filter(isVisibleRenderableAsset).length
   const hiddenPhotos = activePhotos.filter((photo) => photo.hidden)
-  const activePhoto = renderablePhotos[activePhotoIndex]
+  const activePhoto = activeGalleryPhoto(
+    activePhotos,
+    renderablePhotos,
+    activePhotoIndex,
+    activeGallery.cover,
+    activeGallery.coverPhotoId,
+  )
   const activeDownloadPhoto = activePhoto
     ?? activePhotos.find((photo) => activeGallery.coverPhotoId === photo.id)
     ?? activePhotos.find((photo) => photoMatchesCover(photo, activeGallery.cover, activeGallery.coverPhotoId))
@@ -8789,7 +8796,7 @@ export function PortfolioDashboard({
                                 className={`h-8 rounded-md border px-3 text-xs font-medium ${
                                   isDark ? "border-white/15 bg-white/10" : "border-[#d7d0c4] bg-white"
                                 } disabled:opacity-45`}
-                                disabled={activePhotoIndex >= renderablePhotos.length - 1}
+                                disabled={activePhotoIndex < 0 || activePhotoIndex >= renderablePhotos.length - 1}
                                 onClick={() => moveCurrentPhoto(1)}
                                 type="button"
                               >

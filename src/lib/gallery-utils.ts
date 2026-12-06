@@ -739,6 +739,19 @@ export function uniqueGalleryPhotos(photos: PortfolioPhoto[], cover: string, cov
   })
 }
 
+export function activeGalleryPhoto(
+  photos: PortfolioPhoto[],
+  publicSequence: PortfolioPhoto[],
+  activeIndex: number,
+  cover: string,
+  coverPhotoId?: string,
+) {
+  if (activeIndex >= 0) return publicSequence[activeIndex]
+  if (activeIndex !== -1) return undefined
+
+  return photos.find((photo) => isVisibleRenderableAsset(photo) && photoMatchesCover(photo, cover, coverPhotoId))
+}
+
 export function publicGalleryPath(galleryId: string, workspaceSlug?: string) {
   return workspaceSlug
     ? `/g/${encodeURIComponent(workspaceSlug)}/${encodeURIComponent(galleryId)}`

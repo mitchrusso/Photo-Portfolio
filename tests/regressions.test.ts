@@ -101,6 +101,7 @@ import {
   usageAlertWasDelivered,
 } from "../src/lib/operational-health-rules.ts"
 import {
+  activeGalleryPhoto,
   defaultSiteSettings,
   embedGalleryPath,
   embedPhotoKey,
@@ -2372,6 +2373,34 @@ test("public portfolio sequences omit hidden photos and do not duplicate the cov
   assert.equal(isVideoAsset(video), true)
   assert.equal(isRenderableAsset(video), true)
   assert.equal(isRenderableImage(video), false)
+})
+
+test("single-image editing resolves the stored cover photo without duplicating it in the public sequence", () => {
+  const photo = (id: string, hidden = false): PortfolioPhoto => ({
+    blobUrl: `https://media.example.com/${id}.jpg`,
+    bytes: 1,
+    caption: id === "cover" ? "Cover caption" : "",
+    displayUrl: `https://media.example.com/${id}.webp`,
+    downloadUrl: `https://media.example.com/${id}.jpg`,
+    fileName: `${id}.jpg`,
+    height: 800,
+    hidden,
+    id,
+    kind: "Image",
+    sourceUrl: `https://media.example.com/${id}.jpg`,
+    title: id,
+    width: 1200,
+  })
+  const cover = photo("cover")
+  const visible = photo("visible")
+  const hiddenCover = photo("hidden-cover", true)
+  const publicSequence = uniqueGalleryPhotos([cover, visible], cover.displayUrl ?? cover.blobUrl, cover.id)
+
+  assert.deepEqual(publicSequence.map((item) => item.id), ["visible"])
+  assert.equal(activeGalleryPhoto([cover, visible], publicSequence, -1, cover.displayUrl ?? cover.blobUrl, cover.id)?.id, "cover")
+  assert.equal(activeGalleryPhoto([cover, visible], publicSequence, 0, cover.displayUrl ?? cover.blobUrl, cover.id)?.id, "visible")
+  assert.equal(activeGalleryPhoto([hiddenCover, visible], [visible], -1, hiddenCover.displayUrl ?? hiddenCover.blobUrl, hiddenCover.id), undefined)
+  assert.equal(activeGalleryPhoto([visible], [visible], -1, "https://media.example.com/synthetic-cover.jpg"), undefined)
 })
 
 test("portfolio video upload preserves originals and uses protected direct storage", () => {
