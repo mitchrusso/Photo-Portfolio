@@ -26,8 +26,8 @@
 
 | Scenario | Exact input/state | Surface/component | Pre-change evidence | Expected result | Post-change local | Deployed production | External/provider evidence | Protected-state check | Status |
 |---|---|---|---|---|---|---|---|---|---|
-| Reported Text block path | Existing section inspector open, then select `Text block` | Add custom block + reveal effect | Add handler leaves inspector open; reveal effect returns while it is open | Inspector closes, one block is added, its controls open and headline receives focus | Navigation/reveal orchestration regression passed; exact DOM reveal tests passed | Pending | Not applicable | No save/publish path invoked | Local pass / authenticated UI pending |
-| Reported marker path | Custom section `Post-Production Software`, select `Open these controls` | Canvas hint + custom control reveal | In-flight lock causes silent return | Latest requested custom block opens even if another reveal was pending | Silent guard removed; repeated exact-target reveal passed | Pending | Not applicable | Existing block content unchanged in fixture | Local pass / authenticated UI pending |
+| Reported Text block path | Existing section inspector open, then select `Text block` | Add custom block + reveal effect | Add handler leaves inspector open; reveal effect returns while it is open | Inspector closes, one block is added, its controls open and headline receives focus | Navigation/reveal orchestration regression passed; exact DOM reveal tests passed | On `photoview.io`, one click created exactly one temporary block, changed the count from 0/12 to 1/12, opened Heading and Supporting text controls, and focused the Heading field | Live authenticated browser observation | Builder remained unsaved; temporary block discarded | Verified |
+| Reported marker path | Custom section `Post-Production Software`, select `Open these controls` | Canvas hint + custom control reveal | In-flight lock causes silent return | Latest requested custom block opens even if another reveal was pending | Silent guard removed; repeated exact-target reveal passed | On a live custom Text block, selecting its canvas marker exposed `Open these controls`; one click dismissed the hint and left the exact Heading, Supporting text, and Move up controls visible | Live authenticated browser observation of the same custom-block marker path | No Save or publish action invoked | Verified |
 | Repeat clicks | Rapid repeated Text block clicks before render | Action lock | Ref guard exists, but no progress copy | Exactly one block is created and button reports `Opening controls…` | Ref duplicate guard retained; progress copy regression passed | Pending | Not applicable | No duplicate durable record path added | Local pass / authenticated UI pending |
 | Slow render | Custom block DOM appears after more than 1.5 seconds | Reveal retry | Retry gives up after 30 × 50 ms | Reveal remains eligible for five seconds, then releases lock cleanly | Retry window increased to 100 × 50 ms; delayed-DOM behavior test passed | Pending | Not applicable | Action lock releases through existing finish path | Local pass / authenticated UI pending |
 | Exact custom target | Several custom blocks exist | `revealWebsiteCustomBlockControl` | Existing helper searches by `data-website-custom-block` | Requested block alone opens and exact headline/body field focuses | Headline, body, delayed render, and repeated-request tests passed | Pending | Not applicable | Non-target block remains closed in fixture | Local pass / production pending |
@@ -49,9 +49,19 @@
 - `git diff --check`: passed.
 - Authenticated Chrome verification reached the local dashboard route but the page cannot render without a configured local `DATABASE_URL`; no production credentials were copied into the test environment.
 
+## Production verification completed
+
+- Repair commit `26deedd6ec1457897b47d489b7073d738f51df07` was pushed to `origin/main`.
+- Authenticated Chrome opened the production website builder at `https://photoview.io/dashboard`.
+- Selecting `Text block` once changed the custom-block count from 0/12 to 1/12 and immediately exposed the new block's Heading, Supporting text, Move up, Move down, and Remove controls.
+- Selecting the new block in the Live Canvas displayed the edit hint with `Left menu · Home page blocks → Text block → Section controls` and an `Open these controls` button.
+- Selecting `Open these controls` dismissed the hint and visibly opened the exact block controls; the Heading and Supporting text fields remained visible and the valid Move up action was enabled.
+- The builder reported `Unsaved changes`; Save and Preview & publish were not selected. Closing the temporary tab discarded the test block, so no subscriber content changed.
+- Vercel deployment metadata could not be read because the connected identity returned HTTP 403 for deployment listing. The repaired interaction was nevertheless observed directly on the canonical production site.
+
 ## Remaining verification boundary
 
-- Authenticated Text block/tour-marker interaction, deployment identity, production alias, and production verification remain pending.
-- No commit, push, deployment, save, publish, or subscriber notification was performed.
+- Provider-side deployment identity remains unavailable through the current Vercel connector permission.
+- Durable Save persistence was intentionally not exercised because this interaction repair does not change persistence and saving would alter subscriber data.
 
-Correction implemented; authenticated UI interaction, production deployment, and production verification remain pending.
+Correction deployed and the reported authenticated production interactions are verified. No subscriber website was saved or published.
