@@ -68,6 +68,9 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
               <p className="mt-3 text-sm leading-6 text-[#625948]">
                 Enter the email used for your trial or paid subscription. We will send a secure one-time login link to that inbox before opening the dashboard.
               </p>
+              <p className="mt-2 text-xs leading-5 text-[#786e5d]">
+                On a private device, one successful link keeps you signed in for up to 30 days. Log out when using a shared computer.
+              </p>
             </div>
             {params?.error ? (
               <p className="mt-3 rounded-md border border-[#d8a84f]/45 bg-[#fff5d8] px-3 py-2 text-sm text-[#735223]" role="alert">

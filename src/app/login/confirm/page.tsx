@@ -27,6 +27,9 @@ export default function ConfirmMagicLoginPage() {
           <p className="mt-2 text-sm leading-6 text-[#4f6258]">
             Select Continue to use this one-time link and open your PhotoView.io dashboard.
           </p>
+          <p className="mt-2 text-xs leading-5 text-[#61746a]">
+            On this device, you can return without another email link for up to 30 days. Log out sooner if the device is shared.
+          </p>
         </div>
 
         <form action="/api/auth/magic" className="mt-5" method="post">

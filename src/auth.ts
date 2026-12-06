@@ -1,6 +1,10 @@
 import NextAuth from "next-auth"
 import Credentials from "next-auth/providers/credentials"
 import { randomUUID } from "node:crypto"
+import {
+  RETURNING_DEVICE_SESSION_MAX_AGE_SECONDS,
+  returningDeviceSessionPolicy,
+} from "@/lib/auth-session-policy"
 
 // Dev user for local development - bypasses all auth
 const DEV_USER = {
@@ -17,10 +21,10 @@ const DEV_USER = {
 } as const
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
-  session: {
-    maxAge: 12 * 60 * 60,
-    strategy: "jwt",
+  jwt: {
+    maxAge: RETURNING_DEVICE_SESSION_MAX_AGE_SECONDS,
   },
+  session: returningDeviceSessionPolicy(),
   providers: [
     Credentials({
       name: "credentials",
