@@ -9,7 +9,13 @@ import { MetaPixel } from "@/components/analytics/meta-pixel"
 import { OpenAiQPixel } from "@/components/analytics/openai-q-pixel"
 import { RedditPixel } from "@/components/analytics/reddit-pixel"
 import { VisitorAnalytics } from "@/components/analytics/visitor-analytics"
-import { PRIVACY_CONSENT_EVENT, PRIVACY_CONSENT_KEY, type PrivacyConsent } from "@/lib/privacy-consent"
+import {
+  PRIVACY_CONSENT_EVENT,
+  PRIVACY_CONSENT_KEY,
+  readPrivacyConsent,
+  resolvePrivacyConsentChoice,
+  type PrivacyConsent,
+} from "@/lib/privacy-consent"
 
 export { PRIVACY_CONSENT_EVENT, PRIVACY_CONSENT_KEY, type PrivacyConsent } from "@/lib/privacy-consent"
 
@@ -52,19 +58,7 @@ function browserGlobalPrivacyControl() {
 }
 
 function savedConsent(): PrivacyConsent | null {
-  const cookieValue = document.cookie
-    .split(";")
-    .map((value) => value.trim())
-    .find((value) => value.startsWith(`${PRIVACY_CONSENT_KEY}=`))
-    ?.split("=")[1]
-  if (cookieValue === "granted" || cookieValue === "denied") return cookieValue
-
-  try {
-    const value = window.localStorage.getItem(PRIVACY_CONSENT_KEY)
-    return value === "granted" || value === "denied" ? value : null
-  } catch {
-    return null
-  }
+  return readPrivacyConsent(window.localStorage, document.cookie)
 }
 
 export function savePrivacyConsent(value: PrivacyConsent) {
@@ -116,7 +110,7 @@ export function PrivacyConsentManager() {
       const requestedValue = (event as CustomEvent<PrivacyConsent>).detail
       if (requestedValue !== "granted" && requestedValue !== "denied") return
 
-      const value = browserGlobalPrivacyControl() ? "denied" : requestedValue
+      const value = resolvePrivacyConsentChoice(requestedValue, browserGlobalPrivacyControl())
       applyHeyCatchConsent(value)
       setConsent(value)
     }

@@ -45,7 +45,9 @@ test("login screens explain the private-device benefit and shared-device exit", 
 
   assert.match(loginSource, /keeps you signed in for up to 30 days/)
   assert.match(loginSource, /Log out when using a shared computer/)
-  assert.match(loginSource, /if \(session\?\.user\) \{\s*redirect\("\/dashboard"\)/)
+  assert.match(loginSource, /if \(session\?\.user\) \{\s*redirect\(returnPath\)/)
+  assert.match(loginSource, /Return to your builder/)
+  assert.match(loginSource, /PhotoView opens your saved website work immediately/)
   assert.match(confirmationSource, /return without another email link for up to 30 days/)
   assert.match(confirmationSource, /Log out sooner if the device is shared/)
 })

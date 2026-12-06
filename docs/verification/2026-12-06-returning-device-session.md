@@ -14,6 +14,8 @@
 - Current subscriber/access revalidation in the Auth.js JWT callback.
 - `/login` signed-in redirect and secure-link confirmation copy.
 - Explicit dashboard logout.
+- Safe dashboard return-path preservation through magic-link request, confirmation, and completed authentication.
+- A prominent `Return to your builder` action on `/login` for a recognized private device.
 
 ## Protected state
 
@@ -39,6 +41,7 @@
 | Explicit logout | Subscriber selects Log out | Session is removed and `/login` requires a link | Existing behavior | Regression confirms `signOut({ redirect: false })` remains in the dashboard logout path | Existing logout code shipped unchanged in `4ad9af6` | Pass by regression |
 | Revoked account | Removed, blocked, or mismatched identity with an unexpired cookie | JWT callback returns `null`; access is denied | Existing revalidation | Regression confirms every returning JWT still calls `findLoginAccessByEmail` and rejects missing/mismatched identity | Existing access revalidation shipped unchanged in `4ad9af6` | Pass by regression |
 | Shared device | Subscriber reads login guidance | UI advises logout on a shared computer | No session-duration guidance | Production build browser shows 30-day/private-device guidance on `/login` and `/login/confirm` | `https://photoview.io/login` and `/login/confirm` visibly serve the new guidance | Production pass |
+| Mid-build return | Subscriber enters `/login?next=/dashboard?panel=website` | Recognized sessions return to the requested builder panel; a new magic-link round trip preserves the same safe destination | Signed-in redirect always discarded destination and used `/dashboard` | Local browser shows the `Return to your builder` action; safe-path regressions preserve dashboard destinations and reject external URLs | Pending for this follow-up deployment | Local pass |
 | Admin access | SuperAdmin has a longer primary session | MFA remains separately login-bound and required | Existing MFA | Four focused MFA regressions passed | Existing MFA enforcement shipped unchanged in `4ad9af6` | Pass by regression |
 
 ## External systems
@@ -55,6 +58,7 @@
 - Focused ESLint for every changed implementation and test file: passed.
 - Production build: passed with Next.js 16.3.8 and all 200 static pages generated.
 - Browser inspection of the production build confirmed the new guidance on `/login` and `/login/confirm`.
+- Follow-up verification: 2 return-path regressions passed; the complete repository suite now passes 674 tests, with TypeScript, repository lint, production build, and diff checks also passing.
 - Repository-wide ESLint remains blocked by two unrelated pre-existing findings: the Adobe Bridge ExtendScript parser error and an anonymous test component in `tests/public-gallery-sharing.test.ts`.
 
 ## Remaining verification boundary
@@ -73,3 +77,5 @@
 ## Completion classification
 
 Correction deployed from the verified source commit. Authenticated production cookie issuance and reuse verification remain pending.
+
+Follow-up builder-return correction is implemented and locally verified; deployment and production UI proof remain pending.

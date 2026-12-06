@@ -4,6 +4,7 @@ import { MagicLoginForm } from "@/components/auth/magic-login-form"
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import type { Metadata } from "next"
+import { resolveLoginReturnPath, WEBSITE_BUILDER_RETURN_PATH } from "@/lib/login-return-path"
 
 export const metadata: Metadata = {
   alternates: { canonical: "/login" },
@@ -16,6 +17,7 @@ type LoginPageProps = {
   searchParams?: Promise<{
     email?: string
     error?: string
+    next?: string
     sent?: string
     testimonial?: string
   }>
@@ -24,9 +26,10 @@ type LoginPageProps = {
 export default async function LoginPage({ searchParams }: LoginPageProps) {
   const session = await auth()
   const params = await searchParams
+  const returnPath = resolveLoginReturnPath(params?.next)
 
   if (session?.user) {
-    redirect("/dashboard")
+    redirect(returnPath)
   }
 
   const linkSent = params?.sent === "1"
@@ -56,7 +59,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
               <p className="mt-2 text-xs leading-5 text-[#687a70]">The link expires in 15 minutes and can only be used once.</p>
               <p className="mt-2 text-xs leading-5 text-[#687a70]">Delivery can take a few minutes, especially with Yahoo. Use only the newest link if you request another.</p>
             </div>
-            <MagicLoginForm defaultEmail={subscriberEmail} resend testimonial={testimonial} />
+            <MagicLoginForm defaultEmail={subscriberEmail} resend returnPath={returnPath} testimonial={testimonial} />
             <Link className="block text-center text-sm text-[#6f685d] hover:text-[#1d2b22]" href={testimonial ? "/login?testimonial=1" : "/login"}>
               Use a different email
             </Link>
@@ -81,7 +84,21 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
                     : "That secure link is invalid or has expired. Request a fresh link below."}
               </p>
             ) : null}
-            <MagicLoginForm defaultEmail={subscriberEmail} testimonial={testimonial} />
+            <Link
+              className="mt-5 flex min-h-11 w-full items-center justify-center rounded-md border border-[#1d2b22] bg-white px-4 text-sm font-semibold text-[#1d2b22] hover:bg-[#eef7f3]"
+              href={WEBSITE_BUILDER_RETURN_PATH}
+            >
+              Return to your builder
+            </Link>
+            <p className="mt-2 text-center text-xs leading-5 text-[#6f685d]">
+              If this device still recognizes you, PhotoView opens your saved website work immediately.
+            </p>
+            <div className="my-5 flex items-center gap-3 text-xs uppercase tracking-[0.16em] text-[#948b7e]" aria-hidden="true">
+              <span className="h-px flex-1 bg-[#ded8cc]" />
+              Or email a new link
+              <span className="h-px flex-1 bg-[#ded8cc]" />
+            </div>
+            <MagicLoginForm defaultEmail={subscriberEmail} returnPath={returnPath} testimonial={testimonial} />
           </>
         )}
         <div className="mt-4 rounded-md border border-[#ead7aa] bg-[#fffaf0] p-3 text-center text-sm text-[#625948]">

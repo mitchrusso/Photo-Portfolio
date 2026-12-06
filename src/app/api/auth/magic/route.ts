@@ -3,9 +3,11 @@ import { validateMagicLoginToken } from "@/lib/magic-login"
 import { isSameOriginRequest } from "@/lib/request-origin"
 import { cookies } from "next/headers"
 import { NextRequest, NextResponse } from "next/server"
+import { resolveLoginReturnPath } from "@/lib/login-return-path"
 
 const PENDING_MAGIC_LOGIN_COOKIE = "photoview_magic_login_pending"
 const PENDING_TESTIMONIAL_COOKIE = "photoview_magic_login_testimonial"
+const PENDING_RETURN_PATH_COOKIE = "photoview_magic_login_return_path"
 
 const SESSION_COOKIE_NAMES = [
   "authjs.session-token",
@@ -53,6 +55,13 @@ export async function GET(request: NextRequest) {
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
   })
+  response.cookies.set(PENDING_RETURN_PATH_COOKIE, resolveLoginReturnPath(request.nextUrl.searchParams.get("next")), {
+    httpOnly: true,
+    maxAge: 15 * 60,
+    path: "/",
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+  })
   if (request.nextUrl.searchParams.get("testimonial") === "1") {
     response.cookies.set(PENDING_TESTIMONIAL_COOKIE, "1", {
       httpOnly: true,
@@ -83,9 +92,11 @@ export async function POST(request: NextRequest) {
   const cookieStore = await cookies()
   const token = cookieStore.get(PENDING_MAGIC_LOGIN_COOKIE)?.value
   const openTestimonial = cookieStore.get(PENDING_TESTIMONIAL_COOKIE)?.value === "1"
+  const returnPath = resolveLoginReturnPath(cookieStore.get(PENDING_RETURN_PATH_COOKIE)?.value)
 
   if (!token) {
     cookieStore.delete(PENDING_TESTIMONIAL_COOKIE)
+    cookieStore.delete(PENDING_RETURN_PATH_COOKIE)
     return NextResponse.redirect(new URL("/login?error=invalid-link", request.nextUrl.origin), { status: 303 })
   }
 
@@ -94,6 +105,7 @@ export async function POST(request: NextRequest) {
   if (!subscriber) {
     cookieStore.delete(PENDING_MAGIC_LOGIN_COOKIE)
     cookieStore.delete(PENDING_TESTIMONIAL_COOKIE)
+    cookieStore.delete(PENDING_RETURN_PATH_COOKIE)
     return NextResponse.redirect(new URL("/login?error=invalid-link", request.nextUrl.origin), { status: 303 })
   }
 
@@ -111,18 +123,21 @@ export async function POST(request: NextRequest) {
     if (typeof result !== "string" && result?.error) {
       cookieStore.delete(PENDING_MAGIC_LOGIN_COOKIE)
       cookieStore.delete(PENDING_TESTIMONIAL_COOKIE)
+      cookieStore.delete(PENDING_RETURN_PATH_COOKIE)
       return NextResponse.redirect(new URL("/login?error=invalid-link", request.nextUrl.origin), { status: 303 })
     }
 
     cookieStore.delete(PENDING_MAGIC_LOGIN_COOKIE)
     cookieStore.delete(PENDING_TESTIMONIAL_COOKIE)
-    const nextPath = ["SUPERADMIN", "SUPPORT"].includes(subscriber.systemRole) ? "/admin" : "/dashboard"
-    const destination = nextPath === "/dashboard" && openTestimonial ? "/dashboard?testimonial=1" : nextPath
+    cookieStore.delete(PENDING_RETURN_PATH_COOKIE)
+    const nextPath = ["SUPERADMIN", "SUPPORT"].includes(subscriber.systemRole) ? "/admin" : returnPath
+    const destination = nextPath.startsWith("/dashboard") && openTestimonial ? "/dashboard?testimonial=1" : nextPath
     return NextResponse.redirect(new URL(destination, request.nextUrl.origin), { status: 303 })
   } catch (error) {
     if (isRedirectError(error)) throw error
     cookieStore.delete(PENDING_MAGIC_LOGIN_COOKIE)
     cookieStore.delete(PENDING_TESTIMONIAL_COOKIE)
+    cookieStore.delete(PENDING_RETURN_PATH_COOKIE)
     return NextResponse.redirect(new URL("/login?error=invalid-link", request.nextUrl.origin), { status: 303 })
   }
 }

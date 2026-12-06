@@ -59,7 +59,7 @@ import { createPhotoDragAutoScroller } from "@/lib/photo-drag-auto-scroll"
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { type CSSProperties, type FocusEvent as ReactFocusEvent, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { type CSSProperties, type FocusEvent as ReactFocusEvent, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react"
 import { AskAiHelp } from "@/components/ai/ask-ai-help"
 import { LogoutButton } from "@/components/auth/logout-button"
 import { SafeImage } from "@/components/portfolio/safe-image"
@@ -123,6 +123,7 @@ import { type ClientPhotoUploadResult, uploadPhotoFromClient } from "@/lib/clien
 import { resolvePortfolioGroupName } from "@/lib/portfolio-grouping"
 import { uploadPortfolioVideo } from "@/lib/client-video-upload"
 import { persistDashboardTheme, restoreDashboardTheme } from "@/lib/dashboard-theme-preference"
+import { getDashboardPanelNavigationTarget, type DashboardNavigationControl } from "@/lib/dashboard-navigation"
 import {
   LATEST_LIGHTROOM_PLUGIN_VERSION,
   LIGHTROOM_PLUGIN_DOWNLOAD_PATH,
@@ -1282,6 +1283,8 @@ export function PortfolioDashboard({
   const [activeGalleryId, setActiveGalleryId] = useState(startingGalleries[0].id)
   const [activePhotoIndex, setActivePhotoIndex] = useState(-1)
   const [activePanel, setActivePanel] = useState<ActivePanel>("photos")
+  const [panelNavigationTarget, setPanelNavigationTarget] = useState<"library" | "website" | null>(null)
+  const [isPanelNavigationPending, startPanelNavigationTransition] = useTransition()
   const [settingsTab, setSettingsTab] = useState<SettingsTab>("setup")
   const [importWorkspaceTab, setImportWorkspaceTab] = useState<ImportWorkspaceTab>("lightroom")
   const [areGalleriesOpen, setAreGalleriesOpen] = useState(false)
@@ -1436,6 +1439,27 @@ export function PortfolioDashboard({
     activeWebsiteId ? website.id === activeWebsiteId : website.isPrimary
   ))
   const activeWebsiteName = selectedWebsiteChoice?.name ?? loadedWebsiteName
+
+  const openDashboardPanel = (panel: "library" | "website") => {
+    setPanelNavigationTarget(panel)
+    setIsMobileNavigationOpen(false)
+    if (panel === "website") setAreWebsitesOpen(false)
+    startPanelNavigationTransition(() => setActivePanel(panel))
+  }
+
+  const activateDashboardNavigationControl = (control: DashboardNavigationControl) => {
+    const panel = getDashboardPanelNavigationTarget(control)
+    if (panel === "library" || panel === "website") {
+      openDashboardPanel(panel)
+      return
+    }
+    setAreWebsitesOpen((current) => !current)
+  }
+
+  useEffect(() => {
+    if (isPanelNavigationPending || panelNavigationTarget !== activePanel) return
+    setPanelNavigationTarget(null)
+  }, [activePanel, isPanelNavigationPending, panelNavigationTarget])
 
   const loadWebsiteChoices = useCallback(async () => {
     setWebsiteChoicesStatus("loading")
@@ -6263,40 +6287,50 @@ export function PortfolioDashboard({
             </button>
 
             <button
+              aria-current={activePanel === "library" ? "page" : undefined}
               className={`flex h-10 w-full items-center gap-3 rounded-md px-3 text-sm ${
                 activePanel === "library"
                   ? "bg-white text-[#171814]"
                   : "text-white/68 hover:bg-white/10 hover:text-white"
               }`}
-              onClick={() => {
-                setActivePanel("library")
-                setIsMobileNavigationOpen(false)
-              }}
+              disabled={panelNavigationTarget === "library"}
+              onClick={() => activateDashboardNavigationControl("library")}
               type="button"
             >
-              <Images className="size-4" />
-              <span>Library</span>
+              {panelNavigationTarget === "library" ? <Loader2 className="size-4 animate-spin" /> : <Images className="size-4" />}
+              <span>{panelNavigationTarget === "library" ? "Opening Library…" : "Library"}</span>
             </button>
 
             <div data-testid="dashboard-website-selector">
-              <button
-                aria-expanded={areWebsitesOpen}
-                aria-controls="dashboard-website-options"
-                className={`flex min-h-10 w-full items-center gap-3 rounded-md px-3 py-2 text-sm ${
-                  activePanel === "website"
-                    ? "bg-white text-[#171814]"
-                    : "text-white/68 hover:bg-white/10 hover:text-white"
-                }`}
-                onClick={() => setAreWebsitesOpen((current) => !current)}
-                type="button"
-              >
-                <Globe2 className="size-4 shrink-0" />
-                <span className="min-w-0 flex-1 text-left">
-                  <span className="block">My Website</span>
-                  <span className="block truncate text-[10px] opacity-60">{activeWebsiteName}</span>
-                </span>
-                <ChevronRight className={`size-4 shrink-0 transition ${areWebsitesOpen ? "rotate-90" : ""}`} />
-              </button>
+              <div className={`flex min-h-10 w-full items-stretch rounded-md ${
+                activePanel === "website"
+                  ? "bg-white text-[#171814]"
+                  : "text-white/68 hover:bg-white/10 hover:text-white"
+              }`}>
+                <button
+                  aria-current={activePanel === "website" ? "page" : undefined}
+                  className="flex min-w-0 flex-1 items-center gap-3 rounded-l-md px-3 py-2 text-sm disabled:cursor-wait"
+                  disabled={panelNavigationTarget === "website"}
+                  onClick={() => activateDashboardNavigationControl("website-primary")}
+                  type="button"
+                >
+                  {panelNavigationTarget === "website" ? <Loader2 className="size-4 shrink-0 animate-spin" /> : <Globe2 className="size-4 shrink-0" />}
+                  <span className="min-w-0 flex-1 text-left">
+                    <span className="block">{panelNavigationTarget === "website" ? "Opening website…" : "My Website"}</span>
+                    <span className="block truncate text-[10px] opacity-60">{activeWebsiteName}</span>
+                  </span>
+                </button>
+                <button
+                  aria-controls="dashboard-website-options"
+                  aria-expanded={areWebsitesOpen}
+                  aria-label="Choose or manage a website"
+                  className="grid w-10 shrink-0 place-items-center rounded-r-md border-l border-current/15 hover:bg-black/10"
+                  onClick={() => activateDashboardNavigationControl("website-chooser")}
+                  type="button"
+                >
+                  <ChevronRight className={`size-4 shrink-0 transition ${areWebsitesOpen ? "rotate-90" : ""}`} />
+                </button>
+              </div>
 
               {areWebsitesOpen && (
                 <div className="mt-1 space-y-1 rounded-md border border-white/10 bg-black/10 p-1" id="dashboard-website-options">
@@ -7734,12 +7768,12 @@ export function PortfolioDashboard({
                   }}
                   onCreateGallery={openNewPortfolioGroup}
                   onCreatePortfolio={() => setShowNewGallery(true)}
-                  onEditWebsite={() => setActivePanel("website")}
+                  onEditWebsite={() => openDashboardPanel("website")}
                   onManageWebsites={() => {
                     setSettingsTab("websites")
                     setActivePanel("settings")
                   }}
-                  onOpenLibrary={() => setActivePanel("library")}
+                  onOpenLibrary={() => openDashboardPanel("library")}
                   portfolioCount={currentPortfolioGroupCount}
                   websiteCount={websiteChoices.length || 1}
                   websiteName={loadedWebsiteName}

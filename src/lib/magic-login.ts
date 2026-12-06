@@ -8,6 +8,7 @@ import {
   recordOperationalEvent,
   resolveOperationalEventByFingerprint,
 } from "@/lib/operational-monitoring"
+import { resolveLoginReturnPath } from "@/lib/login-return-path"
 
 const MAGIC_LOGIN_TTL_MINUTES = 15
 const MAGIC_LOGIN_RESEND_SECONDS = 60
@@ -25,7 +26,7 @@ function safeEquals(a: string, b: string) {
 
 export async function requestMagicLogin(
   email: string,
-  options: { forceResend?: boolean; testimonial?: boolean } = {},
+  options: { forceResend?: boolean; returnPath?: string; testimonial?: boolean } = {},
 ) {
   const normalizedEmail = email.trim().toLowerCase()
   if (isBlockedIdentity(normalizedEmail)) {
@@ -68,7 +69,8 @@ export async function requestMagicLogin(
   const tokenHash = hashToken(token)
   const requestCode = tokenHash.slice(0, 6).toUpperCase()
   const expiresAt = new Date(Date.now() + MAGIC_LOGIN_TTL_MINUTES * 60 * 1000)
-  const loginUrl = `${getAppUrl()}/api/auth/magic?token=${encodeURIComponent(token)}${options.testimonial ? "&testimonial=1" : ""}`
+  const returnPath = resolveLoginReturnPath(options.returnPath)
+  const loginUrl = `${getAppUrl()}/api/auth/magic?token=${encodeURIComponent(token)}&next=${encodeURIComponent(returnPath)}${options.testimonial ? "&testimonial=1" : ""}`
 
   const loginToken = await prisma.magicLoginToken.create({
     data: {
