@@ -85,3 +85,18 @@ test("returns false until the asynchronously rendered custom block becomes avail
   }), true)
   assert.equal(requested.state.open, true)
 })
+
+test("repeated requests keep revealing the requested block without changing its content", () => {
+  const requested = createFakeControls("block-post-production")
+  const root = createFakeRoot([requested.controls])
+  const pending = {
+    control: "headline" as const,
+    customBlockId: "block-post-production",
+  }
+
+  assert.equal(revealWebsiteCustomBlockControl(root, pending), true)
+  assert.equal(revealWebsiteCustomBlockControl(root, pending), true)
+  assert.equal(requested.state.open, true)
+  assert.equal(requested.state.focused, "headline")
+  assert.equal(requested.state.scrolled, true)
+})

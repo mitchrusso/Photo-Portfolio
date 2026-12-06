@@ -35,6 +35,7 @@ type HomeBlockOption = {
 type WebsiteHomeBlockMenuProps = {
   activeSectionKey: WebsiteSectionOrderKey
   blockOptions: HomeBlockOption[]
+  canMoveBlockByOffset: (blockKey: WebsiteHomeBlockOrderKey, offset: -1 | 1) => boolean
   canReorder: boolean
   customBlocks: WebsiteCustomBlock[]
   customBlockActionPending: boolean
@@ -71,6 +72,7 @@ function homeBlockFromSectionKey(sectionKey: WebsiteSectionOrderKey) {
 export function WebsiteHomeBlockMenu({
   activeSectionKey,
   blockOptions,
+  canMoveBlockByOffset,
   canReorder,
   customBlocks,
   customBlockActionPending,
@@ -139,7 +141,7 @@ export function WebsiteHomeBlockMenu({
               type="button"
             >
               <Plus className="size-3.5" />
-              Text block
+              {customBlockActionPending ? "Opening controls…" : "Text block"}
             </button>
             <button
               className="flex h-11 items-center justify-center gap-1.5 rounded-md bg-[#1f2a24] px-2 text-[11px] font-semibold text-white disabled:opacity-45"
@@ -148,7 +150,7 @@ export function WebsiteHomeBlockMenu({
               type="button"
             >
               <Plus className="size-3.5" />
-              Portfolio grid
+              {customBlockActionPending ? "Opening controls…" : "Portfolio grid"}
             </button>
             {portfolioGroups.length > 0 ? <button
               className="col-span-2 flex h-11 items-center justify-center gap-1.5 rounded-md border border-[#b08336] bg-[#fff8e8] px-2 text-[11px] font-semibold text-[#735223] disabled:opacity-45"
@@ -168,7 +170,7 @@ export function WebsiteHomeBlockMenu({
             type="button"
           >
             <Plus className="size-3.5" />
-            Email signup form
+            {customBlockActionPending ? "Opening controls…" : "Email signup form"}
           </button>
         </div>
         {customBlocks.length >= maxCustomBlocks ? (
@@ -472,8 +474,22 @@ export function WebsiteHomeBlockMenu({
                 ) : null}
                 <div className="flex items-center justify-between gap-2 pt-1">
                   {canReorder ? <div className="flex gap-1">
-                    <button className="rounded-md border border-current/15 px-2 py-1 text-[11px] font-semibold" onClick={() => onMoveBlockByOffset(homeBlockKey, -1)} type="button">Move up</button>
-                    <button className="rounded-md border border-current/15 px-2 py-1 text-[11px] font-semibold" onClick={() => onMoveBlockByOffset(homeBlockKey, 1)} type="button">Move down</button>
+                    <button
+                      className="rounded-md border border-current/15 px-2 py-1 text-[11px] font-semibold disabled:cursor-not-allowed disabled:opacity-35"
+                      disabled={!canMoveBlockByOffset(homeBlockKey, -1)}
+                      onClick={() => onMoveBlockByOffset(homeBlockKey, -1)}
+                      type="button"
+                    >
+                      Move up
+                    </button>
+                    <button
+                      className="rounded-md border border-current/15 px-2 py-1 text-[11px] font-semibold disabled:cursor-not-allowed disabled:opacity-35"
+                      disabled={!canMoveBlockByOffset(homeBlockKey, 1)}
+                      onClick={() => onMoveBlockByOffset(homeBlockKey, 1)}
+                      type="button"
+                    >
+                      Move down
+                    </button>
                   </div> : <span />}
                   <button className="flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold text-red-600" onClick={() => onRemoveCustomBlock(customBlock.id)} type="button">
                     <Trash2 className="size-3.5" />

@@ -72,6 +72,8 @@ type WebsiteSectionEditorProps = {
   activeWebsiteShowHeadline: boolean
   allowHeroButtonControl: boolean
   allowHeroEyebrowControl: boolean
+  canMoveWebsiteHomeBlockByOffset: (blockKey: WebsiteHomeBlockOrderKey, offset: -1 | 1) => boolean
+  canMoveWebsiteSectionByOffset: (sectionKey: WebsiteSectionOrderKey, offset: -1 | 1) => boolean
   canReorderHomeBlocks: boolean
   fieldClass: string
   filteredWebsiteHeroLibraryItems: WebsiteHeroLibraryItem[]
@@ -89,8 +91,6 @@ type WebsiteSectionEditorProps = {
   moveWebsiteHomeBlockByOffset: (blockKey: WebsiteHomeBlockOrderKey, offset: -1 | 1) => void
   moveWebsiteSectionByOffset: (sectionKey: WebsiteSectionOrderKey, offset: -1 | 1) => void
   mutedTextClass: string
-  orderedWebsiteHomeBlockKeys: WebsiteHomeBlockOrderKey[]
-  orderedWebsiteSectionKeys: WebsiteSectionOrderKey[]
   portfolioGroups: Array<{ id: string; name: string }>
   removeWebsiteAboutVideo: () => Promise<void>
   removeWebsiteHeroVideo: () => Promise<void>
@@ -143,6 +143,8 @@ export function WebsiteSectionEditor({
   activeWebsiteShowHeadline,
   allowHeroButtonControl,
   allowHeroEyebrowControl,
+  canMoveWebsiteHomeBlockByOffset,
+  canMoveWebsiteSectionByOffset,
   canReorderHomeBlocks,
   fieldClass,
   filteredWebsiteHeroLibraryItems,
@@ -160,8 +162,6 @@ export function WebsiteSectionEditor({
   moveWebsiteHomeBlockByOffset,
   moveWebsiteSectionByOffset,
   mutedTextClass,
-  orderedWebsiteHomeBlockKeys,
-  orderedWebsiteSectionKeys,
   portfolioGroups,
   removeWebsiteAboutVideo,
   removeWebsiteHeroVideo,
@@ -351,8 +351,8 @@ export function WebsiteSectionEditor({
                           <button
                             className={`flex h-9 items-center justify-center gap-2 rounded-md border text-xs font-semibold ${isDark ? "border-white/10" : "border-[#ded8cc] bg-white"}`}
                             disabled={activeWebsiteHomeBlock
-                              ? orderedWebsiteHomeBlockKeys.indexOf(activeWebsiteHomeBlock) <= 0
-                              : orderedWebsiteSectionKeys.indexOf(activeWebsiteSectionKey) <= 0}
+                              ? !canMoveWebsiteHomeBlockByOffset(activeWebsiteHomeBlock, -1)
+                              : !canMoveWebsiteSectionByOffset(activeWebsiteSectionKey, -1)}
                             onClick={() => activeWebsiteHomeBlock
                               ? moveWebsiteHomeBlockByOffset(activeWebsiteHomeBlock, -1)
                               : moveWebsiteSectionByOffset(activeWebsiteSectionKey, -1)}
@@ -364,8 +364,8 @@ export function WebsiteSectionEditor({
                           <button
                             className={`flex h-9 items-center justify-center gap-2 rounded-md border text-xs font-semibold ${isDark ? "border-white/10" : "border-[#ded8cc] bg-white"}`}
                             disabled={activeWebsiteHomeBlock
-                              ? orderedWebsiteHomeBlockKeys.indexOf(activeWebsiteHomeBlock) >= orderedWebsiteHomeBlockKeys.length - 1
-                              : orderedWebsiteSectionKeys.indexOf(activeWebsiteSectionKey) >= orderedWebsiteSectionKeys.length - 1}
+                              ? !canMoveWebsiteHomeBlockByOffset(activeWebsiteHomeBlock, 1)
+                              : !canMoveWebsiteSectionByOffset(activeWebsiteSectionKey, 1)}
                             onClick={() => activeWebsiteHomeBlock
                               ? moveWebsiteHomeBlockByOffset(activeWebsiteHomeBlock, 1)
                               : moveWebsiteSectionByOffset(activeWebsiteSectionKey, 1)}

@@ -220,6 +220,8 @@ import {
   DEFAULT_WEBSITE_SECTION_ORDER,
   carryWebsiteTemplateSettings,
   findReusableWebsiteCustomBlock,
+  getWebsiteHomeBlockOffsetTarget,
+  getWebsiteSectionOffsetTarget,
   getWebsiteContentWidthClass,
   getWebsiteTemplateEnabledBlocks,
   getWebsiteTemplateHomeSectionOrder,
@@ -1798,6 +1800,16 @@ export function PortfolioDashboard({
         )
       : websiteTemplateHomeCapabilities.blocks.includes(blockKey as WebsiteHomeSectionKey),
   )
+  const pinnedWebsiteHomeBlock = websiteSettings.template === "scroll-stack" ? "hero" as const : null
+  const websiteHomeBlockOffsetTarget = (blockKey: WebsiteHomeBlockOrderKey, offset: -1 | 1) =>
+    getWebsiteHomeBlockOffsetTarget(
+      visibleWebsiteHomeBlockKeys,
+      blockKey,
+      offset,
+      pinnedWebsiteHomeBlock,
+    )
+  const websiteSectionOffsetTarget = (sectionKey: WebsiteSectionOrderKey, offset: -1 | 1) =>
+    getWebsiteSectionOffsetTarget(orderedWebsiteSectionKeys, sectionKey, offset)
   const websiteHomeBlockOrderIndex = (blockKey: WebsiteHomeBlockOrderKey) => {
     const index = orderedWebsiteHomeBlockKeys.indexOf(blockKey)
 
@@ -1869,7 +1881,6 @@ export function PortfolioDashboard({
   }
   const showWebsiteControl = (sectionKey: WebsiteSectionOrderKey, control: WebsiteControlTarget, customBlockId?: string) => {
     if (customBlockId) {
-      if (websiteCustomBlockActionRef.current) return
       websiteCustomBlockActionRef.current = true
       setWebsiteBuilderTool("pages")
       setWebsiteBuilderPage("home")
@@ -2278,6 +2289,11 @@ export function PortfolioDashboard({
   const addWebsiteCustomBlock = (type: WebsiteCustomBlock["type"]) => {
     if (websiteCustomBlockActionRef.current) return
 
+    setWebsiteBuilderTool("pages")
+    setWebsiteBuilderPage("home")
+    setWebsiteInspectorOpen(false)
+    setWebsiteCanvasHint(null)
+
     if (websiteSettings.customBlocks.length >= MAX_WEBSITE_CUSTOM_BLOCKS) {
       const reusableBlock = findReusableWebsiteCustomBlock(websiteSettings.customBlocks, type)
       if (!reusableBlock) return
@@ -2418,7 +2434,7 @@ export function PortfolioDashboard({
     })
   }
   const moveWebsiteHomeBlockByOffset = (blockKey: WebsiteHomeBlockOrderKey, offset: -1 | 1) => {
-    const targetKey = orderedWebsiteHomeBlockKeys[orderedWebsiteHomeBlockKeys.indexOf(blockKey) + offset]
+    const targetKey = websiteHomeBlockOffsetTarget(blockKey, offset)
     if (targetKey) moveWebsiteHomeBlock(blockKey, targetKey)
   }
   const applyWebsiteTemplate = (templateId: WebsiteTemplate, choice: WebsiteTemplateSwitchChoice) => {
@@ -2495,13 +2511,7 @@ export function PortfolioDashboard({
     })
   }
   const moveWebsiteSectionByOffset = (sectionKey: WebsiteSectionOrderKey, offset: -1 | 1) => {
-    const currentOrder = normalizeWebsiteSectionOrder(websiteSettings.sectionOrder)
-    const homeBlock = getHomeBlockFromSectionKey(sectionKey)
-    const movableOrder = homeBlock
-      ? currentOrder.filter((currentSectionKey) => Boolean(getHomeBlockFromSectionKey(currentSectionKey)))
-      : currentOrder.filter((currentSectionKey) => Boolean(getPageFromSectionKey(currentSectionKey)))
-    const currentIndex = movableOrder.indexOf(sectionKey)
-    const targetKey = movableOrder[currentIndex + offset]
+    const targetKey = websiteSectionOffsetTarget(sectionKey, offset)
 
     if (targetKey) moveWebsiteSection(sectionKey, targetKey)
   }
@@ -2678,7 +2688,7 @@ export function PortfolioDashboard({
       }
 
       attemptCount += 1
-      if (attemptCount >= 30) {
+      if (attemptCount >= 100) {
         finish()
         return
       }
@@ -6863,6 +6873,7 @@ export function PortfolioDashboard({
                         websiteTemplateHomeCapabilities.blocks.includes(block.key as WebsiteHomeSectionKey),
                       )}
                       canReorder={websiteTemplateHomeCapabilities.reorderable}
+                      canMoveBlockByOffset={(blockKey, offset) => Boolean(websiteHomeBlockOffsetTarget(blockKey, offset))}
                       customBlocks={websiteSettings.customBlocks}
                       customBlockActionPending={Boolean(pendingWebsiteCustomBlockControl)}
                       draggedBlockKey={draggedWebsiteSection}
@@ -7017,6 +7028,8 @@ export function PortfolioDashboard({
                     allowHeroButtonControl={websiteTemplateHomeCapabilities.heroButton}
                     allowHeroEyebrowControl={websiteTemplateHomeCapabilities.heroEyebrow}
                     canReorderHomeBlocks={websiteTemplateHomeCapabilities.reorderable}
+                    canMoveWebsiteHomeBlockByOffset={(blockKey, offset) => Boolean(websiteHomeBlockOffsetTarget(blockKey, offset))}
+                    canMoveWebsiteSectionByOffset={(sectionKey, offset) => Boolean(websiteSectionOffsetTarget(sectionKey, offset))}
                     fieldClass={fieldClass}
                     filteredWebsiteHeroLibraryItems={filteredWebsiteHeroLibraryItems}
                     galleries={galleries}
@@ -7033,8 +7046,6 @@ export function PortfolioDashboard({
                     moveWebsiteHomeBlockByOffset={moveWebsiteHomeBlockByOffset}
                     moveWebsiteSectionByOffset={moveWebsiteSectionByOffset}
                     mutedTextClass={mutedTextClass}
-                    orderedWebsiteHomeBlockKeys={orderedWebsiteHomeBlockKeys}
-                    orderedWebsiteSectionKeys={orderedWebsiteSectionKeys}
                     portfolioGroups={websitePortfolioGroups}
                     removeWebsiteAboutVideo={removeWebsiteAboutVideo}
                     removeWebsiteHeroVideo={removeWebsiteHeroVideo}

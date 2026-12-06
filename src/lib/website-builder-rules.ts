@@ -198,6 +198,34 @@ export function normalizeWebsiteHomeBlockOrder(
   return normalized
 }
 
+export function getWebsiteHomeBlockOffsetTarget(
+  visibleOrder: readonly WebsiteHomeBlockOrderKey[],
+  blockKey: WebsiteHomeBlockOrderKey,
+  offset: -1 | 1,
+  pinnedFirstKey: WebsiteHomeBlockOrderKey | null = null,
+) {
+  const currentIndex = visibleOrder.indexOf(blockKey)
+  if (currentIndex < 0 || blockKey === pinnedFirstKey) return null
+
+  const targetKey = visibleOrder[currentIndex + offset] ?? null
+  if (offset === -1 && targetKey === pinnedFirstKey) return null
+
+  return targetKey
+}
+
+export function getWebsiteSectionOffsetTarget(
+  sectionOrder: readonly WebsiteSectionOrderKey[],
+  sectionKey: WebsiteSectionOrderKey,
+  offset: -1 | 1,
+) {
+  const prefix = sectionKey.startsWith("home:") ? "home:" : "page:"
+  const movableOrder = sectionOrder.filter((candidate) => candidate.startsWith(prefix))
+  const currentIndex = movableOrder.indexOf(sectionKey)
+
+  if (currentIndex < 0) return null
+  return movableOrder[currentIndex + offset] ?? null
+}
+
 export function getWebsiteHomePageSectionOrder(
   sectionOrder: readonly WebsiteSectionOrderKey[],
   homeBlockOrder: readonly WebsiteHomeBlockOrderKey[],

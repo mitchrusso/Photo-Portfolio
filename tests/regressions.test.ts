@@ -170,6 +170,8 @@ import {
   DEFAULT_WEBSITE_HOME_SECTION_ORDER,
   DEFAULT_WEBSITE_PAGE_ORDER,
   carryWebsiteTemplateSettings,
+  getWebsiteHomeBlockOffsetTarget,
+  getWebsiteSectionOffsetTarget,
   getWebsiteContentWidthClass,
   getWebsiteHomePageSectionOrder,
   getWebsiteTemplateEnabledBlocks,
@@ -478,6 +480,26 @@ test("website builder surfaces every home canvas block as a standalone left-menu
   assert.match(helpSource, /Featured work is a standalone Home page block in the left menu, not part of Hero\./)
 })
 
+test("adding or reopening a custom Home block clears obstructing editor state before revealing controls", () => {
+  const dashboardSource = readWebsiteBuilderImplementation()
+  const homeBlockMenuSource = readFileSync(join(process.cwd(), "src/components/portfolio/website-builder/website-home-block-menu.tsx"), "utf8")
+  const addHandler = dashboardSource.slice(
+    dashboardSource.indexOf("const addWebsiteCustomBlock"),
+    dashboardSource.indexOf("const addWebsiteGallerySections"),
+  )
+  const showHandler = dashboardSource.slice(
+    dashboardSource.indexOf("const showWebsiteControl"),
+    dashboardSource.indexOf("const getWebsiteCanvasMenuPath"),
+  )
+
+  assert.match(addHandler, /setWebsiteBuilderTool\("pages"\)/)
+  assert.match(addHandler, /setWebsiteBuilderPage\("home"\)/)
+  assert.match(addHandler, /setWebsiteInspectorOpen\(false\)/)
+  assert.match(addHandler, /setWebsiteCanvasHint\(null\)/)
+  assert.doesNotMatch(showHandler, /websiteCustomBlockActionRef\.current\) return/)
+  assert.match(homeBlockMenuSource, /Opening controls…/)
+})
+
 test("custom Home blocks support text separators and curated portfolio grids across builder and published preview", () => {
   const dashboardSource = readWebsiteBuilderImplementation()
   const homeBlockMenuSource = readFileSync(join(process.cwd(), "src/components/portfolio/website-builder/website-home-block-menu.tsx"), "utf8")
@@ -518,6 +540,55 @@ test("custom Home blocks support text separators and curated portfolio grids acr
   assert.match(previewSource, /getWebsiteTemplateHomeCapabilities\(settings\.template\)\.supportsCustomBlocks/)
   assert.match(previewSource, /id=\{`custom-block-\$\{block\.id\}`\}/)
   assert.match(previewSource, /publicGalleryPath\(gallery\.id, gallery\.workspaceSlug\)/)
+})
+
+test("Home block Move up skips blocks hidden by the active template in one click", () => {
+  const visibleOrder = ["hero", "featuredPortfolio", "custom:intro"] as const
+
+  assert.equal(
+    getWebsiteHomeBlockOffsetTarget(visibleOrder, "custom:intro", -1),
+    "featuredPortfolio",
+  )
+  assert.equal(
+    getWebsiteHomeBlockOffsetTarget(visibleOrder, "hero", -1),
+    null,
+  )
+  assert.equal(
+    getWebsiteHomeBlockOffsetTarget(visibleOrder, "custom:intro", 1),
+    null,
+  )
+})
+
+test("scroll stack keeps its pinned Hero while reordering the remaining visible blocks", () => {
+  const visibleOrder = ["hero", "filmStrip", "custom:signup"] as const
+
+  assert.equal(
+    getWebsiteHomeBlockOffsetTarget(visibleOrder, "filmStrip", -1, "hero"),
+    null,
+  )
+  assert.equal(
+    getWebsiteHomeBlockOffsetTarget(visibleOrder, "hero", 1, "hero"),
+    null,
+  )
+  assert.equal(
+    getWebsiteHomeBlockOffsetTarget(visibleOrder, "custom:signup", -1, "hero"),
+    "filmStrip",
+  )
+})
+
+test("section Move up uses the adjacent section on the same builder surface", () => {
+  const sectionOrder = [
+    "home:hero",
+    "home:portfolioGrid",
+    "page:about",
+    "page:gear",
+    "page:contact",
+  ] as const
+
+  assert.equal(getWebsiteSectionOffsetTarget(sectionOrder, "page:about", -1), null)
+  assert.equal(getWebsiteSectionOffsetTarget(sectionOrder, "page:gear", -1), "page:about")
+  assert.equal(getWebsiteSectionOffsetTarget(sectionOrder, "home:portfolioGrid", 1), null)
+  assert.equal(getWebsiteSectionOffsetTarget(sectionOrder, "home:portfolioGrid", -1), "home:hero")
 })
 
 test("custom Home blocks remain ahead of a Contact section placed after the Home content", () => {
