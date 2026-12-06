@@ -3393,6 +3393,7 @@ test("About photo picker uses a direct native file-input click target", () => {
 test("Home and custom Home blocks expose direct-to-editor canvas help", () => {
   const dashboardSource = readFileSync(join(process.cwd(), "src/components/portfolio/portfolio-dashboard.tsx"), "utf8")
   const canvasSource = readFileSync(join(process.cwd(), "src/components/portfolio/website-builder/website-live-canvas.tsx"), "utf8")
+  const customBlockControlSource = readFileSync(join(process.cwd(), "src/lib/website-custom-block-control.ts"), "utf8")
   const hintSource = readFileSync(join(process.cwd(), "src/components/website/website-canvas-hint.tsx"), "utf8")
 
   assert.match(canvasSource, /data-website-custom-section=\{item\.pageKey === "home" \? homeNavCustomBlockId : undefined\}/)
@@ -3400,8 +3401,9 @@ test("Home and custom Home blocks expose direct-to-editor canvas help", () => {
   assert.match(canvasSource, /data-website-custom-section=\{block\.id\}/)
   assert.match(canvasSource, /data-website-edit-control="headline"/)
   assert.match(canvasSource, /data-website-edit-control="body"/)
-  assert.match(dashboardSource, /querySelectorAll<HTMLDetailsElement>\("\[data-website-custom-block\]"\)/)
-  assert.match(dashboardSource, /candidate\.dataset\.websiteCustomBlock === customBlockId/)
+  assert.match(dashboardSource, /setPendingWebsiteCustomBlockControl\(\{ control, customBlockId \}\)/)
+  assert.match(customBlockControlSource, /querySelectorAll<HTMLDetailsElement>\("\[data-website-custom-block\]"\)/)
+  assert.match(customBlockControlSource, /candidate\.dataset\.websiteCustomBlock === pendingControl\.customBlockId/)
   assert.match(hintSource, /onShowMe\(hint\.sectionKey, hint\.control, hint\.customBlockId\)/)
 })
 

@@ -15,6 +15,7 @@ import type {
   WebsiteSectionOrderKey,
 } from "@/lib/website-builder-rules"
 import type { WebsiteControlTarget } from "@/lib/website-walkthroughs"
+import type { PendingWebsiteCustomBlockControl } from "@/lib/website-custom-block-control"
 
 type UploadStatus = "idle" | "uploading" | "uploaded" | "error"
 type WebsiteSaveStatus = "idle" | "saving" | "saved" | "local" | "error"
@@ -35,6 +36,7 @@ export function useWebsiteBuilderState(createInitialSettings: () => WebsiteBuild
     control: WebsiteControlTarget
     sectionKey: WebsiteSectionOrderKey
   } | null>(null)
+  const [pendingWebsiteCustomBlockControl, setPendingWebsiteCustomBlockControl] = useState<PendingWebsiteCustomBlockControl | null>(null)
   const [websitePreviewDevice, setWebsitePreviewDevice] = useState<WebsitePreviewDevice>("desktop")
   const [websitePublishOpen, setWebsitePublishOpen] = useState(false)
   const [websitePublishedAt, setWebsitePublishedAt] = useState<string | null>(null)
@@ -76,6 +78,7 @@ export function useWebsiteBuilderState(createInitialSettings: () => WebsiteBuild
     heroVideoUploadError,
     heroVideoUploadStatus,
     pendingWebsiteControl,
+    pendingWebsiteCustomBlockControl,
     savedWebsiteSettingsSnapshot,
     setAboutImageUploadError,
     setAboutImageUploadStatus,
@@ -91,6 +94,7 @@ export function useWebsiteBuilderState(createInitialSettings: () => WebsiteBuild
     setHeroVideoUploadError,
     setHeroVideoUploadStatus,
     setPendingWebsiteControl,
+    setPendingWebsiteCustomBlockControl,
     setSavedWebsiteSettingsSnapshot,
     setSiteBackgroundImageUploadError,
     setSiteBackgroundImageUploadStatus,

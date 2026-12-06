@@ -37,6 +37,7 @@ type WebsiteHomeBlockMenuProps = {
   blockOptions: HomeBlockOption[]
   canReorder: boolean
   customBlocks: WebsiteCustomBlock[]
+  customBlockActionPending: boolean
   draggedBlockKey: WebsiteHomeBlockOrderKey | null
   galleries: GalleryOption[]
   inspectorOpen: boolean
@@ -72,6 +73,7 @@ export function WebsiteHomeBlockMenu({
   blockOptions,
   canReorder,
   customBlocks,
+  customBlockActionPending,
   draggedBlockKey,
   galleries,
   inspectorOpen,
@@ -132,7 +134,7 @@ export function WebsiteHomeBlockMenu({
           {supportsCustomBlocks ? <>
             <button
               className="flex h-11 items-center justify-center gap-1.5 rounded-md border border-[#ded8cc] bg-white px-2 text-[11px] font-semibold text-[#1e211d] disabled:opacity-45"
-              disabled={!canAddCustomBlock("text")}
+              disabled={customBlockActionPending || !canAddCustomBlock("text")}
               onClick={() => onAddCustomBlock("text")}
               type="button"
             >
@@ -141,7 +143,7 @@ export function WebsiteHomeBlockMenu({
             </button>
             <button
               className="flex h-11 items-center justify-center gap-1.5 rounded-md bg-[#1f2a24] px-2 text-[11px] font-semibold text-white disabled:opacity-45"
-              disabled={!canAddCustomBlock("portfolio")}
+              disabled={customBlockActionPending || !canAddCustomBlock("portfolio")}
               onClick={() => onAddCustomBlock("portfolio")}
               type="button"
             >
@@ -150,7 +152,7 @@ export function WebsiteHomeBlockMenu({
             </button>
             {portfolioGroups.length > 0 ? <button
               className="col-span-2 flex h-11 items-center justify-center gap-1.5 rounded-md border border-[#b08336] bg-[#fff8e8] px-2 text-[11px] font-semibold text-[#735223] disabled:opacity-45"
-              disabled={customBlocks.length >= maxCustomBlocks}
+              disabled={customBlockActionPending || customBlocks.length >= maxCustomBlocks}
               onClick={() => setGallerySectionsOpen((current) => !current)}
               type="button"
             >
@@ -161,7 +163,7 @@ export function WebsiteHomeBlockMenu({
           <button
             className="col-span-2 flex h-11 items-center justify-center gap-1.5 rounded-md border border-[#b08336] bg-[#fff8e8] px-2 text-[11px] font-semibold text-[#735223] disabled:opacity-45"
             data-website-email-signup-add
-            disabled={!canAddCustomBlock("email-signup")}
+            disabled={customBlockActionPending || !canAddCustomBlock("email-signup")}
             onClick={() => onAddCustomBlock("email-signup")}
             type="button"
           >
@@ -365,6 +367,7 @@ export function WebsiteHomeBlockMenu({
                 <label className="block text-[11px] font-semibold">
                   Heading (optional)
                   <input
+                    data-website-custom-block-field="headline"
                     className={`mt-1 w-full rounded-md border px-3 py-2 text-sm font-normal ${isDark ? "border-white/10 bg-black/20 text-white" : "border-[#d8d1c5] bg-white text-[#1e211d]"}`}
                     onChange={(event) => onUpdateCustomBlock(customBlock.id, { title: event.target.value })}
                     value={customBlock.title}
@@ -374,6 +377,7 @@ export function WebsiteHomeBlockMenu({
                 <label className="block text-[11px] font-semibold">
                   Supporting text
                   <textarea
+                    data-website-custom-block-field="body"
                     className={`mt-1 min-h-20 w-full resize-y rounded-md border px-3 py-2 text-sm font-normal ${isDark ? "border-white/10 bg-black/20 text-white" : "border-[#d8d1c5] bg-white text-[#1e211d]"}`}
                     onChange={(event) => onUpdateCustomBlock(customBlock.id, { body: event.target.value })}
                     value={customBlock.body}

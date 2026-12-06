@@ -109,6 +109,7 @@ import { WebsiteTemplateControls } from "@/components/portfolio/website-builder/
 import { WebsiteTemplateSelector } from "@/components/portfolio/website-builder/website-template-selector"
 import { WebsiteStoryAccordionControls } from "@/components/portfolio/website-builder/website-story-accordion-controls"
 import { normalizeWebsitePortfolioOrder, orderWebsitePortfolios } from "@/lib/website-portfolio-order"
+import { revealWebsiteCustomBlockControl } from "@/lib/website-custom-block-control"
 import { socialAccountFields, SocialIcon } from "@/components/portfolio/social-account-fields"
 import { TemplateGalleryPreview } from "@/components/portfolio/template-gallery-preview"
 import { getWebsiteTemplatePreviewLayout } from "@/components/portfolio/website-template-mini-preview"
@@ -1340,6 +1341,7 @@ export function PortfolioDashboard({
     heroVideoUploadError,
     heroVideoUploadStatus,
     pendingWebsiteControl,
+    pendingWebsiteCustomBlockControl,
     savedWebsiteSettingsSnapshot,
     setAboutImageUploadError,
     setAboutImageUploadStatus,
@@ -1355,6 +1357,7 @@ export function PortfolioDashboard({
     setHeroVideoUploadError,
     setHeroVideoUploadStatus,
     setPendingWebsiteControl,
+    setPendingWebsiteCustomBlockControl,
     setSavedWebsiteSettingsSnapshot,
     setSiteBackgroundImageUploadError,
     setSiteBackgroundImageUploadStatus,
@@ -1399,6 +1402,7 @@ export function PortfolioDashboard({
     websiteSaveStatus,
     websiteSettings,
   } = useWebsiteBuilderState(() => createDefaultWebsiteSettings(startingGalleries, subscriberName))
+  const websiteCustomBlockActionRef = useRef(false)
   const [previewTemplate, setPreviewTemplate] = useState<SiteSettings["siteTemplate"] | null>(null)
   const [imageBrightness, setImageBrightness] = useState(100)
   const [galleryTileSize, setGalleryTileSize] = useState(320)
@@ -1836,19 +1840,13 @@ export function PortfolioDashboard({
   }
   const showWebsiteControl = (sectionKey: WebsiteSectionOrderKey, control: WebsiteControlTarget, customBlockId?: string) => {
     if (customBlockId) {
+      if (websiteCustomBlockActionRef.current) return
+      websiteCustomBlockActionRef.current = true
       setWebsiteBuilderTool("pages")
       setWebsiteBuilderPage("home")
       setWebsiteInspectorOpen(false)
       setWebsiteCanvasHint(null)
-      window.setTimeout(() => {
-        const controls = [...document.querySelectorAll<HTMLDetailsElement>("[data-website-custom-block]")]
-          .find((candidate) => candidate.dataset.websiteCustomBlock === customBlockId)
-        if (!controls) return
-        controls.open = true
-        controls.scrollIntoView({ behavior: "smooth", block: "center" })
-        const selector = control === "body" ? "textarea" : control === "headline" ? "input" : "input, textarea, select, button"
-        controls.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true })
-      }, 100)
+      setPendingWebsiteCustomBlockControl({ control, customBlockId })
       return
     }
     selectWebsiteSection(sectionKey)
@@ -2249,20 +2247,27 @@ export function PortfolioDashboard({
     }
   }
   const addWebsiteCustomBlock = (type: WebsiteCustomBlock["type"]) => {
+    if (websiteCustomBlockActionRef.current) return
+
     if (websiteSettings.customBlocks.length >= MAX_WEBSITE_CUSTOM_BLOCKS) {
       const reusableBlock = findReusableWebsiteCustomBlock(websiteSettings.customBlocks, type)
       if (!reusableBlock) return
 
+      websiteCustomBlockActionRef.current = true
       setWebsiteSettings((current) => ({
         ...current,
         customBlocks: current.customBlocks.map((block) => block.id === reusableBlock.id
           ? { ...block, visible: true }
           : block),
       }))
+      setPendingWebsiteCustomBlockControl({ control: "headline", customBlockId: reusableBlock.id })
       return
     }
 
-    const id = `block-${Date.now()}`
+    websiteCustomBlockActionRef.current = true
+    const id = typeof crypto !== "undefined" && "randomUUID" in crypto
+      ? `block-${crypto.randomUUID()}`
+      : `block-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`
     const customBlock: WebsiteCustomBlock = {
       body: type === "text"
         ? "Add a short introduction, story, or note that helps visitors move through the page."
@@ -2282,6 +2287,7 @@ export function PortfolioDashboard({
       customBlocks: [...current.customBlocks, customBlock],
       homeBlockOrder: [...normalizeWebsiteHomeBlockOrder(current.homeBlockOrder, current.customBlocks), `custom:${id}`],
     }))
+    setPendingWebsiteCustomBlockControl({ control: "headline", customBlockId: id })
   }
   const addWebsiteGallerySections = (portfolioGroupIds: string[]) => {
     const availableSlots = Math.max(0, MAX_WEBSITE_CUSTOM_BLOCKS - websiteSettings.customBlocks.length)
@@ -2617,6 +2623,52 @@ export function PortfolioDashboard({
     setPendingWebsiteControl,
     websiteInspectorOpen,
     websiteInspectorScrollRef,
+  ])
+  useEffect(() => {
+    if (
+      !pendingWebsiteCustomBlockControl
+      || activePanel !== "website"
+      || websiteBuilderTool !== "pages"
+      || websiteBuilderPage !== "home"
+      || websiteInspectorOpen
+    ) return
+
+    let disposed = false
+    let attemptCount = 0
+    let retryTimer = 0
+
+    const finish = () => {
+      websiteCustomBlockActionRef.current = false
+      setPendingWebsiteCustomBlockControl(null)
+    }
+    const revealControl = () => {
+      if (disposed) return
+      if (revealWebsiteCustomBlockControl(document, pendingWebsiteCustomBlockControl)) {
+        finish()
+        return
+      }
+
+      attemptCount += 1
+      if (attemptCount >= 30) {
+        finish()
+        return
+      }
+      retryTimer = window.setTimeout(revealControl, 50)
+    }
+
+    revealControl()
+
+    return () => {
+      disposed = true
+      window.clearTimeout(retryTimer)
+    }
+  }, [
+    activePanel,
+    pendingWebsiteCustomBlockControl,
+    setPendingWebsiteCustomBlockControl,
+    websiteBuilderPage,
+    websiteBuilderTool,
+    websiteInspectorOpen,
   ])
   useEffect(() => {
     const savedPreference = window.localStorage.getItem(WEBSITE_EDIT_HINTS_STORAGE_KEY)
@@ -6777,6 +6829,7 @@ export function PortfolioDashboard({
                       )}
                       canReorder={websiteTemplateHomeCapabilities.reorderable}
                       customBlocks={websiteSettings.customBlocks}
+                      customBlockActionPending={Boolean(pendingWebsiteCustomBlockControl)}
                       draggedBlockKey={draggedWebsiteSection}
                       galleries={galleries}
                       inspectorOpen={websiteInspectorOpen}
