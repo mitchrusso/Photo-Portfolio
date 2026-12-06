@@ -25,4 +25,6 @@ Support case: `cmxc5fcyd002c08jtfu77vepv`
 - Repository-wide lint baseline: still fails on the pre-existing Adobe Bridge JSX parser error and the pre-existing anonymous component in `tests/public-gallery-sharing.test.ts`; no changed file contributes an error or warning.
 - Production build: Webpack build compiled, type-checked, generated all 200 static pages, and completed successfully. Turbopack cannot bind its local helper port in this execution environment, so the equivalent supported Webpack builder was used.
 - Diff hygiene: `git diff --check` passed.
-- Deployment and authenticated production verification: pending.
+- Git: implementation commit `7714ba9` pushed to `main`.
+- Deployment: Vercel production deployment `dpl_GxBJ6zfBZxhkutqEBdhYW1eLECAi` reached Ready and `https://photoview.io` resolved to it. The support health endpoint returned HTTP 200 with `ok=true` and `operational=true`; the protected dashboard returned the expected unauthenticated HTTP 307 to `/login`.
+- Authenticated exact-path verification: blocked. The isolated support browser is authenticated only to `support@photoview.io` Gmail, has no PhotoView session, and production has no subscriber workspace for `support@photoview.io`. Creating a production subscriber account only for this check would mutate customer data. Per the verification gate, the support case remains open and no final fixed notice is sent until an existing authorized subscriber/test session can confirm that the cover displays the caption control and saves against its cover photo ID.
