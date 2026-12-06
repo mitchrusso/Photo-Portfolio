@@ -12,7 +12,7 @@
 
 | Scenario | Exact input/state | Surface/component | Pre-change evidence | Expected result | Post-change local | Deployed production | External/provider evidence | Protected-state check | Status |
 |---|---|---|---|---|---|---|---|---|---|
-| Reported path | No saved choice, select Accept analytics once | `/privacy-choices` | Small status line changes, but both buttons keep their original labels and styling | One click saves granted and shows an immediate, unmistakable accepted confirmation | Browser shows `Saved — Analytics accepted` and `Analytics accepted ✓` after one click | Pending | Browser storage/cookie only | No account/content write | Local pass |
+| Reported path | No saved choice, select Accept analytics once | `/privacy-choices` | Small status line changes, but both buttons keep their original labels and styling | One click saves granted and shows an immediate, unmistakable accepted confirmation | Browser shows `Saved — Analytics accepted` and `Analytics accepted ✓` after one click | Production shows the same saved status and pressed accepted control | Browser storage/cookie only | No account/content write | Production pass |
 | Repeat click | Granted already saved, select accepted control again | Choice controls | Button remains visually identical and actionable | Accepted state remains stable and duplicate clicks are idempotent | Behavioral regression passed | Pending | No duplicate external operation | Consent only | Local pass |
 | Reject/change choice | Granted saved, select Reject optional tracking | Choice controls | Existing state update | Denied replaces granted and the rejected state is visibly confirmed | Behavioral regression passed | Pending | Browser storage/cookie only | Consent only | Local pass |
 | Reload | Cookie and local storage contain granted or denied | Choice initialization | Controls read local storage only; cookie fallback is absent | Reload restores the durable choice from either local storage or cookie | Browser navigation restored accepted UI; cookie and local-storage regressions passed | Pending | Browser storage/cookie reconciliation | Consent only | Local pass |
@@ -24,7 +24,7 @@
 
 - Focused behavioral regression: 5 passed.
 - Full tests: 674 passed. TypeScript, repository lint, production build, and diff check passed.
-- Authenticated/public production browser verification: pending.
+- Public production browser verification: passed on `https://photoview.io/privacy-choices` from source commit `befd61b`.
 - Protected-state reconciliation: local browser changed only the consent preference.
 
-Correction implemented and locally verified. Deployment and production browser proof remain pending.
+Correction deployed and verified in production. No subscriber/account/content state changed.
