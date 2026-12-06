@@ -8,15 +8,20 @@ import { SiteHeader } from "@/components/site/site-header"
 import { getArticleImage } from "@/data/article-images"
 import {
   ARTICLE_AUTHOR,
+  buildAnswerFirstIntroduction,
+  buildArticleMetaDescription,
   buildArticleMetadataTitle,
   buildArticleStructuredData,
+  getArticlePrimarySources,
   getArticleNextStep,
   getArticleTopic,
   getRelatedArticles,
-  improveArticleHtmlHeadings,
+  improveArticleHtmlClarity,
+  makeParagraphOpeningSelfContained,
   questionHeading,
 } from "@/lib/article-audit"
 import { sanitizeBabyLoveGrowthHtml } from "@/lib/babylovegrowth-content"
+import { marketingArticleImageUrl, transformMarketingArticleImages } from "@/lib/marketing-article-images"
 import { getMarketingArticle, getPublishedMarketingArticles } from "@/lib/marketing-articles"
 
 export const dynamic = "force-dynamic"
@@ -46,18 +51,19 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
   }
 
   const articleImage = getArticleImage(article.slug)
-  const heroImageUrl = articleImage?.src || article.heroImageUrl
+  const heroImageUrl = articleImage?.src || marketingArticleImageUrl(article.heroImageUrl)
+  const metaDescription = buildArticleMetaDescription(article.description, article.title)
 
   return {
     title: { absolute: buildArticleMetadataTitle(articleSeoTitles[article.slug] || article.title, article.slug) },
-    description: article.description,
+    description: metaDescription,
     keywords: article.keywords,
     alternates: {
       canonical: `/articles/${article.slug}`,
     },
     openGraph: {
       title: article.title,
-      description: article.description,
+      description: metaDescription,
       images: heroImageUrl ? [{ alt: articleImage?.alt || `Featured photograph for ${article.title}`, url: heroImageUrl }] : [],
       type: "article",
       publishedTime: article.publishedAt,
@@ -78,9 +84,11 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   // Imported article HTML is sanitized before storage. Sanitize it again at
   // the final render boundary so legacy or manually edited rows cannot inject
   // executable markup.
-  const safeArticleHtml = article.html ? improveArticleHtmlHeadings(sanitizeBabyLoveGrowthHtml(article.html)) : ""
+  const safeArticleHtml = article.html
+    ? improveArticleHtmlClarity(transformMarketingArticleImages(sanitizeBabyLoveGrowthHtml(article.html)), article.title)
+    : ""
 
-  const heroImageUrl = articleImage?.src || article.heroImageUrl
+  const heroImageUrl = articleImage?.src || marketingArticleImageUrl(article.heroImageUrl)
   const heroImageAlt = articleImage?.alt || `Featured photograph for ${article.title}`
 
   const articleJsonLd = buildArticleStructuredData({ ...article, heroImageUrl })
@@ -88,6 +96,8 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   const relatedArticles = getRelatedArticles(article, allArticles, 4)
   const topic = getArticleTopic(article)
   const nextStep = getArticleNextStep(article)
+  const answerFirstIntroduction = buildAnswerFirstIntroduction(article)
+  const primarySources = getArticlePrimarySources(article)
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -130,7 +140,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             </time>
           </div>
           <h1 className="mt-4 text-4xl font-semibold leading-tight md:text-6xl">{article.title}</h1>
-          <p className="mt-5 text-xl leading-9 text-[#5f594f]">{article.description}</p>
+          <p className="mt-5 text-xl leading-9 text-[#5f594f]">{answerFirstIntroduction}</p>
           <p className="mt-4 text-sm leading-6 text-[#6f675d]">
             PhotoView articles may use AI assistance for research, outlining, or an early draft. Mitch Russo reviews and edits every published piece for practical relevance. <Link className="font-semibold underline underline-offset-4" href="/editorial-standards">Read our editorial standards.</Link>
           </p>
@@ -159,11 +169,6 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           </figure>
         )}
 
-        <section className="mt-9 rounded-md border border-[#ded8cc] bg-[#f5f1ea] p-6">
-          <h2 className="text-2xl font-semibold">What will this guide help you do?</h2>
-          <p className="mt-4 text-lg leading-8 text-[#5f594f]">{article.description}</p>
-        </section>
-
         {article.sections ? (
           <div className="mt-9 space-y-10">
             {article.sections.map((section, index) => (
@@ -171,7 +176,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
               <h2 className="text-2xl font-semibold">{index < 2 ? questionHeading(section.heading) : section.heading}</h2>
               <div className="mt-4 space-y-4 text-lg leading-8 text-[#5f594f]">
                 {section.body.map((paragraph) => (
-                  <p key={paragraph}>{paragraph}</p>
+                  <p key={paragraph}>{makeParagraphOpeningSelfContained(paragraph, article.title)}</p>
                 ))}
               </div>
             </section>
@@ -183,6 +188,19 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             dangerouslySetInnerHTML={{ __html: safeArticleHtml }}
           />
         )}
+
+        <section className="mt-12 border-t border-[#ded8cc] pt-10">
+          <p className="text-sm uppercase tracking-[0.18em] text-[#b37a1a]">Primary sources</p>
+          <h2 className="mt-2 text-2xl font-semibold">Where can you verify the underlying guidance?</h2>
+          <p className="mt-3 max-w-3xl leading-7 text-[#5f594f]">These official references provide the standards, documentation, or source guidance used to check the practical recommendations on this page.</p>
+          <ul className="mt-5 space-y-3">
+            {primarySources.map((source) => (
+              <li key={source.href}>
+                <a className="font-semibold text-[#1d2b22] underline decoration-[#d8a84f] underline-offset-4" href={source.href} rel="noreferrer" target="_blank">{source.label}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
 
         <aside className="mt-12 rounded-md border border-[#ded8cc] bg-white p-6 shadow-sm">
           <p className="text-sm uppercase tracking-[0.18em] text-[#b37a1a]">Next step</p>

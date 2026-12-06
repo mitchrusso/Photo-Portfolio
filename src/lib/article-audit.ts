@@ -47,6 +47,11 @@ type ArticleLike = {
   title: string
 }
 
+export type ArticlePrimarySource = {
+  href: string
+  label: string
+}
+
 type StructuredArticle = {
   description: string
   heroImageUrl: string | null
@@ -71,6 +76,78 @@ const TITLE_MAX = 60
 
 function cleanTitle(value: string) {
   return value.replace(/\s+/g, " ").trim().replace(/[.:;,–—-]+$/, "")
+}
+
+function cleanSentence(value: string) {
+  const compact = value.replace(/\s+/g, " ").trim()
+  const clean = /^[a-z]/.test(compact) ? `${compact.charAt(0).toUpperCase()}${compact.slice(1)}` : compact
+  if (!/(?:\.{3}|…)\s*$/.test(clean)) return clean
+
+  const withoutTruncatedClause = clean.replace(/,\s*(?:and\s+)?[^,]*(?:\.{3}|…)\s*$/, ".")
+  return withoutTruncatedClause.replace(/\s+\S*(?:\.{3}|…)\s*$/, ".")
+}
+
+function words(value: string) {
+  return cleanSentence(value).split(/\s+/).filter(Boolean)
+}
+
+function truncateWords(value: string, maximum: number) {
+  const values = words(value)
+  if (values.length <= maximum) return cleanSentence(value)
+  return `${values.slice(0, maximum).join(" ").replace(/[,:;–—-]+$/, "")}.`
+}
+
+export function makeParagraphOpeningSelfContained(paragraph: string, subject: string) {
+  const clean = cleanSentence(paragraph)
+  const namedSubject = cleanTitle(subject)
+
+  return clean
+    .replace(/^This guide\b/i, `The ${namedSubject} guide`)
+    .replace(/^This article\b/i, `The ${namedSubject} article`)
+    .replace(/^This (workflow|process|approach|method|model|framework|map|pattern|structure|sequence|step|choice|combination|separation)\b/i, `The ${namedSubject} $1`)
+    .replace(/^This\b/i, `The ${namedSubject} guidance`)
+    .replace(/^They\b/i, `Photographers using ${namedSubject}`)
+    .replace(/^It\b/i, `The ${namedSubject} approach`)
+    .replace(/^These\b/i, `The ${namedSubject} recommendations`)
+    .replace(/^Those\b/i, `The ${namedSubject} examples`)
+    .replace(/^Such an approach\b/i, `The ${namedSubject} approach`)
+}
+
+const topicAnswerSentences: Record<ArticleTopic["slug"], string> = {
+  "lightroom-publishing-workflow": "The guide explains how to move finished files, preserve organization, verify the destination, and keep the published portfolio current.",
+  "photography-technique": "The guide explains the practical setup, the limits to check, and how a photographer can judge the result before repeating the method.",
+  "portfolio-websites": "The guide explains how to choose the structure, check it on phones, and publish a focused presentation without rebuilding the work twice.",
+  "publishing-audience": "The guide explains how to prepare the work, publish it in the right place, and confirm that viewers can understand the result.",
+  "sharing-privacy": "The guide explains how to choose the audience, protect unfinished work, and give viewers one clear way to review the finished photographs.",
+}
+
+export function buildAnswerFirstIntroduction(article: ArticleLike) {
+  const directAnswer = makeParagraphOpeningSelfContained(article.description || article.title, article.title)
+  const topic = getArticleTopic(article)
+  let introduction = `${directAnswer} ${topicAnswerSentences[topic.slug]}`
+
+  if (words(introduction).length < 40) {
+    introduction += " Photographers can use the checks on a real body of work before changing the complete website or publishing workflow."
+  }
+
+  return truncateWords(introduction, 60)
+}
+
+function truncateDescription(value: string) {
+  if (value.length <= 160) return value
+  const candidate = value.slice(0, 158).replace(/\s+\S*$/, "").replace(/[,:;–—-]+$/, "").trim()
+  return `${candidate}.`
+}
+
+export function buildArticleMetaDescription(description: string, title: string) {
+  let result = makeParagraphOpeningSelfContained(description, title)
+  if (result.length < 110) {
+    result = `${result.replace(/[.!?]+$/, "")}. The page explains practical steps, limits, examples, and the next decision for photographers.`
+  }
+  if (result.length < 110) {
+    result = `${result.replace(/[.!?]+$/, "")}, with a checklist photographers can apply to finished work.`
+  }
+  return truncateDescription(result)
 }
 
 function truncateAtWord(value: string, maxLength: number) {
@@ -164,6 +241,52 @@ export function improveArticleHtmlHeadings(html: string) {
   })
 }
 
+export function improveArticleHtmlClarity(html: string, title: string) {
+  return improveArticleHtmlHeadings(html).replace(/<p([^>]*)>([^<]+)<\/p>/gi, (_match, attributes: string, paragraph: string) => (
+    `<p${attributes}>${makeParagraphOpeningSelfContained(paragraph, title)}</p>`
+  ))
+}
+
+const portfolioSources: ArticlePrimarySource[] = [
+  { href: "https://www.w3.org/WAI/tutorials/images/", label: "W3C Web Accessibility Initiative: Images Tutorial" },
+  { href: "https://developers.google.com/search/docs/appearance/google-images", label: "Google Search Central: Image SEO best practices" },
+]
+
+const workflowSources: ArticlePrimarySource[] = [
+  { href: "https://helpx.adobe.com/lightroom-classic/desktop/export-photos/exporting-photos-basic-workflow.html", label: "Adobe Lightroom Classic: Export photos" },
+  { href: "https://developer.mozilla.org/en-US/docs/Web/API/File_System_API", label: "MDN Web Docs: File System API" },
+]
+
+const cameraSources: ArticlePrimarySource[] = [
+  { href: "https://cam.start.canon/en/C013/manual/html/index.html", label: "Canon EOS camera instruction manual" },
+  { href: "https://helpguide.sony.net/ilc/2320/v1/en/index.html", label: "Sony interchangeable-lens camera help guide" },
+]
+
+const wildlifeSources: ArticlePrimarySource[] = [
+  { href: "https://www.nps.gov/subjects/watchingwildlife/index.htm", label: "U.S. National Park Service: Watching wildlife" },
+  { href: "https://www.fisheries.noaa.gov/topic/marine-life-viewing-guidelines", label: "NOAA Fisheries: Marine life viewing guidelines" },
+]
+
+const privacySources: ArticlePrimarySource[] = [
+  { href: "https://www.w3.org/TR/privacy-principles/", label: "W3C: Privacy Principles" },
+  { href: "https://cheatsheetseries.owasp.org/cheatsheets/User_Privacy_Protection_Cheat_Sheet.html", label: "OWASP: User Privacy Protection Cheat Sheet" },
+]
+
+const embedSources: ArticlePrimarySource[] = [
+  { href: "https://help.shopify.com/en/manual/online-store/themes/theme-structure", label: "Shopify Help Center: Theme structure" },
+  { href: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/iframe", label: "MDN Web Docs: iframe element" },
+]
+
+export function getArticlePrimarySources(article: ArticleLike): ArticlePrimarySource[] {
+  const haystack = articleSearchText(article)
+  if (/embed|iframe|shopify|squarespace|webflow|wix/.test(haystack)) return embedSources
+  if (/wildlife|telephoto|national park|animal/.test(haystack)) return wildlifeSources
+  if (/private|privacy|password|client access|secure sharing/.test(haystack)) return privacySources
+  if (/lightroom|adobe bridge|smart folder|file system|import|export/.test(haystack)) return workflowSources
+  if (/camera|lens|exposure|portrait|landscape|culling|color grading|weather sealed|natural light/.test(haystack)) return cameraSources
+  return portfolioSources
+}
+
 function countWords(html: string) {
   return html.replace(/<[^>]*>/g, " ").replace(/&[a-z0-9#]+;/gi, " ").split(/\s+/).filter(Boolean).length
 }
@@ -221,6 +344,7 @@ export function publicationStateForSyndicatedArticle({
 }
 
 export function buildArticleStructuredData(article: StructuredArticle) {
+  const citations = getArticlePrimarySources(article)
   return {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -230,6 +354,7 @@ export function buildArticleStructuredData(article: StructuredArticle) {
       sameAs: [...ARTICLE_AUTHOR.sameAs],
       url: ARTICLE_AUTHOR.url,
     },
+    citation: citations.map((source) => source.href),
     dateModified: article.updatedAt,
     datePublished: article.publishedAt,
     description: article.description,

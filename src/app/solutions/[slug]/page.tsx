@@ -9,6 +9,7 @@ import { SiteFooter } from "@/components/site/site-footer"
 import { SiteHeader } from "@/components/site/site-header"
 import { AttributedTrialLink } from "@/components/site/attributed-trial-link"
 import { getMarketingSolution, marketingSolutions } from "@/data/marketing-solutions"
+import { buildArticleMetaDescription } from "@/lib/article-audit"
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -20,10 +21,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const solution = getMarketingSolution((await params).slug)
   if (!solution) return {}
   const canonical = `/solutions/${solution.slug}`
+  const description = buildArticleMetaDescription(solution.description, solution.title)
   return {
     alternates: { canonical },
-    description: solution.description,
-    openGraph: { description: solution.description, images: [solution.image], title: solution.title, url: canonical },
+    description,
+    openGraph: { description, images: [solution.image], title: solution.title, url: canonical },
     title: solution.title,
   }
 }

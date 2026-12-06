@@ -7,7 +7,7 @@ import { FounderLinkedInLink } from "@/components/site/founder-social-link"
 import { SiteHeader } from "@/components/site/site-header"
 
 const title = "About PhotoView and Founder Mitch Russo"
-const description = "Learn how award-winning photographer Mitch Russo turned years of frustration with portfolio platforms into PhotoView: a focused way to present finished photography with pride."
+const description = "Learn why photographer Mitch Russo created PhotoView, what the platform is designed to solve, and how its portfolio-first approach developed."
 
 export const metadata: Metadata = {
   alternates: { canonical: "/about" },

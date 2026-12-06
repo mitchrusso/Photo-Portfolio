@@ -1,0 +1,89 @@
+import assert from "node:assert/strict"
+import test from "node:test"
+
+import { getPublishedSeoArticles, getSeoArticle } from "../src/data/articles.ts"
+import { marketingArticleRedirects } from "../src/data/marketing-article-redirects.ts"
+import {
+  buildAnswerFirstIntroduction,
+  buildArticleMetaDescription,
+  getArticlePrimarySources,
+  makeParagraphOpeningSelfContained,
+} from "../src/lib/article-audit.ts"
+import {
+  marketingArticleImageUrl,
+  transformMarketingArticleImages,
+} from "../src/lib/marketing-article-images.ts"
+
+const publishedArticles = getPublishedSeoArticles(new Date("2026-12-06T18:00:00-05:00"))
+
+test("article openings answer directly in 40 to 60 words", () => {
+  for (const article of publishedArticles) {
+    const introduction = buildAnswerFirstIntroduction(article)
+    const words = introduction.split(/\s+/).filter(Boolean)
+    assert.ok(words.length >= 40, `${article.slug} introduction had ${words.length} words`)
+    assert.ok(words.length <= 60, `${article.slug} introduction had ${words.length} words`)
+    assert.doesNotMatch(introduction, /^(many people|people often|in today's|this|they|it|these|those|such an approach)\b/i)
+    assert.doesNotMatch(introduction, /(?:\.{3}|…)/, `${article.slug} retained a truncated source excerpt`)
+  }
+})
+
+test("vague paragraph openings name the article subject", () => {
+  const title = "Client photo selection"
+  const cases = [
+    "This approach keeps the review focused.",
+    "They can reply with one list.",
+    "It works on a phone.",
+    "These choices reduce duplicate work.",
+    "Those steps keep the sequence clear.",
+    "Such an approach is easier to review.",
+  ]
+
+  for (const paragraph of cases) {
+    const result = makeParagraphOpeningSelfContained(paragraph, title)
+    assert.match(result, /Client photo selection/i)
+    assert.doesNotMatch(result, /^(this|they|it|these|those|such an approach)\b/i)
+  }
+})
+
+test("article metadata descriptions stay between 110 and 160 characters", () => {
+  for (const article of publishedArticles) {
+    const description = buildArticleMetaDescription(article.description, article.title)
+    assert.ok(description.length >= 110, `${article.slug} description had ${description.length} characters`)
+    assert.ok(description.length <= 160, `${article.slug} description had ${description.length} characters`)
+  }
+})
+
+test("every article receives two primary sources on distinct hosts", () => {
+  for (const article of publishedArticles) {
+    const sources = getArticlePrimarySources(article)
+    assert.ok(sources.length >= 2, `${article.slug} had ${sources.length} sources`)
+    assert.ok(new Set(sources.map((source) => new URL(source.href).hostname)).size >= 2, `${article.slug} did not use distinct hosts`)
+  }
+})
+
+test("approved provider images use a stable same-origin WebP delivery path", () => {
+  const remote = "https://media.ai-fast-cdn.com/blog-images/organization-37976/example.jpeg"
+  const proxied = marketingArticleImageUrl(remote)
+  assert.match(proxied, /^\/api\/marketing\/image\?src=/)
+
+  const html = transformMarketingArticleImages(`<p>Example</p><img src="${remote}" alt="Example">`)
+  assert.match(html, /src="\/api\/marketing\/image\?src=/)
+  assert.match(html, /width="1600"/)
+  assert.match(html, /height="900"/)
+  assert.match(html, /loading="lazy"/)
+  assert.match(html, /decoding="async"/)
+})
+
+test("unapproved image hosts are never routed through the server-side proxy", () => {
+  const remote = "https://example.com/private.jpeg"
+  assert.equal(marketingArticleImageUrl(remote), remote)
+})
+
+test("overlapping thin articles retire into one substantive canonical destination", () => {
+  assert.equal(marketingArticleRedirects.length, 7)
+  for (const redirect of marketingArticleRedirects) {
+    assert.equal(getSeoArticle(redirect.slug), undefined, `${redirect.slug} remained publishable`)
+    assert.match(redirect.destination, /^\//)
+    assert.notEqual(redirect.destination, `/articles/${redirect.slug}`)
+  }
+})

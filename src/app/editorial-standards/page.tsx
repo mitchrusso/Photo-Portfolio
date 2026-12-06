@@ -6,7 +6,7 @@ import { SiteHeader } from "@/components/site/site-header"
 
 export const metadata: Metadata = {
   alternates: { canonical: "/editorial-standards" },
-  description: "How PhotoView researches, reviews, attributes, updates, and corrects practical photography articles.",
+  description: "Read how PhotoView researches, reviews, attributes, updates, and corrects photography articles, including its use of AI-assisted drafts.",
   title: "PhotoView Editorial Standards and Review Process",
 }
 

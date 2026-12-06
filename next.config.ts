@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { marketingArticleRedirects } from "./src/data/marketing-article-redirects";
 
 const contentSecurityPolicy = [
   "default-src 'self'",
@@ -55,6 +56,11 @@ const nextConfig: NextConfig = {
         destination: "/?utm_source=heycatch&utm_campaign=:l",
         permanent: false,
       },
+      ...marketingArticleRedirects.map(({ destination, slug }) => ({
+        destination,
+        permanent: true,
+        source: `/articles/${slug}`,
+      })),
     ]
   },
   async headers() {

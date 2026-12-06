@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight, CheckCircle2, ClipboardCheck, Clock3, Lightbulb,
 import { SiteFooter } from "@/components/site/site-footer"
 import { SiteHeader } from "@/components/site/site-header"
 import { getProductTutorial, productTutorials } from "@/data/product-tutorials"
-import { buildArticleMetadataTitle } from "@/lib/article-audit"
+import { buildAnswerFirstIntroduction, buildArticleMetaDescription, buildArticleMetadataTitle, getArticlePrimarySources } from "@/lib/article-audit"
 
 const tutorialSeoOverrides: Record<string, { title?: string; description?: string }> = {
   "my-website-beginners-tour": {
@@ -52,16 +52,17 @@ export async function generateMetadata({ params }: TutorialPageProps): Promise<M
   if (!tutorial) return {}
 
   const seo = tutorialSeoOverrides[tutorial.slug]
+  const description = buildArticleMetaDescription(seo?.description ?? tutorial.summary, tutorial.title)
 
   return {
     title: { absolute: buildArticleMetadataTitle(seo?.title ?? tutorial.title, tutorial.slug) },
-    description: seo?.description ?? tutorial.summary,
+    description,
     alternates: {
       canonical: `/tutorials/${tutorial.slug}`,
     },
     openGraph: {
       title: tutorial.title,
-      description: tutorial.summary,
+      description,
       images: [{ alt: tutorial.screenshot.alt, url: tutorial.screenshot.src }],
       type: "article",
     },
@@ -78,11 +79,15 @@ export default async function TutorialPage({ params }: TutorialPageProps) {
   const tutorialIndex = orderedTutorials.findIndex((item) => item.slug === tutorial.slug)
   const previousTutorial = orderedTutorials[tutorialIndex - 1]
   const nextTutorial = orderedTutorials[tutorialIndex + 1]
+  const tutorialIdentity = { description: tutorial.summary, slug: tutorial.slug, title: tutorial.title }
+  const answerFirstIntroduction = buildAnswerFirstIntroduction(tutorialIdentity)
+  const primarySources = getArticlePrimarySources(tutorialIdentity)
   const tutorialJsonLd = {
     "@context": "https://schema.org",
     "@type": "HowTo",
     name: tutorial.title,
     description: tutorial.summary,
+    citation: primarySources.map((source) => source.href),
     image: `https://photoview.io${tutorial.screenshot.src}`,
     totalTime: `PT${tutorial.readTime.replace(/\D/g, "")}M`,
     step: tutorial.steps.map((step, index) => ({
@@ -113,7 +118,7 @@ export default async function TutorialPage({ params }: TutorialPageProps) {
             </span>
           </div>
           <h1 className="mt-4 max-w-4xl text-4xl font-semibold leading-tight md:text-6xl">{tutorial.title}</h1>
-          <p className="mt-5 max-w-4xl text-xl leading-9 text-[#5f594f]">{tutorial.summary}</p>
+          <p className="mt-5 max-w-4xl text-xl leading-9 text-[#5f594f]">{answerFirstIntroduction}</p>
           <div className="mt-6 flex items-start gap-3 rounded-md border border-[#d9d2c6] bg-[#f5f1ea] p-4">
             <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-[#9c6f1d]" />
             <div>
@@ -188,6 +193,16 @@ export default async function TutorialPage({ params }: TutorialPageProps) {
                 <CheckCircle2 className="mt-1 size-5 shrink-0 text-[#3f7653]" />
                 <span>{item}</span>
               </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="mx-auto mt-12 max-w-3xl border-t border-[#ded8cc] pt-10" aria-labelledby="tutorial-sources">
+          <h2 className="text-2xl font-semibold" id="tutorial-sources">Primary references for responsive presentation</h2>
+          <p className="mt-3 leading-7 text-[#5f594f]">These official references explain the web-image and presentation standards behind the checks in this tutorial.</p>
+          <ul className="mt-5 space-y-3">
+            {primarySources.map((source) => (
+              <li key={source.href}><a className="font-semibold underline decoration-[#d8a84f] underline-offset-4" href={source.href} rel="noreferrer" target="_blank">{source.label}</a></li>
             ))}
           </ul>
         </section>

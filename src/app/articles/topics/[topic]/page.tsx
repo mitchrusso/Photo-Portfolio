@@ -5,7 +5,7 @@ import { ArrowRight } from "lucide-react"
 
 import { SiteFooter } from "@/components/site/site-footer"
 import { SiteHeader } from "@/components/site/site-header"
-import { ARTICLE_TOPICS, getArticleTopic } from "@/lib/article-audit"
+import { ARTICLE_TOPICS, buildAnswerFirstIntroduction, buildArticleMetaDescription, getArticleTopic } from "@/lib/article-audit"
 import { getPublishedMarketingArticles } from "@/lib/marketing-articles"
 
 export const dynamic = "force-dynamic"
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: TopicPageProps): Promise<Meta
   if (!topic) return {}
   return {
     alternates: { canonical: `/articles/topics/${topic.slug}` },
-    description: topic.description,
+    description: buildArticleMetaDescription(topic.description, `${topic.label} articles for photographers`),
     title: `${topic.label} Articles for Photographers`,
   }
 }
@@ -35,6 +35,11 @@ export default async function ArticleTopicPage({ params }: TopicPageProps) {
   const articles = (await getPublishedMarketingArticles())
     .filter((article) => getArticleTopic(article).slug === topic.slug)
     .sort((left, right) => right.publishedAt.localeCompare(left.publishedAt))
+  const answerFirstIntroduction = buildAnswerFirstIntroduction({
+    description: topic.description,
+    slug: topic.slug,
+    title: `${topic.label} articles for photographers`,
+  })
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -54,7 +59,7 @@ export default async function ArticleTopicPage({ params }: TopicPageProps) {
           <nav aria-label="Breadcrumb" className="flex gap-2 text-sm text-[#5f594f]"><Link className="font-semibold" href="/">Home</Link><span>/</span><Link className="font-semibold" href="/articles">Articles</Link><span>/</span><span aria-current="page">{topic.label}</span></nav>
           <p className="mt-8 text-sm font-semibold uppercase tracking-[0.2em] text-[#76500b]">Topic guide</p>
           <h1 className="mt-3 text-4xl font-semibold md:text-6xl">{topic.label}</h1>
-          <p className="mt-5 max-w-3xl text-xl leading-9 text-[#5f594f]">{topic.description}</p>
+          <p className="mt-5 max-w-3xl text-xl leading-9 text-[#5f594f]">{answerFirstIntroduction}</p>
         </div>
       </section>
       <section className="px-6 py-12 md:px-10">
@@ -63,7 +68,7 @@ export default async function ArticleTopicPage({ params }: TopicPageProps) {
             <Link className="group rounded-md border border-[#ded8cc] bg-white p-6 shadow-sm hover:border-[#c5af83]" href={`/articles/${article.slug}`} key={article.slug}>
               <p className="text-xs uppercase tracking-[0.16em] text-[#8a8175]">{article.readTime}</p>
               <h2 className="mt-3 text-2xl font-semibold leading-8 group-hover:text-[#76500b]">{article.title}</h2>
-              <p className="mt-3 leading-7 text-[#5f594f]">{article.description}</p>
+              <p className="mt-3 leading-7 text-[#5f594f]">{buildArticleMetaDescription(article.description, article.title)}</p>
               <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold">Read article <ArrowRight className="size-4" /></span>
             </Link>
           ))}

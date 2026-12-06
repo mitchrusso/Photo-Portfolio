@@ -7,19 +7,23 @@ import { WebsiteTemplateMiniPreview } from "@/components/portfolio/website-templ
 import { JsonLd } from "@/components/seo/json-ld"
 import { SiteFooter } from "@/components/site/site-footer"
 import { SiteHeader } from "@/components/site/site-header"
-import { ARTICLE_AUTHOR } from "@/lib/article-audit"
+import { ARTICLE_AUTHOR, buildAnswerFirstIntroduction, buildArticleMetaDescription, getArticlePrimarySources } from "@/lib/article-audit"
 import type { WebsiteTemplate } from "@/lib/website-builder-rules"
 
 const title = "Photography Portfolio Examples and Presentation Ideas"
 const description = "See photography portfolio examples for travel, fine art, commercial, wedding, product, portrait, and mixed photo and video presentations."
+const metaDescription = buildArticleMetaDescription(description, title)
 const publishedAt = "2026-08-24T00:00:00-04:00"
+const articleIdentity = { description, slug: "photography-portfolio-examples", title }
+const answerFirstIntroduction = buildAnswerFirstIntroduction(articleIdentity)
+const primarySources = getArticlePrimarySources(articleIdentity)
 
 export const metadata: Metadata = {
   alternates: { canonical: "/articles/photography-portfolio-examples" },
-  description,
+  description: metaDescription,
   keywords: ["photography portfolio examples", "photography portfolio ideas", "professional photography portfolio", "photography website inspiration"],
   openGraph: {
-    description,
+    description: metaDescription,
     images: [{ alt: "Photography portfolio presentation example", url: "/marketing-preview/photography-portfolio-examples.webp" }],
     publishedTime: publishedAt,
     title,
@@ -27,7 +31,7 @@ export const metadata: Metadata = {
     url: "/articles/photography-portfolio-examples",
   },
   title,
-  twitter: { card: "summary_large_image", description, images: ["/marketing-preview/photography-portfolio-examples.webp"], title },
+  twitter: { card: "summary_large_image", description: metaDescription, images: ["/marketing-preview/photography-portfolio-examples.webp"], title },
 }
 
 type PortfolioExample = {
@@ -104,7 +108,8 @@ export default function PhotographyPortfolioExamplesPage() {
         author: { "@type": "Person", name: ARTICLE_AUTHOR.name, sameAs: [...ARTICLE_AUTHOR.sameAs], url: ARTICLE_AUTHOR.url },
         dateModified: publishedAt,
         datePublished: publishedAt,
-        description,
+        citation: primarySources.map((source) => source.href),
+        description: metaDescription,
         headline: title,
         image: "https://photoview.io/marketing-preview/photography-portfolio-examples.webp",
         mainEntityOfPage: "https://photoview.io/articles/photography-portfolio-examples",
@@ -138,7 +143,7 @@ export default function PhotographyPortfolioExamplesPage() {
                 <h1 className="mt-4 text-4xl font-semibold leading-tight md:text-6xl">{title}</h1>
               </div>
               <div>
-                <p className="text-xl leading-9 text-[#5f594f]">{description}</p>
+                <p className="text-xl leading-9 text-[#5f594f]">{answerFirstIntroduction}</p>
                 <p className="mt-4 text-xs uppercase tracking-[0.16em] text-[#8a8175]">Edited by <Link className="font-semibold underline underline-offset-4" href="/authors/mitch-russo">{ARTICLE_AUTHOR.name}</Link> · 8 min read</p>
                 <p className="mt-3 text-sm leading-6 text-[#6f675d]">PhotoView articles may use AI assistance for research, outlining, or an early draft. Mitch Russo reviews and edits every published piece. <Link className="font-semibold underline underline-offset-4" href="/editorial-standards">Read our editorial standards.</Link></p>
               </div>
@@ -155,6 +160,35 @@ export default function PhotographyPortfolioExamplesPage() {
             <p className="mt-4">
               A travel story needs pacing and context. A commercial case study needs clear project labels. Fine art often benefits from restraint. Wedding work needs warmth, trust, and a coherent emotional sequence. The presentation should support what the photographer wants the work to accomplish.
             </p>
+          </div>
+        </section>
+
+        <section className="border-y border-[#ded8cc] bg-white px-6 py-14 md:px-10">
+          <div className="mx-auto max-w-5xl">
+            <p className="text-sm uppercase tracking-[0.2em] text-[#b37a1a]">A practical review pass</p>
+            <h2 className="mt-3 text-3xl font-semibold">How should you judge a portfolio before publishing it?</h2>
+            <div className="mt-7 grid gap-8 text-base leading-7 text-[#5f594f] md:grid-cols-2">
+              <div>
+                <h3 className="text-xl font-semibold text-[#1f211e]">Set a clear job for each portfolio</h3>
+                <p className="mt-3">A portfolio should answer one viewer&apos;s question. A travel editor may need evidence that you can build a complete location story. A commercial buyer may need to see consistent lighting, production range, and a clear project label. A gallery visitor may need quiet sequencing and accurate titles. Name that job before choosing the cover or template.</p>
+                <p className="mt-3">Keep different jobs in separate portfolios when combining them makes the viewer work harder. Ten to twenty-five photographs is a useful review range for a focused public sequence, but it is not a hard limit. A case study can be shorter when every frame adds evidence; a documentary story can be longer when the order remains clear.</p>
+              </div>
+              <div>
+                <h3 className="text-xl font-semibold text-[#1f211e]">Check the sequence, not only individual frames</h3>
+                <p className="mt-3">Review the opening image, the transitions, and the final image as separate decisions. Remove near-duplicates even when both photographs are strong. Mix wide, medium, and detailed views when the subject supports that rhythm. If a vertical photograph suddenly follows several panoramas, check whether the change feels intentional on both desktop and mobile.</p>
+                <p className="mt-3">Use captions when a name, assignment, location, material, or result helps the viewer understand the work. Avoid captions that merely restate what is visible. Commercial case studies can identify the client and brief when permission allows; fine-art work may need only the title, year, and process.</p>
+              </div>
+              <div>
+                <h3 className="text-xl font-semibold text-[#1f211e]">Test the smallest screen first</h3>
+                <p className="mt-3">Open the published preview at phone width and follow the same path a new visitor will take. Confirm that the cover loads promptly, the title wraps cleanly, tap targets remain distinct, and portrait photographs are not hidden behind controls. Then inspect a larger screen for excess empty space, unexpected crops, and captions that drift too far from the related image.</p>
+                <p className="mt-3">A portfolio can use full-resolution originals for preservation while delivering responsive display files to visitors. The public page should reserve each image&apos;s space before it loads and choose an appropriately sized modern-format file rather than downloading every original at once.</p>
+              </div>
+              <div>
+                <h3 className="text-xl font-semibold text-[#1f211e]">Give the viewer one useful next step</h3>
+                <p className="mt-3">Decide what should happen after the final photograph. A prospective client may need a contact page. An editor may need another related project. A gallery visitor may need an artist statement or exhibition history. Use one primary path instead of surrounding the work with several competing buttons.</p>
+                <p className="mt-3">Changing templates should not change the underlying selection. Keep the portfolio, image order, captions, and visibility settings separate from presentation styling so you can compare layouts without rebuilding the work. After a template change, repeat the desktop and mobile review before publishing.</p>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -202,6 +236,19 @@ export default function PhotographyPortfolioExamplesPage() {
         </section>
 
         <section className="px-6 py-14 md:px-10">
+          <div className="mx-auto max-w-4xl border-t border-[#ded8cc] pt-10">
+            <p className="text-sm uppercase tracking-[0.2em] text-[#b37a1a]">Primary sources</p>
+            <h2 className="mt-3 text-3xl font-semibold">Standards behind responsive portfolio images</h2>
+            <p className="mt-3 leading-7 text-[#5f594f]">These official references explain responsive image markup, accessibility, image discovery, and delivery practices used in the review checklist.</p>
+            <ul className="mt-5 space-y-3">
+              {primarySources.map((source) => (
+                <li key={source.href}><a className="font-semibold underline decoration-[#d8a84f] underline-offset-4" href={source.href} rel="noreferrer" target="_blank">{source.label}</a></li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section className="px-6 pb-14 md:px-10">
           <div className="mx-auto grid max-w-5xl gap-8 rounded-md bg-[#1d2b22] p-8 text-white md:grid-cols-[1fr_auto] md:items-center">
             <div>
               <p className="text-sm uppercase tracking-[0.2em] text-[#e2b85e]">Put the idea to work</p>

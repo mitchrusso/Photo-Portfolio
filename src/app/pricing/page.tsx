@@ -9,7 +9,7 @@ import { CUSTOM_STORAGE_THRESHOLD_GB, formatPlanStorage, subscriberPlans } from 
 import { SELECTABLE_WEBSITE_TEMPLATE_IDS } from "@/lib/website-builder-rules"
 
 const title = "PhotoView Pricing for Photography Portfolios"
-const description = "Compare PhotoView storage plans. Every plan includes the complete photography website builder, portfolio templates, custom domains, photo and video portfolios, Lightroom imports, and a 14-day free trial."
+const description = "Compare PhotoView storage plans, monthly or annual billing, included website tools, photo and video support, and the complete 14-day trial terms."
 
 export const metadata: Metadata = {
   alternates: { canonical: "/pricing" },

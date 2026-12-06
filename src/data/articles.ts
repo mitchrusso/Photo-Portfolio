@@ -1,4 +1,5 @@
-import { approvedSeoArticles } from "./approved-articles"
+import { approvedSeoArticles } from "./approved-articles.ts"
+import { retiredMarketingArticleSlugs } from "./marketing-article-redirects.ts"
 
 export type SeoArticle = {
   slug: string
@@ -499,9 +500,10 @@ export function isSeoArticlePublished(article: SeoArticle, now = new Date()) {
 }
 
 export function getPublishedSeoArticles(now = new Date()) {
-  return seoArticles.filter((article) => isSeoArticlePublished(article, now))
+  return seoArticles.filter((article) => !retiredMarketingArticleSlugs.has(article.slug) && isSeoArticlePublished(article, now))
 }
 
 export function getSeoArticle(slug: string) {
+  if (retiredMarketingArticleSlugs.has(slug)) return undefined
   return seoArticles.find((article) => article.slug === slug)
 }

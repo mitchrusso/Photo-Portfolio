@@ -5,21 +5,20 @@ import { ArrowRight, Search } from "lucide-react"
 import { SiteFooter } from "@/components/site/site-footer"
 import { SiteHeader } from "@/components/site/site-header"
 import { getArticleImage } from "@/data/article-images"
-import { ARTICLE_TOPICS, getArticleTopic } from "@/lib/article-audit"
+import { ARTICLE_TOPICS, buildArticleMetaDescription, getArticleTopic } from "@/lib/article-audit"
 import { getPublishedMarketingArticles } from "@/lib/marketing-articles"
+import { marketingArticleImageUrl } from "@/lib/marketing-article-images"
 
 export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
   title: "Photography Articles & Tutorials | PhotoView.io",
-  description:
-    "Practical photography articles and step-by-step tutorials about portfolios, gallery presentation, Lightroom, mobile publishing, sharing, and growing an audience.",
+  description: "Read practical photography articles and tutorials about portfolio websites, Lightroom publishing, mobile presentation, private sharing, and audience growth.",
   alternates: {
     canonical: "/articles",
   },
   openGraph: {
-    description:
-      "Practical photography articles and step-by-step tutorials about portfolios, gallery presentation, Lightroom, mobile publishing, sharing, and growing an audience.",
+    description: "Read practical photography articles and tutorials about portfolio websites, Lightroom publishing, mobile presentation, private sharing, and audience growth.",
     title: "Photography Articles & Tutorials | PhotoView.io",
     type: "website",
     url: "/articles",
@@ -86,7 +85,7 @@ export default async function ArticlesPage() {
         <div className="mx-auto grid max-w-6xl gap-5 md:grid-cols-2 xl:grid-cols-3">
           {articles.map((article) => {
             const articleImage = getArticleImage(article.slug)
-            const heroImageUrl = articleImage?.src || article.heroImageUrl
+            const heroImageUrl = articleImage?.src || marketingArticleImageUrl(article.heroImageUrl)
             const heroImageAlt = articleImage?.alt || `Featured photograph for ${article.title}`
 
             return (
@@ -120,7 +119,7 @@ export default async function ArticlesPage() {
                       <span>{article.readTime}</span>
                     </div>
                     <h2 className="mt-5 text-2xl font-semibold leading-tight">{article.title}</h2>
-                    <p className="mt-3 flex-1 text-base leading-7 text-[#5f594f]">{article.description}</p>
+                    <p className="mt-3 flex-1 text-base leading-7 text-[#5f594f]">{buildArticleMetaDescription(article.description, article.title)}</p>
                     <div className="mt-5 flex flex-wrap gap-2">
                       {article.keywords.slice(0, 2).map((keyword) => (
                         <span className="rounded-full border border-[#e4dbcc] bg-[#fbfaf7] px-3 py-1 text-xs text-[#6f685d]" key={keyword}>

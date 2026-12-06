@@ -37,7 +37,7 @@ export const marketingSolutions: MarketingSolution[] = [
       { question: "Do I need an Adobe developer account?", answer: "No. The Lightroom Classic SDK supports this Publish Service directly. PhotoView supplies its own private connection key, so no Adobe cloud API key or developer account is required." },
       { question: "Can I try it before paying?", answer: "Yes. PhotoView.io includes a 14-day free trial." },
     ],
-    relatedArticle: { href: "/articles/lightroom-to-online-photo-portfolio-workflow", label: "Read the Lightroom publishing guide" },
+    relatedArticle: { href: "/articles/smart-folders-automatically-update-photo-portfolio-embeds", label: "Read the publishing workflow guide" },
   },
   {
     slug: "photography-portfolio-with-video",
@@ -62,7 +62,7 @@ export const marketingSolutions: MarketingSolution[] = [
       { question: "Will videos play inside the portfolio?", answer: "Yes. Published portfolios provide visitor playback controls in a responsive presentation." },
       { question: "Can I use a video in my website header?", answer: "Yes. The website builder supports an uploaded looping MP4 hero video." },
     ],
-    relatedArticle: { href: "/articles/build-a-photography-portfolio-with-photos-and-video", label: "Read the photo and video portfolio guide" },
+    relatedArticle: { href: "/articles/photography-portfolio-examples", label: "See photo and video presentation ideas" },
   },
   {
     slug: "embed-photography-portfolio",
@@ -87,7 +87,7 @@ export const marketingSolutions: MarketingSolution[] = [
       { question: "Which website builders support the embed?", answer: "The embed works anywhere the platform allows an iframe or supported HTML embed, including common WordPress, Squarespace, Webflow, and Wix setups." },
       { question: "What happens when I update the portfolio?", answer: "The embed points to the live PhotoView.io portfolio, so approved published changes can appear without rebuilding the gallery on the destination site." },
     ],
-    relatedArticle: { href: "/articles/embed-a-photography-portfolio-on-your-existing-website", label: "Read the portfolio embed guide" },
+    relatedArticle: { href: "/articles/one-photo-dashboard-multiple-websites-shopify-embeds", label: "Read the portfolio embed guide" },
   },
   {
     slug: "private-photo-sharing-for-photographers",
@@ -112,7 +112,7 @@ export const marketingSolutions: MarketingSolution[] = [
       { question: "Can I restrict access to approved email addresses?", answer: "Yes. Verified email sharing can limit access to the email recipients selected for the portfolio." },
       { question: "Does a private link give someone access to my dashboard?", answer: "No. The recipient receives the shared presentation, not your PhotoView.io account or editing controls." },
     ],
-    relatedArticle: { href: "/articles/photo-portfolio-website-vs-client-proofing-gallery", label: "Understand portfolio sharing and proofing" },
+    relatedArticle: { href: "/portfolio-comparison", label: "Compare portfolio and proofing platforms" },
   },
   {
     slug: "mobile-photography-portfolio",
@@ -137,7 +137,7 @@ export const marketingSolutions: MarketingSolution[] = [
       { question: "Can I choose which portfolios appear on mobile?", answer: "Yes. The mobile companion controls let the subscriber choose the portfolios included in the presentation." },
       { question: "Can I review the website itself on mobile?", answer: "Yes. The website builder includes desktop and mobile canvas modes plus Preview before publishing." },
     ],
-    relatedArticle: { href: "/articles/mobile-photo-import-for-photographers", label: "Read the mobile photography workflow" },
+    relatedArticle: { href: "/tutorials/check-desktop-mobile", label: "Review the desktop and mobile workflow" },
   },
   {
     slug: "photo-storage-for-photographers",
@@ -162,7 +162,7 @@ export const marketingSolutions: MarketingSolution[] = [
       { question: "Which plan includes the most storage?", answer: "The current Premier plan includes 150 GB. Contact PhotoView.io if a larger allowance is needed." },
       { question: "Do higher plans unlock different website features?", answer: "No. Paid plans include the same product features and differ primarily by storage allowance and price." },
     ],
-    relatedArticle: { href: "/articles/best-photo-gallery-platform-for-portfolio-first-photographers", label: "Read the portfolio platform guide" },
+    relatedArticle: { href: "/portfolio-comparison", label: "Compare portfolio platform workflows" },
   },
 ]
 
