@@ -33,7 +33,7 @@ function pathTo(node: React.ReactNode, target: Element): Element[] | undefined {
   return path ? [node, ...path] : undefined
 }
 
-function publishedWebsite() {
+function publishedWebsite({ withArticleSubpages = true } = {}) {
   const state: unknown[] = []
   let cursor = 0
   const submenu = {
@@ -82,11 +82,13 @@ function publishedWebsite() {
         template: "minimal-white",
         heroImageMode: "upload",
         heroImageUrl: "/hero.jpg",
-        customPages: ["second", "first"].map((id) => ({
-          id, navigationLabel: `Article ${id}`, title: `Title ${id}`, body: `Body ${id}`,
-          navigationParent: "articles", navigationPlacement: "top",
-          showInNavigation: true, visible: false,
-        })),
+        customPages: withArticleSubpages
+          ? ["second", "first"].map((id) => ({
+              id, navigationLabel: `Article ${id}`, title: `Title ${id}`, body: `Body ${id}`,
+              navigationParent: "articles", navigationPlacement: "top",
+              showInNavigation: true, visible: false,
+            }))
+          : [],
       },
     })
   }
@@ -117,6 +119,12 @@ function articleMenu(tree: React.ReactNode) {
   return menu
 }
 
+function articlesLink(tree: React.ReactNode) {
+  const link = elements(tree).find((element) => element.type === "a" && element.props.href === "#articles")
+  assert.ok(link, "Articles must remain a direct page link when article sub-pages exist")
+  return link
+}
+
 test("the Articles dropdown stays opaque above the enabled Hero", () => {
   const website = publishedWebsite()
   const tree = website.tree()
@@ -142,6 +150,59 @@ test("the published Articles dropdown dismisses when a visitor clicks outside it
   const hero = elements(website.tree()).find((element) => element.props.id === "home")!
   website.click(hero)
   assert.equal(website.submenu.open, false)
+})
+
+test("Articles opens its landing page independently from the article sub-page menu", () => {
+  const website = publishedWebsite()
+  const link = articlesLink(website.tree())
+  const summary = elements(articleMenu(website.tree())).find((element) => element.type === "summary")!
+
+  assert.equal(link.props["aria-current"], undefined)
+  assert.match(String(link.props.className), /\bmin-h-11\b/)
+  assert.match(String(summary.props.className), /\bmin-h-11\b/)
+  assert.match(String(summary.props.className), /\bmin-w-11\b/)
+  assert.equal(summary.props["aria-label"], "Show Articles sub-pages")
+
+  website.submenu.open = true
+  website.click(link)
+  assert.equal(website.submenu.open, false)
+  assert.ok(elements(website.tree()).some((element) => element.props.id === "articles"))
+  assert.equal(articlesLink(website.tree()).props["aria-current"], "page")
+})
+
+test("rapid repeated Articles selections stay on Articles instead of toggling a menu", () => {
+  const website = publishedWebsite()
+
+  for (let click = 0; click < 25; click += 1) {
+    website.submenu.open = click % 2 === 0
+    website.click(articlesLink(website.tree()))
+    assert.equal(website.submenu.open, false)
+    assert.equal(articlesLink(website.tree()).props["aria-current"], "page")
+    assert.ok(elements(website.tree()).some((element) => element.props.id === "articles"))
+  }
+})
+
+test("Articles remains a direct page link when it has no sub-pages", () => {
+  const website = publishedWebsite({ withArticleSubpages: false })
+  assert.ok(!elements(website.tree()).some((element) => element.type === "details"
+    && Object.hasOwn(element.props, "data-articles-submenu")))
+
+  website.click(articlesLink(website.tree()))
+  assert.equal(articlesLink(website.tree()).props["aria-current"], "page")
+  assert.ok(elements(website.tree()).some((element) => element.props.id === "articles"))
+})
+
+test("Articles and Home each open on the first selection", () => {
+  const website = publishedWebsite()
+  website.click(articlesLink(website.tree()))
+  assert.equal(articlesLink(website.tree()).props["aria-current"], "page")
+
+  const home = elements(website.tree()).find((element) => element.type === "a" && element.props.href === "#home")!
+  website.click(home)
+  assert.equal(elements(website.tree()).find((element) => element.type === "a" && element.props.href === "#home")?.props["aria-current"], "page")
+
+  website.click(articlesLink(website.tree()))
+  assert.equal(articlesLink(website.tree()).props["aria-current"], "page")
 })
 
 test("Articles lists only assigned pages in order and opens hidden pages only when selected", () => {

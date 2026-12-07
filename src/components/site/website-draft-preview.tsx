@@ -1,6 +1,6 @@
 "use client"
 
-import { ArrowLeft, Globe2, MapPin } from "lucide-react"
+import { ArrowLeft, ChevronDown, Globe2, MapPin } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { type MouseEvent, useEffect, useMemo, useState } from "react"
@@ -2032,14 +2032,33 @@ export function WebsiteDraftPreview({
         <nav className="flex flex-wrap gap-3 text-sm">
           {navItems.map((page) => (
             page.key === "articles" && articleSubmenuItems.length > 0 ? (
-              <details className="group relative" data-articles-submenu key={page.href}>
-                <summary className={`${mutedClass} ${activePage === page.key ? "font-semibold text-[#b27a1f]" : ""} cursor-pointer list-none hover:text-[#d8a84f]`}>{page.label}</summary>
-                <div className="absolute right-0 z-30 mt-2 min-w-48 rounded-md border border-current/15 p-2 text-current shadow-xl" style={{ backgroundColor: settings.siteBackgroundColor }}>
-                  {articleSubmenuItems.map((child) => (
-                    <button className="block w-full rounded px-3 py-2 text-left hover:bg-current/10" key={child.href} onClick={() => openPreviewPage(child.key, child.href)} type="button">{child.label}</button>
-                  ))}
-                </div>
-              </details>
+              <div className="flex items-center" key={page.href}>
+                <a
+                  aria-current={activePage === page.key ? "page" : undefined}
+                  className={`${mutedClass} ${activePage === page.key ? "font-semibold text-[#b27a1f]" : ""} inline-flex min-h-11 items-center hover:text-[#d8a84f]`}
+                  href={page.href}
+                  onClick={(event) => {
+                    event.preventDefault()
+                    openPreviewPage(page.key, page.href)
+                  }}
+                >
+                  {page.label}
+                </a>
+                <details className="group relative" data-articles-submenu>
+                  <summary
+                    aria-label={`Show ${page.label} sub-pages`}
+                    className={`${mutedClass} inline-flex min-h-11 min-w-11 cursor-pointer list-none items-center justify-center rounded hover:bg-current/10 hover:text-[#d8a84f]`}
+                    title={`Show ${page.label} sub-pages`}
+                  >
+                    <ChevronDown aria-hidden="true" className="size-4 transition-transform group-open:rotate-180" />
+                  </summary>
+                  <div className="absolute right-0 z-30 mt-2 min-w-48 rounded-md border border-current/15 p-2 text-current shadow-xl" style={{ backgroundColor: settings.siteBackgroundColor }}>
+                    {articleSubmenuItems.map((child) => (
+                      <button className="block min-h-11 w-full rounded px-3 py-2 text-left hover:bg-current/10" key={child.href} onClick={() => openPreviewPage(child.key, child.href)} type="button">{child.label}</button>
+                    ))}
+                  </div>
+                </details>
+              </div>
             ) : (
             <a
               aria-current={activePage === page.key ? "page" : undefined}
