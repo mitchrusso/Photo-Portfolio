@@ -128,32 +128,33 @@ enum TestimonialStatus {
 }
 
 model User {
-  id                   String                @id @default(cuid())
-  email                String                @unique
-  name                 String?
-  firstName            String?
-  lastName             String?
-  phone                String?
-  registrationSetup    Json?
-  image                String?
-  authProviderId       String?               @unique
-  systemRole           SystemRole            @default(USER)
-  adminPermissions     Json?
-  createdAt            DateTime              @default(now())
-  updatedAt            DateTime              @updatedAt
-  memberships          WorkspaceMember[]
-  contactMessages      ContactMessage[]
-  trialSignups         TrialSignup[]
-  magicLoginTokens     MagicLoginToken[]
-  adminAuditLogs       AdminAuditLog[]
-  crmGoogleConnections CrmGoogleConnection[]
-  crmTasks             CrmTask[]
-  crmMeetings          CrmMeeting[]
-  crmNotes             CrmNote[]
-  crmOutreach          CrmOutreach[]
-  crmEmailSequences    CrmEmailSequence[]
-  crmGmailMessages     CrmGmailMessage[]
-  testimonial          Testimonial?
+  id                     String                  @id @default(cuid())
+  email                  String                  @unique
+  name                   String?
+  firstName              String?
+  lastName               String?
+  phone                  String?
+  registrationSetup      Json?
+  image                  String?
+  authProviderId         String?                 @unique
+  systemRole             SystemRole              @default(USER)
+  adminPermissions       Json?
+  createdAt              DateTime                @default(now())
+  updatedAt              DateTime                @updatedAt
+  memberships            WorkspaceMember[]
+  contactMessages        ContactMessage[]
+  trialSignups           TrialSignup[]
+  magicLoginTokens       MagicLoginToken[]
+  adminAuditLogs         AdminAuditLog[]
+  crmGoogleConnections   CrmGoogleConnection[]
+  crmTasks               CrmTask[]
+  crmMeetings            CrmMeeting[]
+  crmNotes               CrmNote[]
+  crmOutreach            CrmOutreach[]
+  crmEmailSequences      CrmEmailSequence[]
+  crmGmailMessages       CrmGmailMessage[]
+  marketingAudienceLists MarketingAudienceList[]
+  testimonial            Testimonial?
 }
 
 model MagicLoginToken {
@@ -468,6 +469,49 @@ model EmailSuppression {
   updatedAt     DateTime @updatedAt
 
   @@index([reason, updatedAt])
+}
+
+model MarketingAudienceList {
+  id                String                       @id @default(cuid())
+  name              String
+  sourceType        String
+  vendorName        String?
+  sourceDescription String?
+  status            String                       @default("DRAFT")
+  senderName        String                       @default("Mitch Russo")
+  replyTo           String                       @default("mitch@photoview.io")
+  physicalAddress   String
+  sequenceDraft     Json
+  createdById       String
+  createdAt         DateTime                     @default(now())
+  updatedAt         DateTime                     @updatedAt
+  createdBy         User                         @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  recipients        MarketingAudienceRecipient[]
+
+  @@index([createdById, createdAt])
+  @@index([sourceType, status])
+}
+
+model MarketingAudienceRecipient {
+  id              String                @id @default(cuid())
+  listId          String
+  email           String
+  normalizedEmail String
+  recipientHash   String
+  firstName       String?
+  lastName        String?
+  countryCode     String?
+  consentAt       DateTime?
+  consentSource   String?
+  status          String                @default("CONSENT_HOLD")
+  holdReason      String?
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+  list            MarketingAudienceList @relation(fields: [listId], references: [id], onDelete: Cascade)
+
+  @@unique([listId, normalizedEmail])
+  @@index([listId, status])
+  @@index([recipientHash, status])
 }
 
 model RegistrationEmailVerification {
