@@ -56,7 +56,7 @@ type CheckoutCompletionReminderInput = {
 type HelpNudgeInput = {
   accountUrl: string
   firstName?: string | null
-  kind: "no_uploads" | "no_cover"
+  kind: "no_uploads" | "no_cover" | "unfinished_website"
 }
 
 type MagicLoginInput = {
@@ -376,13 +376,22 @@ export async function sendMagicLoginEmail(to: string, input: MagicLoginInput, id
 export function sendHelpNudgeEmail(to: string, input: HelpNudgeInput, idempotencyKey?: string) {
   const firstName = escapeHtml(input.firstName?.trim() || "there")
   const isNoUploads = input.kind === "no_uploads"
-  const title = isNoUploads ? "Need help uploading your first photos?" : "Need help choosing a portfolio cover?"
+  const isUnfinishedWebsite = input.kind === "unfinished_website"
+  const title = isNoUploads
+    ? "Need help uploading your first photos?"
+    : isUnfinishedWebsite
+      ? "Your PhotoView website draft is waiting for you"
+      : "Need help choosing a portfolio cover?"
   const body = isNoUploads
     ? "It looks like a week has gone by and no photos have been uploaded yet. That usually means setup got interrupted, the import workflow was unclear, or there is a question we can answer."
-    : "It looks like you have started building a portfolio, but no cover image has been selected yet. A strong cover is the easiest way to make the whole gallery feel intentional."
+    : isUnfinishedWebsite
+      ? "You started building a PhotoView website, but it has not been published yet. Your saved draft is still there, including the pages, template, and photographs you already selected."
+      : "It looks like you have started building a portfolio, but no cover image has been selected yet. A strong cover is the easiest way to make the whole gallery feel intentional."
   const action = isNoUploads
     ? "Open PhotoView.io and upload one small set of 10-25 images. If you want help, reply to this email and tell us where you got stuck."
-    : "Open the portfolio, choose the image you want visitors to see first, and click Set portfolio cover. If you want a second opinion, reply with the gallery link."
+    : isUnfinishedWebsite
+      ? "Return to your builder, review the draft in Preview, and select Publish website when it looks right. If you got stuck, reply to this email and tell us what was confusing."
+      : "Open the portfolio, choose the image you want visitors to see first, and click Set portfolio cover. If you want a second opinion, reply with the gallery link."
 
   return sendLifecycleEmail({
     html: layout({
@@ -398,7 +407,11 @@ export function sendHelpNudgeEmail(to: string, input: HelpNudgeInput, idempotenc
       `,
     }),
     preview: title,
-    subject: isNoUploads ? "Can we help you upload your first photos?" : "Can we help you choose a portfolio cover?",
+    subject: isNoUploads
+      ? "Can we help you upload your first photos?"
+      : isUnfinishedWebsite
+        ? "Continue your saved PhotoView website"
+        : "Can we help you choose a portfolio cover?",
     text: `Hi ${input.firstName || "there"},\n\n${body}\n\n${action}\n\nOpen PhotoView.io: ${input.accountUrl}`,
     to,
   }, { idempotencyKey, messageType: "help_nudge" })

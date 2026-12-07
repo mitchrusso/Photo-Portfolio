@@ -35,7 +35,7 @@ type AutomationRunResult = {
 }
 
 type BillingEmailKind = "customer_welcome" | "payment_failed" | "subscription_canceled" | "trial_started"
-type HelpNudgeKey = "trial_no_uploads_day_7" | "trial_no_cover_day_7"
+type HelpNudgeKey = "trial_no_uploads_day_7" | "trial_no_cover_day_7" | "trial_unfinished_website_day_5"
 
 const trialSequence: Array<{ day: number; key: TrialEducationKey }> = [
   { day: 1, key: "trial_day_1_cover" },
@@ -104,6 +104,12 @@ async function getSubscriberSubscriptions() {
             orderBy: { createdAt: "desc" },
             select: { startupSequenceEnabled: true },
             take: 1,
+          },
+          websites: {
+            select: {
+              draftBody: true,
+              publishedAt: true,
+            },
           },
         },
       },
@@ -200,7 +206,7 @@ async function sendHelpNudgeIfDue({
   email: string
   firstName?: string | null
   key: HelpNudgeKey
-  kind: "no_uploads" | "no_cover"
+  kind: "no_uploads" | "no_cover" | "unfinished_website"
   metadata: Prisma.InputJsonValue
   now: Date
   subscription: SubscriptionForAutomation
@@ -220,7 +226,9 @@ async function sendHelpNudgeIfDue({
   if (!claim.acquired) return "skipped" as const
 
   const providerStatus = await sendHelpNudgeEmail(email, {
-    accountUrl: `${getAppUrl()}/account`,
+    accountUrl: kind === "unfinished_website"
+      ? `${getAppUrl()}/dashboard?panel=website`
+      : `${getAppUrl()}/account`,
     firstName,
     kind,
   }, deliveryKey)
@@ -345,8 +353,10 @@ export async function runEmailAutomations(now = new Date()): Promise<AutomationR
     if (subscription.status === "TRIALING" && subscription.trialStartedAt) {
       const photoCount = getWorkspacePhotoCount(subscription)
       const hasCover = hasSelectedPortfolioCover(subscription)
+      const hasUnfinishedWebsite = subscription.workspace.websites.some((website) => Boolean(website.draftBody) && !website.publishedAt)
 
       for (const item of trialSequence) {
+        if (item.day === 5 && hasUnfinishedWebsite) continue
         const status = await sendSequenceIfDue({
           dueAt: addDays(subscription.trialStartedAt, item.day),
           email,
@@ -354,6 +364,20 @@ export async function runEmailAutomations(now = new Date()): Promise<AutomationR
           firstName,
           key: item.key,
           metadata: { ...baseMetadata, day: item.day },
+          now,
+          subscription,
+        })
+        result[status === "sent" ? "sent" : status === "failed" ? "failed" : "skipped"] += 1
+      }
+
+      if (hasUnfinishedWebsite) {
+        const status = await sendHelpNudgeIfDue({
+          dueAt: addDays(subscription.trialStartedAt, 5),
+          email,
+          firstName,
+          key: "trial_unfinished_website_day_5",
+          kind: "unfinished_website",
+          metadata: { ...baseMetadata, day: 5, reason: "unfinished_website_draft" },
           now,
           subscription,
         })

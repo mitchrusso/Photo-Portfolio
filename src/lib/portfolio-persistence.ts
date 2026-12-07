@@ -538,6 +538,33 @@ export async function getPublicWorkspacePortfolioGalleries(
     : groupedPublicGalleries.filter((gallery) => !gallery.parentGalleryProtection)
 }
 
+export async function getPublicWorkspacePortfolioProfile(requestedWorkspaceSlug: string) {
+  const workspaceSlug = requestedWorkspaceSlug.trim()
+  if (!workspaceSlug) return null
+
+  const workspace = await getPrismaClient().workspace.findFirst({
+    select: {
+      name: true,
+      ownerName: true,
+      publicBrandName: true,
+    },
+    where: {
+      OR: [
+        { slug: workspaceSlug },
+        { websiteSubdomain: workspaceSlug },
+      ],
+    },
+  })
+  if (!workspace) return null
+
+  return {
+    displayName: workspace.publicBrandName?.trim()
+      || workspace.ownerName?.trim()
+      || workspace.name.trim()
+      || "PhotoView.io photographer",
+  }
+}
+
 export async function getPublicPortfolioGallery(
   gallerySlug: string,
   requestedWorkspaceSlug?: string,

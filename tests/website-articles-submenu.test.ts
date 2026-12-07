@@ -58,6 +58,7 @@ function publishedWebsite({ withArticleSubpages = true } = {}) {
         ...React,
         useMemo: (create: () => unknown) => create(),
         useEffect: () => {},
+        useRef: (initial: unknown) => ({ current: initial }),
         useState: (initial: unknown) => {
           const index = cursor++
           if (!(index in state)) state[index] = typeof initial === "function" ? initial() : initial

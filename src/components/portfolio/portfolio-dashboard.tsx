@@ -1410,6 +1410,8 @@ export function PortfolioDashboard({
     websiteSettings,
   } = useWebsiteBuilderState(() => createDefaultWebsiteSettings(startingGalleries, subscriberName))
   const websiteCustomBlockActionRef = useRef(false)
+  const websiteSaveInFlightRef = useRef<Promise<void> | null>(null)
+  const [websitePreviewStatus, setWebsitePreviewStatus] = useState<"idle" | "opening">("idle")
   const [previewTemplate, setPreviewTemplate] = useState<SiteSettings["siteTemplate"] | null>(null)
   const [imageBrightness, setImageBrightness] = useState(100)
   const [galleryTileSize, setGalleryTileSize] = useState(320)
@@ -2143,9 +2145,34 @@ export function PortfolioDashboard({
       setWelcomeTourError(error instanceof Error ? error.message : "Please try again.")
     }
   }
-  async function saveWebsiteDraft(
+  function saveWebsiteDraft(
     settingsToSave: WebsiteBuilderSettings = websiteSettings,
     options: { requireRemote?: boolean } = {},
+  ) {
+    if (websiteSaveInFlightRef.current) return websiteSaveInFlightRef.current
+
+    const operation = persistWebsiteDraft(settingsToSave, options)
+    const trackedOperation = operation.finally(() => {
+      if (websiteSaveInFlightRef.current === trackedOperation) websiteSaveInFlightRef.current = null
+    })
+    websiteSaveInFlightRef.current = trackedOperation
+    return trackedOperation
+  }
+
+  async function openWebsitePreview() {
+    if (websitePreviewStatus === "opening") return
+    setWebsitePreviewStatus("opening")
+    try {
+      await saveWebsiteDraft(websiteSettings, { requireRemote: true })
+      router.push(`/website-preview${websiteApiQuery}`)
+    } catch {
+      setWebsitePreviewStatus("idle")
+    }
+  }
+
+  async function persistWebsiteDraft(
+    settingsToSave: WebsiteBuilderSettings,
+    options: { requireRemote?: boolean },
   ) {
     if (readOnlyReason) {
       setWebsiteSaveStatus("error")
@@ -6797,11 +6824,7 @@ export function PortfolioDashboard({
                     setWebsitePublishOpen(true)
                   }}
                   onOpenTour={() => openTours()}
-                  onPreview={() => {
-                    void saveWebsiteDraft(websiteSettings, { requireRemote: true })
-                      .then(() => router.push(`/website-preview${websiteApiQuery}`))
-                      .catch(() => undefined)
-                  }}
+                  onPreview={() => void openWebsitePreview()}
                   onSave={() => void saveWebsiteDraft()}
                   onSelectPage={selectWebsiteBuilderPage}
                   onSetPreviewDevice={setWebsitePreviewDevice}
@@ -6814,6 +6837,7 @@ export function PortfolioDashboard({
                   onToggleTheme={() => setTheme((current) => (current === "dark" ? "light" : "dark"))}
                   page={websiteBuilderPage}
                   pageOptions={websitePageOptions}
+                  previewStatus={websitePreviewStatus}
                   previewDevice={websitePreviewDevice}
                   publishedAt={websitePublishedAt}
                   saveStatus={websiteSaveStatus}
@@ -6962,16 +6986,22 @@ export function PortfolioDashboard({
                       className={`-mx-3 -mb-3 mt-auto flex shrink-0 items-center justify-between gap-3 border-t px-3 py-2.5 ${hasUnsavedWebsiteChanges ? "border-[#d9a29d] bg-[#fff1f0] text-[#1e211d]" : isDark ? "border-white/10 bg-[#1e211d]" : "border-[#ded8cc] bg-white"}`}
                       data-testid="website-builder-save-footer"
                     >
-                      <p className={`min-w-0 truncate text-xs font-semibold ${hasUnsavedWebsiteChanges ? "text-[#8f2019]" : mutedTextClass}`}>
-                        {hasUnsavedWebsiteChanges ? "Unsaved changes" : "All changes saved"}
-                      </p>
+                      <div className="min-w-0">
+                        <p className={`truncate text-xs font-semibold ${hasUnsavedWebsiteChanges ? "text-[#8f2019]" : mutedTextClass}`}>
+                          {websiteSaveStatus === "saving" ? "Saving your changes…" : hasUnsavedWebsiteChanges ? "Unsaved changes" : "All changes saved"}
+                        </p>
+                        <p aria-live="polite" className={`mt-0.5 truncate text-[11px] ${websiteSaveStatus === "error" ? "text-[#b42318]" : websiteSaveStatus === "saved" ? "text-[#277348]" : mutedTextClass}`} role={websiteSaveStatus === "error" ? "alert" : "status"}>
+                          {websiteSaveStatus === "saving" ? "Please wait—PhotoView is saving this draft." : websiteSaveStatus === "saved" ? "Saved to your account." : websiteSaveStatus === "local" ? "Saved on this device." : websiteSaveStatus === "error" ? "Save failed. Your edits remain here; try again." : ""}
+                        </p>
+                      </div>
                       <button
+                        aria-busy={websiteSaveStatus === "saving"}
                         className={`flex h-9 shrink-0 items-center gap-2 rounded-md border px-3 text-xs font-semibold disabled:cursor-default ${hasUnsavedWebsiteChanges ? "border-[#9f1f17] bg-[#b42318] text-white hover:bg-[#941b14]" : isDark ? "border-white/15 bg-white/10 text-white/65" : "border-[#d4cdc0] bg-[#f5f2ec] text-[#777064]"}`}
                         disabled={websiteSaveStatus === "saving" || !hasUnsavedWebsiteChanges}
                         onClick={() => void saveWebsiteDraft()}
                         type="button"
                       >
-                        <Save className="size-4" />
+                        {websiteSaveStatus === "saving" ? <Loader2 className="size-4 animate-spin" /> : websiteSaveStatus === "saved" ? <Check className="size-4" /> : <Save className="size-4" />}
                         {websiteSaveStatus === "saving" ? "Saving…" : hasUnsavedWebsiteChanges ? "Save" : "Saved"}
                       </button>
                     </div>

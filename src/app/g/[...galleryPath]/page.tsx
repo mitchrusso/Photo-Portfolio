@@ -21,6 +21,9 @@ type PublicGalleryPageProps = {
   params: Promise<{
     galleryPath: string[]
   }>
+  searchParams: Promise<{
+    returnTo?: string
+  }>
 }
 
 export const dynamic = "force-dynamic"
@@ -66,9 +69,15 @@ export async function generateMetadata({ params }: PublicGalleryPageProps) {
   }
 }
 
-export default async function PublicGalleryPage({ params }: PublicGalleryPageProps) {
+function safeMobileReturnPath(value: string | undefined) {
+  if (!value?.startsWith("/mobile/") || value.includes("\\") || value.includes("//")) return null
+  return value
+}
+
+export default async function PublicGalleryPage({ params, searchParams }: PublicGalleryPageProps) {
   const gallery = await findGallery(params)
   if (!gallery) notFound()
+  const mobileReturnPath = safeMobileReturnPath((await searchParams).returnTo)
   const [preventImageRightClick, hidePhotoNavigationButtons, hidePhotoFileNames, publishedWebsite] = gallery.workspaceSlug
     ? await Promise.all([
         getPublishedWebsiteImageProtection(gallery.workspaceSlug),
@@ -101,7 +110,8 @@ export default async function PublicGalleryPage({ params }: PublicGalleryPagePro
   return (
     <PublicGalleryView
       gallery={protectedGallery}
-      galleryGridHref={publicPortfolioPath(gallery.workspaceSlug, gallery.galleryName)}
+      galleryGridHref={mobileReturnPath ?? publicPortfolioPath(gallery.workspaceSlug, gallery.galleryName)}
+      galleryGridLabel={mobileReturnPath ? "All portfolios" : "Gallery grid"}
       hidePhotoNavigationButtons={hidePhotoNavigationButtons}
       hidePhotoFileNames={hidePhotoFileNames}
       initialAccess={{ galleryUnlocked, portfolioUnlocked }}

@@ -90,6 +90,9 @@ export function HomeHero() {
           <p className="mt-3 max-w-xl text-sm leading-6 text-[#6f685d]">
             Build and publish free for 14 days. Payment method required. Cancel before day 14 and pay nothing.
           </p>
+          <p className="mt-2 max-w-xl text-sm font-semibold leading-6 text-[#352b1b]">
+            Need more than one website? Create unlimited drafts. Your first live site is included; each additional live site is $1.29 per month. <Link className="underline decoration-[#d8a84f] underline-offset-4" href="#multiple-websites">See how multiple sites work.</Link>
+          </p>
           <p className="mt-2 max-w-xl text-sm leading-6 text-[#6f685d]">
             If you need a client gallery for proofing, print sales, or contracts today, we will tell you honestly when to look elsewhere.
           </p>
@@ -114,6 +117,24 @@ export function HomeHero() {
         <div className="relative min-w-0">
           <HomeHeroVideo />
         </div>
+      </div>
+      <div className="mx-auto max-w-7xl px-6 pb-8 md:px-10 md:pb-12">
+        <div className="grid gap-px overflow-hidden rounded-md border border-[#d9d0c2] bg-[#d9d0c2] shadow-sm sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            ["Can I build more than one website?", "Yes—unlimited drafts, one included live site, then $1.29/month per additional live site."],
+            ["Is my card charged today?", "No. Your 14-day trial starts first. Cancel before day 14 and pay nothing."],
+            ["Are hosting and SSL included?", "Yes. Every plan includes secure website hosting; there is no separate hosting bill."],
+            ["Can I use my own domain?", "Yes. Publish on a PhotoView.io address, then connect a domain you already own."],
+          ].map(([question, answer]) => (
+            <article className="bg-white/90 p-4" key={question}>
+              <h2 className="text-sm font-semibold text-[#1f211e]">{question}</h2>
+              <p className="mt-1 text-xs leading-5 text-[#6f685d]">{answer}</p>
+            </article>
+          ))}
+        </div>
+        <p className="mt-3 text-center text-sm">
+          <Link className="font-semibold text-[#1d2b22] underline decoration-[#d8a84f] underline-offset-4" href="/pricing">See all pricing and trial details</Link>
+        </p>
       </div>
     </section>
   )

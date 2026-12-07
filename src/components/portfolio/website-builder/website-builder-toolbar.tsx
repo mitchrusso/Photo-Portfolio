@@ -1,9 +1,11 @@
 "use client"
 
 import {
+  Check,
   ChevronLeft,
   Eye,
   Globe2,
+  Loader2,
   Monitor,
   Moon,
   MousePointer2,
@@ -43,6 +45,7 @@ type WebsiteBuilderToolbarProps = {
   onToggleTheme: () => void
   page: WebsiteBuilderPageKey
   pageOptions: WebsitePageOption[]
+  previewStatus: "idle" | "opening"
   previewDevice: WebsitePreviewDevice
   publishedAt: string | null
   saveStatus: WebsiteSaveStatus
@@ -96,6 +99,7 @@ export function WebsiteBuilderToolbar({
   onToggleTheme,
   page,
   pageOptions,
+  previewStatus,
   previewDevice,
   publishedAt,
   saveStatus,
@@ -254,11 +258,12 @@ export function WebsiteBuilderToolbar({
         <WebsiteToolbarTooltip label="Save the current draft, open Preview, then select Publish website to put it live">
           <button
             className={`flex h-11 items-center gap-2 rounded-md border px-3 text-sm font-semibold ${isDark ? "border-white/15 bg-white/10 text-white" : "border-[#1f2a24] bg-[#1f2a24] text-white"}`}
+            disabled={previewStatus === "opening" || saveStatus === "saving"}
             onClick={onPreview}
             type="button"
           >
-            <Eye className="size-4" />
-            Preview &amp; publish
+            {previewStatus === "opening" || saveStatus === "saving" ? <Loader2 className="size-4 animate-spin" /> : <Eye className="size-4" />}
+            {previewStatus === "opening" ? "Opening preview…" : saveStatus === "saving" ? "Saving first…" : "Preview & publish"}
           </button>
         </WebsiteToolbarTooltip>
         {saveStatus === "saving" ? (
@@ -275,12 +280,13 @@ export function WebsiteBuilderToolbar({
         ) : null}
         <WebsiteToolbarTooltip label={hasUnsavedChanges ? "Save your website draft" : "Your website draft is saved"}>
           <button
+            aria-busy={saveStatus === "saving"}
             className={`flex h-11 items-center gap-2 rounded-md border px-3 text-sm font-semibold disabled:cursor-default ${hasUnsavedChanges ? "border-[#9f1f17] bg-[#b42318] text-white shadow-sm hover:bg-[#941b14]" : isDark ? "border-white/15 bg-white/10 text-white/65" : "border-[#d4cdc0] bg-[#f5f2ec] text-[#777064]"}`}
             disabled={saveStatus === "saving" || !hasUnsavedChanges}
             onClick={onSave}
             type="button"
           >
-            <Save className="size-4" />
+            {saveStatus === "saving" ? <Loader2 className="size-4 animate-spin" /> : saveStatus === "saved" ? <Check className="size-4" /> : <Save className="size-4" />}
             {saveStatus === "saving" ? "Saving…" : hasUnsavedChanges ? "Save" : "Saved"}
           </button>
         </WebsiteToolbarTooltip>

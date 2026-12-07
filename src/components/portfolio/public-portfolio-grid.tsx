@@ -22,6 +22,7 @@ type PublicPortfolioGridProps = {
   demoMode?: boolean
   galleries: PortfolioGallery[]
   initialGalleryName?: string
+  returnHref?: string
   visibilityMode?: "public" | "shareable"
 }
 
@@ -30,6 +31,7 @@ export function PublicPortfolioGrid({
   demoMode = false,
   galleries,
   initialGalleryName,
+  returnHref,
   visibilityMode = "public",
 }: PublicPortfolioGridProps) {
   const [visibleGalleries, setVisibleGalleries] = useState(galleries)
@@ -124,7 +126,7 @@ export function PublicPortfolioGrid({
             <button
               aria-pressed={activeGroup === group}
               className={cn(
-                "rounded-full border px-4 py-2 text-sm transition",
+                "min-h-11 touch-manipulation rounded-full border px-4 py-2 text-sm transition",
                 activeGroup === group ? "border-white bg-white text-black" : "border-white/25 text-white hover:border-white/60",
               )}
               key={group}
@@ -144,8 +146,10 @@ export function PublicPortfolioGrid({
             <div className={gridClass}>
               {groupGalleries.map((gallery, index) => (
         <Link
-          className={cn("group relative overflow-hidden border border-white/10", tileAspectClass, shapeClass)}
-          href={demoMode ? `/demo/${encodeURIComponent(gallery.id)}` : publicGalleryPath(gallery.id, gallery.workspaceSlug)}
+          className={cn("group relative min-h-44 touch-manipulation overflow-hidden border border-white/10", tileAspectClass, shapeClass)}
+          href={demoMode
+            ? `/demo/${encodeURIComponent(gallery.id)}`
+            : `${publicGalleryPath(gallery.id, gallery.workspaceSlug)}${returnHref ? `?returnTo=${encodeURIComponent(returnHref)}` : ""}`}
           key={gallery.id}
         >
           {gallery.parentGalleryProtection ? (

@@ -3,7 +3,7 @@
 import { ArrowLeft, ChevronDown, Globe2, MapPin } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
-import { type MouseEvent, useEffect, useMemo, useState } from "react"
+import { type MouseEvent, useEffect, useMemo, useRef, useState } from "react"
 import { ContactForm } from "@/components/contact/contact-form"
 import { PublicGalleryView } from "@/components/portfolio/public-gallery-view"
 import { EmailSignupEmbed } from "@/components/site/email-signup-embed"
@@ -1391,6 +1391,8 @@ export function WebsiteDraftPreview({
   const [publishStatus, setPublishStatus] = useState<"idle" | "publishing" | "published" | "error">("idle")
   const [publishMessage, setPublishMessage] = useState("")
   const [publishedUrl, setPublishedUrl] = useState(publicUrl ?? "")
+  const [liveSiteOpenStatus, setLiveSiteOpenStatus] = useState<"idle" | "opened">("idle")
+  const publishInFlightRef = useRef<Promise<void> | null>(null)
   const [failedHeroVideoUrl, setFailedHeroVideoUrl] = useState("")
   const [failedAboutVideoUrl, setFailedAboutVideoUrl] = useState("")
 
@@ -1461,7 +1463,18 @@ export function WebsiteDraftPreview({
     }
   }, [initialSettings, mode, seedGalleries])
 
-  async function publishWebsite() {
+  function publishWebsite() {
+    if (publishInFlightRef.current) return publishInFlightRef.current
+
+    const operation = performWebsitePublish()
+    const trackedOperation = operation.finally(() => {
+      if (publishInFlightRef.current === trackedOperation) publishInFlightRef.current = null
+    })
+    publishInFlightRef.current = trackedOperation
+    return trackedOperation
+  }
+
+  async function performWebsitePublish() {
     setPublishStatus("publishing")
     setPublishMessage("")
 
@@ -1893,7 +1906,7 @@ export function WebsiteDraftPreview({
         className="sticky top-0 z-50 isolate border-b border-white/10 bg-[#1f2a24] text-white shadow-[0_8px_24px_rgba(0,0,0,0.22)]"
         data-testid="website-preview-toolbar"
       >
-        <div className="mx-auto flex max-w-[1120px] items-center justify-between gap-4 px-5 py-3">
+        <div className="mx-auto flex max-w-[1120px] flex-col gap-3 px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
           <button
             className="flex items-center gap-2 text-sm font-semibold text-white/80 hover:text-[#d8a84f]"
             onClick={() => {
@@ -1918,22 +1931,23 @@ export function WebsiteDraftPreview({
             <ArrowLeft className="size-4" />
             Back to builder
           </button>
-          <div className="flex items-center gap-2">
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end">
             {publishStatus === "error" && <span className="max-w-sm text-xs font-semibold text-red-400">{publishMessage || "Publish failed"}</span>}
             {publishStatus === "published" && publishMessage && <span className="max-w-md text-xs font-semibold text-emerald-300">{publishMessage}</span>}
             {publishedUrl && (
               <a
                 className={`rounded-md border px-3 py-2 text-xs font-semibold ${borderClass}`}
                 href={publishedUrl}
+                onClick={() => setLiveSiteOpenStatus("opened")}
                 rel="noreferrer"
                 target="_blank"
               >
-                View live site
+                {liveSiteOpenStatus === "opened" ? "Opened in new tab ✓" : "View live site ↗"}
               </a>
             )}
             <button
               className="flex items-center gap-2 rounded-md bg-[#1f2a24] px-3 py-2 text-xs font-semibold text-white disabled:opacity-60"
-              disabled={!hasDraft || publishStatus === "publishing"}
+              disabled={!hasDraft || publishStatus === "publishing" || publishStatus === "published"}
               onClick={() => void publishWebsite()}
               type="button"
             >
@@ -1944,6 +1958,9 @@ export function WebsiteDraftPreview({
               Draft preview
             </div>
           </div>
+        </div>
+        <div className="border-t border-white/10 bg-black/15 px-5 py-2 text-center text-xs leading-5 text-white/75" role="status">
+          <strong className="text-white">Next step:</strong> review each page, then select Publish website. Your saved draft stays private until you publish it.
         </div>
       </div>
       )}

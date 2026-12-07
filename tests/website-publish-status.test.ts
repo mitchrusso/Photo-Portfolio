@@ -19,7 +19,7 @@ test("the website builder exposes an explicit path to the real publish control",
   const toolbar = source("src/components/portfolio/website-builder/website-builder-toolbar.tsx")
 
   assert.match(toolbar, /onClick=\{onPreview\}/)
-  assert.match(toolbar, /Preview &amp; publish/)
+  assert.match(toolbar, /Preview & publish/)
   assert.match(dashboard, /saveWebsiteDraft\(websiteSettings, \{ requireRemote: true \}\)/)
   assert.match(dashboard, /router\.push\(`\/website-preview\$\{websiteApiQuery\}`\)/)
 })

@@ -30,6 +30,10 @@ function loadComponent(path: string): unknown {
       if (name.startsWith("@/lib/") || name.startsWith("@/data/")) {
         return require(join(process.cwd(), "src", `${name.slice(2)}.ts`))
       }
+      if (name === "react") {
+        const react = require("react")
+        return { ...react, useRef: (initial: unknown) => ({ current: initial }) }
+      }
       return require(name)
     },
   })

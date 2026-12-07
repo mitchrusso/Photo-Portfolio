@@ -87,6 +87,7 @@ async function createPreview(settings: Record<string, unknown>, mode: "preview" 
         ...React,
         useMemo: (create: () => unknown) => create(),
         useEffect: (effect: () => void) => { if (collectEffects) effects.push(effect) },
+        useRef: (initial: unknown) => ({ current: initial }),
         useState: (initial: unknown) => {
           const index = cursor++
           if (!(index in state)) state[index] = typeof initial === "function" ? initial() : initial

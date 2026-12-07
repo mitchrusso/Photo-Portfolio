@@ -32,6 +32,7 @@ type PublicGalleryViewProps = {
   demoMode?: boolean
   gallery: PortfolioGallery
   galleryGridHref?: string
+  galleryGridLabel?: string
   hidePhotoNavigationButtons?: boolean
   hidePhotoFileNames?: boolean
   initialAccess?: {
@@ -59,6 +60,7 @@ export function PublicGalleryView({
   demoMode = false,
   gallery,
   galleryGridHref = "/portfolio",
+  galleryGridLabel = "Gallery grid",
   hidePhotoNavigationButtons = false,
   hidePhotoFileNames = false,
   initialAccess,
@@ -271,11 +273,13 @@ export function PublicGalleryView({
   }, [photos, visibleCoverPhoto?.id])
 
   useEffect(() => {
-    if (!demoMode || !activeImageLoaded || typeof window.Image !== "function") return
+    if (!activeImageLoaded || typeof window.Image !== "function") return
 
     const nextPhoto = activePhotoIndex === -1 ? photos[0] : photos[activePhotoIndex + 1]
     const nextImageSource = nextPhoto
-      ? getPreferredDisplayUrl(nextPhoto, siteSettings.preferHdrDisplay)
+      ? demoMode
+        ? getPreferredDisplayUrl(nextPhoto, siteSettings.preferHdrDisplay)
+        : getMeteredDisplayUrl(activeGallery.id, nextPhoto, siteSettings.preferHdrDisplay)
       : effectiveCover
     if (!nextImageSource || nextImageSource === activeImageSource) return
 
@@ -286,6 +290,7 @@ export function PublicGalleryView({
     activeImageLoaded,
     activeImageSource,
     activePhotoIndex,
+    activeGallery.id,
     demoMode,
     effectiveCover,
     photos,
@@ -694,7 +699,7 @@ export function PublicGalleryView({
               href={galleryGridHref}
             >
               <Grid2X2 className="size-4" />
-              Gallery grid
+              {galleryGridLabel}
             </Link>
             <button
               className={`flex h-11 shrink-0 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold ${chromeButtonClass}`}
@@ -1020,7 +1025,7 @@ export function PublicGalleryView({
             href={galleryGridHref}
           >
             <Grid2X2 className="size-4" />
-            Gallery grid
+            {galleryGridLabel}
           </Link>
           <button
             aria-label="Close lightbox"
