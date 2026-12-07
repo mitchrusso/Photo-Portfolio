@@ -19,14 +19,14 @@
 
 | Scenario | Exact input/state | Surface/component | Pre-change evidence | Expected result | Post-change local | Deployed production | External/provider evidence | Protected-state check | Status |
 |---|---|---|---|---|---|---|---|---|---|
-| Reported path | Larry's RTF and three screenshots | `/tutorials` and `/tutorials/publish-adobe-bridge-to-photoview` | No Adobe publishing series or Larry tutorial | Reviewed tutorial appears with attribution and illustrations | Desktop and mobile render reviewed; focused regression passes | Pending | Official Adobe Bridge, Photoshop, and MDN links selected | No subscriber data writes | Pending production |
-| Repeat/concurrent action | Repeated page requests | Static tutorial routes | Not applicable to missing content | Same immutable content and assets on every request | Static generation succeeds | Pending | Not applicable | No writes or sends | Pending production |
-| Slow/retry/out-of-order | Lazy-loaded images and long mobile page | Tutorial hub and detail page | Existing cards use lazy image loading | Text remains complete and images load when scrolled into view | Desktop/mobile full-page review completed | Pending | Not applicable | No writes or sends | Pending production |
-| Stale page/version | CDN may serve prior main deployment | Vercel production alias | Production lacks new slug | Production alias serves the tutorial commit | Build completed from current main baseline | Pending | Deployment identity pending | No database migration | Pending production |
-| Alternate shared path | Existing ten Website Builder tutorials | Shared tutorial renderer and navigation | All ten routes already live | Existing series remains grouped and navigable | Full 681-test suite passes | Pending | Not applicable | Existing tutorial data preserved | Pending production |
-| Legacy/queued records | Existing tutorial sitemap/static params | Sitemap and SSG generation | Ten tutorial routes | Eleven tutorial routes generated | Next build generated the new static route | Pending | Not applicable | No support or import queue mutation | Pending production |
-| External dependency | Adobe and MDN references | Primary references section | Generic workflow sources | Topic-specific official links | Source selection regression passes | Pending | URLs resolved during review | No credentials embedded | Pending production |
-| Production alias/cache | `https://photoview.io` | Vercel production alias/CDN | New slug absent | Hub and slug return 200 with expected text/assets | Local production server returns complete pages | Pending | Vercel deployment pending | No unrelated aliases changed | Pending production |
+| Reported path | Larry's RTF and three screenshots | `/tutorials` and `/tutorials/publish-adobe-bridge-to-photoview` | No Adobe publishing series or Larry tutorial | Reviewed tutorial appears with attribution and illustrations | Desktop and mobile render reviewed; focused regression passes | Hub and detail page serve the new series and Larry byline | Official Adobe Bridge, Photoshop, and MDN links are present | No subscriber data writes | Passed |
+| Repeat/concurrent action | Repeated page requests | Static tutorial routes | Not applicable to missing content | Same immutable content and assets on every request | Static generation succeeds | Repeated cache-busted requests returned the same tutorial content | Not applicable | No writes or sends | Passed |
+| Slow/retry/out-of-order | Lazy-loaded images and long mobile page | Tutorial hub and detail page | Existing cards use lazy image loading | Text remains complete and images load when scrolled into view | Desktop/mobile full-page review completed | All three image assets return HTTP 200 as `image/webp` | Not applicable | No writes or sends | Passed |
+| Stale page/version | CDN may serve prior main deployment | Vercel production alias | Production lacks new slug | Production alias serves the tutorial commit | Build completed from current main baseline | New content appeared after the Git-triggered production build | Git commit `d8a70b3` pushed to `main` | No database migration | Passed |
+| Alternate shared path | Existing ten Website Builder tutorials | Shared tutorial renderer and navigation | All ten routes already live | Existing series remains grouped and navigable | Full 681-test suite passes | Hub preserves the Website Builder series and adds Publish from Adobe | Not applicable | Existing tutorial data preserved | Passed |
+| Legacy/queued records | Existing tutorial sitemap/static params | Sitemap and SSG generation | Ten tutorial routes | Eleven tutorial routes generated | Next build generated the new static route | New slug returns HTTP 200 from production | Not applicable | No support or import queue mutation | Passed |
+| External dependency | Adobe and MDN references | Primary references section | Generic workflow sources | Topic-specific official links | Source selection regression passes | Production HTML contains the Adobe Bridge and Photoshop references | Official source URLs resolved during review | No credentials embedded | Passed |
+| Production alias/cache | `https://photoview.io` | Vercel production alias/CDN | New slug absent | Hub and slug return 200 with expected text/assets | Local production server returns complete pages | Hub, slug, and three assets return 200 from the production alias | Server header is Vercel; asset timestamps match the new build | No unrelated aliases changed | Passed |
 
 ## Local evidence
 
@@ -41,8 +41,14 @@
 
 ## Publication evidence
 
-Pending commit, deployment, production alias verification, and final support-case reconciliation.
+- Commit `d8a70b3` (`Publish Adobe Bridge tutorial`) was pushed to `origin/main`.
+- The Git-triggered Vercel production build was observed through the public alias: the new tutorial changed from absent to live, and the Larry byline, Adobe references, and canonical URL are present.
+- `https://photoview.io/tutorials` contains the new Publish from Adobe series and tutorial card.
+- `https://photoview.io/tutorials/publish-adobe-bridge-to-photoview` returns HTTP 200 and contains the expected reviewed content.
+- All three production WebP assets return HTTP 200 with `content-type: image/webp` and Vercel response headers.
+- Direct Vercel deployment-record lookup is unavailable until the installed Vercel connection receives one-time access to Mitch's team. Public production evidence is complete; the deployment ID remains unavailable from the current connection.
+- Larry's author-approval email is prepared with deterministic delivery key `support-author-review:cmxdr8kz1002w08ju5dzqm9zt:adobe-bridge-tutorial:d8a70b3:v1`. Sending remains pending the same production-access grant so the message can be queued and verified through PhotoView's authenticated support outbox.
 
 ## Completion classification
 
-Correction implemented; production publication and verification remain pending.
+Correction implemented, published, and verified. Larry's author approval remains open; no ZIP or Photoshop action files were published or distributed.
