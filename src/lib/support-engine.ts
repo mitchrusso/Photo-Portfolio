@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto"
 
 import { rankAiHelpRecipes } from "@/lib/ai-help-recipes"
-import { classifySupportMessage, isBenignClosingReply, isResolvedSupportStatus, newestSupportReplyText, supportReplyTransition } from "@/lib/support-case-state"
+import { classifySupportMessage, isBenignClosingReply, isResolvedSupportStatus, newestSupportReplyText, supportIntakeType, supportReplyTransition } from "@/lib/support-case-state"
 import { getPrismaClient } from "@/lib/db"
 import { dispatchAutomatedBugRepair, feedbackInitialStatus, type FeedbackReportType } from "@/lib/feedback-workflow"
 import { getSupportBrand, type SupportBrandKey } from "@/lib/support-brands"
@@ -192,9 +192,7 @@ export async function createSupportCase(input: CreateSupportCaseInput) {
   if (existing) return { report: existing, state: "duplicate" as const }
 
   const message = clean(input.message, 20_000)
-  const caseType = input.type === "feedback"
-    ? classifySupportMessage(input.subject ?? "", message)
-    : input.type
+  const caseType = supportIntakeType(input.type, input.subject ?? "", message)
   const reporterEmail = input.reporterEmail.trim().toLowerCase().slice(0, 320)
   const reporterName = clean(input.reporterName, 120) || "PhotoView.io subscriber"
   const attachments = input.attachments ?? []

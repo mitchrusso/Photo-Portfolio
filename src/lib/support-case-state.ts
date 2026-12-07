@@ -8,11 +8,21 @@ function cleanSupportText(value: string, max: number) {
 
 export function classifySupportMessage(subject: string, body: string): SupportMessageType {
   const value = `${subject}\n${newestSupportReplyText(body)}`.toLowerCase()
-  if (/\b(feature request|suggestion|would be (?:great|helpful)|would it be possible|please add|could you add|wish (?:i|we) could)\b/.test(value)) return "improvement"
+  const improvementRequest = /\b(feature request|suggestion|would be (?:great|helpful)|would it be possible|please add|could you add|wish (?:i|we) could|additional guidance|would help (?:people|folks|users|customers))\b/.test(value)
+  const activeProblem = /\b(error|bug|broken|doesn'?t work|not working|not showing|nothing showing|does not show(?: up)?|doesn'?t show(?: up)?|crash|failed|failure|404|unable to|cannot|can'?t sign in|timeout)\b/.test(value)
+  const resolvedProblem = /\b(?:is|are|now) (?:showing|working)|\bworks? after\b|\bafter (?:i|we) (?:selected|enabled|turned on)\b/.test(value)
+  if (improvementRequest && (!activeProblem || resolvedProblem)) return "improvement"
   if (/\b(can(?:not|'t) find|where (?:is|do)|how do i|how can i)\b/.test(value) && !/\b(404|error|broken|crash|failed|failure|timeout)\b/.test(value)) return "question"
-  if (/\b(error|bug|broken|doesn'?t work|not working|not showing|nothing showing|does not show(?: up)?|doesn'?t show(?: up)?|crash|failed|failure|404|unable to|cannot|can'?t sign in|timeout)\b/.test(value)) return "bug"
+  if (activeProblem) return "bug"
   if (/\?|\b(how do i|how can i|where (?:is|do)|can i|what is|why does|help me)\b/.test(value)) return "question"
   return "feedback"
+}
+
+export function supportIntakeType(selectedType: SupportMessageType, subject: string, body: string): SupportMessageType {
+  const inferredType = classifySupportMessage(subject, body)
+  if (selectedType === "feedback") return inferredType
+  if (selectedType === "bug" && inferredType === "improvement") return inferredType
+  return selectedType
 }
 
 export function supportReplyTransition(

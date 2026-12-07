@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 
-import { canAdvanceSupportStatus, classifySupportMessage, isBenignClosingReply, isCurrentSupportResponse, newestSupportReplyText, supportReplyTransition } from "../src/lib/support-case-state.ts"
+import { canAdvanceSupportStatus, classifySupportMessage, isBenignClosingReply, isCurrentSupportResponse, newestSupportReplyText, supportIntakeType, supportReplyTransition } from "../src/lib/support-case-state.ts"
 
 test("support delivery reconciliation never regresses a completed case", () => {
   assert.equal(canAdvanceSupportStatus("ANSWERED", "RECEIVED"), false)
@@ -106,6 +106,18 @@ test("polite requests for a new optional control are feature suggestions", () =>
     "Sectional highlight feedback",
     "Would it be possible to place a toggle somewhere that would turn the highlighting off and on as desired?",
   ), "improvement")
+})
+
+test("an explicit bug selection cannot send a resolved usability suggestion into repair", () => {
+  const body = [
+    "Captions are showing after I selected Caption in Settings > Portfolio > Photo display text.",
+    "A larger warning with additional guidance would help folks find that setting.",
+  ].join(" ")
+
+  assert.equal(classifySupportMessage("Caption guidance", body), "improvement")
+  assert.equal(supportIntakeType("bug", "Caption guidance", body), "improvement")
+  assert.equal(supportIntakeType("bug", "Photo display text", "Captions are still not showing."), "bug")
+  assert.equal(supportIntakeType("bug", "Photo display text", "Captions are still not showing, but additional guidance would help users."), "bug")
 })
 
 test("newest support reply excludes quoted email history", () => {
