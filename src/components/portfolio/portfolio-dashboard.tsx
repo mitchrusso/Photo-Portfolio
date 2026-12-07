@@ -8847,7 +8847,6 @@ export function PortfolioDashboard({
                               </p>
                             )}
                             <input
-                              aria-describedby="portfolio-caption-guidance"
                               aria-label="Display caption"
                               className={`h-9 rounded-md border px-3 text-sm outline-none ${fieldClass}`}
                               maxLength={240}
@@ -8856,13 +8855,8 @@ export function PortfolioDashboard({
                               placeholder="Add a display caption"
                               value={activePhoto.caption ?? ""}
                             />
-                            <p
-                              className={`rounded-md border px-3 py-2 text-sm leading-6 ${
-                                isDark ? "border-[#d8a84f]/40 bg-[#d8a84f]/10 text-[#f7dd9a]" : "border-[#e8d3a3] bg-[#fff8e8] text-[#735223]"
-                              }`}
-                              id="portfolio-caption-guidance"
-                            >
-                              <strong>To show captions:</strong> Open Settings &gt; Portfolio, select this portfolio, then find Photo display text and check Caption. If a caption is blank, no caption text is shown for that image.
+                            <p className={`text-xs leading-5 ${mutedTextClass}`}>
+                              Captions appear only when this portfolio&apos;s photo display text is set to Caption. If a caption is blank, no caption text is shown for that image.
                             </p>
                             <div className="flex gap-2">
                               <button
