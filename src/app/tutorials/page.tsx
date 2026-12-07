@@ -10,12 +10,12 @@ import { productTutorials } from "@/data/product-tutorials"
 export const metadata: Metadata = {
   title: "PhotoView Help Center & Tutorials | PhotoView.io",
   description:
-    "Explore PhotoView tutorials with illustrated steps and practical checklists to build, preview, connect a custom domain, and publish your photography website.",
+    "Explore illustrated PhotoView tutorials for building a photography website and publishing finished photographs from Adobe tools.",
   alternates: {
     canonical: "/tutorials",
   },
   openGraph: {
-    description: "Explore illustrated PhotoView tutorials for building, previewing, connecting, and publishing a photography website.",
+    description: "Explore illustrated PhotoView tutorials for building a photography website and publishing finished photographs from Adobe tools.",
     images: [{ alt: "PhotoView Help Center and tutorials", height: 630, url: "/opengraph-image", width: 1200 }],
     siteName: "PhotoView.io",
     title: "PhotoView Help Center & Tutorials | PhotoView.io",
@@ -27,6 +27,20 @@ export const metadata: Metadata = {
 
 export default function TutorialsPage() {
   const tutorials = [...productTutorials].sort((left, right) => left.order - right.order)
+  const series = [
+    {
+      category: "Build your website" as const,
+      description: "Start with the beginner’s tour, then work through identity, layout, content, responsive review, custom-domain setup, publishing, and public verification.",
+      kicker: "Series 1",
+      title: "Build your website",
+    },
+    {
+      category: "Publish from Adobe" as const,
+      description: "Prepare finished photographs in Adobe, carry useful metadata into PhotoView, and verify the destination portfolio before sharing it.",
+      kicker: "Publishing workflows",
+      title: "Publish from Adobe",
+    },
+  ]
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -57,10 +71,10 @@ export default function TutorialsPage() {
           <div className="mt-4 grid gap-7 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
             <div>
               <h1 className="max-w-4xl text-4xl font-semibold leading-tight md:text-6xl">
-                Build your photography website with confidence.
+                Build and publish your photography with confidence.
               </h1>
               <p className="mt-5 max-w-3xl text-lg leading-8 text-[#5f594f]">
-                Follow the illustrated Website Builder series in order, or open the tutorial for the task you are working on now. Every lesson includes what to prepare, current controls, and a practical completion checklist.
+                Follow the Website Builder series in order, or choose a focused publishing workflow for the tool you use. Every lesson includes what to prepare, current controls, and a practical completion checklist.
               </p>
             </div>
             <div className="grid gap-3 rounded-md border border-[#d7cec0] bg-white p-5 shadow-sm sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
@@ -71,7 +85,7 @@ export default function TutorialsPage() {
               </div>
               <div>
                 <Clock3 className="size-5 text-[#b37a1a]" />
-                <p className="mt-2 text-2xl font-semibold">6–9 min</p>
+                <p className="mt-2 text-2xl font-semibold">6–12 min</p>
                 <p className="text-sm text-[#6f685d]">per lesson</p>
               </div>
               <div>
@@ -86,46 +100,55 @@ export default function TutorialsPage() {
 
       <section className="px-6 py-12 md:px-10">
         <div className="mx-auto max-w-6xl">
-          <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-sm uppercase tracking-[0.18em] text-[#8a8175]">Series 1</p>
-              <h2 className="mt-2 text-3xl font-semibold">Build your website</h2>
-            </div>
-            <p className="max-w-xl text-sm leading-6 text-[#6f685d]">
-              Start with the beginner’s tour, then work through identity, layout, content, responsive review, custom-domain setup, publishing, and public verification.
-            </p>
-          </div>
+          <div className="space-y-14">
+            {series.map((section) => {
+              const sectionTutorials = tutorials.filter((tutorial) => tutorial.category === section.category)
+              if (sectionTutorials.length === 0) return null
 
-          <div className="grid gap-5 md:grid-cols-2">
-            {tutorials.map((tutorial) => (
-              <article className="group flex min-h-[390px] flex-col overflow-hidden rounded-md border border-[#ded8cc] bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md" key={tutorial.slug}>
-                <div className="flex aspect-[16/9] items-center justify-center overflow-hidden border-b border-[#ded8cc] bg-[#e9e5dd]">
-                  <Image
-                    alt={tutorial.screenshot.alt}
-                    className="h-full w-full object-contain"
-                    height={900}
-                    sizes="(max-width: 768px) 100vw, 50vw"
-                    src={tutorial.screenshot.src}
-                    width={1600}
-                  />
-                </div>
-                <div className="flex flex-1 flex-col p-6">
-                  <div className="flex items-center justify-between gap-4 text-xs uppercase tracking-[0.16em] text-[#8a8175]">
-                    <span>Tutorial {tutorial.order}</span>
-                    <span>{tutorial.readTime}</span>
+              return (
+                <section key={section.category}>
+                  <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                      <p className="text-sm uppercase tracking-[0.18em] text-[#8a8175]">{section.kicker}</p>
+                      <h2 className="mt-2 text-3xl font-semibold">{section.title}</h2>
+                    </div>
+                    <p className="max-w-xl text-sm leading-6 text-[#6f685d]">{section.description}</p>
                   </div>
-                  <h3 className="mt-5 text-2xl font-semibold leading-tight">{tutorial.title}</h3>
-                  <p className="mt-3 flex-1 text-base leading-7 text-[#5f594f]">{tutorial.summary}</p>
-                  <p className="mt-5 border-l-2 border-[#d8a84f] pl-3 text-sm leading-6 text-[#6f685d]">
-                    {tutorial.outcome}
-                  </p>
-                  <Link className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#1d2b22] group-hover:text-[#9c6f1d]" href={`/tutorials/${tutorial.slug}`}>
-                    Start tutorial
-                    <ArrowRight className="size-4" />
-                  </Link>
-                </div>
-              </article>
-            ))}
+
+                  <div className="grid gap-5 md:grid-cols-2">
+                    {sectionTutorials.map((tutorial) => (
+                      <article className="group flex min-h-[390px] flex-col overflow-hidden rounded-md border border-[#ded8cc] bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md" key={tutorial.slug}>
+                        <div className="flex aspect-[16/9] items-center justify-center overflow-hidden border-b border-[#ded8cc] bg-[#e9e5dd]">
+                          <Image
+                            alt={tutorial.screenshot.alt}
+                            className="h-full w-full object-contain"
+                            height={900}
+                            sizes="(max-width: 768px) 100vw, 50vw"
+                            src={tutorial.screenshot.src}
+                            width={1600}
+                          />
+                        </div>
+                        <div className="flex flex-1 flex-col p-6">
+                          <div className="flex items-center justify-between gap-4 text-xs uppercase tracking-[0.16em] text-[#8a8175]">
+                            <span>{tutorial.category}</span>
+                            <span>{tutorial.readTime}</span>
+                          </div>
+                          <h3 className="mt-5 text-2xl font-semibold leading-tight">{tutorial.title}</h3>
+                          <p className="mt-3 flex-1 text-base leading-7 text-[#5f594f]">{tutorial.summary}</p>
+                          <p className="mt-5 border-l-2 border-[#d8a84f] pl-3 text-sm leading-6 text-[#6f685d]">
+                            {tutorial.outcome}
+                          </p>
+                          <Link className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#1d2b22] group-hover:text-[#9c6f1d]" href={`/tutorials/${tutorial.slug}`}>
+                            Start tutorial
+                            <ArrowRight className="size-4" />
+                          </Link>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                </section>
+              )
+            })}
           </div>
         </div>
       </section>

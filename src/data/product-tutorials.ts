@@ -5,7 +5,11 @@ export type ProductTutorial = {
   summary: string
   outcome: string
   readTime: string
-  category: "Build your website"
+  category: "Build your website" | "Publish from Adobe"
+  author?: {
+    name: string
+    note: string
+  }
   beforeYouStart: string[]
   checklist: string[]
   screenshot: {
@@ -17,6 +21,13 @@ export type ProductTutorial = {
     heading: string
     body: string[]
     tip?: string
+    image?: {
+      src: string
+      alt: string
+      caption: string
+      width: number
+      height: number
+    }
   }[]
 }
 
@@ -687,6 +698,112 @@ export const productTutorials: ProductTutorial[] = [
           "For future updates, repeat Save, Preview, Publish, and public verification in that order.",
         ],
         tip: "Treat public verification as part of publishing, not as an optional final glance.",
+      },
+    ],
+  },
+  {
+    slug: "publish-adobe-bridge-to-photoview",
+    order: 11,
+    title: "Publish from Adobe Bridge to PhotoView",
+    summary: "Install the PhotoView extension, bring selected finished photographs into a portfolio, carry Bridge captions with them, and prepare optional WebP files safely.",
+    outcome: "You will publish selected photographs from Adobe Bridge into the correct PhotoView portfolio without moving or changing the originals.",
+    readTime: "12 min",
+    category: "Publish from Adobe",
+    author: {
+      name: "Larry W. Odom",
+      note: "Written by Larry W. Odom; reviewed and edited by PhotoView for product accuracy.",
+    },
+    beforeYouStart: [
+      "Sign in to PhotoView on the computer where Adobe Bridge is installed.",
+      "Finish the photographs you intend to publish. Bridge can send JPEG, PNG, WebP, HEIC, HEIF, and TIFF files up to 50 MB each.",
+      "Decide whether the photographs should create a new portfolio or be added to an existing one.",
+    ],
+    checklist: [
+      "The PhotoView extension is installed in the Startup Scripts folder for the Bridge version you use.",
+      "Your private import key is hidden, has not been shared, and is less than 90 days old.",
+      "Any intended caption appears in Bridge’s IPTC Core Description field before publishing.",
+      "Optional WebP files are in sRGB, use sensible pixel dimensions, and pass a visual quality check.",
+      "Bridge reports the expected number of photographs published to the intended PhotoView portfolio.",
+      "The imported photographs, captions, order, privacy, and public display-text setting are correct in PhotoView.",
+    ],
+    screenshot: {
+      src: "/tutorials/adobe-bridge-photoview-publish.webp",
+      alt: "PhotoView Adobe Bridge import page with extension download, API URL, private key, and installation instructions",
+      caption: "PhotoView’s Adobe Bridge import page provides the current extension, a subscriber-specific private key, supported-file guidance, and the publishing steps in one place.",
+    },
+    steps: [
+      {
+        heading: "Download and install the PhotoView extension",
+        body: [
+          "In PhotoView, open Settings, choose Imports, and select Adobe Bridge. Select Download extension, unzip the download, and keep PhotoViewIoBridge.jsx with its README while installing.",
+          "Quit Bridge. Copy PhotoViewIoBridge.jsx into the Startup Scripts folder for your installed Bridge version, using the exact macOS or Windows location in the README. Reopen Bridge and approve the startup script when Adobe asks.",
+          "The extension uses Bridge’s local startup-script system. It does not require an Adobe developer account, an Adobe cloud API key, or Adobe credits.",
+        ],
+        tip: "If Tools does not contain PhotoView.io after Bridge restarts, confirm that the JSX file is in the Startup Scripts folder for the Bridge version you actually opened.",
+      },
+      {
+        heading: "Generate and protect the private import key",
+        body: [
+          "On the same PhotoView Adobe Bridge page, select Generate key and then Copy. The subscriber-specific key can also be used by PhotoView’s Lightroom and Smart Folder import tools.",
+          "The key expires after 90 days. Treat it like a password: do not place it in screenshots, email it, or share it with another person. Generate a fresh key if Bridge reports that the current one is invalid or expired.",
+        ],
+      },
+      {
+        heading: "Add a caption in Adobe Bridge",
+        body: [
+          "Select a finished photograph in Bridge and open the Metadata workspace or Metadata panel. Expand IPTC Core and enter the portfolio caption in Description, then apply the metadata change to the file.",
+          "When Bridge publishes the image, PhotoView reads the embedded XMP Description or IPTC Caption/Abstract and stores it as the photograph’s caption. Keep the text concise; PhotoView stores up to 240 characters for this imported caption.",
+          "After import, open Settings > Portfolio in PhotoView. To display captions to visitors, select the portfolio and include Caption under Photo display text. A stored caption is not shown when that display field is disabled.",
+        ],
+        image: {
+          src: "/tutorials/adobe-bridge-iptc-caption.webp",
+          alt: "Adobe Bridge Metadata workspace with IPTC Core expanded and the Description field identified for a PhotoView caption",
+          caption: "Use IPTC Core > Description for the human-readable caption that PhotoView should import with the photograph.",
+          width: 2000,
+          height: 1329,
+        },
+      },
+      {
+        heading: "Optionally prepare a WebP copy in Photoshop",
+        body: [
+          "WebP is optional: PhotoView also accepts JPEG, PNG, HEIC, HEIF, and TIFF. A carefully exported WebP can reduce transfer and display size, but compare the result with the source at 100% because the best format and quality setting depend on the image.",
+          "Work on a duplicate, not the layered master. Convert the duplicate to sRGB, use 8-bit color, resize by pixel dimensions appropriate for the intended display, apply output sharpening conservatively, and use Save a Copy to create the WebP.",
+          "Lossy quality 85 is a practical starting point, not a universal rule. Include XMP and EXIF only when you intend to retain that metadata. Pixel dimensions—not a 72 ppi resolution label—control how large the image appears in a browser.",
+          "A valid WebP published through the Bridge extension is retained as the uploaded display file, so your export choices matter. PhotoView still validates the file before adding it to the portfolio.",
+        ],
+        tip: "For an initial test, export one representative image containing fine detail, smooth gradients, and deep shadows. Check it at 100% and in PhotoView before converting a complete portfolio.",
+      },
+      {
+        heading: "Batch only after one file succeeds",
+        body: [
+          "After a single-file export works, you can run your own tested Photoshop action from File > Automate > Batch, or start the same batch from Bridge with Tools > Photoshop > Batch.",
+          "Choose the intended action, source folder, and a separate destination folder. Enable Override Action Save As Commands only when the tested action contains the corresponding save step and you want the Batch destination to control the output location.",
+          "Run the first batch on copies and inspect several results before using it for an entire portfolio. A batch can repeat an incorrect color conversion, resize, sharpening choice, or destination just as efficiently as a correct one.",
+        ],
+        image: {
+          src: "/tutorials/photoshop-batch-webp.webp",
+          alt: "Photoshop Batch dialog annotated with action, source folder, destination folder, profile-warning, and Save As override controls",
+          caption: "Confirm the action, source, destination, naming, and Save As behavior before starting an unattended batch.",
+          width: 1495,
+          height: 960,
+        },
+      },
+      {
+        heading: "Publish the selected photographs from Bridge",
+        body: [
+          "In Bridge, select the finished photographs. Choose Tools > PhotoView.io > Publish selected photos. The dialog shows how many supported files are selected.",
+          "Leave the API URL set to https://photoview.io, paste the private key, and choose Create a new portfolio or Add to an existing portfolio. For a new portfolio, enter its name and decide whether to make it public.",
+          "Select Publish. Bridge copies the selected files to PhotoView and reports how many succeeded. The extension does not delete, move, edit, or continuously synchronize the originals.",
+        ],
+        tip: "If only some files fail, keep the completion message. It identifies the affected file and preserves PhotoView’s specific error so you can correct the right item.",
+      },
+      {
+        heading: "Verify the portfolio in PhotoView",
+        body: [
+          "Open the destination portfolio in PhotoView and compare the imported count with Bridge’s completion message. Check filenames, captions, order, orientation, and the cover photograph.",
+          "Confirm the portfolio privacy and Photo display text settings before sharing it. If you created a public portfolio, open its visitor view and inspect at least one landscape and one portrait image on desktop and mobile.",
+          "Keep the original master files in your normal archive. The Bridge extension is a selective publishing path, not a backup or synchronization system.",
+        ],
       },
     ],
   },

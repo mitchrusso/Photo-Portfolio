@@ -75,7 +75,9 @@ export default async function TutorialPage({ params }: TutorialPageProps) {
 
   if (!tutorial) notFound()
 
-  const orderedTutorials = [...productTutorials].sort((left, right) => left.order - right.order)
+  const orderedTutorials = productTutorials
+    .filter((item) => item.category === tutorial.category)
+    .sort((left, right) => left.order - right.order)
   const tutorialIndex = orderedTutorials.findIndex((item) => item.slug === tutorial.slug)
   const previousTutorial = orderedTutorials[tutorialIndex - 1]
   const nextTutorial = orderedTutorials[tutorialIndex + 1]
@@ -110,7 +112,7 @@ export default async function TutorialPage({ params }: TutorialPageProps) {
 
         <header className="mt-8 border-b border-[#ded8cc] pb-8">
           <div className="flex flex-wrap items-center gap-3 text-xs uppercase tracking-[0.18em] text-[#8a8175]">
-            <span>Tutorial {tutorial.order} of {orderedTutorials.length}</span>
+            <span>{tutorial.category}</span>
             <span aria-hidden="true">•</span>
             <span className="inline-flex items-center gap-1.5 normal-case tracking-normal">
               <Clock3 className="size-3.5" />
@@ -119,6 +121,9 @@ export default async function TutorialPage({ params }: TutorialPageProps) {
           </div>
           <h1 className="mt-4 max-w-4xl text-4xl font-semibold leading-tight md:text-6xl">{tutorial.title}</h1>
           <p className="mt-5 max-w-4xl text-xl leading-9 text-[#5f594f]">{answerFirstIntroduction}</p>
+          {tutorial.author ? (
+            <p className="mt-4 text-sm leading-6 text-[#6f675d]">{tutorial.author.note}</p>
+          ) : null}
           <div className="mt-6 flex items-start gap-3 rounded-md border border-[#d9d2c6] bg-[#f5f1ea] p-4">
             <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-[#9c6f1d]" />
             <div>
@@ -178,6 +183,21 @@ export default async function TutorialPage({ params }: TutorialPageProps) {
                   <p><span className="font-semibold">Tip:</span> {step.tip}</p>
                 </aside>
               )}
+              {step.image ? (
+                <figure className="mt-6 overflow-hidden rounded-md border border-[#ded8cc] bg-white shadow-sm">
+                  <Image
+                    alt={step.image.alt}
+                    className="h-auto w-full"
+                    height={step.image.height}
+                    sizes="(max-width: 768px) 100vw, 768px"
+                    src={step.image.src}
+                    width={step.image.width}
+                  />
+                  <figcaption className="border-t border-[#ded8cc] px-4 py-3 text-sm leading-6 text-[#6f675d]">
+                    {step.image.caption}
+                  </figcaption>
+                </figure>
+              ) : null}
             </section>
           ))}
         </div>
@@ -198,8 +218,8 @@ export default async function TutorialPage({ params }: TutorialPageProps) {
         </section>
 
         <section className="mx-auto mt-12 max-w-3xl border-t border-[#ded8cc] pt-10" aria-labelledby="tutorial-sources">
-          <h2 className="text-2xl font-semibold" id="tutorial-sources">Primary references for responsive presentation</h2>
-          <p className="mt-3 leading-7 text-[#5f594f]">These official references explain the web-image and presentation standards behind the checks in this tutorial.</p>
+          <h2 className="text-2xl font-semibold" id="tutorial-sources">Primary references</h2>
+          <p className="mt-3 leading-7 text-[#5f594f]">These official references explain the product, image, and presentation standards behind the checks in this tutorial.</p>
           <ul className="mt-5 space-y-3">
             {primarySources.map((source) => (
               <li key={source.href}><a className="font-semibold underline decoration-[#d8a84f] underline-offset-4" href={source.href} rel="noreferrer" target="_blank">{source.label}</a></li>
@@ -226,9 +246,12 @@ export default async function TutorialPage({ params }: TutorialPageProps) {
               <span className="mt-2 block font-semibold">{nextTutorial.title}</span>
             </Link>
           ) : (
-            <Link className="rounded-md bg-[#1d2b22] p-5 text-right text-white hover:bg-[#26382d]" href="/dashboard?panel=website">
+            <Link
+              className="rounded-md bg-[#1d2b22] p-5 text-right text-white hover:bg-[#26382d]"
+              href={tutorial.category === "Publish from Adobe" ? "/dashboard?panel=settings&settings=imports&import=bridge" : "/dashboard?panel=website"}
+            >
               <span className="text-xs uppercase tracking-[0.16em] text-white/70">Series complete</span>
-              <span className="mt-2 block font-semibold">Open My Website</span>
+              <span className="mt-2 block font-semibold">{tutorial.category === "Publish from Adobe" ? "Open Adobe Bridge setup" : "Open My Website"}</span>
             </Link>
           )}
         </nav>

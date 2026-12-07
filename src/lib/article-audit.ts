@@ -257,6 +257,12 @@ const workflowSources: ArticlePrimarySource[] = [
   { href: "https://developer.mozilla.org/en-US/docs/Web/API/File_System_API", label: "MDN Web Docs: File System API" },
 ]
 
+const bridgeSources: ArticlePrimarySource[] = [
+  { href: "https://helpx.adobe.com/bridge/desktop/organize-and-find-files/tag-and-find-files/add-metadata.html", label: "Adobe Bridge: Add metadata" },
+  { href: "https://helpx.adobe.com/photoshop/desktop/save-and-export/save-files/save-and-open-webp-files-in-photoshop.html", label: "Adobe Photoshop: Save and open WebP files" },
+  { href: "https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Image_types#webp_image", label: "MDN Web Docs: WebP image format" },
+]
+
 const cameraSources: ArticlePrimarySource[] = [
   { href: "https://cam.start.canon/en/C013/manual/html/index.html", label: "Canon EOS camera instruction manual" },
   { href: "https://helpguide.sony.net/ilc/2320/v1/en/index.html", label: "Sony interchangeable-lens camera help guide" },
@@ -282,6 +288,7 @@ export function getArticlePrimarySources(article: ArticleLike): ArticlePrimarySo
   if (/embed|iframe|shopify|squarespace|webflow|wix/.test(haystack)) return embedSources
   if (/wildlife|telephoto|national park|animal/.test(haystack)) return wildlifeSources
   if (/private|privacy|password|client access|secure sharing/.test(haystack)) return privacySources
+  if (/adobe bridge|webp/.test(haystack)) return bridgeSources
   if (/lightroom|adobe bridge|smart folder|file system|import|export/.test(haystack)) return workflowSources
   if (/camera|lens|exposure|portrait|landscape|culling|color grading|weather sealed|natural light/.test(haystack)) return cameraSources
   return portfolioSources
