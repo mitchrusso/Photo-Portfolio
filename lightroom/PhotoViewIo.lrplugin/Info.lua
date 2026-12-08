@@ -13,6 +13,6 @@ return {
     major = 0,
     minor = 4,
     revision = 0,
-    build = 2,
+    build = 3,
   },
 }

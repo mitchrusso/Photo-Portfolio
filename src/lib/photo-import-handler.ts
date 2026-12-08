@@ -21,6 +21,10 @@ import { activationEventTypes, recordActivationEvent } from "@/lib/activation-an
 import { extractEmbeddedPhotoCaption, resolveImportedCaption } from "@/lib/photo-caption-metadata"
 import { processStorageDeletionJobs } from "@/lib/storage-deletion"
 import { getNewPortfolioPresentationSettings } from "@/lib/portfolio-groups"
+import {
+  isLightroomManagedMetadata,
+  selectUniqueLightroomRecoveryCandidate,
+} from "@/lib/lightroom-publish-recovery"
 
 const ALLOWED_CONTENT_TYPES = new Set([
   "image/jpeg",
@@ -55,8 +59,7 @@ function importedPhotoStorageBytes(photo: { bytes: bigint; displayBytes: bigint;
 }
 
 function isLightroomManagedPhoto(metadata: unknown) {
-  return Boolean(metadata && typeof metadata === "object" && !Array.isArray(metadata)
-    && (metadata as Record<string, unknown>).importSource === "lightroom")
+  return isLightroomManagedMetadata(metadata)
 }
 
 async function findLightroomPublishedPhoto(workspaceId: string, photoId: string | undefined) {
@@ -78,6 +81,40 @@ async function findLightroomPublishedPhoto(workspaceId: string, photoId: string 
     where: { id: photoId.trim(), workspaceId },
   })
   return photo && isLightroomManagedPhoto(photo.metadata) ? photo : null
+}
+
+async function findLightroomReplacementPhoto(workspaceId: string, body: DirectPhotoImportRequest) {
+  const direct = await findLightroomPublishedPhoto(workspaceId, body.publishedPhotoId)
+  if (direct || !body.publishedPhotoId?.trim() || body.destinationMode !== "existing") return direct
+
+  const rawFileName = cleanText(body.fileName, "")
+  const rawGallerySlug = cleanText(body.gallerySlug, "")
+  if (!rawFileName || !rawGallerySlug) return null
+  const fileName = sanitizeFileName(rawFileName)
+  const gallerySlug = slugify(rawGallerySlug)
+  const gallery = await getPrismaClient().gallery.findUnique({
+    select: { id: true },
+    where: { workspaceId_slug: { slug: gallerySlug, workspaceId } },
+  })
+  if (!gallery) return null
+
+  const candidates = await getPrismaClient().photo.findMany({
+    select: {
+      bytes: true,
+      displayBytes: true,
+      displayUrl: true,
+      downloadUrl: true,
+      galleryId: true,
+      id: true,
+      metadata: true,
+      originalUrl: true,
+      sourceUrl: true,
+      thumbnailBytes: true,
+      thumbnailUrl: true,
+    },
+    where: { fileName, galleryId: gallery.id, workspaceId },
+  })
+  return selectUniqueLightroomRecoveryCandidate(candidates)
 }
 
 export async function listImportPortfolios(request: Request): Promise<NextResponse> {
@@ -297,7 +334,7 @@ async function initiateDirectPhotoImport(request: Request, source: "bridge" | "l
     return NextResponse.json({ error: `${sourceLabel} images must be no larger than 50 MB.` }, { status: 413 })
   }
   const replacement = source === "lightroom"
-    ? await findLightroomPublishedPhoto(access.credential.workspaceId, body.publishedPhotoId)
+    ? await findLightroomReplacementPhoto(access.credential.workspaceId, body)
     : null
   const replacedBytes = replacement ? importedPhotoStorageBytes(replacement) : 0
   if (access.entitlement.storageUsedBytes - replacedBytes + fileSize > access.entitlement.storageLimitBytes) {
@@ -348,7 +385,7 @@ async function finalizeDirectPhotoImport(request: Request, source: "bridge" | "l
       throw new Error(`The uploaded ${sourceLabel} image is empty or exceeds 50 MB.`)
     }
     const replacement = source === "lightroom"
-      ? await findLightroomPublishedPhoto(access.credential.workspaceId, body.publishedPhotoId)
+      ? await findLightroomReplacementPhoto(access.credential.workspaceId, body)
       : null
     if (body.publishedPhotoId && !replacement) {
       throw new Error("The Lightroom-published photo no longer exists in this PhotoView account. Mark it to republish as a new photo in Lightroom.")

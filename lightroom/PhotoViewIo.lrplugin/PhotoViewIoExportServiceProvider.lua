@@ -196,7 +196,7 @@ local function responseError(body, fallback)
   return fallback
 end
 
-local CURRENT_PLUGIN_VERSION = "0.4.0.2"
+local CURRENT_PLUGIN_VERSION = "0.4.0.3"
 local PLUGIN_DOWNLOAD_URL = "https://photoview.io/downloads/PhotoViewIo-Lightroom-Plugin.zip"
 
 local function versionParts(value)
@@ -341,6 +341,13 @@ function exportServiceProvider.sectionsForTopOfDialog(viewFactory, propertyTable
   propertyTable.portfolioItems = propertyTable.portfolioItems or {}
   propertyTable.portfolioStatus = propertyTable.portfolioStatus or "Paste the API URL and API key, then refresh."
   checkForPluginUpdate(propertyTable)
+  if not propertyTable.portfolioRefreshStarted
+      and #propertyTable.portfolioItems == 0
+      and normalizeBaseUrl(propertyTable.apiBaseUrl) ~= ""
+      and (propertyTable.apiKey or "") ~= "" then
+    propertyTable.portfolioRefreshStarted = true
+    refreshPortfolios(propertyTable)
+  end
 
   return {
     {
