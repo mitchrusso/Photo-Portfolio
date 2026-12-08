@@ -3287,7 +3287,7 @@ test("subscriber and admin logout controls use the active browser origin", () =>
   const dashboardSource = readWebsiteBuilderImplementation()
 
   assert.match(logoutButtonSource, /signOut\(\{ redirect: false \}\)/)
-  assert.match(logoutButtonSource, /window\.location\.assign\(`\$\{window\.location\.origin\}\/login`\)/)
+  assert.match(logoutButtonSource, /window\.location\.assign\(`\$\{window\.location\.origin\}\$\{resolveSignOutRedirect\(redirectTo\)\}`\)/)
   assert.match(logoutButtonSource, /type="button"/)
   assert.match(dashboardSource, /<LogoutButton/)
   assert.doesNotMatch(dashboardSource, /href="\/api\/auth\/signout"/)

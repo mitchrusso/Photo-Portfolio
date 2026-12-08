@@ -18,6 +18,7 @@ type LoginPageProps = {
     email?: string
     error?: string
     next?: string
+    reason?: string
     sent?: string
     testimonial?: string
   }>
@@ -35,6 +36,8 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const linkSent = params?.sent === "1"
   const subscriberEmail = params?.email ?? ""
   const testimonial = params?.testimonial === "1"
+  const adminLoginRequested = params?.reason === "admin-required"
+  const restartLoginHref = `/login?next=${encodeURIComponent(returnPath)}${adminLoginRequested ? "&reason=admin-required" : ""}${testimonial ? "&testimonial=1" : ""}`
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#f7f8f5] px-5 text-[#1f211e]">
@@ -48,6 +51,12 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             <p className="text-sm text-[#6f685d]">Subscriber access check</p>
           </div>
         </div>
+        {adminLoginRequested ? (
+          <p className="mt-5 rounded-md border border-[#e0bd69] bg-[#fff8e8] px-4 py-3 text-sm leading-6 text-[#735223]" role="status">
+            <span className="font-semibold">Sign in with the PhotoView administrator email.</span>{" "}
+            Enter the email below and use the secure link we send. After confirmation, PhotoView will return you to administration.
+          </p>
+        ) : null}
         {linkSent ? (
           <div className="mt-6 space-y-4">
             <div className="rounded-md border border-[#bdd5c8] bg-[#eef7f3] p-4">
@@ -60,7 +69,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
               <p className="mt-2 text-xs leading-5 text-[#687a70]">Delivery can take a few minutes, especially with Yahoo. Use only the newest link if you request another.</p>
             </div>
             <MagicLoginForm defaultEmail={subscriberEmail} resend returnPath={returnPath} testimonial={testimonial} />
-            <Link className="block text-center text-sm text-[#6f685d] hover:text-[#1d2b22]" href={testimonial ? "/login?testimonial=1" : "/login"}>
+            <Link className="block text-center text-sm text-[#6f685d] hover:text-[#1d2b22]" href={restartLoginHref}>
               Use a different email
             </Link>
           </div>
@@ -84,20 +93,24 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
                     : "That secure link is invalid or has expired. Request a fresh link below."}
               </p>
             ) : null}
-            <Link
-              className="mt-5 flex min-h-11 w-full items-center justify-center rounded-md border border-[#1d2b22] bg-white px-4 text-sm font-semibold text-[#1d2b22] hover:bg-[#eef7f3]"
-              href={WEBSITE_BUILDER_RETURN_PATH}
-            >
-              Return to your builder
-            </Link>
-            <p className="mt-2 text-center text-xs leading-5 text-[#6f685d]">
-              If this device still recognizes you, PhotoView opens your saved website work immediately.
-            </p>
-            <div className="my-5 flex items-center gap-3 text-xs uppercase tracking-[0.16em] text-[#948b7e]" aria-hidden="true">
-              <span className="h-px flex-1 bg-[#ded8cc]" />
-              Or email a new link
-              <span className="h-px flex-1 bg-[#ded8cc]" />
-            </div>
+            {!adminLoginRequested ? (
+              <>
+                <Link
+                  className="mt-5 flex min-h-11 w-full items-center justify-center rounded-md border border-[#1d2b22] bg-white px-4 text-sm font-semibold text-[#1d2b22] hover:bg-[#eef7f3]"
+                  href={WEBSITE_BUILDER_RETURN_PATH}
+                >
+                  Return to your builder
+                </Link>
+                <p className="mt-2 text-center text-xs leading-5 text-[#6f685d]">
+                  If this device still recognizes you, PhotoView opens your saved website work immediately.
+                </p>
+                <div className="my-5 flex items-center gap-3 text-xs uppercase tracking-[0.16em] text-[#948b7e]" aria-hidden="true">
+                  <span className="h-px flex-1 bg-[#ded8cc]" />
+                  Or email a new link
+                  <span className="h-px flex-1 bg-[#ded8cc]" />
+                </div>
+              </>
+            ) : null}
             <MagicLoginForm defaultEmail={subscriberEmail} returnPath={returnPath} testimonial={testimonial} />
           </>
         )}

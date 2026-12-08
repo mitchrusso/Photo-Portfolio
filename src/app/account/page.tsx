@@ -2,14 +2,18 @@ import { AlertTriangle, ArrowUpRight, Camera, CreditCard, HardDrive, LayoutDashb
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import { auth } from "@/auth"
+import { LogoutButton } from "@/components/auth/logout-button"
 import { OverageSettingsForm } from "@/components/account/overage-settings-form"
 import { accountFilePolicy } from "@/lib/account-policy"
+import { resolveLoginReturnPath } from "@/lib/login-return-path"
 import { CUSTOM_STORAGE_THRESHOLD_GB, formatMonthlyPlanPrice, formatPlanPrice, formatPlanStorage, subscriberPlans } from "@/lib/plans"
 import { formatAccountBytes, getSubscriberAccountSummary } from "@/lib/subscriber-account"
 
 type AccountPageProps = {
   searchParams?: Promise<{
     billing?: string
+    next?: string
+    reason?: string
   }>
 }
 
@@ -199,6 +203,12 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
     redirect("/login")
   }
 
+  const adminSwitchRequested = params?.reason === "admin-required"
+  const requestedReturnPath = resolveLoginReturnPath(params?.next)
+  const switchAccountLoginPath = adminSwitchRequested
+    ? `/login?next=${encodeURIComponent(requestedReturnPath)}&reason=admin-required`
+    : "/login"
+
   const account = await getSubscriberAccountSummary(session.user.workspaceId)
 
   if (!account) {
@@ -207,11 +217,24 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
         <div className="mx-auto max-w-3xl rounded-md border border-[#ded6c9] bg-white p-6 shadow-sm">
           <h1 className="text-2xl font-semibold">Account not ready yet</h1>
           <p className="mt-3 text-sm leading-6 text-[#6b6257]">
-            We could not find a subscriber workspace for this login yet. Complete registration or sign in with the email used for your trial.
+            {adminSwitchRequested
+              ? "This email is signed in, but it is not authorized to open PhotoView administration. Switch accounts and enter the administrator email."
+              : "We could not find a subscriber workspace for this login yet. Complete registration or sign in with the email used for your trial."}
           </p>
-          <Link className="mt-5 inline-flex h-11 items-center rounded-md bg-[#1a211b] px-4 text-sm font-semibold text-white" href="/register">
-            Start registration
-          </Link>
+          <p className="mt-4 rounded-md border border-[#e8d3a3] bg-[#fff8e8] px-3 py-2 text-sm text-[#735223]">
+            <span className="font-semibold">Signed in as</span>{" "}
+            <span className="break-all">{session.user.email}</span>
+          </p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <LogoutButton
+              className="inline-flex h-11 items-center gap-2 rounded-md bg-[#1a211b] px-4 text-sm font-semibold text-white"
+              label="Switch account and enter email"
+              redirectTo={switchAccountLoginPath}
+            />
+            <Link className="inline-flex h-11 items-center rounded-md border border-[#d7cec0] bg-white px-4 text-sm font-semibold" href="/register">
+              Start registration
+            </Link>
+          </div>
         </div>
       </main>
     )
@@ -273,6 +296,22 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
             </a>
           </div>
         </header>
+
+        {adminSwitchRequested ? (
+          <section className="mt-5 flex flex-col gap-4 rounded-md border border-[#e0bd69] bg-[#fff8e8] p-4 text-[#735223] sm:flex-row sm:items-center sm:justify-between" role="alert">
+            <div>
+              <p className="font-semibold">This account does not have PhotoView administrator access.</p>
+              <p className="mt-1 text-sm leading-6">
+                Signed in as <span className="font-semibold break-all">{session.user.email}</span>. Switch accounts to enter the administrator email and return to the requested admin page.
+              </p>
+            </div>
+            <LogoutButton
+              className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-md bg-[#1a211b] px-4 text-sm font-semibold text-white"
+              label="Switch account and enter email"
+              redirectTo={switchAccountLoginPath}
+            />
+          </section>
+        ) : null}
 
         {billingMessage ? (
           <section className="mt-5 rounded-md border border-[#e0bd69] bg-[#fff8e8] px-4 py-3 text-sm leading-6 text-[#7a5715]">

@@ -35,6 +35,7 @@ import { getAdminAuditLogs, logAdminAuditEvent } from "@/lib/admin-audit"
 import { getAdminAnalyticsSummary } from "@/lib/admin-analytics"
 import { adminCapabilities, getPrimarySuperAdminEmail, hasAdminCapability, isAdminSession, isSuperAdminSession, type AdminCapability } from "@/lib/admin-access"
 import { hasValidSuperAdminMfa } from "@/lib/admin-mfa"
+import { adminAccessDeniedPath } from "@/lib/login-return-path"
 import { getAdminSubscribers, type AdminSubscriberRow } from "@/lib/admin-subscribers"
 import { accountFilePolicy } from "@/lib/account-policy"
 import { getPrismaClient } from "@/lib/db"
@@ -2591,7 +2592,8 @@ export default async function SuperAdminPage({ searchParams }: SuperAdminPagePro
   }
 
   if (!isAdminSession(session)) {
-    redirect("/account")
+    const nextPath = requestedTab ? `/admin?tab=${encodeURIComponent(requestedTab)}` : "/admin"
+    redirect(adminAccessDeniedPath(nextPath))
   }
 
   if (!(await hasValidSuperAdminMfa(session))) {

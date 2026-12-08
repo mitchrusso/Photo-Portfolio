@@ -4,6 +4,7 @@ import { getCustomSiteHost } from "@/lib/custom-domain"
 import { isAdminIdentity } from "@/lib/admin-access"
 import { getPublicSiteSubdomain } from "@/lib/site-domain"
 import { isSameOriginRequest } from "@/lib/request-origin"
+import { adminAccessDeniedPath } from "@/lib/login-return-path"
 import { type NextFetchEvent, type NextMiddleware, type NextRequest, NextResponse } from "next/server"
 
 const SAME_ORIGIN_API_PREFIXES = [
@@ -54,7 +55,8 @@ const authenticatedRequest: NextMiddleware = auth((req: NextAuthRequest, event: 
   }
 
   if (isAdminRoute && !isAdminIdentity(req.auth?.user)) {
-    return NextResponse.redirect(new URL("/account", req.nextUrl.origin))
+    const requestedAdminPath = `${pathname}${req.nextUrl.search}`
+    return NextResponse.redirect(new URL(adminAccessDeniedPath(requestedAdminPath), req.nextUrl.origin))
   }
 
   return NextResponse.next()

@@ -3,15 +3,18 @@
 import { LogOut } from "lucide-react"
 import { signOut } from "next-auth/react"
 import { useState } from "react"
+import { resolveSignOutRedirect } from "@/lib/login-return-path"
 
 type LogoutButtonProps = {
   className?: string
   label?: string
+  redirectTo?: string
 }
 
 export function LogoutButton({
   className,
   label = "Log out",
+  redirectTo = "/login",
 }: LogoutButtonProps) {
   const [isSigningOut, setIsSigningOut] = useState(false)
 
@@ -25,7 +28,7 @@ export function LogoutButton({
 
         try {
           await signOut({ redirect: false })
-          window.location.assign(`${window.location.origin}/login`)
+          window.location.assign(`${window.location.origin}${resolveSignOutRedirect(redirectTo)}`)
         } catch {
           setIsSigningOut(false)
         }
