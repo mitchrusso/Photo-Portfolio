@@ -108,6 +108,13 @@ export function newestSupportReplyText(body: string) {
     .trim()
 }
 
+export function isDirectSupportQuestion(body: string) {
+  const text = newestSupportReplyText(body)
+  if (!text) return false
+  if (text.includes("?")) return true
+  return /\b(?:how (?:do|can|should|would|to)|where (?:do|can|is|are)|what (?:is|are|does|do|should|can)|why (?:is|are|does|do|can)|can you|could you|would you|please (?:show|tell|explain|help)|i (?:need|want|would like) (?:to know|help|instructions)|help me|need help|unable to|can't|cannot|not working|doesn't work|does not work|isn't working|is not working)\b/i.test(text)
+}
+
 export function isBenignClosingReply(body: string) {
   const reply = newestSupportReplyText(body).slice(0, 800)
   if (!reply || reply.includes("?")) return false

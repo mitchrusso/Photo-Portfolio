@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto"
 
 import { rankAiHelpRecipes } from "@/lib/ai-help-recipes"
-import { classifySupportMessage, isBenignClosingReply, isResolvedSupportStatus, newestSupportReplyText, supportIntakeType, supportReplyTransition } from "@/lib/support-case-state"
+import { classifySupportMessage, isBenignClosingReply, isDirectSupportQuestion, isResolvedSupportStatus, newestSupportReplyText, supportIntakeType, supportReplyTransition } from "@/lib/support-case-state"
 import { getPrismaClient } from "@/lib/db"
 import { dispatchAutomatedBugRepair, feedbackInitialStatus, type FeedbackReportType } from "@/lib/feedback-workflow"
 import { getSupportBrand, type SupportBrandKey } from "@/lib/support-brands"
@@ -103,7 +103,7 @@ function lifecycleAfterIntake(type: FeedbackReportType) {
 
 export function verifiedSupportAnswer(question: string) {
   const risky = /\b(account|billing|charge|payment|refund|cancel|delete|security|privacy|password|sign in|login|domain ownership)\b/i.test(question)
-  if (risky) return null
+  if (risky || !isDirectSupportQuestion(question)) return null
   const [first, second] = rankAiHelpRecipes(question)
   if (!first || first.score < 100 || first.score - (second?.score ?? 0) < 15) return null
   return {

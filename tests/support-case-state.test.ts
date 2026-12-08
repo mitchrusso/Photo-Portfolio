@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 
-import { canAdvanceSupportStatus, classifySupportMessage, isBenignClosingReply, isCurrentSupportResponse, newestSupportReplyText, supportIntakeType, supportReplyTransition } from "../src/lib/support-case-state.ts"
+import { canAdvanceSupportStatus, classifySupportMessage, isBenignClosingReply, isCurrentSupportResponse, isDirectSupportQuestion, newestSupportReplyText, supportIntakeType, supportReplyTransition } from "../src/lib/support-case-state.ts"
 
 test("support delivery reconciliation never regresses a completed case", () => {
   assert.equal(canAdvanceSupportStatus("ANSWERED", "RECEIVED"), false)
@@ -133,4 +133,16 @@ test("newest support reply excludes quoted email history", () => {
     newestSupportReplyText(body),
     "PhotoView works very differently from Flickr and SmugMug. How do libraries, portfolios, and galleries fit together?",
   )
+})
+
+test("verified help recipes only answer direct subscriber questions", () => {
+  assert.equal(isDirectSupportQuestion("How do I publish selected photos from Adobe Bridge?"), true)
+  assert.equal(isDirectSupportQuestion("I need to know how I assign several hundred images at once."), true)
+  assert.equal(isDirectSupportQuestion("The import is not working after I select Publish."), true)
+  assert.equal(isDirectSupportQuestion([
+    "Thank you for formatting the guide and getting the tutorial page put together so quickly.",
+    "I will review the live article and follow up with any notes.",
+    "Both .atn files were recorded from scratch by me and contain no Adobe code or proprietary assets.",
+    "If PhotoView prefers not to host the package, I can place it on a public Google Drive link.",
+  ].join("\n")), false)
 })

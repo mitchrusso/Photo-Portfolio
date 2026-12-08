@@ -185,6 +185,7 @@ test("verified follow-up questions can be answered inside an existing support th
   assert.match(answer.recipe.steps.join(" "), /sets no separate image-count limit/)
   assert.match(answer.recipe.steps.join(" "), /Starter 5 GB/)
   assert.match(source, /verifiedSupportAnswer\(newestSupportReplyText\(message\.body\)\)/)
+  assert.match(source, /risky \|\| !isDirectSupportQuestion\(question\)/)
   assert.match(source, /support_verified_followup_answer/)
   assert.match(source, /support-followup-answer:\$\{message\.messageId\}/)
   assert.match(source, /targetReportStatus: "ANSWERED"/)
