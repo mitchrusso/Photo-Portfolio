@@ -511,6 +511,16 @@ export type PortfolioGallerySettings = {
   photoLabelMode?: "caption" | "title" | "file-name" | "none"
   captionAlignment?: "left" | "center" | "right"
   captionSize?: "small" | "medium" | "large"
+  canRevertPresentation?: boolean
+  galleryPresentationMode?: "custom" | "inherit"
+  galleryPresentationPrevious?: {
+    captionAlignment: "left" | "center" | "right"
+    captionSize: "small" | "medium" | "large"
+    galleryPresentationMode: "custom" | "inherit"
+    photoLabelFields: PhotoLabelField[]
+    portfolioOpenMode: "viewer" | "thumbnail-grid"
+    viewerThumbnailSize: "small" | "medium" | "large"
+  }
   portfolioLabelMode?: "client" | "category" | "hidden"
   portfolioLabelText?: string
   portfolioOpenMode?: "viewer" | "thumbnail-grid"

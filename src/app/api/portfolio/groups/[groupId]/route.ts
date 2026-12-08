@@ -4,9 +4,15 @@ import { z } from "zod"
 import { auth } from "@/auth"
 import {
   deleteWorkspacePortfolioGroup,
+  getWorkspacePortfolioGroups,
   renameWorkspacePortfolioGroup,
+  resetWorkspacePortfolioToGroupPresentation,
+  restoreWorkspacePortfolioPresentation,
+  undoWorkspacePortfolioGroupPresentationApply,
+  updateWorkspacePortfolioGroupPresentation,
   updateWorkspacePortfolioGroupProtection,
 } from "@/lib/portfolio-groups"
+import { getWorkspacePortfolioGalleries } from "@/lib/portfolio-persistence"
 import { getSubscriptionWriteBlock } from "@/lib/subscription-api"
 
 type PortfolioGroupRouteProps = {
@@ -21,6 +27,23 @@ const protectionSchema = z.object({
   passwordProtected: z.boolean(),
   twoFactorEnabled: z.boolean(),
 })
+const presentationDefaultsSchema = z.object({
+  captionAlignment: z.enum(["left", "center", "right"]),
+  captionSize: z.enum(["small", "medium", "large"]),
+  photoLabelFields: z.array(z.enum(["caption", "title", "file-name"])).max(3),
+  portfolioOpenMode: z.enum(["viewer", "thumbnail-grid"]),
+  viewerThumbnailSize: z.enum(["small", "medium", "large"]),
+})
+const presentationActionSchema = z.discriminatedUnion("action", [
+  z.object({
+    action: z.literal("save-presentation"),
+    applyToExisting: z.boolean(),
+    defaults: presentationDefaultsSchema,
+  }),
+  z.object({ action: z.literal("undo-presentation-apply") }),
+  z.object({ action: z.literal("reset-portfolio"), portfolioSlug: z.string().trim().min(1).max(200) }),
+  z.object({ action: z.literal("restore-portfolio"), portfolioSlug: z.string().trim().min(1).max(200) }),
+])
 
 export async function PATCH(request: Request, { params }: PortfolioGroupRouteProps) {
   const session = await auth()
@@ -30,6 +53,38 @@ export async function PATCH(request: Request, { params }: PortfolioGroupRoutePro
   if (writeBlock) return writeBlock
 
   const body = await request.json().catch(() => null)
+  const presentationAction = presentationActionSchema.safeParse(body)
+  if (presentationAction.success) {
+    const groupId = (await params).groupId
+    let result: Record<string, unknown> | null = null
+    if (presentationAction.data.action === "save-presentation") {
+      result = await updateWorkspacePortfolioGroupPresentation(session.user.workspaceId, groupId, {
+        applyToExisting: presentationAction.data.applyToExisting,
+        defaults: presentationAction.data.defaults,
+      })
+    } else if (presentationAction.data.action === "undo-presentation-apply") {
+      result = await undoWorkspacePortfolioGroupPresentationApply(session.user.workspaceId, groupId)
+    } else if (presentationAction.data.action === "reset-portfolio") {
+      result = await resetWorkspacePortfolioToGroupPresentation(
+        session.user.workspaceId,
+        groupId,
+        presentationAction.data.portfolioSlug,
+      )
+    } else {
+      result = await restoreWorkspacePortfolioPresentation(
+        session.user.workspaceId,
+        groupId,
+        presentationAction.data.portfolioSlug,
+      )
+    }
+    if (!result) return NextResponse.json({ error: "Gallery or portfolio not found" }, { status: 404 })
+    const [groups, galleries] = await Promise.all([
+      getWorkspacePortfolioGroups(session.user.workspaceId),
+      getWorkspacePortfolioGalleries(session.user.workspaceId),
+    ])
+    return NextResponse.json({ ...result, galleries, groups })
+  }
+
   const protection = protectionSchema.safeParse(body)
   if (protection.success) {
     if (

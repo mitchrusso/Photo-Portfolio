@@ -4,6 +4,7 @@ import test from "node:test"
 import { runInNewContext } from "node:vm"
 import ts from "typescript"
 import type { PortfolioGallery } from "../src/lib/gallery-utils.ts"
+import { defaultGalleryPresentationDefaults } from "../src/lib/gallery-presentation-defaults.ts"
 
 // Exercise the dashboard's actual submit handler without a browser or remote writes.
 const dashboardSource = readFileSync(new URL("../src/components/portfolio/portfolio-dashboard.tsx", import.meta.url), "utf8")
@@ -55,6 +56,9 @@ function creationHarness() {
     },
     galleries: state.galleries,
     activeGallery: existingPortfolio,
+    defaultGalleryPresentationDefaults,
+    defaultGalleryProtection: { presentationDefaults: defaultGalleryPresentationDefaults },
+    namedGalleries: [],
     workspaceSlug: "test-workspace",
     slugify: (value: string) => value.toLowerCase().replace(/\s+/g, "-"),
     createPortfolioGalleriesNow: async (galleries: PortfolioGallery[]) => {

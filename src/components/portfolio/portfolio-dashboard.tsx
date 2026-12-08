@@ -212,6 +212,10 @@ import {
 import { socialSchedulerNetworks, type SocialSchedule, type SocialSchedulerNetwork } from "@/lib/social-scheduler"
 import { type SubscriberOnboardingProgress } from "@/lib/onboarding-progress-rules"
 import { type PortfolioGroupSummary } from "@/lib/portfolio-groups"
+import {
+  defaultGalleryPresentationDefaults,
+  type GalleryPresentationDefaults,
+} from "@/lib/gallery-presentation-defaults"
 import { getWebsiteImageFramePresentation } from "@/lib/website-image-frame"
 import { getWebsiteTemplateHomeCapabilities } from "@/lib/website-template-capabilities"
 import {
@@ -1303,9 +1307,11 @@ export function PortfolioDashboard({
   const [dashboardSidebarWidth, setDashboardSidebarWidth] = useState(DEFAULT_DASHBOARD_SIDEBAR_WIDTH)
   const [dashboardSidebarWidthReady, setDashboardSidebarWidthReady] = useState(false)
   const initialDefaultGalleryProtection = initialPortfolioGroups.find((group) => group.id === "default") ?? {
+    canUndoPresentationApply: false,
     id: "default",
     name: "My Gallery",
     passwordProtected: false,
+    presentationDefaults: defaultGalleryPresentationDefaults,
     twoFactorEnabled: false,
   }
   const initialNamedGalleries = initialPortfolioGroups.filter((group) => group.id !== "default")
@@ -1330,6 +1336,10 @@ export function PortfolioDashboard({
   const [galleryProtectionTwoFactor, setGalleryProtectionTwoFactor] = useState(false)
   const [galleryProtectionStatus, setGalleryProtectionStatus] = useState<"idle" | "saving" | "saved" | "error">("idle")
   const [galleryProtectionError, setGalleryProtectionError] = useState("")
+  const [galleryPresentationDraft, setGalleryPresentationDraft] = useState<GalleryPresentationDefaults>(defaultGalleryPresentationDefaults)
+  const [galleryPresentationApplyExisting, setGalleryPresentationApplyExisting] = useState(false)
+  const [galleryPresentationStatus, setGalleryPresentationStatus] = useState<"idle" | "saving" | "saved" | "undoing" | "error">("idle")
+  const [galleryPresentationMessage, setGalleryPresentationMessage] = useState("")
   const [theme, setTheme] = useState<"dark" | "light">("light")
   const [themeStorageReady, setThemeStorageReady] = useState(false)
   const [siteSettings, setSiteSettings] = useState<SiteSettings>(defaultSiteSettings)
@@ -3939,6 +3949,15 @@ export function PortfolioDashboard({
   const settingsPortfolioGroup = activeGallery.galleryName?.trim()
     ? namedGalleries.find((group) => group.name === activeGallery.galleryName?.trim())
     : defaultGalleryProtection
+  const settingsPortfolioCount = settingsPortfolioGroup
+    ? galleries.filter((portfolio) => portfolio.portfolioGroupId === settingsPortfolioGroup.id || (
+        !portfolio.portfolioGroupId && (
+          settingsPortfolioGroup.id === "default"
+            ? !portfolio.galleryName?.trim()
+            : portfolio.galleryName?.trim() === settingsPortfolioGroup.name
+        )
+      )).length
+    : 0
 
   useEffect(() => {
     if (!settingsPortfolioGroup) return
@@ -3947,7 +3966,102 @@ export function PortfolioDashboard({
     setGalleryProtectionPassword("")
     setGalleryProtectionStatus("idle")
     setGalleryProtectionError("")
+    setGalleryPresentationDraft(settingsPortfolioGroup.presentationDefaults)
+    setGalleryPresentationApplyExisting(false)
+    setGalleryPresentationStatus("idle")
+    setGalleryPresentationMessage("")
   }, [settingsPortfolioGroup])
+
+  function acceptGalleryPresentationResponse(payload: {
+    galleries?: Gallery[]
+    groups?: PortfolioGroupSummary[]
+  }) {
+    if (payload.galleries) setGalleries(payload.galleries)
+    if (payload.groups) {
+      const defaultGroup = payload.groups.find((group) => group.id === "default")
+      if (defaultGroup) setDefaultGalleryProtection(defaultGroup)
+      setNamedGalleries(payload.groups.filter((group) => group.id !== "default"))
+    }
+  }
+
+  async function runGalleryPresentationAction(body: Record<string, unknown>) {
+    if (!settingsPortfolioGroup) throw new Error("This Gallery must be created before presentation defaults can be changed.")
+    const response = await fetch(`/api/portfolio/groups/${encodeURIComponent(settingsPortfolioGroup.id)}`, {
+      body: JSON.stringify(body),
+      headers: { "Content-Type": "application/json" },
+      method: "PATCH",
+    })
+    const payload = await response.json() as {
+      appliedPortfolioCount?: number
+      error?: string
+      galleries?: Gallery[]
+      groups?: PortfolioGroupSummary[]
+      restored?: boolean
+      restoredPortfolioCount?: number
+    }
+    if (!response.ok) throw new Error(payload.error || "The presentation change could not be saved.")
+    acceptGalleryPresentationResponse(payload)
+    return payload
+  }
+
+  async function saveGalleryPresentationDefaults() {
+    if (!settingsPortfolioGroup) return
+    if (galleryPresentationApplyExisting && !window.confirm(
+      `Apply these presentation defaults to all ${settingsPortfolioCount} existing portfolio${settingsPortfolioCount === 1 ? "" : "s"} in “${settingsPortfolioGroup.name}”? Each portfolio keeps a private restore point. Photos, ordering, covers, privacy, and website templates will not change.`,
+    )) return
+
+    setGalleryPresentationStatus("saving")
+    setGalleryPresentationMessage("")
+    try {
+      const payload = await runGalleryPresentationAction({
+        action: "save-presentation",
+        applyToExisting: galleryPresentationApplyExisting,
+        defaults: galleryPresentationDraft,
+      })
+      setGalleryPresentationApplyExisting(false)
+      setGalleryPresentationStatus("saved")
+      setGalleryPresentationMessage(galleryPresentationApplyExisting
+        ? `Defaults saved and applied to ${payload.appliedPortfolioCount ?? 0} existing portfolio${payload.appliedPortfolioCount === 1 ? "" : "s"}.`
+        : "Defaults saved. Customized existing portfolios were not changed.")
+    } catch (error) {
+      setGalleryPresentationStatus("error")
+      setGalleryPresentationMessage(error instanceof Error ? error.message : "The presentation defaults could not be saved.")
+    }
+  }
+
+  async function undoGalleryPresentationApply() {
+    if (!settingsPortfolioGroup || !window.confirm(
+      `Restore the previous presentation settings for every affected portfolio in “${settingsPortfolioGroup.name}”? Photos, ordering, and website templates will not change.`,
+    )) return
+    setGalleryPresentationStatus("undoing")
+    setGalleryPresentationMessage("")
+    try {
+      const payload = await runGalleryPresentationAction({ action: "undo-presentation-apply" })
+      setGalleryPresentationStatus("saved")
+      setGalleryPresentationMessage(`Restored ${payload.restoredPortfolioCount ?? 0} portfolio${payload.restoredPortfolioCount === 1 ? "" : "s"} to their previous presentation settings.`)
+    } catch (error) {
+      setGalleryPresentationStatus("error")
+      setGalleryPresentationMessage(error instanceof Error ? error.message : "The Gallery-wide restore could not be completed.")
+    }
+  }
+
+  async function changePortfolioPresentation(action: "reset-portfolio" | "restore-portfolio") {
+    if (!settingsPortfolioGroup) return
+    setGalleryPresentationStatus("saving")
+    setGalleryPresentationMessage("")
+    try {
+      const payload = await runGalleryPresentationAction({ action, portfolioSlug: activeGallery.id })
+      setGalleryPresentationStatus("saved")
+      setGalleryPresentationMessage(action === "reset-portfolio"
+        ? `“${activeGallery.name}” now uses the Gallery defaults.`
+        : payload.restored === false
+          ? `“${activeGallery.name}” has no earlier presentation settings to restore.`
+          : `“${activeGallery.name}” was restored to its previous presentation settings.`)
+    } catch (error) {
+      setGalleryPresentationStatus("error")
+      setGalleryPresentationMessage(error instanceof Error ? error.message : "The Portfolio presentation could not be changed.")
+    }
+  }
 
   async function saveGalleryProtection() {
     if (!settingsPortfolioGroup) {
@@ -4147,6 +4261,10 @@ export function PortfolioDashboard({
 
     const idBase = slugify(name) || `gallery-${Date.now()}`
     const id = galleries.some((gallery) => gallery.id === idBase) ? `${idBase}-${Date.now()}` : idBase
+    const targetPortfolioGroup = galleryName
+      ? namedGalleries.find((group) => group.name === galleryName)
+      : defaultGalleryProtection
+    const presentationDefaults = targetPortfolioGroup?.presentationDefaults ?? defaultGalleryPresentationDefaults
     const gallery: Gallery = {
       id,
       name,
@@ -4164,8 +4282,14 @@ export function PortfolioDashboard({
       description: "New portfolio gallery ready for uploads, curation, and sharing.",
       allowDownloads: true,
       infoPaneEnabled: false,
-      photoLabelMode: "file-name",
-      showFileNames: true,
+      captionAlignment: presentationDefaults.captionAlignment,
+      captionSize: presentationDefaults.captionSize,
+      galleryPresentationMode: "inherit",
+      photoLabelFields: presentationDefaults.photoLabelFields,
+      photoLabelMode: presentationDefaults.photoLabelFields[0] ?? "none",
+      portfolioOpenMode: presentationDefaults.portfolioOpenMode,
+      showFileNames: presentationDefaults.photoLabelFields.length > 0,
+      viewerThumbnailSize: presentationDefaults.viewerThumbnailSize,
       watermarkEnabled: false,
       watermarkMode: "text",
       watermarkOpacity: 55,
@@ -4187,6 +4311,15 @@ export function PortfolioDashboard({
   }
 
   function updateActiveGallery(updates: Partial<Gallery>) {
+    const presentationChanged = [
+      "captionAlignment",
+      "captionSize",
+      "photoLabelFields",
+      "photoLabelMode",
+      "portfolioOpenMode",
+      "showFileNames",
+      "viewerThumbnailSize",
+    ].some((field) => Object.prototype.hasOwnProperty.call(updates, field))
     const normalizedUpdates = Object.prototype.hasOwnProperty.call(updates, "galleryName")
       ? {
           ...updates,
@@ -4195,9 +4328,12 @@ export function PortfolioDashboard({
             : "default",
         }
       : updates
+    const portfolioUpdates = presentationChanged
+      ? { ...normalizedUpdates, galleryPresentationMode: "custom" as const }
+      : normalizedUpdates
     setGalleries((current) =>
       current.map((gallery) =>
-        gallery.id === activeGallery.id ? { ...gallery, ...normalizedUpdates } : gallery,
+        gallery.id === activeGallery.id ? { ...gallery, ...portfolioUpdates } : gallery,
       ),
     )
   }
@@ -10779,6 +10915,88 @@ export function PortfolioDashboard({
                       </p>
                     )}
                   </div>
+                  <div className="rounded-md border border-[#d8a84f]/45 bg-[#d8a84f]/5 p-3">
+                    <div className="flex items-start gap-3">
+                      <SlidersHorizontal className="mt-0.5 size-4 shrink-0 text-[#99702d]" />
+                      <div>
+                        <p className="text-sm font-semibold">Gallery presentation defaults: {settingsPortfolioGroup?.name ?? "My Gallery"}</p>
+                        <p className={`mt-1 text-xs leading-5 ${mutedTextClass}`}>
+                          These responsive settings work across every Portfolio viewer. Website templates may intentionally hide text on cover cards, but these defaults never change a template, crop, cover, photo order, privacy setting, or website layout.
+                        </p>
+                      </div>
+                    </div>
+                    {settingsPortfolioGroup ? (
+                      <div className="mt-3 grid gap-3">
+                        <fieldset className="grid gap-2 rounded-md border border-[#e5ded2] p-3 text-xs font-medium">
+                          <legend className="px-1">Photo display text</legend>
+                          <div className="grid gap-2 sm:grid-cols-3">
+                            {([['title', 'Title'], ['caption', 'Caption'], ['file-name', 'File name']] as const).map(([field, label]) => (
+                              <label className={`flex items-center gap-2 rounded-md border px-2 py-2 font-normal ${fieldClass}`} key={field}>
+                                <input
+                                  checked={galleryPresentationDraft.photoLabelFields.includes(field)}
+                                  className="size-4 accent-[#d8a84f]"
+                                  onChange={(event) => setGalleryPresentationDraft((current) => ({
+                                    ...current,
+                                    photoLabelFields: event.target.checked
+                                      ? (["title", "caption", "file-name"] as const).filter((candidate) => [...current.photoLabelFields, field].includes(candidate))
+                                      : current.photoLabelFields.filter((candidate) => candidate !== field),
+                                  }))}
+                                  type="checkbox"
+                                />
+                                {label}
+                              </label>
+                            ))}
+                          </div>
+                        </fieldset>
+                        <div className="grid gap-3 sm:grid-cols-2">
+                          <label className="grid gap-1 text-xs font-medium">Opening view
+                            <select className={`h-9 rounded-md border px-2 text-sm font-normal ${fieldClass}`} onChange={(event) => setGalleryPresentationDraft((current) => ({ ...current, portfolioOpenMode: event.target.value as GalleryPresentationDefaults["portfolioOpenMode"] }))} value={galleryPresentationDraft.portfolioOpenMode}>
+                              <option value="viewer">Large image viewer</option>
+                              <option value="thumbnail-grid">Thumbnail grid</option>
+                            </select>
+                          </label>
+                          <label className="grid gap-1 text-xs font-medium">Thumbnail size
+                            <select className={`h-9 rounded-md border px-2 text-sm font-normal ${fieldClass}`} onChange={(event) => setGalleryPresentationDraft((current) => ({ ...current, viewerThumbnailSize: event.target.value as GalleryPresentationDefaults["viewerThumbnailSize"] }))} value={galleryPresentationDraft.viewerThumbnailSize}>
+                              <option value="small">Small</option>
+                              <option value="medium">Medium</option>
+                              <option value="large">Large</option>
+                            </select>
+                          </label>
+                          <label className="grid gap-1 text-xs font-medium">Caption alignment
+                            <select className={`h-9 rounded-md border px-2 text-sm font-normal ${fieldClass}`} onChange={(event) => setGalleryPresentationDraft((current) => ({ ...current, captionAlignment: event.target.value as GalleryPresentationDefaults["captionAlignment"] }))} value={galleryPresentationDraft.captionAlignment}>
+                              <option value="left">Left</option>
+                              <option value="center">Center</option>
+                              <option value="right">Right</option>
+                            </select>
+                          </label>
+                          <label className="grid gap-1 text-xs font-medium">Caption size
+                            <select className={`h-9 rounded-md border px-2 text-sm font-normal ${fieldClass}`} onChange={(event) => setGalleryPresentationDraft((current) => ({ ...current, captionSize: event.target.value as GalleryPresentationDefaults["captionSize"] }))} value={galleryPresentationDraft.captionSize}>
+                              <option value="small">Small</option>
+                              <option value="medium">Medium</option>
+                              <option value="large">Large</option>
+                            </select>
+                          </label>
+                        </div>
+                        <label className="flex items-start gap-3 rounded-md border border-[#e5ded2] p-3 text-xs leading-5">
+                          <input checked={galleryPresentationApplyExisting} className="mt-0.5 size-4 accent-[#d8a84f]" onChange={(event) => setGalleryPresentationApplyExisting(event.target.checked)} type="checkbox" />
+                          <span><strong className="block text-sm">Also change existing Portfolios in this Gallery</strong>Without this option, customized existing Portfolios keep their current presentation. New and already-inherited Portfolios use the saved defaults.</span>
+                        </label>
+                        <div className="flex flex-wrap gap-2">
+                          <button className="h-10 rounded-md bg-[#1f2a24] px-3 text-sm font-semibold text-white disabled:opacity-60" disabled={galleryPresentationStatus === "saving" || galleryPresentationStatus === "undoing"} onClick={() => void saveGalleryPresentationDefaults()} type="button">
+                            {galleryPresentationStatus === "saving" ? "Saving defaults…" : galleryPresentationApplyExisting ? "Save and apply to existing" : "Save Gallery defaults"}
+                          </button>
+                          {settingsPortfolioGroup.canUndoPresentationApply ? (
+                            <button className="flex h-10 items-center gap-2 rounded-md border border-[#b78a3a] px-3 text-sm font-semibold text-[#7b571b] disabled:opacity-60" disabled={galleryPresentationStatus === "saving" || galleryPresentationStatus === "undoing"} onClick={() => void undoGalleryPresentationApply()} type="button">
+                              <RotateCcw className="size-4" />{galleryPresentationStatus === "undoing" ? "Restoring…" : "Undo last Gallery-wide update"}
+                            </button>
+                          ) : null}
+                        </div>
+                        {galleryPresentationMessage ? <p className={`text-xs leading-5 ${galleryPresentationStatus === "error" ? "text-red-700" : "text-[#3e6847]"}`} role={galleryPresentationStatus === "error" ? "alert" : "status"}>{galleryPresentationMessage}</p> : null}
+                      </div>
+                    ) : (
+                      <p className="mt-3 text-xs leading-5">Create this Gallery before saving presentation defaults.</p>
+                    )}
+                  </div>
                   <label className="grid gap-2 rounded-md border border-[#e5ded2] p-3 text-sm font-medium">
                     <span className="flex items-center gap-3">
                       <Folder className="size-4 text-[#99702d]" />
@@ -11503,6 +11721,32 @@ export function PortfolioDashboard({
                     <p className={`-mt-1 rounded-md border border-[#e5ded2] px-3 py-2 text-xs leading-5 ${mutedTextClass}`}>
                       Favorites lets visitors mark images they like. Use this as a lightweight way to see which photos resonate without turning the portfolio into a client-proofing workflow.
                     </p>
+
+                    <div className="rounded-md border border-[#e5ded2] p-3">
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                        <div>
+                          <p className="text-sm font-semibold">Presentation source</p>
+                          <p className={`mt-1 text-xs leading-5 ${mutedTextClass}`}>
+                            {activeGallery.galleryPresentationMode === "inherit"
+                              ? `Using the ${settingsPortfolioGroup?.name ?? "Gallery"} defaults. Future Gallery default changes stay in sync.`
+                              : "Customized for this Portfolio. Gallery default changes will not overwrite it unless you explicitly apply them."}
+                          </p>
+                        </div>
+                        <span className={`w-fit rounded-full px-2.5 py-1 text-xs font-semibold ${activeGallery.galleryPresentationMode === "inherit" ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-800"}`}>
+                          {activeGallery.galleryPresentationMode === "inherit" ? "Gallery defaults" : "Portfolio custom"}
+                        </span>
+                      </div>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        <button className="flex h-9 items-center gap-2 rounded-md border border-[#d7d0c4] px-3 text-xs font-semibold disabled:opacity-55" disabled={!settingsPortfolioGroup || galleryPresentationStatus === "saving" || galleryPresentationStatus === "undoing"} onClick={() => void changePortfolioPresentation("reset-portfolio")} type="button">
+                          <SlidersHorizontal className="size-3.5" />Reset to Gallery defaults
+                        </button>
+                        {activeGallery.canRevertPresentation ? (
+                          <button className="flex h-9 items-center gap-2 rounded-md border border-[#b78a3a] px-3 text-xs font-semibold text-[#7b571b] disabled:opacity-55" disabled={!settingsPortfolioGroup || galleryPresentationStatus === "saving" || galleryPresentationStatus === "undoing"} onClick={() => void changePortfolioPresentation("restore-portfolio")} type="button">
+                            <RotateCcw className="size-3.5" />Restore this Portfolio&apos;s previous settings
+                          </button>
+                        ) : null}
+                      </div>
+                    </div>
 
                     <fieldset className="grid gap-3 rounded-md border border-[#e5ded2] p-3 text-sm font-medium">
                       <span className="flex items-center gap-3">

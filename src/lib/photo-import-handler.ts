@@ -20,6 +20,7 @@ import { subscriptionWriteBlockResponse } from "@/lib/subscription-api"
 import { activationEventTypes, recordActivationEvent } from "@/lib/activation-analytics"
 import { extractEmbeddedPhotoCaption, resolveImportedCaption } from "@/lib/photo-caption-metadata"
 import { processStorageDeletionJobs } from "@/lib/storage-deletion"
+import { getNewPortfolioPresentationSettings } from "@/lib/portfolio-groups"
 
 const ALLOWED_CONTENT_TYPES = new Set([
   "image/jpeg",
@@ -572,6 +573,9 @@ export async function persistImportedPhoto(input: PersistImportedPhotoInput) {
       throw new Error(`This plan allows ${input.galleryLimit} portfolios. Upgrade before importing into a new portfolio.`)
     }
   }
+  const newGallerySettings = existingGallery
+    ? null
+    : await getNewPortfolioPresentationSettings(input.workspaceId)
 
   return prisma.$transaction(async (tx) => {
     const workspace = await tx.workspace.findUnique({
@@ -604,6 +608,7 @@ export async function persistImportedPhoto(input: PersistImportedPhotoInput) {
         clientId,
         name: resolvedGalleryName,
         privacy: input.makePublic ? "PUBLIC" : "PRIVATE",
+        settings: newGallerySettings ?? undefined,
         slug: input.gallerySlug,
         status: "DRAFT",
         workspaceId: input.workspaceId,

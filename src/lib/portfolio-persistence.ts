@@ -9,6 +9,11 @@ import {
   type PortfolioPhoto,
 } from "@/lib/gallery-utils"
 import { normalizeSocialSchedule } from "@/lib/social-scheduler"
+import {
+  getGalleryPresentationMode,
+  getGalleryPresentationUndo,
+  hasGalleryPresentationUndo,
+} from "@/lib/gallery-presentation-defaults"
 import { hashGalleryPassword } from "@/lib/gallery-access"
 import { findStoredCoverPhotoId, findStoredCoverPhotoIdByUrl } from "@/lib/portfolio-cover"
 import { getPortfolioGroupProtection } from "@/lib/portfolio-group-protection"
@@ -126,6 +131,8 @@ function gallerySettings(gallery: PortfolioGallery) {
     photoLabelMode: gallery.photoLabelMode ?? (gallery.showFileNames === false ? "none" : "file-name"),
     captionAlignment: gallery.captionAlignment ?? "left",
     captionSize: gallery.captionSize ?? "medium",
+    galleryPresentationMode: gallery.galleryPresentationMode ?? "custom",
+    galleryPresentationPrevious: gallery.galleryPresentationPrevious,
     portfolioLabelMode: gallery.portfolioLabelMode ?? "client",
     portfolioLabelText: gallery.portfolioLabelText,
     portfolioOpenMode: gallery.portfolioOpenMode ?? "viewer",
@@ -325,6 +332,8 @@ function galleryFromDb(gallery: DbGallery): PortfolioGallery {
     description: publicStorageDescription(gallery.description),
     embedEnabled: settings.embedEnabled as boolean | undefined,
     galleryName: typeof settings.galleryName === "string" ? settings.galleryName : undefined,
+    galleryPresentationMode: getGalleryPresentationMode(settings),
+    galleryPresentationPrevious: getGalleryPresentationUndo(settings) ?? undefined,
     favorites: typeof settings.favorites === "number" ? settings.favorites : 0,
     id: gallery.slug,
     images: photos.filter(isVisibleRenderableAsset).length,
@@ -339,6 +348,7 @@ function galleryFromDb(gallery: DbGallery): PortfolioGallery {
     photoLabelMode,
     captionAlignment,
     captionSize,
+    canRevertPresentation: hasGalleryPresentationUndo(settings),
     photos,
     privacy: privacyFromDb[gallery.privacy],
     portfolioLabelMode,

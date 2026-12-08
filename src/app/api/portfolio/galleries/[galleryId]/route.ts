@@ -6,6 +6,7 @@ import { uniqueManagedPhotoReferences } from "@/lib/photo-storage"
 import { getWorkspacePortfolioGalleries } from "@/lib/portfolio-persistence"
 import { processStorageDeletionJobs } from "@/lib/storage-deletion"
 import { getSubscriptionWriteBlock } from "@/lib/subscription-api"
+import { normalizeGalleryPresentationDefaults, withGalleryPresentation } from "@/lib/gallery-presentation-defaults"
 
 type GalleryRouteProps = {
   params: Promise<{
@@ -111,6 +112,12 @@ export async function DELETE(_request: Request, { params }: GalleryRouteProps) {
     const isLastPortfolio = await tx.gallery.count({
       where: { workspaceId: session.user.workspaceId },
     }) === 1
+    const workspacePresentation = isLastPortfolio
+      ? await tx.workspace.findUnique({
+          select: { defaultGalleryPresentation: true },
+          where: { id: session.user.workspaceId },
+        })
+      : null
     const jobs = await Promise.all(
       referencesToDelete.map((reference) => tx.storageDeletionJob.create({
         data: {
@@ -142,11 +149,14 @@ export async function DELETE(_request: Request, { params }: GalleryRouteProps) {
           name: "My First Portfolio",
           privacy: "PRIVATE",
           settings: {
+            ...withGalleryPresentation(
+              {},
+              normalizeGalleryPresentationDefaults(workspacePresentation?.defaultGalleryPresentation),
+              { mode: "inherit" },
+            ),
             favorites: 0,
             infoPaneEnabled: false,
-            photoLabelMode: "none",
             revenue: "$0",
-            showFileNames: false,
           },
           slug: "my-first-portfolio",
           status: "DRAFT",

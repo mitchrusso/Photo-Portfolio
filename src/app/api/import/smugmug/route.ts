@@ -22,6 +22,7 @@ import {
 } from "@/lib/smugmug-api"
 import { getSubscriptionWriteBlock } from "@/lib/subscription-api"
 import { getWorkspaceEntitlement } from "@/lib/subscription-entitlements"
+import { getNewPortfolioPresentationSettings } from "@/lib/portfolio-groups"
 
 export const dynamic = "force-dynamic"
 export const maxDuration = 300
@@ -204,12 +205,13 @@ async function ensureDestinationGallery(input: {
     if (galleryCount >= input.entitlementGalleryLimit) throw new Error(`This plan allows ${input.entitlementGalleryLimit} portfolios. Upgrade before importing another SmugMug gallery.`)
   }
   const slug = await uniqueSlug(input.workspaceId, input.name, input.albumKey)
+  const presentationSettings = await getNewPortfolioPresentationSettings(input.workspaceId)
   return prisma.gallery.create({
     data: {
       description: input.description || null,
       name: input.name,
       privacy: "PRIVATE",
-      settings: { smugmugAlbumKey: input.albumKey, smugmugAlbumUri: input.albumUri, smugmugWebUri: input.webUri },
+      settings: { ...presentationSettings, smugmugAlbumKey: input.albumKey, smugmugAlbumUri: input.albumUri, smugmugWebUri: input.webUri },
       slug,
       status: "DRAFT",
       workspaceId: input.workspaceId,

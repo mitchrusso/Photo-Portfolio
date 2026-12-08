@@ -211,6 +211,7 @@ model Workspace {
   supportEmail                   String?
   defaultGalleryPasswordHash     String?
   defaultGalleryTwoFactorEnabled Boolean              @default(false)
+  defaultGalleryPresentation     Json?
   storageUsedBytes               BigInt               @default(0)
   storageLimitBytes              BigInt               @default(2147483648)
   accessDisabledAt               DateTime?
@@ -311,6 +312,7 @@ model PortfolioGroup {
   position         Int       @default(0)
   passwordHash     String?
   twoFactorEnabled Boolean   @default(false)
+  presentation     Json?
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
   workspace        Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
