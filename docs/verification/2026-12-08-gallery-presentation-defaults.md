@@ -51,5 +51,9 @@ Only controls already supported by the shared responsive Portfolio viewer are el
 
 ## Publication status
 
-- Not committed, pushed, migrated, or deployed in this verification pass.
-- Authenticated production UI verification remains pending until publication is explicitly authorized.
+- Feature commit `d3cf909` was pushed to `origin/main` on 2026-12-08.
+- Vercel production deployment `photo-portfolio-ig8d3d4km-mitchrusso-8229s-projects.vercel.app` built commit `d3cf909` successfully and reached `Ready`.
+- Production build logs confirm migration `20261208103000_gallery_presentation_defaults` was applied successfully and all migrations were current.
+- Authenticated production UI verification confirmed the Gallery presentation defaults card, template-compatibility explanation, explicit existing-Portfolio checkbox, Gallery save action, Portfolio inheritance/custom indicator, and Portfolio reset action.
+- No subscriber Portfolio settings were changed during production verification.
+- Marvin Vikla's implementation notice was accepted and verified in the PhotoView Support Gmail sent thread at `2026-12-08T17:20:21.281Z`; support case `cmxeu0nec000007lbixa5fwcg` is linked to the response.
