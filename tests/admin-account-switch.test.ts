@@ -40,6 +40,7 @@ test("the rejected-admin screen identifies the active email and offers an email 
   const logoutButton = source("src/components/auth/logout-button.tsx")
 
   assert.match(proxy, /adminAccessDeniedPath/)
+  assert.match(proxy, /if \(isAdminRoute\) \{[\s\S]*loginUrl\.searchParams\.set\("next", `\$\{pathname\}\$\{req\.nextUrl\.search\}`\)[\s\S]*loginUrl\.searchParams\.set\("reason", "admin-required"\)/)
   assert.match(accountPage, /Signed in as/)
   assert.match(accountPage, /Switch account and enter email/)
   assert.match(accountPage, /redirectTo=\{switchAccountLoginPath\}/)

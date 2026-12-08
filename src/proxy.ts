@@ -48,7 +48,10 @@ const authenticatedRequest: NextMiddleware = auth((req: NextAuthRequest, event: 
 
   if (!isDevMode && !isLoggedIn) {
     const loginUrl = new URL("/login", req.nextUrl.origin)
-    if (pathname === "/dashboard" && req.nextUrl.searchParams.get("testimonial") === "1") {
+    if (isAdminRoute) {
+      loginUrl.searchParams.set("next", `${pathname}${req.nextUrl.search}`)
+      loginUrl.searchParams.set("reason", "admin-required")
+    } else if (pathname === "/dashboard" && req.nextUrl.searchParams.get("testimonial") === "1") {
       loginUrl.searchParams.set("testimonial", "1")
     }
     return NextResponse.redirect(loginUrl)
