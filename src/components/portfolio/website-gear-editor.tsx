@@ -521,6 +521,24 @@ export function WebsiteGearEditor({
   const [saveItemId, setSaveItemId] = useState("")
   const [savedItemId, setSavedItemId] = useState("")
   const [pendingAddedItemId, setPendingAddedItemId] = useState("")
+  const [pendingAddedCategoryId, setPendingAddedCategoryId] = useState("")
+
+  useEffect(() => {
+    if (!pendingAddedCategoryId) return
+
+    const frame = window.requestAnimationFrame(() => {
+      const newCategory = editorRef.current?.querySelector<HTMLElement>(
+        `[data-website-gear-category="${pendingAddedCategoryId}"]`,
+      )
+      if (!newCategory) return
+
+      newCategory.scrollIntoView({ behavior: "smooth", block: "nearest" })
+      newCategory.querySelector<HTMLInputElement>("input")?.focus({ preventScroll: true })
+      setPendingAddedCategoryId("")
+    })
+
+    return () => window.cancelAnimationFrame(frame)
+  }, [categories, pendingAddedCategoryId])
 
   useEffect(() => {
     if (!pendingAddedItemId) return
@@ -548,6 +566,17 @@ export function WebsiteGearEditor({
     setSavedItemId("")
     setSaveErrorId("")
     onChange(categories.map((category) => (category.id === categoryId ? { ...category, title } : category)))
+  }
+  const addCategory = () => {
+    const categoryId = `gear-category-${crypto.randomUUID()}`
+    setSavedItemId("")
+    setSaveErrorId("")
+    setPendingAddedCategoryId(categoryId)
+    onChange([...categories, {
+      id: categoryId,
+      title: "New category",
+      items: [{ description: "", id: `${categoryId}-item-1`, imageUrl: "", name: "", retailer: "", url: "" }],
+    }])
   }
   const updateItem = (categoryId: string, itemId: string, field: "description" | "imageUrl" | "name" | "retailer" | "url", value: string) => {
     markItemChanged(itemId)
@@ -612,8 +641,16 @@ export function WebsiteGearEditor({
       onKeyDown={(event) => event.stopPropagation()}
       ref={editorRef}
     >
+      <button
+        className="flex h-9 w-full items-center justify-center gap-2 rounded-md border border-[#cdbf9f] bg-[#fff8e8] px-3 text-xs font-semibold text-[#735223] md:col-span-full"
+        onClick={addCategory}
+        type="button"
+      >
+        <Plus className="size-4" />
+        Add category
+      </button>
       {categories.map((category) => (
-        <section className="min-w-0 rounded-md border border-[#ded8cc] bg-white p-3 text-[#171814] shadow-sm" key={category.id}>
+        <section className="min-w-0 rounded-md border border-[#ded8cc] bg-white p-3 text-[#171814] shadow-sm" data-website-gear-category={category.id} key={category.id}>
           <label className="grid gap-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#756e63]">
             Category
             <input

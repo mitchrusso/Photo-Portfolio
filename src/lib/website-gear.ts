@@ -59,11 +59,20 @@ export function createDefaultWebsiteGearCategories(): WebsiteGearCategory[] {
 export function normalizeWebsiteGearCategories(value: unknown): WebsiteGearCategory[] {
   if (!Array.isArray(value)) return createDefaultWebsiteGearCategories()
 
-  return defaultCategories.map((fallbackCategory, categoryIndex) => {
+  const categoryDefaults = [...defaultCategories]
+  const categoryIds = new Set(categoryDefaults.map((category) => category.id))
+  for (const candidate of value) {
+    if (!candidate || typeof candidate !== "object" || typeof candidate.id !== "string" || !candidate.id.trim() || categoryIds.has(candidate.id)) continue
+    categoryIds.add(candidate.id)
+    categoryDefaults.push({ id: candidate.id, title: "New category", items: [] })
+  }
+
+  return categoryDefaults.map((fallbackCategory, categoryIndex) => {
+    const legacyCategory = value[categoryIndex] as Partial<WebsiteGearCategory> | undefined
     const savedCategory = value.find(
       (candidate): candidate is Partial<WebsiteGearCategory> =>
         Boolean(candidate) && typeof candidate === "object" && "id" in candidate && candidate.id === fallbackCategory.id,
-    ) ?? (value[categoryIndex] as Partial<WebsiteGearCategory> | undefined)
+    ) ?? (legacyCategory && !legacyCategory.id ? legacyCategory : undefined)
     const savedItems = Array.isArray(savedCategory?.items) ? savedCategory.items : fallbackCategory.items
 
     return {

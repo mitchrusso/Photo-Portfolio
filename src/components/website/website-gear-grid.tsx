@@ -68,7 +68,7 @@ export function WebsiteGearGrid({
                 <div className={`flex flex-1 flex-col ${itemSize === "small" ? "p-3" : itemSize === "large" ? "p-4 sm:p-6" : "p-3 sm:p-5"}`}>
                   {item.retailer && <p className="text-[11px] font-semibold uppercase tracking-[0.13em] text-[#9b6d22]">{item.retailer}</p>}
                   <h4 className={`mt-2 font-semibold ${itemSize === "small" ? "text-base leading-5" : itemSize === "large" ? "text-xl leading-7" : "text-lg leading-6"}`}>{item.name}</h4>
-                  {item.description && <p className="mt-3 line-clamp-4 text-sm leading-6 text-[#5f625c]">{item.description}</p>}
+                  {item.description && <p className="mt-3 whitespace-pre-line break-words text-sm leading-6 text-[#5f625c]">{item.description}</p>}
                   {getSafeWebsiteGearLink(item.url) && (
                     interactive ? (
                       <a className="mt-auto inline-flex items-center gap-2 pt-5 text-sm font-semibold text-[#7b5418] underline underline-offset-4" href={getSafeWebsiteGearLink(item.url)} rel="noreferrer sponsored" target="_blank">
