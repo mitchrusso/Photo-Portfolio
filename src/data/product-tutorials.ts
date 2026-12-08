@@ -727,9 +727,9 @@ export const productTutorials: ProductTutorial[] = [
       "The imported photographs, captions, order, privacy, and public display-text setting are correct in PhotoView.",
     ],
     screenshot: {
-      src: "/tutorials/adobe-bridge-photoview-publish.webp",
-      alt: "PhotoView Adobe Bridge import page with extension download, API URL, private key, and installation instructions",
-      caption: "PhotoView’s Adobe Bridge import page provides the current extension, a subscriber-specific private key, supported-file guidance, and the publishing steps in one place.",
+      src: "/tutorials/adobe-bridge-photoview-publish-markup.webp",
+      alt: "PhotoView Adobe Bridge import page annotated with the Settings path, extension download, private-key generation, and installation outline",
+      caption: "Open Settings > Imports > Adobe Bridge, download the extension and README, generate a private import key, and follow the installation outline.",
     },
     steps: [
       {
@@ -764,11 +764,12 @@ export const productTutorials: ProductTutorial[] = [
         },
       },
       {
-        heading: "Optionally prepare a WebP copy in Photoshop",
+        heading: "Process your images in WebP format",
         body: [
           "WebP is optional: PhotoView also accepts JPEG, PNG, HEIC, HEIF, and TIFF. A carefully exported WebP can reduce transfer and display size, but compare the result with the source at 100% because the best format and quality setting depend on the image.",
-          "Work on a duplicate, not the layered master. Convert the duplicate to sRGB, use 8-bit color, resize by pixel dimensions appropriate for the intended display, apply output sharpening conservatively, and use Save a Copy to create the WebP.",
-          "Lossy quality 85 is a practical starting point, not a universal rule. Include XMP and EXIF only when you intend to retain that metadata. Pixel dimensions—not a 72 ppi resolution label—control how large the image appears in a browser.",
+          "To convert a layered 16-bit RGB master file in Photoshop into an 8-bit sRGB WebP file without altering the open master document, record the following steps in this exact order: Image > Duplicate; Edit > Assign Profile and choose sRGB; Image > Mode > 8 Bits/Channel; Image > Image Size and set the intended pixel dimensions; File > Automate > Fit Image for the desired size; Filter > Sharpen > Smart Sharpen; then File > Save a Copy and choose WebP.",
+          "If your workflow also sets the resolution metadata to 72 ppi, remember: Pixel dimensions—not a 72 ppi resolution label—control how large the image appears in a browser. Apply output sharpening conservatively and inspect the result at 100% before closing the duplicate.",
+          "Lossy quality 85 is a practical starting point, not a universal rule. Include XMP and EXIF only when you intend to retain that metadata.",
           "A valid WebP published through the Bridge extension is retained as the uploaded display file, so your export choices matter. PhotoView still validates the file before adding it to the portfolio.",
         ],
         tip: "For an initial test, export one representative image containing fine detail, smooth gradients, and deep shadows. Check it at 100% and in PhotoView before converting a complete portfolio.",

@@ -21,8 +21,15 @@ test("Larry Odom's reviewed Adobe Bridge tutorial is exposed as a publishing res
   assert.match(body, /up to 240 characters/)
   assert.match(body, /Pixel dimensions—not a 72 ppi resolution label/)
   assert.match(body, /WebP is optional/)
+  assert.match(body, /Image > Duplicate; Edit > Assign Profile and choose sRGB/)
+  assert.match(body, /Filter > Sharpen > Smart Sharpen/)
   assert.match(body, /does not delete, move, edit, or continuously synchronize/)
   assert.doesNotMatch(body, /25% to 35%|universal browser|without visual degradation/i)
+
+  const webpStep = tutorial.steps.find((step) => step.heading === "Process your images in WebP format")
+  assert.ok(webpStep)
+  assert.equal(tutorial.screenshot.src, "/tutorials/adobe-bridge-photoview-publish-markup.webp")
+  assert.match(tutorial.screenshot.caption, /Settings > Imports > Adobe Bridge/)
 })
 
 test("the tutorial publishes only reviewed image assets and no submitted action executable", () => {
