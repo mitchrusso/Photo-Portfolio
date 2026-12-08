@@ -47,3 +47,11 @@ test("the rejected-admin screen identifies the active email and offers an email 
   assert.match(loginPage, /Sign in with the PhotoView administrator email/)
   assert.match(logoutButton, /resolveSignOutRedirect\(redirectTo\)/)
 })
+
+test("administrators with coupon permission receive a visible Coupon Center shortcut", () => {
+  const adminPage = source("src/app/admin/page.tsx")
+
+  assert.match(adminPage, /hasAdminCapability\(session, "coupons"\)/)
+  assert.match(adminPage, /href="\/admin\?tab=coupons"/)
+  assert.match(adminPage, /<TicketPercent className="size-4" \/>[\s\S]*Coupon Center/)
+})

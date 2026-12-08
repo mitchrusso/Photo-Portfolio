@@ -20,6 +20,7 @@ import {
   Send,
   ShieldCheck,
   Smartphone,
+  TicketPercent,
   Timer,
   UserPlus,
   Users,
@@ -2701,6 +2702,12 @@ export default async function SuperAdminPage({ searchParams }: SuperAdminPagePro
               <Link className="inline-flex h-11 items-center gap-2 rounded-md border border-[#d7cec0] bg-white px-4 text-sm font-semibold" href="/admin?tab=testimonials#testimonial-review">
                 <MessageSquareQuote className="size-4" />
                 Testimonials
+              </Link>
+            ) : null}
+            {hasAdminCapability(session, "coupons") ? (
+              <Link className="inline-flex h-11 items-center gap-2 rounded-md border border-[#d7cec0] bg-white px-4 text-sm font-semibold" href="/admin?tab=coupons">
+                <TicketPercent className="size-4" />
+                Coupon Center
               </Link>
             ) : null}
             <LogoutButton className="inline-flex h-11 items-center gap-2 rounded-md bg-[#1a211b] px-4 text-sm font-semibold text-white" />
