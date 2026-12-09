@@ -13,11 +13,11 @@ export const accountFilePolicy = [
   },
   {
     title: "Private retention window",
-    body: "After access ends, files are kept privately for 30 days so the subscriber can reactivate, export, or request deletion. We do not keep publicly hosting portfolios after paid access ends.",
+    body: "After access ends, files are kept privately for 7 days so the subscriber can reactivate, export, or request deletion. We do not keep publicly hosting portfolios after paid access ends.",
   },
   {
     title: "Deletion after retention",
-    body: "After the 30-day private retention window, account files are queued for deletion from active storage, including originals, display images, thumbnails, watermarks, and portfolio media. Routine backups or logs may persist briefly until normal backup cycles expire.",
+    body: "After the 7-day private retention window, account files are queued for deletion from active storage, including originals, display images, thumbnails, watermarks, and portfolio media. Routine backups or logs may persist briefly until normal backup cycles expire.",
   },
   {
     title: "Immediate deletion requests",

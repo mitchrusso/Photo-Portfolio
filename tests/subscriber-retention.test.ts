@@ -3,12 +3,14 @@ import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import test from "node:test"
 
-import { subscriberDeletionDate } from "../src/lib/subscriber-retention-policy.ts"
+import { subscriberDeletionDate, subscriberRetentionExpired } from "../src/lib/subscriber-retention-policy.ts"
 import { isInternalSubscriberEmail } from "../src/lib/internal-subscriber.ts"
 
-test("subscriber deletion is scheduled exactly 30 days after access is disabled", () => {
+test("subscriber deletion is scheduled exactly 7 days after access is disabled", () => {
   const now = new Date("2026-11-16T18:00:00.000Z")
-  assert.equal(subscriberDeletionDate(now).toISOString(), "2026-12-16T18:00:00.000Z")
+  assert.equal(subscriberDeletionDate(now).toISOString(), "2026-11-23T18:00:00.000Z")
+  assert.equal(subscriberRetentionExpired(now, new Date("2026-11-23T18:00:00.000Z")), true)
+  assert.equal(subscriberRetentionExpired(now, new Date("2026-11-23T17:59:59.999Z")), false)
 })
 
 test("disabled subscriber workspaces cannot authenticate and are cleaned by the storage cron", () => {
@@ -16,6 +18,7 @@ test("disabled subscriber workspaces cannot authenticate and are cleaned by the 
   const cleanup = readFileSync(join(process.cwd(), "src/app/api/storage/cleanup/route.ts"), "utf8")
   assert.match(access, /workspace\.accessDisabledAt === null/)
   assert.match(cleanup, /processScheduledSubscriberDeletions/)
+  assert.match(cleanup, /processExpiredSubscriberMediaDeletions/)
 })
 
 test("the internal owner subscriber account remains available and cannot enter retention cleanup", () => {

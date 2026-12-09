@@ -13,7 +13,7 @@ export const marketingFaqs = [
   },
   {
     question: "What happens to my files if I cancel?",
-    answer: "Paid access continues through the billing period you already paid for. When access ends, public portfolios and sharing links are disabled, and your files are kept privately for 30 days so you can reactivate, export, or request deletion. After that window, the files are queued for deletion.",
+    answer: "Paid access continues through the billing period you already paid for. When access ends, public portfolios and sharing links are disabled, and your files are kept privately for 7 days so you can reactivate, export, or request deletion. After that window, the files are queued for deletion.",
   },
   {
     question: "Who handles payments?",
