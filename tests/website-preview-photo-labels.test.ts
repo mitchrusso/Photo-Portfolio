@@ -183,6 +183,21 @@ test("portfolio Home and Gallery grid return to the same draft preview", async (
   }
 })
 
+test("public portfolio captions preserve author line breaks and escape markup", () => {
+  const bilingualCaption = "Deutsch: Schneekrone\n\nEnglish: Snow crown <strong>study</strong>"
+  const bilingualGallery: PortfolioGallery = {
+    ...gallery,
+    photoLabelMode: "caption",
+    photos: [{ ...gallery.photos![0], caption: bilingualCaption }],
+  }
+
+  const html = renderToStaticMarkup(React.createElement(GalleryView, { gallery: bilingualGallery }))
+
+  assert.match(html, /class="[^"]*whitespace-pre-wrap[^"]*"[^>]*>Deutsch: Schneekrone\n\nEnglish:/)
+  assert.ok(html.includes("&lt;strong&gt;study&lt;/strong&gt;"), "caption markup must remain escaped plain text")
+  assert.ok(!html.includes("<strong>study</strong>"), "caption markup must never execute as HTML")
+})
+
 test("published, unrelated, and new-tab portfolio links keep their existing navigation", async () => {
   const path = publicGalleryPath(gallery.id, gallery.workspaceSlug)
   const published = await createPreview({ hideWebsitePhotoFileNames: true }, "published")

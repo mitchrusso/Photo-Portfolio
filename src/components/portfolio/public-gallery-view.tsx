@@ -1087,7 +1087,7 @@ export function PublicGalleryView({
             )}
           </div>
           {activePhotoLabel && (
-            <p className={`w-full ${captionAlignmentClass} ${captionSizeClass} ${mutedClass}`}>{activePhotoLabel}</p>
+            <p className={`w-full whitespace-pre-wrap ${captionAlignmentClass} ${captionSizeClass} ${mutedClass}`}>{activePhotoLabel}</p>
           )}
         </div>
         {activeGallery.infoPaneEnabled && isInfoOpen && (

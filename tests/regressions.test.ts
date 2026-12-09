@@ -5786,7 +5786,7 @@ test("portfolio caption alignment applies across the full viewer width", () => {
   const publicGallerySource = readFileSync(join(process.cwd(), "src/components/portfolio/public-gallery-view.tsx"), "utf8")
 
   assert.equal(
-    publicGallerySource.includes('activePhotoLabel && (\n            <p className={`w-full ${captionAlignmentClass} ${captionSizeClass}'),
+    publicGallerySource.includes('activePhotoLabel && (\n            <p className={`w-full whitespace-pre-wrap ${captionAlignmentClass} ${captionSizeClass}'),
     true,
   )
   assert.doesNotMatch(
