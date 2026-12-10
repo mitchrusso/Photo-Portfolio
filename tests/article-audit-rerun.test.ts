@@ -7,6 +7,7 @@ import {
   buildAnswerFirstIntroduction,
   buildArticleMetaDescription,
   getArticlePrimarySources,
+  improveArticleHtmlClarity,
   makeParagraphOpeningSelfContained,
 } from "../src/lib/article-audit.ts"
 import {
@@ -62,16 +63,47 @@ test("every article receives two primary sources on distinct hosts", () => {
 })
 
 test("approved provider images use a stable same-origin WebP delivery path", () => {
-  const remote = "https://media.ai-fast-cdn.com/blog-images/organization-37976/example.jpeg"
-  const proxied = marketingArticleImageUrl(remote)
-  assert.match(proxied, /^\/api\/marketing\/image\?src=/)
+  for (const remote of [
+    "https://media.ai-fast-cdn.com/blog-images/organization-37976/example.jpeg",
+    "https://media.babylovegrowth.ai/blog-images/organization-37976/example.jpeg",
+  ]) {
+    const proxied = marketingArticleImageUrl(remote)
+    assert.match(proxied, /^\/api\/marketing\/image\?src=/)
 
-  const html = transformMarketingArticleImages(`<p>Example</p><img src="${remote}" alt="Example">`)
-  assert.match(html, /src="\/api\/marketing\/image\?src=/)
-  assert.match(html, /width="1600"/)
-  assert.match(html, /height="900"/)
-  assert.match(html, /loading="lazy"/)
-  assert.match(html, /decoding="async"/)
+    const html = transformMarketingArticleImages(`<p>Example</p><img src="${remote}" alt="Example">`)
+    assert.match(html, /src="\/api\/marketing\/image\?src=/)
+    assert.match(html, /width="1600"/)
+    assert.match(html, /height="900"/)
+    assert.match(html, /loading="lazy"/)
+    assert.match(html, /decoding="async"/)
+  }
+})
+
+test("linked article paragraphs name the subject instead of opening with a vague reference", () => {
+  const title = "Photography website sitemap"
+  const openings = [
+    "That is why branding matters as much as the watermark itself.",
+    "It can be. The law depends on the facts.",
+    "That last row deserves its own thought.",
+    "This is a structure decision, not only a design one.",
+    "That is a strong set of features for teaching.",
+    "It makes sense if selling prints is central to how you earn.",
+    "This fits portfolio-first professionals.",
+    "That said, cloud storage still needs a restore test.",
+    "That last step is the one nearly everyone skips.",
+    "That integration matters more than it sounds.",
+    "That gallery can also embed directly on a website.",
+  ]
+  const html = openings.map((opening, index) => (
+    `<p>${opening} Read the <a href="/guide-${index}">complete guide</a>.</p>`
+  )).join("")
+  const improved = improveArticleHtmlClarity(html, title)
+
+  assert.doesNotMatch(improved, /<p>(?:That|This|It)\b/i)
+  assert.match(improved, /The final row in Photography website sitemap/i)
+  assert.match(improved, /The Photography website sitemap guidance is a structure decision/i)
+  assert.match(improved, /<a href="\/guide-0">complete guide<\/a>/)
+  assert.equal((improved.match(/<a href="\/guide-/g) || []).length, openings.length)
 })
 
 test("unapproved image hosts are never routed through the server-side proxy", () => {

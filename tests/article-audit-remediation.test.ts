@@ -4,6 +4,7 @@ import test from "node:test"
 import { approvedSeoArticles } from "../src/data/approved-articles.ts"
 import {
   ARTICLE_AUTHOR,
+  PHOTOVIEW_ORGANIZATION_SAME_AS,
   buildArticleMetadataTitle,
   buildArticleStructuredData,
   evaluateArticleEditorialQuality,
@@ -87,4 +88,13 @@ test("article structured data identifies the accountable human editor", () => {
   assert.equal(data.author.name, ARTICLE_AUTHOR.name)
   assert.equal(data.author.url, ARTICLE_AUTHOR.url)
   assert.deepEqual(data.author.sameAs, ARTICLE_AUTHOR.sameAs)
+  assert.deepEqual(data.publisher.sameAs, PHOTOVIEW_ORGANIZATION_SAME_AS)
+})
+
+test("PhotoView structured identity uses three unique verified public profiles", () => {
+  assert.equal(PHOTOVIEW_ORGANIZATION_SAME_AS.length, 3)
+  assert.equal(new Set(PHOTOVIEW_ORGANIZATION_SAME_AS).size, PHOTOVIEW_ORGANIZATION_SAME_AS.length)
+  for (const profile of PHOTOVIEW_ORGANIZATION_SAME_AS) {
+    assert.equal(new URL(profile).protocol, "https:")
+  }
 })

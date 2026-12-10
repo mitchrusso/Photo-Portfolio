@@ -1,5 +1,6 @@
 const APPROVED_MARKETING_IMAGE_HOSTS = new Set([
   "media.ai-fast-cdn.com",
+  "media.babylovegrowth.ai",
   "csuxjmfbwmkxiegfpljm.supabase.co",
 ])
 

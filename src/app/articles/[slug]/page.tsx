@@ -192,7 +192,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
         <section className="mt-12 border-t border-[#ded8cc] pt-10">
           <p className="text-sm uppercase tracking-[0.18em] text-[#b37a1a]">Primary sources</p>
           <h2 className="mt-2 text-2xl font-semibold">Where can you verify the underlying guidance?</h2>
-          <p className="mt-3 max-w-3xl leading-7 text-[#5f594f]">These official references provide the standards, documentation, or source guidance used to check the practical recommendations on this page.</p>
+          <p className="mt-3 max-w-3xl leading-7 text-[#5f594f]">PhotoView&apos;s primary-source list names the standards, documentation, and official guidance used to check the practical recommendations on this page.</p>
           <ul className="mt-5 space-y-3">
             {primarySources.map((source) => (
               <li key={source.href}>

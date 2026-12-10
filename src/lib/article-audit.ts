@@ -1,6 +1,12 @@
+export const PHOTOVIEW_ORGANIZATION_SAME_AS = [
+  "https://www.linkedin.com/in/mitch-russo",
+  "https://www.youtube.com/@MitchRusso",
+  "https://github.com/mitchrusso",
+] as const
+
 export const ARTICLE_AUTHOR = {
   name: "Mitch Russo",
-  sameAs: ["https://www.linkedin.com/in/mitch-russo"],
+  sameAs: [...PHOTOVIEW_ORGANIZATION_SAME_AS],
   url: "https://photoview.io/authors/mitch-russo",
 } as const
 
@@ -102,6 +108,12 @@ export function makeParagraphOpeningSelfContained(paragraph: string, subject: st
   const namedSubject = cleanTitle(subject)
 
   return clean
+    .replace(/^It can be\.\s*/i, "Removing or altering a photographer's copyright-management information can be unlawful. ")
+    .replace(/^That said,\s*/i, `The ${namedSubject} article adds one important caution: `)
+    .replace(/^That is why\b/i, `The ${namedSubject} article explains why`)
+    .replace(/^That last (row|step)\b/i, `The final $1 in ${namedSubject}`)
+    .replace(/^That ([a-z-]+)\b/i, `The $1 in ${namedSubject}`)
+    .replace(/^That\b/i, `The ${namedSubject} point`)
     .replace(/^This guide\b/i, `The ${namedSubject} guide`)
     .replace(/^This article\b/i, `The ${namedSubject} article`)
     .replace(/^This (workflow|process|approach|method|model|framework|map|pattern|structure|sequence|step|choice|combination|separation)\b/i, `The ${namedSubject} $1`)
@@ -242,9 +254,18 @@ export function improveArticleHtmlHeadings(html: string) {
 }
 
 export function improveArticleHtmlClarity(html: string, title: string) {
-  return improveArticleHtmlHeadings(html).replace(/<p([^>]*)>([^<]+)<\/p>/gi, (_match, attributes: string, paragraph: string) => (
-    `<p${attributes}>${makeParagraphOpeningSelfContained(paragraph, title)}</p>`
-  ))
+  return improveArticleHtmlHeadings(html).replace(/<p([^>]*)>([\s\S]*?)<\/p>/gi, (_match, attributes: string, paragraphHtml: string) => {
+    const leadingText = paragraphHtml.match(/^(\s*)([^<]+)/)
+    if (!leadingText) return `<p${attributes}>${paragraphHtml}</p>`
+
+    const openingWhitespace = leadingText[1]
+    const trailingWhitespace = leadingText[2].match(/\s+$/)?.[0] || ""
+    const openingText = leadingText[2].trimEnd()
+    const improvedOpening = makeParagraphOpeningSelfContained(openingText, title)
+    const remainder = paragraphHtml.slice(leadingText[0].length)
+
+    return `<p${attributes}>${openingWhitespace}${improvedOpening}${trailingWhitespace}${remainder}</p>`
+  })
 }
 
 const portfolioSources: ArticlePrimarySource[] = [
@@ -373,6 +394,7 @@ export function buildArticleStructuredData(article: StructuredArticle) {
       "@id": "https://photoview.io/#organization",
       "@type": "Organization",
       name: "PhotoView.io",
+      sameAs: [...PHOTOVIEW_ORGANIZATION_SAME_AS],
       url: "https://photoview.io/",
     },
   }

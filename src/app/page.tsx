@@ -8,7 +8,7 @@ import { ThirdPartyValidationStrip } from "@/components/site/third-party-validat
 import { WebsiteTemplateMiniPreview } from "@/components/portfolio/website-template-mini-preview"
 import { marketingFaqs, marketingFaqStructuredData } from "@/data/marketing-faqs"
 import { TestimonialCarousel } from "@/components/testimonials/testimonial-carousel"
-import { ARTICLE_AUTHOR } from "@/lib/article-audit"
+import { ARTICLE_AUTHOR, PHOTOVIEW_ORGANIZATION_SAME_AS } from "@/lib/article-audit"
 import { SELECTABLE_WEBSITE_TEMPLATE_IDS, type WebsiteTemplate } from "@/lib/website-builder-rules"
 import {
   Aperture,
@@ -128,6 +128,7 @@ const homePageStructuredData = {
       "@type": "Organization",
       founder: { "@type": "Person", name: ARTICLE_AUTHOR.name, sameAs: [...ARTICLE_AUTHOR.sameAs], url: ARTICLE_AUTHOR.url },
       name: "PhotoView.io",
+      sameAs: [...PHOTOVIEW_ORGANIZATION_SAME_AS],
       url: "https://photoview.io/",
     },
     {
