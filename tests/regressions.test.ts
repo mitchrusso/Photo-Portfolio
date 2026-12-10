@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import test from "node:test"
 import { uploadPhotoFromClient } from "../src/lib/client-photo-upload.ts"
+import { createJpegXlDecoderLoader } from "../src/lib/client-jpeg-xl-preview.ts"
 import { getAmazonCreatorsProductData, normalizeAmazonCreatorsCredentialVersion } from "../src/lib/amazon-creators.ts"
 import { mapWithConcurrency } from "../src/lib/async-concurrency.ts"
 import { featureAcademySequence } from "../src/lib/feature-academy.ts"
@@ -5709,6 +5710,48 @@ test("JPEG XL originals are accepted and rendered from browser-compatible displa
   assert.match(clientUploadSource, /createJpegXlPreview/)
   assert.match(storageUploadSource, /jpeg-xl-preview/)
   assert.match(storageUploadSource, /hasJpegXlSignature/)
+})
+
+test("JPEG XL decoding loads one stable public codec and can retry initialization", async () => {
+  const decoder = async () => new ImageData(1, 1)
+  const wasmBinary = Uint8Array.from([0, 97, 115, 109]).buffer
+  const initializedWith: ArrayBuffer[] = []
+  const fetchedPaths: string[] = []
+
+  const loadDecoder = createJpegXlDecoderLoader({
+    fetchAsset: async (path) => {
+      fetchedPaths.push(String(path))
+      return new Response(wasmBinary)
+    },
+    importDecoder: async () => ({
+      default: decoder,
+      init: async ({ wasmBinary: suppliedBinary }) => {
+        initializedWith.push(suppliedBinary)
+      },
+    }),
+  })
+
+  const [first, concurrent] = await Promise.all([loadDecoder(), loadDecoder()])
+  assert.equal(first, decoder)
+  assert.equal(concurrent, decoder)
+  assert.deepEqual(fetchedPaths, ["/codecs/jpeg-xl/jxl_dec.wasm"])
+  assert.deepEqual(initializedWith, [wasmBinary])
+
+  let attempts = 0
+  const retryingLoader = createJpegXlDecoderLoader({
+    fetchAsset: async () => {
+      attempts += 1
+      return attempts === 1 ? new Response(null, { status: 503 }) : new Response(wasmBinary)
+    },
+    importDecoder: async () => ({
+      default: decoder,
+      init: async () => undefined,
+    }),
+  })
+
+  await assert.rejects(retryingLoader(), /JPEG XL decoder could not be loaded/)
+  assert.equal(await retryingLoader(), decoder)
+  assert.equal(attempts, 2)
 })
 
 test("homepage navigation reliably scrolls to pricing and other sections", () => {
