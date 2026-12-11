@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import test from "node:test"
 
+import { rankAiHelpRecipes } from "../src/lib/ai-help-recipes.ts"
 import { canAdvanceSupportStatus, classifySupportMessage, isBenignClosingReply, isCurrentSupportResponse, isDirectSupportQuestion, newestSupportReplyText, supportIntakeType, supportReplyTransition } from "../src/lib/support-case-state.ts"
 
 test("support delivery reconciliation never regresses a completed case", () => {
@@ -133,6 +134,28 @@ test("newest support reply excludes quoted email history", () => {
     newestSupportReplyText(body),
     "PhotoView works very differently from Flickr and SmugMug. How do libraries, portfolios, and galleries fit together?",
   )
+})
+
+test("German Apple Mail replies exclude quoted support history before automatic-answer matching", () => {
+  const body = [
+    "Hallo liebes Support Team,",
+    "werden alle Formate vor der Veröffentlichung noch dekodiert oder neu kodiert?",
+    "Wenn ja, in welches Format wird gewandelt?",
+    "",
+    "Am 11.12.2026 um 00:23 schrieb PhotoView.io Support <support@photoview.io>:",
+    "Here is how to contact support:",
+    "Select Bug/Feature Request in the lower-left corner.",
+  ].join("\n")
+
+  const newestReply = newestSupportReplyText(body)
+  assert.equal(newestReply, [
+    "Hallo liebes Support Team,",
+    "werden alle Formate vor der Veröffentlichung noch dekodiert oder neu kodiert?",
+    "Wenn ja, in welches Format wird gewandelt?",
+  ].join("\n"))
+  assert.ok((rankAiHelpRecipes(newestReply)[0]?.score ?? 0) < 100)
+  assert.equal(newestSupportReplyText("Neue Frage\n\nVon: PhotoView.io Support\nAlte Antwort"), "Neue Frage")
+  assert.equal(newestSupportReplyText("Neue Frage\n\n-----Ursprüngliche Nachricht-----\nAlte Antwort"), "Neue Frage")
 })
 
 test("verified help recipes only answer direct subscriber questions", () => {

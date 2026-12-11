@@ -101,7 +101,7 @@ export function isCurrentSupportResponse(responseAcceptedAt: Date | null, sentAt
 
 export function newestSupportReplyText(body: string) {
   return body
-    .split(/\n\s*(?:On .+wrote:|From:|-----Original Message-----)\s*/i, 1)[0]
+    .split(/\n\s*(?:On .+wrote:|Am .+ schrieb(?: .+)?:|From:|Von:|-----Original Message-----|-----Ursprüngliche Nachricht-----)\s*/i, 1)[0]
     .split("\n")
     .filter((line) => !/^\s*>/.test(line))
     .join("\n")
