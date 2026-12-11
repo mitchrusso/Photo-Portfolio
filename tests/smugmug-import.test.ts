@@ -32,6 +32,9 @@ test("SmugMug OAuth and imports remain server-side, scoped, encrypted, and resum
 
   assert.match(callbackSource, /oauthToken !== cookie\.requestToken/)
   assert.match(callbackSource, /cookie\.workspaceId !== session\.user\.workspaceId/)
+  assert.match(callbackSource, /const appUrl = getAppUrl\(\)/)
+  assert.match(callbackSource, /const returnUrl = new URL\("\/dashboard", appUrl\)/)
+  assert.doesNotMatch(callbackSource, /getAppUrl\(request\)/)
   assert.match(callbackSource, /encryptSocialToken\(credentials\.token\)/)
   assert.match(callbackSource, /encryptSocialToken\(credentials\.tokenSecret\)/)
   assert.match(cookieSource, /httpOnly|encryptSocialToken/)

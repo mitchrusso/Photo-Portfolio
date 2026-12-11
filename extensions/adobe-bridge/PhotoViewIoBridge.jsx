@@ -2,7 +2,7 @@
 
 /* PhotoView.io Publish Extension for Adobe Bridge (ExtendScript). */
 (function () {
-  var VERSION = "1.0.2";
+  var VERSION = "1.0.3";
   var DEFAULT_URL = "https://photoview.io";
   var MAX_BYTES = 50 * 1024 * 1024;
   var settingsFile = new File(Folder.userData.fsName + "/PhotoViewIoBridge/settings.txt");
@@ -24,7 +24,97 @@
     catch (error) { return file.displayName || file.name; }
   }
   function parseJson(value) {
-    try { return eval("(" + value + ")"); } catch (error) { throw new Error("PhotoView.io returned an unreadable response."); }
+    var text = String(value || "");
+    var index = 0;
+
+    function invalid() { throw new Error("PhotoView.io returned an unreadable response."); }
+    function skipWhitespace() {
+      while (index < text.length && /\s/.test(text.charAt(index))) index += 1;
+    }
+    function parseString() {
+      var result = "";
+      if (text.charAt(index) !== '"') invalid();
+      index += 1;
+      while (index < text.length) {
+        var character = text.charAt(index); index += 1;
+        if (character === '"') return result;
+        if (character === "\\") {
+          if (index >= text.length) invalid();
+          var escape = text.charAt(index); index += 1;
+          if (escape === '"' || escape === "\\" || escape === "/") result += escape;
+          else if (escape === "b") result += "\b";
+          else if (escape === "f") result += "\f";
+          else if (escape === "n") result += "\n";
+          else if (escape === "r") result += "\r";
+          else if (escape === "t") result += "\t";
+          else if (escape === "u") {
+            var hex = text.substring(index, index + 4);
+            if (!/^[0-9a-fA-F]{4}$/.test(hex)) invalid();
+            result += String.fromCharCode(parseInt(hex, 16)); index += 4;
+          } else invalid();
+        } else {
+          if (character.charCodeAt(0) < 32) invalid();
+          result += character;
+        }
+      }
+      invalid();
+    }
+    function parseNumber() {
+      var match = text.substring(index).match(/^-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?/);
+      if (!match) invalid();
+      index += match[0].length;
+      var number = Number(match[0]);
+      if (!isFinite(number)) invalid();
+      return number;
+    }
+    function parseArray() {
+      var result = []; index += 1; skipWhitespace();
+      if (text.charAt(index) === "]") { index += 1; return result; }
+      while (index < text.length) {
+        result.push(parseValue()); skipWhitespace();
+        if (text.charAt(index) === "]") { index += 1; return result; }
+        if (text.charAt(index) !== ",") invalid();
+        index += 1; skipWhitespace();
+      }
+      invalid();
+    }
+    function parseObject() {
+      var result = {}; index += 1; skipWhitespace();
+      if (text.charAt(index) === "}") { index += 1; return result; }
+      while (index < text.length) {
+        var key = parseString();
+        if (key === "__proto__" || key === "prototype" || key === "constructor") invalid();
+        skipWhitespace();
+        if (text.charAt(index) !== ":") invalid();
+        index += 1; skipWhitespace(); result[key] = parseValue(); skipWhitespace();
+        if (text.charAt(index) === "}") { index += 1; return result; }
+        if (text.charAt(index) !== ",") invalid();
+        index += 1; skipWhitespace();
+      }
+      invalid();
+    }
+    function parseValue() {
+      skipWhitespace();
+      var character = text.charAt(index);
+      if (character === '"') return parseString();
+      if (character === "{") return parseObject();
+      if (character === "[") return parseArray();
+      if (character === "-" || /[0-9]/.test(character)) return parseNumber();
+      if (text.substring(index, index + 4) === "true") { index += 4; return true; }
+      if (text.substring(index, index + 5) === "false") { index += 5; return false; }
+      if (text.substring(index, index + 4) === "null") { index += 4; return null; }
+      invalid();
+    }
+
+    try {
+      skipWhitespace();
+      var result = parseValue();
+      skipWhitespace();
+      if (index !== text.length) invalid();
+      return result;
+    } catch (error) {
+      throw new Error("PhotoView.io returned an unreadable response.");
+    }
   }
   function readSettings() {
     var result = { apiUrl: DEFAULT_URL, apiKey: "", galleryName: "Bridge Portfolio", makePublic: false };

@@ -64,7 +64,9 @@ function createViewer(portfolioOpenMode: "viewer" | "thumbnail-grid") {
         },
       }
       if (name === "next/image") return Image
-      if (name === "next/link") return ({ children, href }: React.ComponentProps<"a">) => React.createElement("a", { href }, children)
+      if (name === "next/link") return function Link({ children, href }: React.ComponentProps<"a">) {
+        return React.createElement("a", { href }, children)
+      }
       if (name === "@/components/portfolio/safe-image") return { SafeImage: Image }
       if (name.startsWith("@/lib/")) return require(join(process.cwd(), "src", `${name.slice(2)}.ts`))
       return require(name)

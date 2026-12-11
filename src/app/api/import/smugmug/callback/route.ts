@@ -8,14 +8,16 @@ import { readSmugMugOAuthCookie, SMUGMUG_OAUTH_COOKIE } from "@/lib/smugmug-oaut
 
 export async function GET(request: Request) {
   const session = await auth()
-  const appUrl = getAppUrl(request)
+  const appUrl = getAppUrl()
   if (!session?.user?.id || !session.user.workspaceId) return NextResponse.redirect(`${appUrl}/login`)
 
   const url = new URL(request.url)
   const oauthToken = url.searchParams.get("oauth_token")
   const verifier = url.searchParams.get("oauth_verifier")
   const cookie = readSmugMugOAuthCookie(request.headers.get("cookie")?.split(";").map((item) => item.trim()).find((item) => item.startsWith(`${SMUGMUG_OAUTH_COOKIE}=`))?.slice(SMUGMUG_OAUTH_COOKIE.length + 1))
-  const returnUrl = `${appUrl}/dashboard?panel=settings&settings=imports`
+  const returnUrl = new URL("/dashboard", appUrl)
+  returnUrl.searchParams.set("panel", "settings")
+  returnUrl.searchParams.set("settings", "imports")
 
   if (
     !cookie ||
@@ -24,7 +26,7 @@ export async function GET(request: Request) {
     oauthToken !== cookie.requestToken ||
     cookie.userId !== session.user.id ||
     cookie.workspaceId !== session.user.workspaceId
-  ) return clearCookie(NextResponse.redirect(`${returnUrl}&smugmug=connection-error`))
+  ) return redirectToImportSettings(returnUrl, "connection-error")
 
   try {
     const credentials = await exchangeSmugMugToken({
@@ -70,11 +72,17 @@ export async function GET(request: Request) {
         },
       }),
     ])
-    return clearCookie(NextResponse.redirect(`${returnUrl}&smugmug=connected`))
+    return redirectToImportSettings(returnUrl, "connected")
   } catch (error) {
     console.error("SmugMug connection failed", error)
-    return clearCookie(NextResponse.redirect(`${returnUrl}&smugmug=connection-error`))
+    return redirectToImportSettings(returnUrl, "connection-error")
   }
+}
+
+function redirectToImportSettings(returnUrl: URL, status: "connected" | "connection-error") {
+  const destination = new URL(returnUrl)
+  destination.searchParams.set("smugmug", status)
+  return clearCookie(NextResponse.redirect(destination))
 }
 
 function clearCookie(response: NextResponse) {

@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Adobe Bridge ExtendScript uses the nonstandard #target directive.
+    "extensions/adobe-bridge/**",
   ]),
 ]);
 

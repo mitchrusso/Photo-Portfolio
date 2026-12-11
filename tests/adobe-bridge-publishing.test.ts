@@ -10,6 +10,7 @@ const extensionSource = readFileSync(extensionPath, "utf8")
 
 function bridgeHarness(responses: { body: string; exitCode?: number; throws?: boolean }[], os = "Macintosh") {
   const files = new Map<string, string>()
+  const attackState = { executed: false }
   class BridgeFile {
     fsName: string
     encoding = ""
@@ -38,6 +39,7 @@ function bridgeHarness(responses: { body: string; exitCode?: number; throws?: bo
     Folder: { userData: { fsName: "/user-data" }, temp: { fsName: "/temp/Bridge requests" } },
     $: { os },
     BridgeTalk: { appName: "test" },
+    attackState,
     capture: (value: typeof api) => { api = value },
     app: {
       system(command: string) {
@@ -52,7 +54,7 @@ function bridgeHarness(responses: { body: string; exitCode?: number; throws?: bo
       },
     },
   })
-  return { api, files, commands, BridgeFile }
+  return { api, files, commands, BridgeFile, attackState }
 }
 
 for (const os of ["Macintosh", "Windows"]) {
@@ -83,6 +85,19 @@ test("Bridge preserves PhotoView's specific JSON error when the HTTP request fai
   assert.equal(result.error, "Invalid or expired PhotoView.io import key.")
   assert.doesNotMatch(commands[0], /--fail(?:\s|$|-with-body)/)
   assert.equal(files.size, 0)
+})
+
+test("Bridge accepts strict JSON without evaluating response code", () => {
+  const { api, attackState } = bridgeHarness([])
+  assert.equal(
+    JSON.stringify(api.parseJson('{"portfolios":[{"name":"M\\u00f6untains"}],"ok":true}')),
+    '{"portfolios":[{"name":"Möuntains"}],"ok":true}',
+  )
+  assert.throws(
+    () => api.parseJson('{"ok":true,"payload":(attackState.executed=true)}'),
+    /unreadable response/i,
+  )
+  assert.equal(attackState.executed, false)
 })
 
 test("Bridge reports a curl connection failure and removes temporary request and response files", () => {
