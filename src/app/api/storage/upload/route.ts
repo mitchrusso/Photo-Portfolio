@@ -28,6 +28,7 @@ import { checkRequestRateLimit, requestClientKey } from "@/lib/request-rate-limi
 import { getWorkspaceEntitlement, type WorkspaceEntitlement } from "@/lib/subscription-entitlements"
 import { subscriptionWriteBlockResponse } from "@/lib/subscription-api"
 import { isExpectedUploadRejection } from "@/lib/upload-operational-policy"
+import { createServerJpegXlPreview } from "@/lib/server-jpeg-xl-preview"
 
 const MAX_IMAGE_PIXELS = 100_000_000
 const MAX_WATERMARK_BYTES = 10 * 1024 * 1024
@@ -225,7 +226,6 @@ async function initiateDirectBrowserUpload(
   const fileType = body.fileType?.trim().toLowerCase() ?? ""
   const assetPurpose = body.assetPurpose === "website" || body.assetPurpose === "watermark" ? body.assetPurpose : undefined
   const isPhotoshop = isPhotoshopFileName(fileName) || isPhotoshopContentType(fileType)
-  const isJpegXl = isJpegXlFileName(fileName) || isJpegXlContentType(fileType)
 
   if (body.assetPurpose && !assetPurpose) {
     return NextResponse.json({ error: "Unsupported upload purpose." }, { status: 400 })
@@ -269,11 +269,11 @@ async function initiateDirectBrowserUpload(
       expiresIn: 15 * 60,
       pathname: `${prefix}/${safePath}`,
     })
-    if (isPhotoshop || isJpegXl) {
+    if (isPhotoshop) {
       const preview = await createDirectPhotoUpload({
         contentType: "image/webp",
         expiresIn: 15 * 60,
-        pathname: `portfolio-photo/${workspaceId}/${gallery.id}/${isPhotoshop ? "photoshop-preview" : "jpeg-xl-preview"}/${safePath}.webp`,
+        pathname: `portfolio-photo/${workspaceId}/${gallery.id}/photoshop-preview/${safePath}.webp`,
       })
       return NextResponse.json({
         ...upload,
@@ -331,6 +331,7 @@ export async function PUT(request: Request) {
   if (existing) return NextResponse.json({ error: "This photo upload has already been saved." }, { status: 409 })
 
   let saved = false
+  let trustedPreviewReference: string | undefined
   try {
     const stored = await getPhotoObjectMetadata(reference)
     if (!isAllowedPortfolioImageContentType(stored.contentType)) throw new Error("The uploaded image type is not supported.")
@@ -359,6 +360,7 @@ export async function PUT(request: Request) {
       if (!previewObject || !previewObject.pathname.startsWith(previewPrefix)) {
         throw new Error("The Photoshop display copy reference is invalid.")
       }
+      trustedPreviewReference = previewReference
       const previewMetadata = await getPhotoObjectMetadata(previewReference)
       if (previewMetadata.contentType !== "image/webp" || previewMetadata.contentLength <= 0 || previewMetadata.contentLength > PHOTOSHOP_PREVIEW_SAFETY_BYTES) {
         throw new Error("The Photoshop display copy is invalid or too large.")
@@ -370,17 +372,16 @@ export async function PUT(request: Request) {
       if (!hasJpegXlSignature(await getPhotoObjectRange(reference, 0, 11))) {
         throw new Error("The file is not a valid JPEG XL image.")
       }
-      if (!previewReference) throw new Error("The JPEG XL display copy is missing. Upload the image again.")
-      const previewObject = resolveR2ObjectReference(previewReference)
-      const previewPrefix = `portfolio-photo/${access.session.user.workspaceId}/${gallery.id}/jpeg-xl-preview/`
-      if (!previewObject || !previewObject.pathname.startsWith(previewPrefix)) {
-        throw new Error("The JPEG XL display copy reference is invalid.")
+      if (previewReference) {
+        const legacyPreviewObject = resolveR2ObjectReference(previewReference)
+        const legacyPreviewPrefix = `portfolio-photo/${access.session.user.workspaceId}/${gallery.id}/jpeg-xl-preview/`
+        if (!legacyPreviewObject || !legacyPreviewObject.pathname.startsWith(legacyPreviewPrefix)) {
+          throw new Error("The JPEG XL display copy reference is invalid.")
+        }
+        trustedPreviewReference = previewReference
       }
-      const previewMetadata = await getPhotoObjectMetadata(previewReference)
-      if (previewMetadata.contentType !== "image/webp" || previewMetadata.contentLength <= 0 || previewMetadata.contentLength > PHOTOSHOP_PREVIEW_SAFETY_BYTES) {
-        throw new Error("The JPEG XL display copy is invalid or too large.")
-      }
-      displaySourceBytes = await getPhotoObjectBytes(previewReference, PHOTOSHOP_PREVIEW_SAFETY_BYTES)
+      const originalBytes = await getPhotoObjectBytes(reference, TECHNICAL_UPLOAD_SAFETY_BYTES)
+      displaySourceBytes = await createServerJpegXlPreview(originalBytes)
       displaySourceContentType = "image/webp"
       await validateUploadedFile(displaySourceBytes, displaySourceContentType, MAX_IMAGE_PIXELS)
     } else {
@@ -400,13 +401,14 @@ export async function PUT(request: Request) {
     const persisted = await persistUploadedPhoto({
       assetPurpose,
       contentType: stored.contentType,
+      displayCopyRequired: isPhotoshop || isJpegXl,
       displaySourceBytes,
       displaySourceContentType,
       fileName,
       gallerySlug: gallery.slug,
       pathname: stored.pathname,
       photoshopVersion,
-      previewReference: isPhotoshop || isJpegXl ? previewReference : undefined,
+      previewReference: trustedPreviewReference,
       size: stored.contentLength,
       storageLimitBytes: access.entitlement.storageLimitBytes,
       storedUrl: reference,
@@ -433,7 +435,7 @@ export async function PUT(request: Request) {
       if (!persisted) {
         await Promise.allSettled([
           deleteManagedPhotoObject(reference),
-          ...(previewReference ? [deleteManagedPhotoObject(previewReference)] : []),
+          ...(trustedPreviewReference ? [deleteManagedPhotoObject(trustedPreviewReference)] : []),
         ])
       }
     }
@@ -488,6 +490,7 @@ export async function DELETE(request: Request) {
 type PersistUploadedPhotoInput = {
   assetPurpose?: "watermark" | "website"
   contentType: string
+  displayCopyRequired?: boolean
   displaySourceBytes?: Uint8Array
   displaySourceContentType?: string
   fileName: string
@@ -558,8 +561,10 @@ async function persistUploadedPhoto(input: PersistUploadedPhotoInput) {
         originalPathname: input.pathname,
         photoBytes: displaySourceBytes,
       })
-  if (input.photoshopVersion && (!variants.display || !variants.thumbnail)) {
-    throw new Error("PhotoView could not create display files for this Photoshop document. Save it with Maximize Compatibility enabled, then try again.")
+  if (input.displayCopyRequired && (!variants.display || !variants.thumbnail)) {
+    throw new Error(input.photoshopVersion
+      ? "PhotoView could not create display files for this Photoshop document. Save it with Maximize Compatibility enabled, then try again."
+      : "PhotoView could not create browser-compatible display files for this JPEG XL image. Please try again.")
   }
   const kind = "IMAGE"
   const photoTitle = input.title.trim() || input.fileName.replace(/\.[^/.]+$/, "") || input.fileName

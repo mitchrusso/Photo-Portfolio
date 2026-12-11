@@ -32,10 +32,18 @@ const sharpRuntimeFiles = [
   "./node_modules/@img/sharp-libvips-linux-x64/**/*",
 ];
 
+const jpegXlRuntimeFiles = [
+  "./node_modules/@jsquash/jxl/decode.js",
+  "./node_modules/@jsquash/jxl/utils.js",
+  "./node_modules/@jsquash/jxl/codec/dec/**/*",
+  "./public/codecs/jpeg-xl/jxl_dec.wasm",
+];
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   outputFileTracingIncludes: {
     "/api/**": sharpRuntimeFiles,
+    "/api/storage/upload": jpegXlRuntimeFiles,
   },
   async redirects() {
     return [

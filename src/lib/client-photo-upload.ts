@@ -1,5 +1,4 @@
 import { createPhotoshopPreview } from "./client-photoshop-preview.ts"
-import { createJpegXlPreview } from "./client-jpeg-xl-preview.ts"
 import { isJpegXlContentType, isJpegXlFileName, JPEG_XL_CONTENT_TYPE } from "./jpeg-xl.ts"
 import { isPhotoshopFileName, PHOTOSHOP_CONTENT_TYPE } from "./photoshop-upload.ts"
 
@@ -105,12 +104,12 @@ export async function uploadPhotoFromClient(
   try {
     let previewReference: string | undefined
     const isJpegXl = isJpegXlFileName(file.name) || isJpegXlContentType(contentType)
-    if (isPhotoshopFileName(file.name) || isJpegXl) {
+    if (isPhotoshopFileName(file.name)) {
       if (!slot.previewReference || !slot.previewUploadUrl || !slot.previewContentType) {
         throw new Error("The display-copy upload could not be started.")
       }
       options.onStatus?.(`Preparing a browser-compatible display copy for ${file.name}`)
-      const preview = isJpegXl ? await createJpegXlPreview(file) : await createPhotoshopPreview(file)
+      const preview = await createPhotoshopPreview(file)
       options.onStatus?.(`Uploading ${file.name} and its display copy`)
       const previewTransferred = await fetch(slot.previewUploadUrl, {
         body: preview,
@@ -121,6 +120,7 @@ export async function uploadPhotoFromClient(
       previewReference = slot.previewReference
     }
 
+    if (isJpegXl) options.onStatus?.(`Uploading ${file.name} for secure display-copy preparation`)
     const transferred = await fetch(slot.uploadUrl, {
       body: file,
       headers: { "Content-Type": slot.contentType },

@@ -5,6 +5,7 @@ import { join } from "node:path"
 import test from "node:test"
 import { uploadPhotoFromClient } from "../src/lib/client-photo-upload.ts"
 import { createJpegXlDecoderLoader } from "../src/lib/client-jpeg-xl-preview.ts"
+import { createServerJpegXlPreview } from "../src/lib/server-jpeg-xl-preview.ts"
 import { getAmazonCreatorsProductData, normalizeAmazonCreatorsCredentialVersion } from "../src/lib/amazon-creators.ts"
 import { mapWithConcurrency } from "../src/lib/async-concurrency.ts"
 import { featureAcademySequence } from "../src/lib/feature-academy.ts"
@@ -5696,7 +5697,7 @@ test("native Photoshop documents are accepted, signature-checked, and rendered f
   assert.match(clientUpload, /previewUploadUrl/)
 })
 
-test("JPEG XL originals are accepted and rendered from browser-compatible display copies", () => {
+test("JPEG XL originals are accepted and rendered from server-prepared display copies", () => {
   const uploadRulesSource = readFileSync(join(process.cwd(), "src/lib/portfolio-upload-rules.ts"), "utf8")
   const clientUploadSource = readFileSync(join(process.cwd(), "src/lib/client-photo-upload.ts"), "utf8")
   const storageUploadSource = readFileSync(join(process.cwd(), "src/app/api/storage/upload/route.ts"), "utf8")
@@ -5707,9 +5708,80 @@ test("JPEG XL originals are accepted and rendered from browser-compatible displa
   assert.equal(hasJpegXlSignature(Uint8Array.from([0x00, 0x00, 0x00, 0x0c, 0x4a, 0x58, 0x4c, 0x20, 0x0d, 0x0a, 0x87, 0x0a])), true)
   assert.match(uploadRulesSource, /image\/jxl/)
   assert.match(uploadRulesSource, /\.jxl/)
-  assert.match(clientUploadSource, /createJpegXlPreview/)
-  assert.match(storageUploadSource, /jpeg-xl-preview/)
+  assert.doesNotMatch(clientUploadSource, /createJpegXlPreview/)
+  assert.match(clientUploadSource, /secure display-copy preparation/)
+  assert.match(storageUploadSource, /createServerJpegXlPreview\(originalBytes\)/)
+  assert.match(storageUploadSource, /displayCopyRequired: isPhotoshop \|\| isJpegXl/)
+  assert.match(storageUploadSource, /previewReference: trustedPreviewReference/)
   assert.match(storageUploadSource, /hasJpegXlSignature/)
+})
+
+test("mobile JPEG XL uploads transfer the original without preparing a browser preview", async () => {
+  const originalFetch = globalThis.fetch
+  const requests: Array<{ input: string; init?: RequestInit }> = []
+  const statuses: string[] = []
+  globalThis.fetch = async (input, init) => {
+    requests.push({ input: String(input), init })
+    if (String(input) === "/api/storage/upload" && init?.method === "POST") {
+      return Response.json({
+        contentType: "image/jxl",
+        reference: "r2://photos/portfolio-photo/workspace/gallery/original/photo.jxl-random",
+        uploadUrl: "https://uploads.example.test/photo.jxl",
+      })
+    }
+    if (String(input) === "https://uploads.example.test/photo.jxl") return new Response(null, { status: 200 })
+    return Response.json({
+      downloadUrl: "/api/media/gallery/photo-1?variant=download",
+      ok: true,
+      pathname: "portfolio/photo.jxl",
+      provider: "r2",
+      size: 4,
+      url: "/api/media/gallery/photo-1",
+    })
+  }
+
+  try {
+    const file = new File([Uint8Array.from([0xff, 0x0a, 1, 2])], "photo.jxl", { type: "image/jxl" })
+    await uploadPhotoFromClient("portfolio/photo.jxl", file, {
+      galleryId: "gallery",
+      onStatus: (status) => statuses.push(status),
+    })
+
+    assert.equal(requests.length, 3)
+    assert.equal(requests[1]?.input, "https://uploads.example.test/photo.jxl")
+    assert.equal(requests[1]?.init?.body, file)
+    const completed = JSON.parse(String(requests[2]?.init?.body)) as Record<string, unknown>
+    assert.equal(completed.previewReference, undefined)
+    assert.match(statuses.join("\n"), /secure display-copy preparation/)
+  } finally {
+    globalThis.fetch = originalFetch
+  }
+})
+
+test("server JPEG XL display-copy preparation validates decoded pixels before encoding", async () => {
+  const decoded = {
+    data: new Uint8ClampedArray([255, 0, 0, 255, 0, 255, 0, 255]),
+    height: 1,
+    width: 2,
+  }
+  let encodedDimensions: [number, number] | undefined
+  const result = await createServerJpegXlPreview(Uint8Array.from([0xff, 0x0a]), {
+    decode: async () => decoded,
+    encodeWebp: async (image) => {
+      encodedDimensions = [image.width, image.height]
+      return Uint8Array.from([1, 2, 3])
+    },
+  })
+
+  assert.deepEqual(result, Uint8Array.from([1, 2, 3]))
+  assert.deepEqual(encodedDimensions, [2, 1])
+  await assert.rejects(
+    createServerJpegXlPreview(Uint8Array.from([0xff, 0x0a]), {
+      decode: async () => ({ ...decoded, data: new Uint8ClampedArray(4) }),
+      encodeWebp: async () => Uint8Array.from([1]),
+    }),
+    /incomplete image/,
+  )
 })
 
 test("JPEG XL decoding loads one stable public codec and can retry initialization", async () => {
