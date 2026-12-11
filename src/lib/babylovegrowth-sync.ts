@@ -5,8 +5,9 @@ import { z } from "zod"
 import { seoArticles } from "@/data/articles"
 import { Prisma } from "@/generated/prisma/client"
 import { babyLoveGrowthRequest } from "@/lib/babylovegrowth-api"
-import { evaluateArticleEditorialQuality, publicationStateForSyndicatedArticle } from "@/lib/article-audit"
+import { publicationStateForSyndicatedArticle } from "@/lib/article-audit"
 import {
+  babyLoveGrowthArticlePassesEditorialReview,
   babyLoveGrowthArticleSchema,
   contentFingerprint,
   prepareBabyLoveGrowthArticle,
@@ -19,6 +20,7 @@ export type BabyLoveGrowthSyncResult = {
   created: number
   duplicates: number
   fetched: number
+  recovered: number
   skipped: number
   unpublished: number
   updated: number
@@ -91,7 +93,7 @@ export async function storeBabyLoveGrowthArticle(input: unknown) {
       : Prisma.JsonNull,
     heroImageUrl: prepared.heroImageUrl,
     isPublished: publicationStateForSyndicatedArticle({
-      editorialPasses: evaluateArticleEditorialQuality({ contentHtml: prepared.contentHtml, title: prepared.title }).passes,
+      editorialPasses: babyLoveGrowthArticlePassesEditorialReview(prepared.contentHtml, prepared.title),
       existingPublished: existing?.isPublished ?? null,
       sourcePublished: prepared.isPublished,
     }),
@@ -120,7 +122,7 @@ export async function storeBabyLoveGrowthArticle(input: unknown) {
 }
 
 export async function syncBabyLoveGrowthArticles(): Promise<BabyLoveGrowthSyncResult> {
-  const result: BabyLoveGrowthSyncResult = { created: 0, duplicates: 0, fetched: 0, skipped: 0, unpublished: 0, updated: 0 }
+  const result: BabyLoveGrowthSyncResult = { created: 0, duplicates: 0, fetched: 0, recovered: 0, skipped: 0, unpublished: 0, updated: 0 }
   const activeSourceIds: string[] = []
   const prisma = getPrismaClient()
   const storedArticles = await prisma.marketingArticle.findMany({
@@ -162,6 +164,31 @@ export async function syncBabyLoveGrowthArticles(): Promise<BabyLoveGrowthSyncRe
       },
     })
     result.unpublished = unpublished.count
+
+    const heldArticles = await prisma.marketingArticle.findMany({
+      where: {
+        createdAt: { gte: new Date("2026-12-05T20:47:06.000Z") },
+        isPublished: false,
+        source: BABYLOVEGROWTH_SOURCE,
+        sourceArticleId: { in: activeSourceIds },
+      },
+    })
+    const recoverableIds = heldArticles.flatMap((article) => {
+      const normalizedTitle = article.title.toLowerCase().replace(/\s+/g, " ").trim()
+      const duplicatesStaticArticle = staticArticleSlugs.has(article.slug)
+        || staticArticleTitles.has(normalizedTitle)
+        || staticContentHashes.has(article.contentHash)
+      if (duplicatesStaticArticle) return []
+      return babyLoveGrowthArticlePassesEditorialReview(article.contentHtml, article.title) ? [article.id] : []
+    })
+
+    if (recoverableIds.length > 0) {
+      const recovered = await prisma.marketingArticle.updateMany({
+        data: { isPublished: true, lastSyncedAt: new Date() },
+        where: { id: { in: recoverableIds }, isPublished: false },
+      })
+      result.recovered = recovered.count
+    }
   }
   return result
 }

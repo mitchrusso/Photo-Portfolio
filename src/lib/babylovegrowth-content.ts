@@ -2,6 +2,9 @@ import { createHash } from "node:crypto"
 import sanitizeHtml from "sanitize-html"
 import { z } from "zod"
 
+import { evaluateArticleEditorialQuality, improveArticleHtmlClarity } from "./article-audit.ts"
+import { transformMarketingArticleImages } from "./marketing-article-images.ts"
+
 const MAX_ARTICLE_HTML_BYTES = 2 * 1024 * 1024
 
 export const babyLoveGrowthArticleSchema = z.object({
@@ -114,6 +117,17 @@ export function sanitizeBabyLoveGrowthHtml(value: string) {
       h1: "h2",
     },
   }).trim()
+}
+
+export function prepareBabyLoveGrowthEditorialHtml(contentHtml: string, title: string) {
+  return improveArticleHtmlClarity(transformMarketingArticleImages(contentHtml), title)
+}
+
+export function babyLoveGrowthArticlePassesEditorialReview(contentHtml: string, title: string) {
+  return evaluateArticleEditorialQuality({
+    contentHtml: prepareBabyLoveGrowthEditorialHtml(contentHtml, title),
+    title,
+  }).passes
 }
 
 function sanitizeFaqJsonLd(value: unknown): Record<string, unknown> | null {

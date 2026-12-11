@@ -4,8 +4,10 @@ import { join } from "node:path"
 import test from "node:test"
 
 import {
+  babyLoveGrowthArticlePassesEditorialReview,
   contentFingerprint,
   prepareBabyLoveGrowthArticle,
+  prepareBabyLoveGrowthEditorialHtml,
   sanitizeBabyLoveGrowthHtml,
 } from "../src/lib/babylovegrowth-content.ts"
 
@@ -83,6 +85,26 @@ test("BabyLoveGrowth webhook field names map to publishable PhotoView content", 
   assert.deepEqual(article.keywords, ["webhook integration", "photography portfolio"])
 })
 
+test("BabyLoveGrowth editorial review evaluates the final rendered article instead of raw provider HTML", () => {
+  const body = Array.from({ length: 830 }, (_, index) => `word${index}`).join(" ")
+  const rawHtml = [
+    "<h2>Overview</h2>",
+    '<p><img src="https://media.ai-fast-cdn.com/blog-images/organization-37976/example.jpeg" alt="Example"></p>',
+    `<p>This article explains responsive images ${body}</p>`,
+    '<a href="https://developer.mozilla.org/example">MDN</a>',
+    '<a href="https://web.dev/example">web.dev</a>',
+  ].join("")
+
+  const editorialHtml = prepareBabyLoveGrowthEditorialHtml(rawHtml, "Responsive image sizing for photographers")
+
+  assert.match(editorialHtml, /<h2>What should photographers know about overview\?<\/h2>/)
+  assert.match(editorialHtml, /The Responsive image sizing for photographers article/)
+  assert.match(editorialHtml, /src="\/api\/marketing\/image\?src=/)
+  assert.match(editorialHtml, /width="1600"/)
+  assert.match(editorialHtml, /height="900"/)
+  assert.equal(babyLoveGrowthArticlePassesEditorialReview(rawHtml, "Responsive image sizing for photographers"), true)
+})
+
 test("BabyLoveGrowth routes require private bearer secrets and never publish provider authorship", () => {
   const webhook = readSource("src/app/api/integrations/babylovegrowth/webhook/route.ts")
   const syncRoute = readSource("src/app/api/integrations/babylovegrowth/sync/route.ts")
@@ -100,6 +122,8 @@ test("BabyLoveGrowth routes require private bearer secrets and never publish pro
   assert.match(sync, /summaryMatchesStoredArticle/)
   assert.match(sync, /storedBySourceId/)
   assert.match(sync, /activeSourceIds\.length > 0/)
+  assert.match(sync, /babyLoveGrowthArticlePassesEditorialReview/)
+  assert.match(sync, /recoverableIds/)
   assert.match(syncRoute, /isProviderThrottle \? "WARNING" : "CRITICAL"/)
   assert.match(articlePage, /ARTICLE_AUTHOR/)
   assert.doesNotMatch(articlePage, /author[^]*BabyLoveGrowth/)

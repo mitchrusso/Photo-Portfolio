@@ -323,6 +323,17 @@ function tagAttributes(tag: string) {
   return Object.fromEntries([...tag.matchAll(/([a-z-]+)\s*=\s*["']([^"']*)["']/gi)].map((match) => [match[1].toLowerCase(), match[2]]))
 }
 
+function isModernArticleImageSource(value: string) {
+  if (/\.(?:avif|webp)(?:[?#].*)?$/i.test(value)) return true
+
+  try {
+    const url = new URL(value, "https://photoview.io")
+    return url.origin === "https://photoview.io" && url.pathname === "/api/marketing/image" && url.searchParams.has("src")
+  } catch {
+    return false
+  }
+}
+
 export function evaluateArticleEditorialQuality({ contentHtml, title }: { contentHtml: string; title: string }) {
   const issues = new Set<EditorialIssue>()
   if (countWords(contentHtml) < 800) issues.add("thin-content")
@@ -342,13 +353,15 @@ export function evaluateArticleEditorialQuality({ contentHtml, title }: { conten
   }))
   if (externalHosts.size < 2) issues.add("insufficient-primary-links")
 
-  const firstParagraph = contentHtml.match(/<p[^>]*>([\s\S]*?)<\/p>/i)?.[1].replace(/<[^>]*>/g, "").trim() || ""
+  const firstParagraph = [...contentHtml.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)]
+    .map((match) => match[1].replace(/<[^>]*>/g, "").trim())
+    .find(Boolean) || ""
   if (!title.trim() || !firstParagraph || /^(this|that|these|those|they|it|such)\b/i.test(firstParagraph)) issues.add("vague-opening")
 
   const images = [...contentHtml.matchAll(/<img\b[^>]*>/gi)].map((match) => tagAttributes(match[0]))
   if (images.some((image) => !image.width || !image.height)) issues.add("image-missing-dimensions")
   if (images.length > 0) {
-    const modernCount = images.filter((image) => /\.(?:avif|webp)(?:[?#].*)?$/i.test(image.src || "")).length
+    const modernCount = images.filter((image) => isModernArticleImageSource(image.src || "")).length
     if (modernCount / images.length < 0.5) issues.add("legacy-image-format")
   }
 
