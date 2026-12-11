@@ -22,6 +22,7 @@ import {
   SUBSCRIBER_LICENSE_SECTIONS,
   SUBSCRIBER_LICENSE_VERSION,
 } from "@/lib/subscriber-license"
+import { safeStripeCheckoutUrl } from "@/lib/stripe-checkout-url"
 
 export type RegistrationContext = {
   billingCycle?: "monthly" | "annual"
@@ -137,7 +138,13 @@ export function RegistrationSetup({ email, initialContext }: RegistrationSetupPr
       return
     }
     if (result?.checkoutUrl) {
-      window.location.href = result.checkoutUrl
+      const checkoutUrl = safeStripeCheckoutUrl(result.checkoutUrl)
+      if (!checkoutUrl) {
+        setStatus("error")
+        setMessage("PhotoView could not verify the secure Stripe checkout address. Please try again.")
+        return
+      }
+      window.location.assign(checkoutUrl)
       return
     }
     trackRedditConversionEvent("SignUp")
