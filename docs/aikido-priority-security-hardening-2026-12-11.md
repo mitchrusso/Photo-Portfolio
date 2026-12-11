@@ -37,3 +37,9 @@
 - Diff hygiene: `git diff --check` passed.
 
 No production migration, subscriber update, billing action, upload, deletion, or credential rotation is part of this change.
+
+## Second-pass dependency refresh
+
+- Updated the installed OpenAI 6.x client from 6.16.0 to 6.49.0 and JOSE 6.x from 6.2.4 to 6.3.1 without changing declared major-version compatibility.
+- Next.js 16.5.1, Zod 4.6.7, `sanitize-html` 2.18.2, and `@vercel/blob` 2.9.0 were already current in the installed production tree.
+- Full verification remained green: 719 tests, TypeScript, webpack production build with all 201 static pages, ESLint with 0 errors and the same 4 existing warnings, `npm audit --omit=dev` with 0 vulnerabilities, and `git diff --check`.
