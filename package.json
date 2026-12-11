@@ -78,7 +78,7 @@
     "react-icons": "^5.7.0",
     "sanitize-html": "^2.18.0",
     "server-only": "^0.0.1",
-    "sharp": "0.35.5",
+    "sharp": "0.35.6",
     "stripe": "22.6.0",
     "svix": "^1.99.1",
     "tailwind-merge": "^3.4.0",
@@ -90,7 +90,7 @@
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "@types/sanitize-html": "^2.16.1",
+    "@types/sanitize-html": "^2.16.2",
     "eslint": "9.39.2",
     "eslint-config-next": "16.5.1",
     "prisma": "^7.10.0",
@@ -101,15 +101,18 @@
   },
   "overrides": {
     "@hono/node-server": "2.0.12",
-    "brace-expansion@<1.1.18": "1.1.18",
+    "brace-expansion@<1.1.22": "1.1.22",
     "brace-expansion@5.0.8": "5.0.9",
     "cross-spawn": "7.1.1",
     "deepmerge-ts": "8.0.2",
+    "dom-serializer": "3.2.0",
+    "domutils": "4.1.2",
     "eslint-plugin-react-hooks": "7.0.1",
-    "fast-uri": "4.2.1",
+    "effect": "3.22.6",
+    "fast-uri": "4.2.4",
     "ip-address": "10.4.0",
     "minimatch@3.1.5": {
-      "brace-expansion": "1.1.18"
+      "brace-expansion": "1.1.22"
     },
     "minimatch@9.0.9": {
       "brace-expansion": "2.1.2"
@@ -120,7 +123,8 @@
     "mysql2": "3.24.5",
     "postcss": "8.5.25",
     "sharp": "$sharp",
-    "undici": "6.28.1",
-    "valibot": "1.4.2"
+    "undici": "6.29.1",
+    "valibot": "1.4.2",
+    "zod": "$zod"
   }
 }
