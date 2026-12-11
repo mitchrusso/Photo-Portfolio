@@ -17,6 +17,8 @@ Worker claims use expiring leases. Failed work retries with bounded backoff, and
 
 The system may answer automatically only when a current PhotoView help recipe is an exact, high-confidence match. Account access, ownership, billing, payments, refunds, cancellations, deletion, security, privacy, and domain-ownership questions always require review.
 
+Before ranking a reply against help recipes, strip quoted thread history using both English and localized mail-client boundaries. In particular, German Apple Mail replies may use `Am … schrieb …:`, `Von:`, or `-----Ursprüngliche Nachricht-----`. A quoted support footer must never contribute to recipe selection. Parser regressions should include the exact localized boundary and assert both the extracted newest text and that quoted history cannot push an unrelated recipe over the automatic-answer threshold.
+
 Gmail does not provide a positive recipient-delivery receipt. The engine therefore verifies that Gmail accepted the message into Sent, watches the support inbox for delivery-status notifications for 30 minutes, and marks delivery verified only if no bounce is detected during that window. A later bounce reopens and escalates the case.
 
 ## Owner alerts
