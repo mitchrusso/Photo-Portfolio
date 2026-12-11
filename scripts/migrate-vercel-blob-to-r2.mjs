@@ -4,6 +4,7 @@ import process from "node:process"
 import { fileURLToPath } from "node:url"
 import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3"
 import pg from "pg"
+import { safeVercelBlobUrl } from "./remote-url-policy.mjs"
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 loadEnvFile(path.join(rootDir, ".env"))
@@ -128,10 +129,12 @@ async function migrateColumns(row, columns, baseKey) {
 }
 
 async function copyUrlToR2(sourceUrl, objectKey) {
+  const validatedSourceUrl = safeVercelBlobUrl(sourceUrl)
+  if (!validatedSourceUrl) throw new Error("Unsupported Vercel Blob source URL")
   let lastError
   for (let attempt = 1; attempt <= 3; attempt += 1) {
     try {
-      const response = await fetch(sourceUrl)
+      const response = await fetch(validatedSourceUrl, { redirect: "error" })
       if (!response.ok || !response.body) throw new Error(`Source returned HTTP ${response.status}`)
       const body = Buffer.from(await response.arrayBuffer())
       await r2.send(new PutObjectCommand({
@@ -166,12 +169,7 @@ function countReferences(photos, galleries) {
 }
 
 function isVercelBlobUrl(value) {
-  if (typeof value !== "string") return false
-  try {
-    return new URL(value).hostname.endsWith(".public.blob.vercel-storage.com")
-  } catch {
-    return false
-  }
+  return typeof value === "string" && Boolean(safeVercelBlobUrl(value))
 }
 
 function stripDownloadQuery(value) {

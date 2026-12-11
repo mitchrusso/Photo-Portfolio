@@ -3,6 +3,7 @@ import fs from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { assertPhotoStorageConfigured, uploadPhotoObject } from "./photo-storage.mjs"
+import { safeSmugMugApiUrl, safeSmugMugMediaUrl } from "./remote-url-policy.mjs"
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.resolve(__dirname, "..")
@@ -232,7 +233,9 @@ async function uploadManifestToBlob(manifestPath, outputPath) {
       }
 
       try {
-        const response = await fetch(image.bestAvailableUrl)
+        const imageUrl = safeSmugMugMediaUrl(image.bestAvailableUrl)
+        if (!imageUrl) throw new Error("unsupported SmugMug media URL")
+        const response = await fetch(imageUrl, { redirect: "error" })
 
         if (!response.ok) {
           throw new Error(`download failed ${response.status}`)
@@ -470,7 +473,8 @@ async function collectPages(uri, auth) {
 }
 
 async function apiGet(uri, auth) {
-  const url = new URL(uri.startsWith("http") ? uri : `${SMUGMUG_API_BASE}${uri}`)
+  const url = safeSmugMugApiUrl(uri)
+  if (!url) throw new Error("SmugMug returned an unsupported API address.")
   for (const [key, value] of Object.entries(auth.query ?? {})) {
     url.searchParams.set(key, value)
   }
@@ -496,7 +500,8 @@ async function parseJsonResponse(response, url) {
 }
 
 async function signedFetch(url, { oauth, oauthParams = {} }) {
-  const requestUrl = new URL(url)
+  const requestUrl = safeSmugMugApiUrl(url)
+  if (!requestUrl) throw new Error("SmugMug returned an unsupported API address.")
   const method = "GET"
   const oauthHeaderParams = {
     oauth_consumer_key: oauth.consumerKey,
@@ -520,6 +525,7 @@ async function signedFetch(url, { oauth, oauthParams = {} }) {
   })
 
   return fetch(requestUrl, {
+    redirect: "error",
     headers: {
       Accept: "application/json",
       Authorization: `OAuth ${Object.entries(oauthHeaderParams)
