@@ -13,13 +13,13 @@
 
 | Scenario | Exact input/state | Expected result | Local evidence | Production evidence | Protected-state check | Status |
 |---|---|---|---|---|---|---|
-| Reported path | New BabyLoveGrowth article with a vague opening and JPEG images without dimensions | Evaluate the sanitized, clarified, dimensioned, proxied HTML and publish when all editorial checks pass | Behavioral regression passes with a provider-shaped article containing an image-only first paragraph | Pending | Article content and source metadata unchanged | Local pass |
-| Held articles | Six active source articles created December 6–11 and held by the mismatched gate | Recover only active, non-duplicate articles created after the gate was introduced | Read-only production dry run found exactly six candidates and all six pass the corrected review | Pending | Exact candidate IDs and before-state hash `fdd36f684d2a6c02929531e033a7256f1bf0081e0f3e3d716a7fdccec3df7ca4` recorded | Local pass |
-| Source-unpublished article | Provider marks an article unpublished | Remain unpublished | Recovery uses only source IDs returned as currently published by BabyLoveGrowth | Pending | No override of provider publication state | Local pass |
-| Duplicate article | Static slug, title, or content conflict | Remain unpublished and excluded from recovery | Recovery repeats the static slug, normalized-title, and content-hash conflict checks | Pending | No duplicate public route | Local pass |
-| Provider retry | Daily reconciliation repeats with unchanged articles | Idempotent result; no duplicate rows or publication churn | Recovery update requires `isPublished = false`; subsequent runs update zero recovered rows | Pending | Record counts and source IDs stable | Local pass |
-| Public rendering | Recovered article route and `/articles` | Return 200 and display the article with proxied images | Render preparation adds the WebP proxy, dimensions, and self-contained opening before review | Pending | Existing public articles remain available | Local pass |
-| Production alias/cache | `photoview.io` after deployment | Production alias serves the corrected commit and refreshed article listing | Production build passed | Pending | No preview-only completion claim | Local pass |
+| Reported path | New BabyLoveGrowth article with a vague opening and JPEG images without dimensions | Evaluate the sanitized, clarified, dimensioned, proxied HTML and publish when all editorial checks pass | Behavioral regression passes with a provider-shaped article containing an image-only first paragraph | Deployed commit `037ec35`; newest recovered article returns 200 and displays normally | Article content and source metadata unchanged | Verified |
+| Held articles | Six active source articles created December 6–11 and held by the mismatched gate | Recover only active, non-duplicate articles created after the gate was introduced | Read-only production dry run found exactly six candidates and all six pass the corrected review | Controlled transaction recovered exactly six expected source IDs | Transaction asserted all six were still unpublished and eligible before updating | Verified |
+| Source-unpublished article | Provider marks an article unpublished | Remain unpublished | Recovery uses only source IDs returned as currently published by BabyLoveGrowth | The older August 10 `dam-for-photographers` record remains unpublished and outside the recovery boundary | No override of provider publication state | Verified |
+| Duplicate article | Static slug, title, or content conflict | Remain unpublished and excluded from recovery | Recovery repeats the static slug, normalized-title, and content-hash conflict checks | All six recovered routes are unique and return 200 | No duplicate public route or duplicate record created | Verified |
+| Provider retry | Daily reconciliation repeats with unchanged articles | Idempotent result; no duplicate rows or publication churn | Recovery update requires `isPublished = false`; subsequent runs update zero recovered rows | Post-recovery readback found no eligible recent unpublished articles | Record counts and source IDs stable | Verified |
+| Public rendering | Recovered article route and `/articles` | Return 200 and display the article with proxied images | Render preparation adds the WebP proxy, dimensions, and self-contained opening before review | `/articles` contains the newest title; all six recovered routes return 200; browser inspection found the newest article with seven images and no error state | Existing public articles remain available | Verified |
+| Production alias/cache | `photoview.io` after deployment | Production alias serves the corrected commit and refreshed article listing | Production build passed | Vercel deployment `dpl_2HV9FyE3JKafCkoQpi6eddprXEYz` reached READY and the production alias serves the correction | Verified on `photoview.io`, not only the preview deployment | Verified |
 
 ## Local verification
 
@@ -33,8 +33,17 @@
 
 ## Completion gate
 
-- Exact deployed path: correction and production recovery pending deployment.
-- Adjacent shared paths and failure modes: local checks passed; production retry and public routes pending.
-- External systems and protected state reconciled: pending.
+- Exact deployed path: verified through the live article index and the newest recovered article route.
+- Adjacent shared paths and failure modes: verified across all six recovered routes, duplicate guards, provider-unpublished behavior, and idempotent recovery boundaries.
+- External systems and protected state reconciled: Vercel deployment is READY, the production alias serves the fix, and the protected-state projection hash was unchanged before and after recovery.
 
-Classification before implementation: reproduced; correction pending.
+## Production recovery evidence
+
+- Recovered source IDs: `1414800`, `1416607`, `1423892`, `1429419`, `1434079`, and `1438409`.
+- Protected-state projection hash before and after the controlled transaction: `89e9c29289802078b1f1ae1d598f5189b8be0d1ee3e217933be6a7734ed067fe`.
+- The transaction changed only `isPublished` and `lastSyncedAt` for the six expected records.
+- The article index and all six article routes return HTTP 200 in production.
+- The production image proxy returns `image/webp` with immutable caching.
+- Browser verification confirmed that “Responsive Image Sizing: How to Fit Photos to Any Screen” appears on the live index and opens with seven article images and no error state.
+
+Classification after implementation: verified complete.
