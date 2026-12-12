@@ -69,7 +69,7 @@
     "mediabunny": "^1.50.8",
     "next": "16.5.1",
     "next-auth": "5.0.0-beta.32",
-    "openai": "^6.49.0",
+    "openai": "7.6.0",
     "pexels": "^1.4.0",
     "pg": "^8.22.0",
     "qrcode": "^1.5.4",
@@ -125,7 +125,7 @@
     "postcss": "8.5.25",
     "sharp": "$sharp",
     "preact-render-to-string": "6.8.4",
-    "undici": "6.29.2",
+    "undici": "7.30.1",
     "valibot": "1.4.2",
     "zod": "$zod"
   }
