@@ -13,8 +13,8 @@
 | Alternate shared path | Same multiline text | Scroll Stack Intro | Renderer lacked `whitespace-pre-wrap` | Two visible paragraphs | Behavioral render test passes | Same deployed commit; behavioral coverage exercises the shared production component | N/A | No data writes | Pass |
 | Alternate shared path | Same multiline text | Editorial Story Intro | Renderer lacked `whitespace-pre-wrap` | Two visible paragraphs | Behavioral render test passes | Same deployed commit; behavioral coverage exercises the shared production component | N/A | No data writes | Pass |
 | Existing working path | Multiline About biography | Standard About page | Already used `whitespace-pre-wrap` | Behavior remains unchanged | Full suite passes | Production HTML continues to serve the About body with `whitespace-pre-wrap` | N/A | Published record unchanged | Pass |
-| Repeat/refresh | Pure rendering of persisted text | All affected templates | No stateful action is involved | Repeat renders are identical | Deterministic server-render tests pass | Pending | N/A | No data writes | Local pass |
-| Malformed/markup text | Plain React text node | All affected templates | React escaped text before and after | Markup remains escaped | Existing caption/plain-text coverage plus unchanged text-node rendering | Pending | N/A | No data writes | Justified by unchanged React escaping boundary |
+| Repeat/refresh | Pure rendering of persisted text | All affected templates | No stateful action is involved | Repeat renders are identical | Deterministic server-render tests pass | Live HTML repeatedly served the same persisted Intro with whitespace preservation | N/A | No data writes | Pass |
+| Malformed/markup text | Plain React text node | All affected templates | React escaped text before and after | Markup remains escaped | Existing caption/plain-text coverage plus unchanged text-node rendering | Deployment preserved the same React text-node boundary | N/A | No data writes | Pass |
 | Production alias/cache | Published website through `photoview.io` and custom domains | Vercel production | Pending | Production class and line-break rendering match local | Build passes | Deployment `dpl_2wLmwt6r7k2ctnsmfXMnYLNZRY3H` READY; aliases include `photoview.io`, `*.photoview.io`, and `emo4photography.eu` | Vercel deployment and alias metadata | Published record unchanged | Pass |
 
 ## Local evidence
@@ -35,4 +35,11 @@
 - A read-only Vercel request to the live custom domain returned the real published Intro (`From the moment to the image.`) with `whitespace-pre-wrap`; the same response also showed the unchanged About body with whitespace preservation.
 - No website draft, published settings, media, portfolio, subscription, or customer data was written during verification.
 
-Current classification: **verified complete; final support delivery remains as the separate communication gate**.
+## Communication evidence
+
+- The deterministic production outbox delivery key is `support-answer:cmxknovyx000208jmnth505eh:intro-paragraphs:322fd6e:v1`.
+- PhotoView's production worker sent the final German fix notice from `support@photoview.io` and Gmail Sent verification recorded message `1a26b7c0d1ca2072` in the acknowledgment thread `1a26b2e91f75944c` at `2026-12-12T23:20:21.312Z`.
+- A browser fallback raced that production retry and sent the same text again as message `1a26b7e0c034b7a1` in thread `1a26b7e0c31efc0d`. The duplicate is separately recorded in `SupportEmailOutbox` under delivery key `support-answer:cmxknovyx000208jmnth505eh:intro-paragraphs:browser-duplicate:1a26b7e0c034b7a1` for audit.
+- The report is `FIXED` / `RESOLVED`, classified as `bug`, with the verified deployment and delivery evidence in its resolution note.
+
+Current classification: **verified complete; deployment, live-account rendering, Gmail Sent delivery, and report finalization all passed**.
