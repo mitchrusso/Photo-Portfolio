@@ -318,7 +318,7 @@ function ScrollStackExperience({
               </h2>
             ) : null}
             {showIntroBody && introBody ? (
-              <p className={`mt-7 max-w-2xl leading-relaxed opacity-65 ${introHeadlineAlignment === "center" ? "mx-auto" : introHeadlineAlignment === "right" ? "ml-auto" : ""} ${compact ? "text-sm" : "text-lg"}`}>
+              <p className={`mt-7 max-w-2xl whitespace-pre-wrap leading-relaxed opacity-65 ${introHeadlineAlignment === "center" ? "mx-auto" : introHeadlineAlignment === "right" ? "ml-auto" : ""} ${compact ? "text-sm" : "text-lg"}`}>
                 {introBody}
               </p>
             ) : null}
@@ -1624,7 +1624,7 @@ export function StoryPortfolioExperience({
               </div> : null}
               {showIntro ? <div className="py-8" style={{ textAlign: introHeadlineAlignment }}>
                 {showIntroHeadline && introHeadline ? <h2 className="font-serif text-3xl md:text-5xl" style={introHeadlineStyle}>{introHeadline}</h2> : null}
-                {showIntroBody && introBody ? <p className="mt-5 max-w-3xl text-base leading-7 opacity-70 md:text-lg md:leading-8">{introBody}</p> : null}
+                {showIntroBody && introBody ? <p className="mt-5 max-w-3xl whitespace-pre-wrap text-base leading-7 opacity-70 md:text-lg md:leading-8">{introBody}</p> : null}
               </div> : null}
               {showFeaturedPortfolio && viewMode === "grid" ? (
                 <div className={`grid gap-3 pb-8 ${compact ? "grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-3"}`}>

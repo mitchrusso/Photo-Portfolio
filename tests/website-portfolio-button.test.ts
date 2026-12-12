@@ -70,6 +70,24 @@ function render(template: string, featuredPortfolio = true, portfolioGrid = true
   }))
 }
 
+function renderMultilineIntro(template: string) {
+  return renderToStaticMarkup(createElement<NonNullable<Parameters<typeof Preview>[0]>>(Preview, {
+    initialGalleries: galleries,
+    initialSettings: {
+      template,
+      enabledBlocks: { hero: false, textBlock: true, featuredPortfolio: false, portfolioGrid: false },
+      enabledPages: { home: true, about: false, articles: false, blog: false, contact: false, custom: false, gear: false },
+      pageCopy: {
+        introHeadline: "Willkommen",
+        introBody: "Erster Absatz.\n\nZweiter Absatz.",
+      },
+      showSectionBodies: { "home:textBlock": true },
+      showSectionHeadings: { "home:textBlock": true },
+    },
+    mode: "published",
+  }))
+}
+
 function assertPortfolioDestination(html: string) {
   assert.match(html, /<a\b[^>]*href="#portfolios"[^>]*>View portfolios(?:<svg\b[^]*?<\/svg>)?<\/a>/,
     "the home page must display the portfolio button")
@@ -91,5 +109,12 @@ for (const template of ["cinematic-home", "editorial-story", "cinematic-chapters
 for (const [featured, grid] of [[true, true], [true, false], [false, true]]) {
   test(`home page portfolio button has a destination with featured=${featured} and grid=${grid}`, () => {
     assertPortfolioDestination(render("cinematic-home", featured, grid))
+  })
+}
+
+for (const template of ["cinematic-home", "scroll-stack", "editorial-story"]) {
+  test(`${template} preserves paragraph breaks in the published Intro body`, () => {
+    const html = renderMultilineIntro(template)
+    assert.match(html, /class="[^"]*whitespace-pre-wrap[^"]*"[^>]*>Erster Absatz\.\n\nZweiter Absatz\.<\/p>/)
   })
 }

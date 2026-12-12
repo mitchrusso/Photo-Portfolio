@@ -2232,7 +2232,7 @@ export function WebsiteDraftPreview({
             <h2 className="text-2xl font-semibold" style={{ ...getWebsiteSectionHeadlineSizeStyle(settings.headlineSize["home:textBlock"], settings.siteFontSize), textAlign: settings.headlineAlignment["home:textBlock"] }}>{settings.pageCopy.introHeadline}</h2>
           )}
           {(settings.showSectionBodies["home:textBlock"] ?? true) && settings.pageCopy.introBody && (
-            <p className={`mt-3 text-base leading-7 ${mutedClass}`}>{settings.pageCopy.introBody}</p>
+            <p className={`mt-3 whitespace-pre-wrap text-base leading-7 ${mutedClass}`}>{settings.pageCopy.introBody}</p>
           )}
         </section>
       )}
