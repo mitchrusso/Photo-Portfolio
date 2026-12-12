@@ -5,6 +5,7 @@ import { notFound } from "next/navigation"
 import { ArrowRight } from "lucide-react"
 import { SiteFooter } from "@/components/site/site-footer"
 import { SiteHeader } from "@/components/site/site-header"
+import { JsonLd } from "@/components/seo/json-ld"
 import { getArticleImage } from "@/data/article-images"
 import {
   ARTICLE_AUTHOR,
@@ -23,6 +24,7 @@ import {
 import { sanitizeBabyLoveGrowthHtml } from "@/lib/babylovegrowth-content"
 import { marketingArticleImageUrl, transformMarketingArticleImages } from "@/lib/marketing-article-images"
 import { getMarketingArticle, getPublishedMarketingArticles } from "@/lib/marketing-articles"
+import { renderSafeArticleHtml } from "@/lib/safe-article-html"
 
 export const dynamic = "force-dynamic"
 
@@ -32,10 +34,6 @@ type ArticlePageProps = {
 
 const articleSeoTitles: Record<string, string> = {
   "upload-photos-from-phone": "Upload Photos From Your Phone",
-}
-
-function safeJsonLd(value: unknown) {
-  return JSON.stringify(value).replace(/</g, "\\u003c")
 }
 
 export async function generateStaticParams() {
@@ -112,14 +110,9 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   return (
     <main className="min-h-screen bg-[#fbfaf7] text-[#1f211e]">
       <SiteHeader />
-      <script
-        dangerouslySetInnerHTML={{ __html: safeJsonLd(articleJsonLd) }}
-        type="application/ld+json"
-      />
-      <script dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }} type="application/ld+json" />
-      {article.faqJsonLd && (
-        <script dangerouslySetInnerHTML={{ __html: safeJsonLd(article.faqJsonLd) }} type="application/ld+json" />
-      )}
+      <JsonLd data={articleJsonLd} />
+      <JsonLd data={breadcrumbJsonLd} />
+      {article.faqJsonLd && <JsonLd data={article.faqJsonLd} />}
       <article className="mx-auto max-w-4xl px-6 py-12 md:px-10">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-[#5f594f]">
           <Link className="font-semibold hover:text-[#1f211e]" href="/">Home</Link>
@@ -183,10 +176,9 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             ))}
           </div>
         ) : (
-          <div
-            className="mt-9 space-y-5 text-lg leading-8 text-[#5f594f] [&_a]:font-semibold [&_a]:text-[#1d2b22] [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:border-[#d8a84f] [&_blockquote]:pl-5 [&_figcaption]:text-sm [&_h2]:pt-5 [&_h2]:text-3xl [&_h2]:font-semibold [&_h3]:pt-3 [&_h3]:text-2xl [&_h3]:font-semibold [&_img]:h-auto [&_img]:max-w-full [&_li]:ml-6 [&_ol]:list-decimal [&_p]:my-4 [&_table]:w-full [&_ul]:list-disc"
-            dangerouslySetInnerHTML={{ __html: safeArticleHtml }}
-          />
+          <div className="mt-9 space-y-5 text-lg leading-8 text-[#5f594f] [&_a]:font-semibold [&_a]:text-[#1d2b22] [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:border-[#d8a84f] [&_blockquote]:pl-5 [&_figcaption]:text-sm [&_h2]:pt-5 [&_h2]:text-3xl [&_h2]:font-semibold [&_h3]:pt-3 [&_h3]:text-2xl [&_h3]:font-semibold [&_img]:h-auto [&_img]:max-w-full [&_li]:ml-6 [&_ol]:list-decimal [&_p]:my-4 [&_table]:w-full [&_ul]:list-disc">
+            {renderSafeArticleHtml(safeArticleHtml)}
+          </div>
         )}
 
         <section className="mt-12 border-t border-[#ded8cc] pt-10">

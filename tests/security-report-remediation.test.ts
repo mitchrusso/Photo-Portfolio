@@ -2,6 +2,9 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 import test from "node:test"
+import { createElement } from "react"
+import { renderToStaticMarkup } from "react-dom/server"
+import { renderSafeArticleHtml } from "../src/lib/safe-article-html.ts"
 
 const root = process.cwd()
 const read = (path: string) => readFileSync(join(root, path), "utf8")
@@ -27,8 +30,45 @@ test("public cacheable pages bypass Auth.js middleware cookies", () => {
 test("stored article HTML is sanitized again at the final render boundary", () => {
   const articlePage = read("src/app/articles/[slug]/page.tsx")
   assert.match(articlePage, /sanitizeBabyLoveGrowthHtml\(article\.html\)/)
-  assert.match(articlePage, /dangerouslySetInnerHTML=\{\{ __html: safeArticleHtml \}\}/)
-  assert.doesNotMatch(articlePage, /dangerouslySetInnerHTML=\{\{ __html: article\.html/)
+  assert.match(articlePage, /renderSafeArticleHtml\(safeArticleHtml\)/)
+  assert.doesNotMatch(articlePage, /dangerouslySetInnerHTML/)
+})
+
+test("article HTML renderer creates allow-listed React nodes without executable markup", () => {
+  const rendered = renderToStaticMarkup(createElement("div", null, renderSafeArticleHtml(`
+    <p>Safe <strong>article</strong> text.</p>
+    <script>alert("xss")</script>
+    <a href="javascript:alert(1)" onclick="alert(1)">unsafe link text</a>
+    <a href="https://example.com/article" target="_blank">safe link</a>
+    <img alt="Safe image" decoding="async" height="900" loading="lazy" onerror="alert(1)" src="/api/marketing/image?src=https%3A%2F%2Fmedia.babylovegrowth.ai%2Fphoto.jpg" width="1600">
+  `)))
+
+  assert.match(rendered, /<p>Safe <strong>article<\/strong> text\.<\/p>/)
+  assert.match(rendered, /href="https:\/\/example\.com\/article"/)
+  assert.match(rendered, /src="\/api\/marketing\/image\?src=/)
+  assert.doesNotMatch(rendered, /<script|javascript:|onclick|onerror|alert\(/)
+})
+
+test("client analytics identifier is configured outside tracked source", () => {
+  const instrumentation = read("instrumentation-client.ts")
+  assert.match(instrumentation, /process\.env\.NEXT_PUBLIC_HEYCATCH_PROJECT_ID/)
+  assert.match(instrumentation, /if \(heyCatchProjectId\)/)
+  assert.doesNotMatch(instrumentation, /projectKey:\s*["'][^"']+["']/)
+})
+
+test("JSON-LD escapes opening delimiters without raw HTML insertion", () => {
+  const jsonLd = read("src/components/seo/json-ld.tsx")
+  assert.match(jsonLd, /JSON\.stringify\(data\)\.replace\(\/<\/g, "\\\\u003c"\)/)
+  assert.match(jsonLd, /<script type="application\/ld\+json">\{serialized\}<\/script>/)
+  assert.doesNotMatch(jsonLd, /dangerouslySetInnerHTML/)
+})
+
+test("reported dependency paths resolve to the remediated versions", () => {
+  const lock = JSON.parse(read("package-lock.json")) as { packages: Record<string, { version?: string }> }
+  assert.equal(lock.packages["node_modules/openai"]?.version, "6.49.0")
+  assert.equal(lock.packages["node_modules/undici"]?.version, "6.29.2")
+  assert.equal(lock.packages["node_modules/jose"]?.version, "6.3.1")
+  assert.equal(lock.packages["node_modules/preact-render-to-string"]?.version, "6.8.4")
 })
 
 test("all marketing JSON-LD escapes HTML opening delimiters", () => {
