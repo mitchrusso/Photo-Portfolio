@@ -145,7 +145,8 @@ test("the public site explains unlimited drafts and $1.29 activated websites", a
   assert.match(page, /View collection/)
   assert.match(page, /View case study/)
   assert.match(page, /Read the story/)
-  assert.match(header, /\["Websites", "\/#multiple-websites"\]/)
+  assert.match(header, /\["Photographers", "\/for-photographers"\]/)
+  assert.doesNotMatch(header, /\/#multiple-websites/)
 })
 
 test("Help and Ask AI explain how to activate additional websites", async () => {

@@ -64,6 +64,11 @@ const nextConfig: NextConfig = {
         destination: "/?utm_source=heycatch&utm_campaign=:l",
         permanent: false,
       },
+      {
+        source: "/blog",
+        destination: "/articles",
+        permanent: true,
+      },
       ...marketingArticleRedirects.map(({ destination, slug }) => ({
         destination,
         permanent: true,

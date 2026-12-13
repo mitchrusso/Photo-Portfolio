@@ -6,7 +6,7 @@ import { SiteFooter } from "@/components/site/site-footer"
 import { FounderLinkedInLink } from "@/components/site/founder-social-link"
 import { SiteHeader } from "@/components/site/site-header"
 
-const title = "About PhotoView and Founder Mitch Russo"
+const title = "About PhotoView.io and Founder Mitch Russo"
 const description = "Learn why photographer Mitch Russo created PhotoView, what the platform is designed to solve, and how its portfolio-first approach developed."
 
 export const metadata: Metadata = {
@@ -40,7 +40,7 @@ export default function AboutPage() {
           </figure>
 
           <div className="min-w-0">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#76500b]">Why I built PhotoView</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#76500b]">Why I built PhotoView.io</p>
             <h1 className="mt-4 max-w-4xl text-4xl font-semibold leading-tight md:text-6xl">I wanted a portfolio website worthy of the photographs.</h1>
             <div className="mt-8 max-w-3xl space-y-5 text-lg leading-8 text-[#5f594f]">
               <p>

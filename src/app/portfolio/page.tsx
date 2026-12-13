@@ -5,7 +5,7 @@ import type { PortfolioGallery } from "@/lib/gallery-utils"
 import { JsonLd } from "@/components/seo/json-ld"
 
 export const metadata = {
-  title: "Mitch Russo Travel and Fine Art Photography Portfolio",
+  title: "Example Portfolio: Travel and Fine Art by Mitch Russo",
   description: "Explore Mitch Russo’s travel and fine art photography galleries, featuring landscapes, night skies, architecture, and field work captured around the world.",
   alternates: { canonical: "/portfolio" },
 }

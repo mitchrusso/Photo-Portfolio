@@ -12,14 +12,14 @@ import { marketingArticleImageUrl } from "@/lib/marketing-article-images"
 export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
-  title: "Photography Articles & Tutorials | PhotoView.io",
+  title: "Photography Articles and Guides From PhotoView.io",
   description: "Read practical photography articles and tutorials about portfolio websites, Lightroom publishing, mobile presentation, private sharing, and audience growth.",
   alternates: {
     canonical: "/articles",
   },
   openGraph: {
     description: "Read practical photography articles and tutorials about portfolio websites, Lightroom publishing, mobile presentation, private sharing, and audience growth.",
-    title: "Photography Articles & Tutorials | PhotoView.io",
+    title: "Photography Articles and Guides From PhotoView.io",
     type: "website",
     url: "/articles",
   },

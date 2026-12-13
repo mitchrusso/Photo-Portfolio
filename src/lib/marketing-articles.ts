@@ -1,6 +1,8 @@
 import "server-only"
 
 import { getPublishedSeoArticles, getSeoArticle, getSeoArticlePublishTime, type SeoArticle } from "@/data/articles"
+import { applyAuditedArticleCopyCorrections } from "@/data/article-copy-corrections"
+import { getAuditedArticleSeoTitle } from "@/data/article-seo-titles"
 import { ARTICLE_AUTHOR } from "@/lib/article-audit"
 import { getPrismaClient } from "@/lib/db"
 
@@ -30,6 +32,7 @@ function estimateReadTime(html: string) {
 
 function staticArticleToPublic(article: SeoArticle): PublicMarketingArticle {
   const publishedAt = getSeoArticlePublishTime(article)
+  const title = getAuditedArticleSeoTitle(article.slug, article.title)
   return {
     audience: article.audience,
     description: article.description,
@@ -43,7 +46,7 @@ function staticArticleToPublic(article: SeoArticle): PublicMarketingArticle {
     readTime: article.readTime,
     sections: article.sections,
     slug: article.slug,
-    title: article.title,
+    title,
     updatedAt: publishedAt,
   }
 }
@@ -72,20 +75,21 @@ function syncedArticleToPublic(article: {
   title: string
   updatedAt: Date
 }): PublicMarketingArticle {
+  const title = getAuditedArticleSeoTitle(article.slug, article.title)
   return {
     audience: "Photographers",
-    description: article.description,
-    excerpt: article.excerpt,
+    description: applyAuditedArticleCopyCorrections(article.description, article.slug) || article.description,
+    excerpt: applyAuditedArticleCopyCorrections(article.excerpt, article.slug),
     faqJsonLd: jsonObject(article.faqJsonLd),
     heroImageUrl: article.heroImageUrl,
-    html: article.contentHtml,
+    html: applyAuditedArticleCopyCorrections(article.contentHtml, article.slug),
     keywords: jsonStringArray(article.keywords),
     languageCode: article.languageCode,
     publishedAt: article.publishedAt.toISOString(),
     readTime: estimateReadTime(article.contentHtml),
     sections: null,
     slug: article.slug,
-    title: article.title,
+    title,
     updatedAt: article.updatedAt.toISOString(),
   }
 }

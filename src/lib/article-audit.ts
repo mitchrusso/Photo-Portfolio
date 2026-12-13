@@ -418,29 +418,39 @@ export function getArticleNextStep(article: ArticleLike) {
   if (topic === "lightroom-publishing-workflow") {
     return {
       body: "Keep finishing photographs in the tools you know, then send only the selected work to PhotoView for presentation and publishing.",
+      featureHref: "/solutions/lightroom-portfolio-website",
+      featureLabel: "See Lightroom publishing",
       heading: "Ready to shorten the path from edit to portfolio?",
     }
   }
   if (topic === "sharing-privacy") {
     return {
       body: "PhotoView gives each portfolio its own visibility, download, watermark, and sharing controls without exposing the rest of your library.",
+      featureHref: "/solutions/private-photo-sharing-for-photographers",
+      featureLabel: "See private sharing",
       heading: "Ready to share the right work with the right people?",
     }
   }
   if (topic === "photography-technique") {
     return {
       body: "Put the finished photographs into a focused sequence, review it on a phone, and publish only the work that supports the story.",
+      featureHref: "/photography-website-templates",
+      featureLabel: "Explore portfolio designs",
       heading: "What should you do with the finished photographs?",
     }
   }
   if (topic === "publishing-audience") {
     return {
       body: "Publish a complete photography website or place a live PhotoView portfolio inside the site you already use.",
+      featureHref: "/solutions/embed-photography-portfolio",
+      featureLabel: "See live embeds",
       heading: "Ready to publish the work where people will see it?",
     }
   }
   return {
     body: "Choose a responsive starting design, arrange the photographs once, and preview the complete portfolio on desktop and mobile.",
+    featureHref: "/solutions/photography-portfolio-with-video",
+    featureLabel: "See photo and video portfolios",
     heading: "Ready to build a portfolio around the photographs?",
   }
 }

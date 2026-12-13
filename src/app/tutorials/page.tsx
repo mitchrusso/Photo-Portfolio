@@ -8,7 +8,7 @@ import { JsonLd } from "@/components/seo/json-ld"
 import { productTutorials } from "@/data/product-tutorials"
 
 export const metadata: Metadata = {
-  title: "PhotoView Help Center & Tutorials | PhotoView.io",
+  title: "PhotoView.io Help Center: Tutorials and Guides",
   description:
     "Explore illustrated PhotoView tutorials for building a photography website and publishing finished photographs from Adobe tools.",
   alternates: {
@@ -18,11 +18,11 @@ export const metadata: Metadata = {
     description: "Explore illustrated PhotoView tutorials for building a photography website and publishing finished photographs from Adobe tools.",
     images: [{ alt: "PhotoView Help Center and tutorials", height: 630, url: "/opengraph-image", width: 1200 }],
     siteName: "PhotoView.io",
-    title: "PhotoView Help Center & Tutorials | PhotoView.io",
+    title: "PhotoView.io Help Center: Tutorials and Guides",
     type: "website",
     url: "https://photoview.io/tutorials",
   },
-  twitter: { card: "summary_large_image", description: "Illustrated PhotoView tutorials for photographers.", images: ["/opengraph-image"], title: "PhotoView Help Center & Tutorials" },
+  twitter: { card: "summary_large_image", description: "Illustrated PhotoView tutorials for photographers.", images: ["/opengraph-image"], title: "PhotoView.io Help Center: Tutorials and Guides" },
 }
 
 export default function TutorialsPage() {

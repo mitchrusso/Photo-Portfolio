@@ -123,8 +123,10 @@ test("registration sharing metadata and structured data use the site preview ima
 
 test("reported article uses a concise search title without changing its visible headline", () => {
   const articlePage = read("src/app/articles/[slug]/page.tsx")
-  assert.match(articlePage, /"upload-photos-from-phone": "Upload Photos From Your Phone"/)
-  assert.match(articlePage, /articleSeoTitles\[article\.slug\] \|\| article\.title/)
+  const articleTitles = read("src/data/article-seo-titles.ts")
+  assert.match(articleTitles, /"upload-photos-from-phone": "Upload Photos From Your Phone to Your Portfolio"/)
+  assert.match(articleTitles, /getAuditedArticleSeoTitle/)
+  assert.match(articlePage, /buildArticleMetadataTitle\(article\.title, article\.slug\)/)
   assert.match(articlePage, /<h1[^>]*>\{article\.title\}<\/h1>/)
 })
 

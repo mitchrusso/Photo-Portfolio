@@ -62,13 +62,13 @@ export function HomeHero() {
       <div className="mx-auto grid w-full min-w-0 max-w-7xl gap-10 px-6 py-8 sm:py-10 md:px-10 md:py-14 lg:min-h-[78vh] lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-center lg:py-16">
         <div className="min-w-0 max-w-2xl">
           <p className="flex w-full max-w-xl items-center justify-center gap-2 rounded-full border border-[#f0bd3b] bg-[#17241d] px-4 py-2 text-center text-[11px] font-black uppercase leading-4 tracking-[0.16em] text-[#ffd86a] shadow-lg shadow-[#d8a84f]/20 ring-2 ring-[#f6cb58]/20 sm:px-5 sm:py-3 sm:text-sm sm:leading-6">
-            <span className="min-w-0">Portfolio websites for serious photographers</span>
+            <span className="min-w-0"><span className="mr-1">PhotoView.io ·</span><span>Portfolio websites for serious photographers</span></span>
           </p>
           <h1 className="mt-4 max-w-2xl text-[1.9rem] font-semibold leading-[1.08] text-[#1f211e] sm:mt-5 sm:text-4xl md:text-5xl xl:text-[3.25rem]">
             A portfolio website as passionate as your photography.
           </h1>
           <p className="mt-4 max-w-xl text-[15px] leading-6 text-[#5f594f] sm:mt-5 sm:text-base sm:leading-7 md:text-lg md:leading-8">
-            Turn finished photographs into a gorgeous website, mobile portfolio, and live embeds. Update your work once in PhotoView and every presentation stays current.
+            Turn finished photographs into a gorgeous website, mobile portfolio, and live embeds. Update your work once in PhotoView.io and every presentation stays current.
           </p>
           <div className="mt-6 flex flex-wrap gap-3 sm:mt-8">
             <Link

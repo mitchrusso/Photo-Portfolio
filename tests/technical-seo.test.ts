@@ -94,7 +94,7 @@ test("contact and field-kit titles describe their visible page content", () => {
   const contactSource = readFileSync(new URL("../src/app/contact/page.tsx", import.meta.url), "utf8")
   const fieldKitSource = readFileSync(new URL("../src/app/whats-in-my-bag/page.tsx", import.meta.url), "utf8")
 
-  assert.match(contactSource, /title: "Contact PhotoView\.io Support and Product Team"/)
+  assert.match(contactSource, /title: "Contact PhotoView\.io Support"/)
   assert.match(contactSource, /support@photoview\.io/)
   assert.doesNotMatch(contactSource, /Mitch Russo Photography|contact@mitchrussophotography\.com/)
   assert.match(fieldKitSource, /title: "Photography Field Kit: What's in My Bag and Essential Gear"/)

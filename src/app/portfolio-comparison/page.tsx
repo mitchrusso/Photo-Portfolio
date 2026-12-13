@@ -100,12 +100,12 @@ export const metadata: Metadata = {
     description: "Compare PhotoView.io with Zenfolio, Pixieset, ShootProof, and Pic-Time for portfolio storage, curation, display, sharing, pricing, and photographer workflows.",
     images: [{ alt: "Photography portfolio platform comparison", height: 630, url: "/opengraph-image", width: 1200 }],
     siteName: "PhotoView.io",
-    title: "PhotoView vs Zenfolio: Portfolio Platform Comparison",
+    title: "Compare PhotoView.io With Other Portfolio Platforms",
     type: "website",
     url: "https://photoview.io/portfolio-comparison",
   },
-  title: "PhotoView vs Zenfolio: Portfolio Platform Comparison",
-  twitter: { card: "summary_large_image", description: "Compare portfolio platforms for photographers.", images: ["/opengraph-image"], title: "PhotoView vs Zenfolio: Portfolio Platform Comparison" },
+  title: "Compare PhotoView.io With Other Portfolio Platforms",
+  twitter: { card: "summary_large_image", description: "Compare portfolio platforms for photographers.", images: ["/opengraph-image"], title: "Compare PhotoView.io With Other Portfolio Platforms" },
 }
 
 export default function PortfolioComparisonPage() {

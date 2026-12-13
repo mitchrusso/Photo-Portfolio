@@ -14,12 +14,12 @@ export const metadata: Metadata = {
     description: "Explore PhotoView workflows for Lightroom publishing, responsive portfolios, private sharing, mobile presentation, storage, and live embeds.",
     images: [{ alt: "PhotoView photography portfolio solutions", height: 630, url: "/opengraph-image", width: 1200 }],
     siteName: "PhotoView.io",
-    title: "Photography Portfolio Publishing Solutions",
+    title: "Photography Portfolio Features: Publish, Share, Embed",
     type: "website",
     url: "https://photoview.io/solutions",
   },
-  title: "Photography Portfolio Publishing Solutions",
-  twitter: { card: "summary_large_image", description: "PhotoView publishing workflows for photographers.", images: ["/opengraph-image"], title: "Photography Portfolio Publishing Solutions" },
+  title: "Photography Portfolio Features: Publish, Share, Embed",
+  twitter: { card: "summary_large_image", description: "PhotoView publishing workflows for photographers.", images: ["/opengraph-image"], title: "Photography Portfolio Features: Publish, Share, Embed" },
 }
 
 export default function SolutionsPage() {

@@ -8,7 +8,7 @@ import { SiteFooter } from "@/components/site/site-footer"
 import { SiteHeader } from "@/components/site/site-header"
 import { marketingTemplateCategories, marketingTemplates } from "@/data/marketing-templates"
 
-const title = "Photography Website Templates for Beautiful Portfolios"
+const title = "Photography Website Templates: 31 Portfolio Designs"
 const description = `Explore ${marketingTemplates.length} responsive photography website templates for cinematic, editorial, commercial, and fine art portfolios. Change designs without rebuilding.`
 
 export const metadata: Metadata = {

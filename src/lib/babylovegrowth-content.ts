@@ -3,6 +3,8 @@ import sanitizeHtml from "sanitize-html"
 import { z } from "zod"
 
 import { evaluateArticleEditorialQuality, improveArticleHtmlClarity } from "./article-audit.ts"
+import { applyAuditedArticleCopyCorrections } from "../data/article-copy-corrections.ts"
+import { getAuditedArticleSeoTitle } from "../data/article-seo-titles.ts"
 import { transformMarketingArticleImages } from "./marketing-article-images.ts"
 
 const MAX_ARTICLE_HTML_BYTES = 2 * 1024 * 1024
@@ -157,17 +159,21 @@ function sanitizeFaqJsonLd(value: unknown): Record<string, unknown> | null {
 
 export function prepareBabyLoveGrowthArticle(input: unknown): PreparedMarketingArticle {
   const article = babyLoveGrowthArticleSchema.parse(input)
-  const title = cleanText(article.title, 300)
-  const slug = normalizeSlug(article.slug || title || String(article.id))
+  const sourceTitle = cleanText(article.title, 300)
+  const slug = normalizeSlug(article.slug || sourceTitle || String(article.id))
   if (!slug) throw new Error("BabyLoveGrowth article did not provide a usable slug.")
+  const title = getAuditedArticleSeoTitle(slug, sourceTitle)
 
-  const contentHtml = sanitizeBabyLoveGrowthHtml(article.content_html || article.content || "")
+  const sanitizedContentHtml = sanitizeBabyLoveGrowthHtml(article.content_html || article.content || "")
+  const contentHtml = applyAuditedArticleCopyCorrections(sanitizedContentHtml, slug) || ""
   if (!contentHtml) throw new Error("BabyLoveGrowth article did not provide usable HTML content.")
 
   const sourceCreatedAt = parseDate(article.created_at || article.createdAt)
   const sourceUpdatedAt = parseDate(article.updated_at)
-  const excerpt = cleanText(article.excerpt, 1_000) || null
-  const description = cleanText(article.meta_description || article.metaDescription || excerpt || title, 500)
+  const sourceExcerpt = cleanText(article.excerpt, 1_000) || null
+  const excerpt = applyAuditedArticleCopyCorrections(sourceExcerpt, slug)
+  const sourceDescription = cleanText(article.meta_description || article.metaDescription || excerpt || title, 500)
+  const description = applyAuditedArticleCopyCorrections(sourceDescription, slug) || sourceDescription
 
   const keywordValues = Array.isArray(article.keywords)
     ? article.keywords

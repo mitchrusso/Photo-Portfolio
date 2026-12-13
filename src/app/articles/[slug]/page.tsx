@@ -7,6 +7,7 @@ import { SiteFooter } from "@/components/site/site-footer"
 import { SiteHeader } from "@/components/site/site-header"
 import { JsonLd } from "@/components/seo/json-ld"
 import { getArticleImage } from "@/data/article-images"
+import { applyAuditedArticleCopyCorrections } from "@/data/article-copy-corrections"
 import {
   ARTICLE_AUTHOR,
   buildAnswerFirstIntroduction,
@@ -32,10 +33,6 @@ type ArticlePageProps = {
   params: Promise<{ slug: string }>
 }
 
-const articleSeoTitles: Record<string, string> = {
-  "upload-photos-from-phone": "Upload Photos From Your Phone",
-}
-
 export async function generateStaticParams() {
   return (await getPublishedMarketingArticles()).map((article) => ({ slug: article.slug }))
 }
@@ -53,7 +50,7 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
   const metaDescription = buildArticleMetaDescription(article.description, article.title)
 
   return {
-    title: { absolute: buildArticleMetadataTitle(articleSeoTitles[article.slug] || article.title, article.slug) },
+    title: { absolute: buildArticleMetadataTitle(article.title, article.slug) },
     description: metaDescription,
     keywords: article.keywords,
     alternates: {
@@ -83,7 +80,12 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   // the final render boundary so legacy or manually edited rows cannot inject
   // executable markup.
   const safeArticleHtml = article.html
-    ? improveArticleHtmlClarity(transformMarketingArticleImages(sanitizeBabyLoveGrowthHtml(article.html)), article.title)
+    ? improveArticleHtmlClarity(
+        transformMarketingArticleImages(
+          applyAuditedArticleCopyCorrections(sanitizeBabyLoveGrowthHtml(article.html), article.slug) || "",
+        ),
+        article.title,
+      )
     : ""
 
   const heroImageUrl = articleImage?.src || marketingArticleImageUrl(article.heroImageUrl)
@@ -203,8 +205,11 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
               Start your free trial
               <ArrowRight className="size-4" />
             </Link>
-            <Link className="inline-flex h-11 items-center rounded-md border border-[#d7cec0] px-4 text-sm font-semibold text-[#1f211e] hover:bg-[#f1ece3]" href="/portfolio-comparison">
-              Compare platforms
+            <Link className="inline-flex h-11 items-center rounded-md border border-[#d7cec0] px-4 text-sm font-semibold text-[#1f211e] hover:bg-[#f1ece3]" href={nextStep.featureHref}>
+              {nextStep.featureLabel}
+            </Link>
+            <Link className="inline-flex h-11 items-center rounded-md border border-[#d7cec0] px-4 text-sm font-semibold text-[#1f211e] hover:bg-[#f1ece3]" href="/pricing">
+              See pricing
             </Link>
           </div>
         </aside>

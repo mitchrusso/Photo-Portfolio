@@ -13,6 +13,15 @@ import { buildArticleMetaDescription } from "@/lib/article-audit"
 
 type Props = { params: Promise<{ slug: string }> }
 
+const solutionSeoTitles: Record<string, string> = {
+  "embed-photography-portfolio": "Embed a Live Photo Portfolio on Any Website",
+  "lightroom-portfolio-website": "Lightroom Classic Plugin: Publish Your Portfolio Online",
+  "mobile-photography-portfolio": "Mobile Photography Portfolio: Full Screen on Any Phone",
+  "photo-storage-for-photographers": "Photo Storage for Photographers: Plans by Storage",
+  "photography-portfolio-with-video": "Video Portfolio Website: Photos and MP4 in One Place",
+  "private-photo-sharing-for-photographers": "Share Photos Privately: Private Galleries for Photographers",
+}
+
 export function generateStaticParams() {
   return marketingSolutions.map(({ slug }) => ({ slug }))
 }
@@ -22,11 +31,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!solution) return {}
   const canonical = `/solutions/${solution.slug}`
   const description = buildArticleMetaDescription(solution.description, solution.title)
+  const title = solutionSeoTitles[solution.slug] || solution.title
   return {
     alternates: { canonical },
     description,
-    openGraph: { description, images: [solution.image], title: solution.title, url: canonical },
-    title: solution.title,
+    openGraph: { description, images: [solution.image], title, url: canonical },
+    title,
   }
 }
 

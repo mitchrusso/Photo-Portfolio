@@ -50,7 +50,7 @@ import {
   SiYoutube,
 } from "react-icons/si"
 
-const pageTitle = "Responsive Photography Portfolio & Video Website Builder"
+const pageTitle = "Photography Website and Portfolio Builder: PhotoView.io"
 const pageDescription = "PhotoView.io helps photographers store, curate, and showcase photos and videos in a beautiful, responsive portfolio with live embeds and a 14-day free trial."
 
 const includedFeatureGroups = [

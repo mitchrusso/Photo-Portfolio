@@ -8,7 +8,7 @@ import { marketingFaqs, marketingFaqStructuredData } from "@/data/marketing-faqs
 import { CUSTOM_STORAGE_THRESHOLD_GB, formatPlanStorage, subscriberPlans } from "@/lib/plans"
 import { SELECTABLE_WEBSITE_TEMPLATE_IDS } from "@/lib/website-builder-rules"
 
-const title = "PhotoView Pricing for Photography Portfolios"
+const title = "PhotoView.io Pricing: Plans From $39.99 a Year"
 const description = "Compare PhotoView storage plans, monthly or annual billing, included website tools, photo and video support, and the complete 14-day trial terms."
 
 export const metadata: Metadata = {

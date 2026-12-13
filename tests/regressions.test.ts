@@ -4455,9 +4455,9 @@ test("public navigation exposes an SEO-ready Articles & Tutorials hub", () => {
   const articleSource = readFileSync(join(process.cwd(), "src/app/articles/[slug]/page.tsx"), "utf8")
   const sitemapSource = readFileSync(join(process.cwd(), "src/app/sitemap.ts"), "utf8")
 
-  assert.match(headerSource, /\["Articles & Tutorials", "\/articles"\]/)
+  assert.match(headerSource, /\["Guides", "\/articles"\]/)
   assert.match(footerSource, /\["Articles & Tutorials", "\/articles"\]/)
-  assert.match(hubSource, /Photography Articles & Tutorials \| PhotoView\.io/)
+  assert.match(hubSource, /Photography Articles and Guides From PhotoView\.io/)
   assert.match(hubSource, /"@type": "CollectionPage"/)
   assert.match(hubSource, /"@type": "ItemList"/)
   assert.match(hubSource, /regularly published articles and step-by-step tutorials/)
@@ -4475,7 +4475,7 @@ test("public navigation exposes an illustrated PhotoView Help Center", () => {
   const sitemapSource = readFileSync(join(process.cwd(), "src/app/sitemap.ts"), "utf8")
   const screenshotNames = readdirSync(join(process.cwd(), "public/tutorials"))
 
-  assert.match(headerSource, /\["Help Center", "\/tutorials"\]/)
+  assert.match(headerSource, /\["Help", "\/tutorials"\]/)
   assert.match(footerSource, /\["Help Center", "\/tutorials"\]/)
   assert.match(hubSource, /PhotoView Help Center/)
   assert.match(hubSource, /Build your website/)
@@ -5829,15 +5829,14 @@ test("JPEG XL decoding loads one stable public codec and can retry initializatio
   assert.equal(attempts, 2)
 })
 
-test("homepage navigation reliably scrolls to pricing and other sections", () => {
+test("public navigation opens dedicated pages instead of fragile homepage anchors", () => {
   const headerSource = readFileSync(join(process.cwd(), "src/components/site/site-header.tsx"), "utf8")
   const homepageSource = readFileSync(join(process.cwd(), "src/app/page.tsx"), "utf8")
 
-  assert.match(headerSource, /const pathname = usePathname\(\)/)
-  assert.match(headerSource, /window\.history\.pushState\(null, "", href\)/)
-  assert.match(headerSource, /section\.scrollIntoView\(\{ behavior: "smooth", block: "start" \}\)/)
-  assert.match(headerSource, /document\.getElementById\(currentHashSectionId\(\)\)\?\.scrollIntoView/)
-  assert.match(headerSource, /onClick=\{\(event\) => handleHomeSectionClick\(event, href\)\}/)
+  for (const destination of ["/solutions", "/photography-website-templates", "/for-photographers", "/portfolio-comparison", "/pricing", "/articles", "/tutorials"]) {
+    assert.match(headerSource, new RegExp(destination.replaceAll("/", "\\/")))
+  }
+  assert.doesNotMatch(headerSource, /\/#(?:features|multiple-websites|workflow|sharing)/)
 
   for (const sectionId of ["features", "sharing", "workflow", "pricing"]) {
     assert.match(

@@ -6,7 +6,7 @@ import { SiteFooter } from "@/components/site/site-footer"
 import { JsonLd } from "@/components/seo/json-ld"
 
 export const metadata: Metadata = {
-  title: "Contact PhotoView.io Support and Product Team",
+  title: "Contact PhotoView.io Support",
   description: "Contact PhotoView.io for subscriber support, product questions, partnerships, billing help, photography portfolio publishing, or website guidance.",
   alternates: { canonical: "/contact" },
   openGraph: {

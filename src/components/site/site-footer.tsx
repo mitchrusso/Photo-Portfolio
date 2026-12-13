@@ -1,16 +1,21 @@
 import Image from "next/image"
 import Link from "next/link"
 import { FounderLinkedInLink } from "@/components/site/founder-social-link"
+import { SUBSCRIBER_SHOWCASE_ENABLED } from "@/lib/release-flags"
 
 const legalLinks = [
   ["Website Templates", "/photography-website-templates"],
+  ["Example Portfolio", "/portfolio"],
   ["Portfolio Examples", "/articles/photography-portfolio-examples"],
   ["Solutions", "/solutions"],
+  ...(SUBSCRIBER_SHOWCASE_ENABLED ? [["Photographer Showcase", "/showcase"] as const] : []),
   ["Help Center", "/tutorials"],
   ["Articles & Tutorials", "/articles"],
   ["Portfolio Comparison", "/portfolio-comparison"],
   ["Pricing", "/pricing"],
   ["About PhotoView", "/about"],
+  ["Contact", "/contact"],
+  ["AI Training Policy", "/ai-training-policy"],
   ["Mitch Russo", "/authors/mitch-russo"],
   ["Editorial Standards", "/editorial-standards"],
   ["Terms", "/terms"],
