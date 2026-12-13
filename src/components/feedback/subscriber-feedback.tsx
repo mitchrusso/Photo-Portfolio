@@ -13,6 +13,8 @@ import { usePathname } from "next/navigation"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 
+import { settleWithin } from "@/lib/feedback-screenshot-timeout"
+
 type FeedbackType = "bug" | "improvement" | "question" | "feedback"
 
 type FeedbackAttachment = {
@@ -27,6 +29,8 @@ const MAX_TOTAL_ATTACHMENT_BYTES = 3 * 1024 * 1024
 const FEEDBACK_ATTACHMENT_ACCEPT = "image/jpeg,image/png,image/webp,text/plain,.jpg,.jpeg,.png,.webp,.txt"
 const feedbackDestinations = ["/dashboard", "/account", "/admin"]
 const modernColorFunctionPattern = /\b(?:lab|lch|oklab|oklch)\([^)]*\)/gi
+const SCREENSHOT_STAGE_TIMEOUT_MS = 5_000
+const SCREENSHOT_CAPTURE_TIMEOUT_MS = 25_000
 
 function dataUrlToBase64(dataUrl: string) {
   const marker = "base64,"
@@ -142,9 +146,22 @@ async function inlineScreenshotImages() {
     if (!source || source.startsWith("data:") || source.startsWith("blob:")) return
 
     try {
-      const response = await fetch(source, { credentials: "same-origin" })
+      const response = await settleWithin(
+        fetch(source, { credentials: "same-origin" }),
+        SCREENSHOT_STAGE_TIMEOUT_MS,
+        "An image took too long to prepare for the screenshot.",
+      )
       if (!response.ok) return
-      const dataUrl = await blobToDataUrl(await response.blob())
+      const blob = await settleWithin(
+        response.blob(),
+        SCREENSHOT_STAGE_TIMEOUT_MS,
+        "An image took too long to prepare for the screenshot.",
+      )
+      const dataUrl = await settleWithin(
+        blobToDataUrl(blob),
+        SCREENSHOT_STAGE_TIMEOUT_MS,
+        "An image took too long to prepare for the screenshot.",
+      )
       if (!dataUrl) return
 
       restore.push({
@@ -156,7 +173,11 @@ async function inlineScreenshotImages() {
       element.removeAttribute("srcset")
       element.removeAttribute("sizes")
       element.src = dataUrl
-      await element.decode().catch(() => undefined)
+      await settleWithin(
+        element.decode(),
+        SCREENSHOT_STAGE_TIMEOUT_MS,
+        "An image took too long to prepare for the screenshot.",
+      ).catch(() => undefined)
     } catch {
       // A screenshot should still work when one optional remote image cannot be inlined.
     }
@@ -265,9 +286,17 @@ export function SubscriberFeedback({ subscriberEmail = "", subscriberName = "" }
     setError("")
 
     try {
-      const { default: html2canvas } = await import("html2canvas")
+      const { default: html2canvas } = await settleWithin(
+        import("html2canvas"),
+        SCREENSHOT_STAGE_TIMEOUT_MS,
+        "The screenshot tool took too long to load. Please try again.",
+      )
       const normalizeColor = createScreenshotColorNormalizer()
-      await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+      await settleWithin(
+        new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
+        SCREENSHOT_STAGE_TIMEOUT_MS,
+        "The browser took too long to prepare the screenshot. Please try again.",
+      )
 
       const hiddenElements = Array.from(document.querySelectorAll<HTMLElement>("[data-feedback-capture-hide]"))
       const previousVisibility = hiddenElements.map((element) => ({
@@ -283,30 +312,40 @@ export function SubscriberFeedback({ subscriberEmail = "", subscriberName = "" }
         element.style.visibility = "hidden"
       })
       const restorePseudoElements = suppressScreenshotPseudoElements()
-      const restoreImages = await inlineScreenshotImages()
-      const restoreNormalizedColors = normalizeLiveScreenshotColors(normalizeColor)
-      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+      let restoreImages: () => void = () => undefined
+      let restoreNormalizedColors: () => void = () => undefined
 
       let canvas: HTMLCanvasElement
       try {
-        canvas = await html2canvas(document.body, {
-          allowTaint: false,
-          backgroundColor: "#ffffff",
-          foreignObjectRendering: true,
-          height: window.innerHeight,
-          imageTimeout: 15_000,
-          logging: false,
-          onclone: (clonedDocument) => normalizeScreenshotCloneColors(clonedDocument, normalizeColor),
-          scale: Math.min(window.devicePixelRatio || 1, 1.25),
-          scrollX: -window.scrollX,
-          scrollY: -window.scrollY,
-          useCORS: true,
-          width: window.innerWidth,
-          windowHeight: window.innerHeight,
-          windowWidth: window.innerWidth,
-          ignoreElements: (element) =>
-            element.hasAttribute("data-feedback-capture-ignore") || ["CANVAS", "IFRAME", "VIDEO"].includes(element.tagName),
-        })
+        restoreImages = await inlineScreenshotImages()
+        restoreNormalizedColors = normalizeLiveScreenshotColors(normalizeColor)
+        await settleWithin(
+          new Promise<void>((resolve) => requestAnimationFrame(() => resolve())),
+          SCREENSHOT_STAGE_TIMEOUT_MS,
+          "The browser took too long to prepare the screenshot. Please try again.",
+        )
+        canvas = await settleWithin(
+          html2canvas(document.body, {
+            allowTaint: false,
+            backgroundColor: "#ffffff",
+            foreignObjectRendering: true,
+            height: window.innerHeight,
+            imageTimeout: 15_000,
+            logging: false,
+            onclone: (clonedDocument) => normalizeScreenshotCloneColors(clonedDocument, normalizeColor),
+            scale: Math.min(window.devicePixelRatio || 1, 1.25),
+            scrollX: -window.scrollX,
+            scrollY: -window.scrollY,
+            useCORS: true,
+            width: window.innerWidth,
+            windowHeight: window.innerHeight,
+            windowWidth: window.innerWidth,
+            ignoreElements: (element) =>
+              element.hasAttribute("data-feedback-capture-ignore") || ["CANVAS", "IFRAME", "VIDEO"].includes(element.tagName),
+          }),
+          SCREENSHOT_CAPTURE_TIMEOUT_MS,
+          "The screenshot took too long to capture. Please try again.",
+        )
       } finally {
         previousVisibility.forEach(({ element, opacity, pointerEvents, visibility }) => {
           element.style.opacity = opacity
