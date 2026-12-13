@@ -11,6 +11,7 @@ import {
   makeParagraphOpeningSelfContained,
 } from "../src/lib/article-audit.ts"
 import {
+  buildMarketingImageSrcSet,
   marketingArticleImageUrl,
   transformMarketingArticleImages,
 } from "../src/lib/marketing-article-images.ts"
@@ -77,6 +78,21 @@ test("approved provider images use a stable same-origin WebP delivery path", () 
     assert.match(html, /loading="lazy"/)
     assert.match(html, /decoding="async"/)
   }
+})
+
+test("public PhotoView marketing photographs receive bounded responsive variants", () => {
+  const source = "https://rgn4fum6n5kjfahz.public.blob.vercel-storage.com/smugmug/peru/display/example.webp"
+
+  assert.equal(
+    marketingArticleImageUrl(source, 720),
+    `/api/marketing/image?src=${encodeURIComponent(source)}&w=720`,
+  )
+  assert.equal(
+    buildMarketingImageSrcSet(source, [480, 720, 960]),
+    [480, 720, 960]
+      .map((width) => `/api/marketing/image?src=${encodeURIComponent(source)}&w=${width} ${width}w`)
+      .join(", "),
+  )
 })
 
 test("linked article paragraphs name the subject instead of opening with a vague reference", () => {

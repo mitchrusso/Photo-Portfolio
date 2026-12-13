@@ -27,6 +27,22 @@ test("homepage exposes complete canonical metadata and structured data", () => {
   assert.match(homepageSource, /"@type": "WebPage"/)
   assert.match(homepageSource, /"@type": "WebSite"/)
   assert.match(homepageSource, /"@type": "Organization"/)
+  assert.match(homepageSource, /Affiliate-ready What's in My Bag gear pages/)
+  assert.match(homepageSource, /Social campaign design, scheduling, and eligible direct publishing/)
+  assert.match(homepageSource, /category: "Annual subscription"/)
+  assert.match(homepageSource, /price: "39\.99"/)
+  assert.match(homepageComponentSource, /PhotoView\.io: the photography website and portfolio builder for finished work/)
+  assert.match(homepageComponentSource, /A portfolio website as passionate as your photography\./)
+  assert.match(homepageComponentSource, /Two quick steps:/)
+  assert.match(homepageComponentSource, /Plans start at \$39\.99 annually\. Every feature is included\. You are not charged until day 14\./)
+})
+
+test("homepage social preview matches the approved positioning", () => {
+  const socialImageSource = readFileSync(new URL("../src/app/opengraph-image.tsx", import.meta.url), "utf8")
+
+  assert.match(socialImageSource, /A portfolio website as passionate as your photography\./)
+  assert.match(socialImageSource, /Portfolios.*Stories.*Reach/)
+  assert.match(socialImageSource, /Plans from \$39\.99 annually.*14-day trial/)
 })
 
 test("audit conversion pages expose specific metadata, pricing offers, and FAQ schema", () => {
@@ -57,7 +73,7 @@ test("founder trust links and mobile conversion controls stay explicit", () => {
   assert.match(founderSocialSource, /aria-label="Mitch Russo on LinkedIn"/)
   assert.match(aboutSource, /<FounderLinkedInLink \/>/)
   assert.match(footerSource, /<FounderLinkedInLink/)
-  assert.match(headerSource, /Mobile navigation[\s\S]*h-11[\s\S]*Start your free trial[\s\S]*h-11[\s\S]*Login/)
+  assert.match(headerSource, /Mobile navigation[\s\S]*Login[\s\S]*h-11[\s\S]*Free trial[\s\S]*Start your free trial/)
   assert.match(privacySource, /grid grid-cols-2 gap-2/)
   assert.match(pricingSource, /Pricing hero start free trial/)
 })

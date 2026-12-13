@@ -26,6 +26,11 @@ import {
   uniqueGalleryPhotos,
 } from "@/lib/gallery-utils"
 import { getWebsitePhotoDisplayLabel } from "@/lib/website-photo-labels"
+import {
+  buildMarketingImageSrcSet,
+  isApprovedMarketingImageUrl,
+  marketingArticleImageUrl,
+} from "@/lib/marketing-article-images"
 
 type PublicGalleryViewProps = {
   accessPath?: string
@@ -124,6 +129,13 @@ export function PublicGalleryView({
   const activeImageSource = demoMode
     ? getPreferredDisplayUrl(activePhoto, siteSettings.preferHdrDisplay) ?? effectiveCover
     : getMeteredDisplayUrl(activeGallery.id, activePhoto, siteSettings.preferHdrDisplay) ?? effectiveCover ?? getMeteredGalleryCoverUrl(activeGallery)
+  const hasResponsiveDemoSource = Boolean(demoMode && activeImageSource && isApprovedMarketingImageUrl(activeImageSource))
+  const activeDemoImageSource = hasResponsiveDemoSource
+    ? marketingArticleImageUrl(activeImageSource, 1280)
+    : activeImageSource
+  const activeDemoImageSrcSet = hasResponsiveDemoSource
+    ? buildMarketingImageSrcSet(activeImageSource, [720, 1280, 1920])
+    : ""
   const [loadedImageSource, setLoadedImageSource] = useState("")
   const activePhotoLabel = getWebsitePhotoDisplayLabel(activeGallery, activePhoto, hidePhotoFileNames)
   const activeImageLoaded = activeIsVideo || loadedImageSource === activeImageSource
@@ -285,7 +297,9 @@ export function PublicGalleryView({
 
     const preloader = new window.Image()
     preloader.decoding = "async"
-    preloader.src = nextImageSource
+    preloader.src = demoMode && isApprovedMarketingImageUrl(nextImageSource)
+      ? marketingArticleImageUrl(nextImageSource, 1280)
+      : nextImageSource
   }, [
     activeImageLoaded,
     activeImageSource,
@@ -928,6 +942,25 @@ export function PublicGalleryView({
               preload="metadata"
               src={activeImageSource}
             />
+          ) : hasResponsiveDemoSource ? (
+            <button aria-label="Open lightbox" className="relative size-full cursor-zoom-in" onClick={openLightbox} type="button">
+              {/* Demo galleries use bounded same-origin variants; subscriber delivery remains on its existing metered path. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                alt={activePhoto?.title ?? `${activeGallery.name} cover`}
+                className="absolute inset-0 size-full object-contain"
+                data-demo-responsive
+                decoding="async"
+                fetchPriority="high"
+                loading="eager"
+                onError={() => setLoadedImageSource(activeImageSource ?? "")}
+                onLoad={() => setLoadedImageSource(activeImageSource ?? "")}
+                ref={viewerImageRef}
+                sizes="100vw"
+                src={activeDemoImageSource}
+                srcSet={activeDemoImageSrcSet}
+              />
+            </button>
           ) : (
             <button aria-label="Open lightbox" className="relative size-full cursor-zoom-in" onClick={openLightbox} type="button">
               <Image
@@ -1049,6 +1082,18 @@ export function PublicGalleryView({
           <div className="relative h-[100svh] w-screen md:h-[100dvh]">
             {activeIsVideo ? (
               <video aria-label={activePhoto?.title ?? `${activeGallery.name} video`} className="size-full object-contain" controls playsInline poster={activePhoto?.thumbnailUrl ? getMeteredThumbnailUrl(activeGallery.id, activePhoto) : undefined} preload="metadata" src={activeImageSource} />
+            ) : hasResponsiveDemoSource ? (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  alt={activePhoto?.title ?? `${activeGallery.name} lightbox`}
+                  className="absolute inset-0 size-full object-contain"
+                  decoding="async"
+                  sizes="100vw"
+                  src={activeDemoImageSource}
+                  srcSet={activeDemoImageSrcSet}
+                />
+              </>
             ) : (
               <Image alt={activePhoto?.title ?? `${activeGallery.name} lightbox`} className="object-contain" fill priority sizes="100vw" src={activeImageSource} unoptimized />
             )}

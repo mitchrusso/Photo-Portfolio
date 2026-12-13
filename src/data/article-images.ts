@@ -80,6 +80,12 @@ export const articleImages: Record<string, ArticleImage> = {
     3901,
     "Greenland",
   ),
+  "present-photography-portfolio": portfolioImage(
+    "maine-and-ma/display/w8xcd9b-oct-2024-3.webp",
+    1800,
+    1159,
+    "Maine and Massachusetts",
+  ),
   "telephoto-lens-techniques-for-wildlife-photography": portfolioImage(
     "iceland/display/bgv62rx-viking-ship-converted.webp",
     5611,

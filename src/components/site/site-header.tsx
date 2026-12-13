@@ -103,13 +103,16 @@ export function SiteHeader() {
             <summary className="flex h-11 cursor-pointer list-none items-center rounded-md border border-[#d7cec0] bg-white px-3 font-semibold text-[#1f211e] hover:bg-[#f1ece3] [&::-webkit-details-marker]:hidden">
               Menu
             </summary>
-            <div className="absolute right-0 top-12 z-50 w-56 rounded-md border border-[#d7cec0] bg-white p-2 text-sm shadow-xl">
+            <div className="fixed inset-x-4 top-[72px] z-50 w-auto rounded-md border border-[#d7cec0] bg-white p-2 text-sm shadow-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-56">
               {navItems.map(([label, href]) => (
                 <Link className="block rounded px-3 py-2.5 font-medium hover:bg-[#f1ece3]" href={href} key={href}>
                   {label}
                 </Link>
               ))}
               {isSubscriber && <AskAiHelp buttonClassName="mt-1 inline-flex h-10 w-full items-center gap-2 rounded-md border border-[#d7cec0] bg-white px-3 text-sm font-semibold text-[#1f211e] hover:bg-[#f1ece3]" />}
+              <Link className="mt-1 block rounded border-t border-[#e7e0d5] px-3 py-2.5 font-medium hover:bg-[#f1ece3]" href={isSubscriber ? "/account" : "/login"}>
+                {isSubscriber ? "Account" : "Login"}
+              </Link>
             </div>
           </details>
           <Link
@@ -118,13 +121,8 @@ export function SiteHeader() {
             data-analytics-label="Mobile header start free trial"
             href="/register"
           >
-            Start your free trial
-          </Link>
-          <Link
-            className="inline-flex h-11 shrink-0 items-center whitespace-nowrap rounded-md border border-[#d7cec0] px-2 text-[#1f211e] hover:bg-[#f1ece3]"
-            href={isSubscriber ? "/account" : "/login"}
-          >
-            {isSubscriber ? "Account" : "Login"}
+            <span className="sm:hidden">Free trial</span>
+            <span className="hidden sm:inline">Start your free trial</span>
           </Link>
         </nav>
       </div>

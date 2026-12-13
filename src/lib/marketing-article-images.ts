@@ -2,7 +2,16 @@ const APPROVED_MARKETING_IMAGE_HOSTS = new Set([
   "media.ai-fast-cdn.com",
   "media.babylovegrowth.ai",
   "csuxjmfbwmkxiegfpljm.supabase.co",
+  "rgn4fum6n5kjfahz.public.blob.vercel-storage.com",
 ])
+
+export const MARKETING_IMAGE_WIDTHS = [480, 720, 960, 1280, 1600, 1920] as const
+
+export type MarketingImageWidth = (typeof MARKETING_IMAGE_WIDTHS)[number]
+
+export function isApprovedMarketingImageWidth(value: number): value is MarketingImageWidth {
+  return MARKETING_IMAGE_WIDTHS.includes(value as MarketingImageWidth)
+}
 
 export function isApprovedMarketingImageUrl(value: string) {
   try {
@@ -13,9 +22,21 @@ export function isApprovedMarketingImageUrl(value: string) {
   }
 }
 
-export function marketingArticleImageUrl(value: string | null | undefined) {
+export function marketingArticleImageUrl(value: string | null | undefined, width?: MarketingImageWidth) {
   if (!value || !isApprovedMarketingImageUrl(value)) return value || ""
-  return `/api/marketing/image?src=${encodeURIComponent(value)}`
+  const query = new URLSearchParams({ src: value })
+  if (width) query.set("w", String(width))
+  return `/api/marketing/image?${query.toString()}`
+}
+
+export function buildMarketingImageSrcSet(
+  value: string | null | undefined,
+  widths: readonly MarketingImageWidth[] = [480, 720, 960, 1280],
+) {
+  if (!value || !isApprovedMarketingImageUrl(value)) return ""
+  return widths
+    .map((width) => `${marketingArticleImageUrl(value, width)} ${width}w`)
+    .join(", ")
 }
 
 function addAttribute(tag: string, name: string, value: string) {

@@ -414,6 +414,14 @@ export function buildArticleStructuredData(article: StructuredArticle) {
 }
 
 export function getArticleNextStep(article: ArticleLike) {
+  if (article.slug === "present-photography-portfolio") {
+    return {
+      body: "Compare presentation structures with your own photographs, then review the complete sequence on desktop and mobile before publishing.",
+      featureHref: "/photography-website-templates",
+      featureLabel: "Explore 31 portfolio designs",
+      heading: "Ready to choose the presentation that fits the work?",
+    }
+  }
   const topic = getArticleTopic(article).slug
   if (topic === "lightroom-publishing-workflow") {
     return {

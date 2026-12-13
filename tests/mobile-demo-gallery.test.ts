@@ -24,7 +24,8 @@ function elements(node: React.ReactNode): Element[] {
   return [node, ...elements(node.props.children as React.ReactNode)]
 }
 
-function createMobileDemoViewer({ cachedInitial = false } = {}) {
+function createMobileDemoViewer({ cachedInitial = false, demoMode = true } = {}) {
+  const demoRoot = "https://rgn4fum6n5kjfahz.public.blob.vercel-storage.com/smugmug/italy"
   const gallery: PortfolioGallery = {
     id: "italy",
     name: "Italy",
@@ -35,19 +36,19 @@ function createMobileDemoViewer({ cachedInitial = false } = {}) {
     favorites: 0,
     revenue: "$0",
     description: "Mobile demo",
-    cover: "/display/cover.webp",
+    cover: `${demoRoot}/display/cover.webp`,
     coverPhotoId: "cover",
     photos: ["cover", "one", "two"].map((id) => ({
-      blobUrl: `/original/${id}.jpg`,
+      blobUrl: `${demoRoot}/${id}.jpg`,
       bytes: 1,
-      displayUrl: `/display/${id}.webp`,
-      downloadUrl: `/original/${id}.jpg`,
+      displayUrl: `${demoRoot}/display/${id}.webp`,
+      downloadUrl: `${demoRoot}/${id}.jpg`,
       fileName: `${id}.jpg`,
       height: 800,
       id,
       kind: "Image",
-      sourceUrl: `/source/${id}`,
-      thumbnailUrl: `/thumb/${id}.webp`,
+      sourceUrl: `${demoRoot}/${id}.jpg`,
+      thumbnailUrl: `${demoRoot}/thumb/${id}.webp`,
       title: id,
       width: 1200,
     })),
@@ -111,9 +112,11 @@ function createMobileDemoViewer({ cachedInitial = false } = {}) {
   let tree: React.ReactNode
   function render() {
     stateIndex = refIndex = effectIndex = 0
-    tree = exports.PublicGalleryView({ demoMode: true, gallery, galleryGridHref: "/portfolio" })
+    tree = exports.PublicGalleryView({ demoMode, gallery, galleryGridHref: "/portfolio" })
     if (cachedInitial) {
-      const image = elements(tree).find((element) => element.type === Image && element.props.priority === true)
+      const image = elements(tree).find((element) => (
+        element.type === "img" && element.props["data-demo-responsive"] === true
+      )) ?? elements(tree).find((element) => element.type === Image && element.props.priority === true)
       const imageRef = image?.props.ref as { current: unknown } | undefined
       if (imageRef) imageRef.current = { complete: true, naturalWidth: 1200 }
     }
@@ -122,7 +125,9 @@ function createMobileDemoViewer({ cachedInitial = false } = {}) {
     scheduled.forEach((effect) => effect())
   }
   function activeImage() {
-    const image = elements(tree).find((element) => element.type === Image && element.props.priority === true)
+    const image = elements(tree).find((element) => (
+      element.type === "img" && element.props["data-demo-responsive"] === true
+    )) ?? elements(tree).find((element) => element.type === Image && element.props.priority === true)
     assert.ok(image, "the active demo photograph must render")
     return image
   }
@@ -161,7 +166,9 @@ test("mobile demo navigation always shows progress until the requested photograp
 
   viewer.loadActive()
   assert.equal(viewer.imageFrame().props["data-gallery-image-status"], "ready")
-  assert.equal(viewer.preloadedSources.at(-1), "/display/one.webp")
+  assert.match(viewer.preloadedSources.at(-1) ?? "", /^\/api\/marketing\/image\?src=.*&w=1280$/)
+  assert.match(String(viewer.activeImage().props.srcSet), /&w=720 720w/)
+  assert.match(String(viewer.activeImage().props.srcSet), /&w=1280 1280w/)
 
   viewer.clickNext()
   assert.equal(viewer.activeImage().props.alt, "one")
@@ -181,6 +188,15 @@ test("a cached first photograph cannot leave the mobile loading status stuck", (
 
   assert.equal(viewer.imageFrame().props["data-gallery-image-status"], "ready")
   assert.ok(!elements(viewer.tree()).some((element) => element.props.role === "status"))
+})
+
+test("subscriber galleries retain their existing metered image delivery path", () => {
+  const viewer = createMobileDemoViewer({ demoMode: false })
+  const image = viewer.activeImage()
+
+  assert.equal(image.props["data-demo-responsive"], undefined)
+  assert.match(String(image.props.src), /^\/api\/media\/italy\//)
+  assert.doesNotMatch(String(image.props.src), /^\/api\/marketing\/image/)
 })
 
 test("mobile gallery actions use one horizontal row with 44px targets", () => {

@@ -1125,3 +1125,30 @@ final result: passed
 - None required.
 
 final result: passed
+
+
+---
+
+# Homepage redesign and SEO — Design QA — 2026-12-13
+
+## Evidence
+
+- Source target: `/Users/mitchrusso/Documents/Codex/2026-09-09/th-2/output/imagegen/photoview-hero-seo-combined-chrome.png`
+- Implemented homepage: `http://127.0.0.1:4201`
+- Implementation capture: `homepage-implementation-desktop.png`
+- Side-by-side comparison: `homepage-design-comparison.png`
+- Viewports checked: desktop at 1920 × 1080 and mobile at 375 × 812
+- Browser: Google Chrome
+
+## Verification
+
+- Console result: 0 errors and 0 warnings.
+- Responsive result: no horizontal overflow at mobile width; the mobile menu exposes Login and the free-trial CTA without crowding the header.
+- Semantic result: one descriptive H1, ordered H2/H3 sections, descriptive image alt text, canonical metadata, Open Graph metadata, and structured product/offer data.
+- Fidelity result: the approved image-first hero, SEO qualifier, emotional headline, real PhotoView portfolio images, supported Film strip layout, two-step signup explanation, trial pricing, and feature strip are present.
+- Preservation result: the original homepage feature depth, comparison table, workflows, pricing, FAQs, testimonials, footer, and product video remain available below the redesigned hero.
+- Intentional difference: the production implementation retains the existing “serious photographers” banner and the multiple-website answer near the CTA because the user requested that the original homepage components be preserved.
+
+No actionable P0, P1, or P2 findings remain.
+
+final result: passed

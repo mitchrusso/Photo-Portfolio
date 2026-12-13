@@ -7,7 +7,11 @@ import { SiteHeader } from "@/components/site/site-header"
 import { getArticleImage } from "@/data/article-images"
 import { ARTICLE_TOPICS, buildArticleMetaDescription, getArticleTopic } from "@/lib/article-audit"
 import { getPublishedMarketingArticles } from "@/lib/marketing-articles"
-import { marketingArticleImageUrl } from "@/lib/marketing-article-images"
+import {
+  buildMarketingImageSrcSet,
+  isApprovedMarketingImageUrl,
+  marketingArticleImageUrl,
+} from "@/lib/marketing-article-images"
 
 export const dynamic = "force-dynamic"
 
@@ -83,13 +87,24 @@ export default async function ArticlesPage() {
 
       <section className="px-6 py-12 md:px-10">
         <div className="mx-auto grid max-w-6xl gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {articles.map((article) => {
+          {articles.map((article, index) => {
             const articleImage = getArticleImage(article.slug)
-            const heroImageUrl = articleImage?.src || marketingArticleImageUrl(article.heroImageUrl)
+            const heroImageSource = articleImage?.src || article.heroImageUrl || ""
+            const responsiveRemoteImage = isApprovedMarketingImageUrl(heroImageSource)
+            const heroImageUrl = responsiveRemoteImage
+              ? marketingArticleImageUrl(heroImageSource, 720)
+              : marketingArticleImageUrl(heroImageSource)
+            const heroImageSrcSet = responsiveRemoteImage
+              ? buildMarketingImageSrcSet(heroImageSource, [480, 720, 960])
+              : ""
             const heroImageAlt = articleImage?.alt || `Featured photograph for ${article.title}`
 
             return (
-              <article className="min-h-[390px]" key={article.slug}>
+              <article
+                className="min-h-[390px]"
+                key={article.slug}
+                style={{ containIntrinsicSize: "0 390px", contentVisibility: "auto" }}
+              >
                 <Link
                   aria-label={`Read ${article.title}`}
                   className="group flex h-full min-h-[390px] flex-col overflow-hidden rounded-md border border-[#ded8cc] bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-[#c5af83] hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9c6f1d]"
@@ -97,11 +112,27 @@ export default async function ArticlesPage() {
                 >
                   {heroImageUrl && (
                     <div className="aspect-[16/9] overflow-hidden bg-[#f5f1ea]">
-                      {articleImage ? (
+                      {responsiveRemoteImage ? (
+                        // The same-origin proxy accepts only approved image hosts and bounded output widths.
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          alt={heroImageAlt}
+                          className="h-full w-full object-cover"
+                          decoding="async"
+                          fetchPriority={index === 0 ? "high" : "auto"}
+                          height="540"
+                          loading={index === 0 ? "eager" : "lazy"}
+                          sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
+                          src={heroImageUrl}
+                          srcSet={heroImageSrcSet}
+                          width="960"
+                        />
+                      ) : articleImage ? (
                         <Image
                           alt={heroImageAlt}
                           className="h-full w-full object-cover"
                           height={articleImage.height}
+                          priority={index === 0}
                           sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
                           src={heroImageUrl}
                           width={articleImage.width}

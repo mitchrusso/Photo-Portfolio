@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { HomeHero, HomePortfolioPreview } from "@/components/site/home-hero"
+import { HomeHero } from "@/components/site/home-hero"
 import { HomeVideoShowcase } from "@/components/site/home-video-showcase"
 import { SiteFooter } from "@/components/site/site-footer"
 import { SiteHeader } from "@/components/site/site-header"
@@ -50,8 +50,8 @@ import {
   SiYoutube,
 } from "react-icons/si"
 
-const pageTitle = "Photography Website and Portfolio Builder: PhotoView.io"
-const pageDescription = "PhotoView.io helps photographers store, curate, and showcase photos and videos in a beautiful, responsive portfolio with live embeds and a 14-day free trial."
+const pageTitle = "Photography Website & Portfolio Builder | PhotoView.io"
+const pageDescription = "Build a photography website for finished photos and video with portfolios, blogs, trip reports, gear pages, social campaigns, and a 14-day PhotoView trial."
 
 const includedFeatureGroups = [
   {
@@ -142,7 +142,7 @@ const homePageStructuredData = {
       "@id": "https://photoview.io/#software",
       "@type": "SoftwareApplication",
       applicationCategory: "Photography Website Builder",
-      description: "PhotoView.io helps photographers securely store, curate, and showcase finished photographs and video across portfolio websites, mobile devices, and live embeds.",
+      description: pageDescription,
       featureList: [
         "Secure photo and video storage",
         `${SELECTABLE_WEBSITE_TEMPLATE_IDS.length} responsive photography website templates`,
@@ -155,8 +155,9 @@ const homePageStructuredData = {
         "Email signup form integrations",
         "Portfolio SEO titles and descriptions",
         "Trips, blog, article, and custom pages",
+        "Affiliate-ready What's in My Bag gear pages",
         "Multiple websites from one central photo library",
-        "Scheduled social publishing",
+        "Social campaign design, scheduling, and eligible direct publishing",
         "MP4 and MOV video portfolios",
         "Desktop and mobile portfolio presentation",
         "Private sharing, favorites, watermark, and download controls",
@@ -165,8 +166,9 @@ const homePageStructuredData = {
       offers: {
         "@type": "Offer",
         availability: "https://schema.org/InStock",
-        description: "Free 14-day trial. Cancel before day 14 and pay nothing.",
-        price: "0",
+        category: "Annual subscription",
+        description: "Starter plan billed annually. Every feature is included, with a 14-day trial and no charge until day 14.",
+        price: "39.99",
         priceCurrency: "USD",
         url: "https://photoview.io/register",
       },
@@ -488,29 +490,6 @@ export default function HomePage() {
       <HomeHero />
       <ThirdPartyValidationStrip placement="hero" />
       <TestimonialCarousel />
-      <HomePortfolioPreview />
-
-      <section className="border-b border-[#d7e2dc] bg-[#17241d] px-6 py-16 text-white md:px-10">
-        <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#ffd86a]">Your best work should not disappear</p>
-            <h2 className="mt-3 text-3xl font-semibold leading-tight md:text-5xl">
-              A folder stores photographs. A feed forgets them. PhotoView presents them.
-            </h2>
-          </div>
-          <div className="space-y-5 text-lg leading-8 text-white/72">
-            <p>
-              You invested your eye, your time, and your skill in every finished image. Yet too often the work ends up trapped in a folder, compressed into a social feed, or squeezed into a website template that looks like everyone else&apos;s.
-            </p>
-            <p>
-              PhotoView is built for what happens after the edit: choosing the work that matters, shaping how it is experienced, and placing it in front of the people you want to reach.
-            </p>
-            <p className="font-semibold text-white">
-              This is not another place to edit photographs. It is the place finished photographs go to be seen.
-            </p>
-          </div>
-        </div>
-      </section>
 
       <section className="border-b border-[#d7e2dc] bg-[#fbfaf7] px-6 py-16 md:px-10">
         <div className="mx-auto max-w-6xl">
@@ -533,6 +512,28 @@ export default function HomePage() {
                 </Link>
               </article>
             ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="border-b border-[#d7e2dc] bg-[#17241d] px-6 py-16 text-white md:px-10">
+        <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#ffd86a]">Your best work should not disappear</p>
+            <h2 className="mt-3 text-3xl font-semibold leading-tight md:text-5xl">
+              A folder stores photographs. A feed forgets them. PhotoView presents them.
+            </h2>
+          </div>
+          <div className="space-y-5 text-lg leading-8 text-white/72">
+            <p>
+              You invested your eye, your time, and your skill in every finished image. Yet too often the work ends up trapped in a folder, compressed into a social feed, or squeezed into a website template that looks like everyone else&apos;s.
+            </p>
+            <p>
+              PhotoView is built for what happens after the edit: choosing the work that matters, shaping how it is experienced, and placing it in front of the people you want to reach.
+            </p>
+            <p className="font-semibold text-white">
+              This is not another place to edit photographs. It is the place finished photographs go to be seen.
+            </p>
           </div>
         </div>
       </section>

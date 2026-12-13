@@ -447,6 +447,89 @@ const baseSeoArticles: SeoArticle[] = [
     ],
   },
   {
+    slug: "present-photography-portfolio",
+    title: "How to Present a Photography Portfolio to Get Hired",
+    description:
+      "Build a photography portfolio sequence that helps clients, editors, and galleries understand the work on desktop and mobile.",
+    audience: "Photographers preparing work for clients, editors, and galleries",
+    readTime: "9 min read",
+    publishedAt: "2026-12-13T00:00:00-05:00",
+    keywords: [
+      "photography portfolio presentation",
+      "how to present a photography portfolio",
+      "photography portfolio sequence",
+      "portfolio captions",
+      "photography website layout",
+    ],
+    sections: [
+      {
+        heading: "What decision should the portfolio help someone make?",
+        body: [
+          "A photography portfolio works best when it helps one kind of viewer make one clear decision. A commercial client may need proof that you can solve a specific visual problem. An editor may need to see that you can sustain a story. A gallery may need to understand the relationship between images, materials, and ideas. Name that decision before choosing a template or rearranging photographs.",
+          "Write one sentence that begins with: After viewing this portfolio, I want this person to understand that I can. Use that sentence to judge every photograph, caption, and page. Work that is strong but does not support the decision can live in another portfolio rather than weakening this one.",
+        ],
+      },
+      {
+        heading: "How should you sequence the photographs?",
+        body: [
+          "Begin with a photograph that establishes confidence and the character of the work. It does not have to be the loudest frame, but it should make the right viewer want to continue. The next few photographs should confirm that the opening was not an accident by showing consistency, range, or a developing story.",
+          "Use the middle of the sequence to add evidence. Alternate wide views, medium views, and details when that rhythm suits the subject. Place related photographs close enough to create meaning, but remove near-duplicates that ask the viewer to make the edit for you. Finish with a photograph that feels deliberate rather than simply using the last file you uploaded.",
+          "Review the sequence as thumbnails, then again one image at a time. The thumbnail view exposes repetition and color imbalance. The full-screen view reveals whether each transition has enough visual difference to keep the pacing alive.",
+        ],
+      },
+      {
+        heading: "How do you control pacing without adding filler?",
+        body: [
+          "Pacing comes from contrast: distance, orientation, color, subject, brightness, and emotional intensity. Several dense or visually loud photographs in a row can exhaust the viewer. A quieter frame can create a pause, but it still needs to earn its place by advancing the idea or revealing something new.",
+          "There is no universal photograph count. A focused commercial case study may need eight to fifteen images. A documentary story may need more because the sequence establishes place, people, change, and consequence. Stop when the viewer has enough evidence to understand the work; do not keep adding photographs merely to make the portfolio feel substantial.",
+        ],
+      },
+      {
+        heading: "When do captions make the portfolio stronger?",
+        body: [
+          "Use captions when context changes what the viewer understands. A location, assignment, process, material, client result, or short account of the moment can make a photograph more useful. Avoid captions that only describe what the image already shows or explain what the viewer is supposed to feel.",
+          "Keep the caption system consistent. Fine-art work may need a title, year, medium, and dimensions. Editorial work may need a place, date, and concise factual context. Commercial work may identify the client and brief when permission allows. If most photographs need no text, leave them quiet rather than filling every available field.",
+        ],
+      },
+      {
+        heading: "How should landscape, portrait, square, and video work together?",
+        body: [
+          "Mixed orientation is not a defect. A strong presentation preserves the proportions that belong to each photograph and makes orientation changes feel intentional. Check whether a vertical frame becomes too small inside a wide film strip, whether a panorama is cropped inside a square card, and whether a grid creates an accidental hierarchy between formats.",
+          "Video should support the same body of work instead of interrupting it. Give each video a clear poster image, keep playback controls obvious, and place motion where it adds time, sound, or process that still photographs cannot provide. Do not make a viewer start a video simply to understand the portfolio's basic idea.",
+        ],
+      },
+      {
+        heading: "Which presentation style fits the work?",
+        body: [
+          "Choose a grid when comparison and quick scanning matter. Choose a full-screen or slideshow presentation when individual photographs need sustained attention. Choose an editorial layout when words, assignments, process, or project context are part of the story. Choose a film strip or horizontal sequence when movement across the collection supports the experience.",
+          "Color and typography can be adjusted later, so choose structure before surface styling. Review the visual portfolio examples to see how travel, commercial, fine-art, documentary, wedding, and mixed-media work behave in different layouts. Then compare photography website templates using your own strongest horizontal and vertical photographs, not only the sample images.",
+        ],
+      },
+      {
+        heading: "What should you check on desktop and mobile?",
+        body: [
+          "On desktop, check the opening impression, image scale, negative space, hover behavior, caption placement, and the route back to the portfolio index. Confirm that large screens do not stretch small files or leave controls so far from the photograph that they appear unrelated.",
+          "On mobile, follow the complete path with one hand. Check that the title wraps cleanly, the cover loads promptly, tap targets are distinct, swiping does not fight page scrolling, and portrait photographs are not hidden behind navigation. Rotate the phone once, open a caption, play a video, and return to the portfolio list.",
+          "Repeat the mobile review after changing templates. The photographs and sequence may stay the same, but each presentation handles spacing, cropping, labels, and navigation differently.",
+        ],
+      },
+      {
+        heading: "What belongs in the final pre-publish review?",
+        body: [
+          "Confirm that the cover represents the complete body of work, every photograph supports the intended decision, and the order has a purposeful beginning and ending. Check spelling, names, dates, captions, client permissions, download settings, watermarks, and whether the portfolio should be public, private, password protected, or restricted to verified email recipients.",
+          "Open the public preview rather than relying only on the editor. Test the portfolio on a phone and a larger screen, follow every navigation control, and make sure the next action is obvious. That action may be viewing a related project, reading the photographer's story, or using the contact form.",
+        ],
+      },
+      {
+        heading: "How does the portfolio turn attention into an opportunity?",
+        body: [
+          "The portfolio earns attention; the surrounding website converts that attention into a useful next step. Place a clear name, specialty, location or service context, and contact path close enough that an interested viewer does not have to search. Add supporting proof such as selected clients, publications, awards, or a short process explanation only when it is accurate and relevant.",
+          "Keep the request proportionate to the viewer. A hiring manager may need a contact link and related project. A gallery may need an artist statement and exhibition history. A private client may need a secure link and a simple way to respond. One appropriate next step is usually stronger than several competing calls to action.",
+        ],
+      },
+    ],
+  },
+  {
     slug: "photography-portfolio-examples",
     title: "Photography Portfolio Examples and Presentation Ideas",
     description:

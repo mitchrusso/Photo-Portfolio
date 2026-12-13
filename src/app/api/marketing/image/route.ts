@@ -1,18 +1,28 @@
 import { NextRequest } from "next/server"
 import sharp from "sharp"
 
-import { isApprovedMarketingImageUrl } from "@/lib/marketing-article-images"
+import {
+  isApprovedMarketingImageUrl,
+  isApprovedMarketingImageWidth,
+} from "@/lib/marketing-article-images"
 
 export const dynamic = "force-dynamic"
 export const runtime = "nodejs"
 
 const MAX_SOURCE_BYTES = 15 * 1024 * 1024
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"])
+const DEFAULT_OUTPUT_WIDTH = 1600
 
 export async function GET(request: NextRequest) {
   const source = request.nextUrl.searchParams.get("src") || ""
   if (!isApprovedMarketingImageUrl(source)) {
     return Response.json({ error: "Unsupported marketing image source." }, { status: 400 })
+  }
+
+  const requestedWidth = request.nextUrl.searchParams.get("w")
+  const outputWidth = requestedWidth ? Number(requestedWidth) : DEFAULT_OUTPUT_WIDTH
+  if (!Number.isInteger(outputWidth) || !isApprovedMarketingImageWidth(outputWidth)) {
+    return Response.json({ error: "Unsupported marketing image width." }, { status: 400 })
   }
 
   const response = await fetch(source, {
@@ -38,8 +48,13 @@ export async function GET(request: NextRequest) {
 
   const output = await sharp(bytes, { limitInputPixels: 80_000_000 })
     .rotate()
-    .resize({ fit: "inside", height: 1200, width: 1600, withoutEnlargement: true })
-    .webp({ effort: 4, quality: 82 })
+    .resize({
+      fit: "inside",
+      height: Math.round(outputWidth * 1.5),
+      width: outputWidth,
+      withoutEnlargement: true,
+    })
+    .webp({ effort: 4, quality: outputWidth <= 960 ? 76 : 80 })
     .toBuffer()
 
   return new Response(new Uint8Array(output), {
@@ -47,6 +62,7 @@ export async function GET(request: NextRequest) {
       "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable",
       "Content-Type": "image/webp",
       "X-Content-Type-Options": "nosniff",
+      "X-PhotoView-Image-Width": String(outputWidth),
     },
   })
 }

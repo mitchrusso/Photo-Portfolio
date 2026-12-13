@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og"
 
-export const alt = "PhotoView.io — a beautiful home for the photography you care about most"
+export const alt = "PhotoView.io photography website and portfolio builder"
 export const size = {
   height: 630,
   width: 1200,
@@ -42,7 +42,7 @@ export default function OpenGraphImage() {
               textTransform: "uppercase",
             }}
           >
-            Store&nbsp; · &nbsp;Curate&nbsp; · &nbsp;Display&nbsp; · &nbsp;Share
+            Portfolios&nbsp; · &nbsp;Stories&nbsp; · &nbsp;Reach
           </div>
         </div>
 
@@ -56,7 +56,7 @@ export default function OpenGraphImage() {
               lineHeight: 1.04,
             }}
           >
-            A beautiful home for the photography you care about most.
+            A portfolio website as passionate as your photography.
           </div>
           <div
             style={{
@@ -68,12 +68,12 @@ export default function OpenGraphImage() {
               maxWidth: 980,
             }}
           >
-            Store your work, curate your strongest images, display them beautifully on desktop and mobile, and share polished portfolios anywhere.
+            Publish finished photographs and video with portfolios, blogs, trip reports, gear pages, social campaigns, and 31 responsive designs.
           </div>
         </div>
 
         <div style={{ alignItems: "center", color: "#6b665c", display: "flex", fontSize: 21, justifyContent: "space-between" }}>
-          <div style={{ display: "flex" }}>Built for serious photographers.</div>
+          <div style={{ display: "flex" }}>Plans from $39.99 annually · 14-day trial</div>
           <div style={{ color: "#1d2b22", display: "flex", fontWeight: 700 }}>photoview.io</div>
         </div>
       </div>

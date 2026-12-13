@@ -189,6 +189,12 @@ export default function PhotographyPortfolioExamplesPage() {
                 <p className="mt-3">Changing templates should not change the underlying selection. Keep the portfolio, image order, captions, and visibility settings separate from presentation styling so you can compare layouts without rebuilding the work. After a template change, repeat the desktop and mobile review before publishing.</p>
               </div>
             </div>
+            <div className="mt-8 rounded-md border border-[#d8c79f] bg-[#fbfaf7] p-5">
+              <h3 className="text-lg font-semibold">Need a repeatable way to edit the complete sequence?</h3>
+              <p className="mt-2 leading-7 text-[#5f594f]">
+                The <Link className="font-semibold underline decoration-[#d8a84f] underline-offset-4" href="/articles/present-photography-portfolio">photography portfolio presentation guide</Link> turns these examples into a practical review for pacing, captions, mixed orientation, desktop, and mobile.
+              </p>
+            </div>
           </div>
         </section>
 

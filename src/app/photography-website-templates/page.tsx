@@ -103,6 +103,9 @@ export default function PhotographyWebsiteTemplatesPage() {
                 See portfolio examples
               </Link>
             </div>
+            <p className="mt-4 text-sm leading-6 text-[#6f685d]">
+              Not sure which structure fits the work? Use the <Link className="font-semibold underline decoration-[#d8a84f] underline-offset-4" href="/articles/present-photography-portfolio">photography portfolio presentation guide</Link> to compare sequence, pacing, captions, orientation, and mobile behavior.
+            </p>
           </div>
         </div>
       </section>
