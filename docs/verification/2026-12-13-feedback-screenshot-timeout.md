@@ -44,5 +44,14 @@
 - `npx tsc --noEmit`: passed.
 - `npm run lint`: passed with the unchanged repository baseline of four warnings in unrelated files.
 - Strict `--max-warnings=0`: blocked only by those same pre-existing warnings; this change introduces no lint warning.
-- Production webpack build: passed, including TypeScript, page-data collection, and all 201 static pages. Turbopack could not bind its local worker socket in the restricted execution environment, so the equivalent supported webpack builder was used.
+- Production webpack build: passed after rebasing over the concurrent homepage changes, including TypeScript, page-data collection, and all 203 static pages. Turbopack could not bind its local worker socket in the restricted execution environment, so the equivalent supported webpack builder was used.
 - `git diff --check`: passed.
+
+## Production and delivery result
+
+- Commit `9d68172` was pushed to `origin/main` after a clean rebase over the concurrent homepage work.
+- Vercel deployment `dpl_9r2nRVZroeHKYQ1eL6n8TsS9jyhq` reached `READY`; its production aliases include `photoview.io`, `www.photoview.io`, `*.photoview.io`, and the existing customer domains.
+- Larry's protected draft/published website state was re-read after deployment and remained unchanged: logo media `cmxmdaj5q000108l5lv5j0oa3`, empty site name, `cinematic-home`, `showSiteIdentity=true`, and `publishedAt=2026-12-14T02:47:15.498Z`.
+- Final outbox `cmxmgpi7z0000p0ue9e7rs44o`, delivery key `support-answer:cmxme71fe000508jmp2u4971d:logo-sizing-and-screenshot-timeout:9d68172:v1`, was sent by the OIDC-authenticated production support worker after a stale local credential failed before send.
+- Gmail Sent verification recorded message `1a271b2b4fc796c1` in thread `1a271707a325002f` at `2026-12-13T23:17:46.657Z`.
+- Report `cmxme71fe000508jmp2u4971d` was then guardedly finalized to `FIXED` / `RESOLVED`; no newer inbound message existed and no support outbox item remained active or awaiting confirmation.
