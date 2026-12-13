@@ -7,6 +7,7 @@ const registerDescription = "Compare PhotoView.io plans and start building a res
 export const metadata: Metadata = {
   alternates: { canonical: "/register" },
   description: registerDescription,
+  robots: { follow: true, index: false },
   openGraph: {
     description: registerDescription,
     images: [{ alt: "PhotoView.io photography portfolio website builder", height: 630, url: "/opengraph-image", width: 1200 }],

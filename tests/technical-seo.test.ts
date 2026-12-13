@@ -127,6 +127,7 @@ test("thin demos and utility routes have explicit indexation roles", () => {
   assert.match(loginSource, /robots: \{ follow: true, index: false \}/)
   assert.match(storageContactSource, /robots: \{ follow: true, index: false \}/)
   assert.match(registrationLayoutSource, /canonical: "\/register"/)
+  assert.match(registrationLayoutSource, /robots: \{ follow: true, index: false \}/)
   assert.match(registrationSuccessLayoutSource, /robots: \{ follow: true, index: false \}/)
 })
 
