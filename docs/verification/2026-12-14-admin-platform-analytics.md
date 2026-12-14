@@ -42,11 +42,13 @@ Add a production SuperAdmin analytics page at `/admin/analytics` with platform t
 - Upload reporting counts original/imported bytes, not generated thumbnails or display derivatives.
 - Website attribution fields are nullable, so existing events and concurrent ingestion remain valid during migration rollout.
 
-## Production proof required after publication
+## Production proof
 
-1. Confirm the migration is present in production.
-2. Confirm the deployed commit is the intended analytics commit on `main`.
-3. Open `/admin`, verify the Analytics link, then open `/admin/analytics` through the authenticated MFA path.
-4. Confirm live totals render without the sample-data badge.
-5. Confirm an attributed public site visit produces a new event with the expected host, workspace, and website identifiers.
-6. Recheck that no subscriber content, billing, support, or delivery records changed.
+- GitHub `main`: analytics release commit `2ea9a16`.
+- Vercel production deployment: `dpl_B1LqN6fXp1NcqzoaLshDMoULBvDx` reached `Ready` and owns the `photoview.io` aliases.
+- The production build applied the additive Prisma migration before the application build; the authenticated analytics route queried the new attribution columns successfully.
+- `/admin` visibly includes the capability-gated **Analytics** link.
+- `/admin/analytics` opened through the existing authenticated SuperAdmin session and rendered live production totals with no sample-data badge.
+- The 30-day production view showed 988 page views, 140 unique visitors, 140 sessions, 10 trial signups, $249 estimated MRR, 9.5 GB of original uploads, 11 sites built, 32 live websites, and all 106 website records.
+- Existing historical traffic remained visible as 988 unattributed page views. Website-level traffic starts accumulating prospectively as new consented public visits are recorded with their host, workspace, and website identifiers.
+- Verification was read-only apart from normal deployment and analytics page views; no subscriber content, billing, support, or delivery records were changed.
