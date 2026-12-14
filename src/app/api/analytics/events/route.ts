@@ -36,6 +36,68 @@ function galleryIdFromPath(path: string) {
   return match?.[1] ?? null
 }
 
+function normalizedHost(request: NextRequest) {
+  const rawHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim()
+    || request.headers.get("host")?.trim()
+    || ""
+  return rawHost.toLowerCase().replace(/:\d+$/, "").replace(/^www\./, "").slice(0, 253) || null
+}
+
+function siteSlugFromPath(path: string) {
+  const match = path.match(/^\/site\/([^/?#]+)/)
+  if (!match?.[1]) return null
+  try {
+    return decodeURIComponent(match[1]).trim().toLowerCase().slice(0, 120)
+  } catch {
+    return null
+  }
+}
+
+async function resolveSiteAttribution(path: string, host: string | null) {
+  const prisma = getPrismaClient()
+  const appHosts = new Set([
+    "photoview.io",
+    "localhost",
+    process.env.NEXT_PUBLIC_APP_URL?.replace(/^https?:\/\//, "").replace(/\/.*/, "").replace(/^www\./, "").toLowerCase(),
+  ].filter((value): value is string => Boolean(value)))
+
+  if (host && !appHosts.has(host)) {
+    const website = await prisma.website.findFirst({
+      select: { id: true, workspaceId: true },
+      where: { customDomain: host, deletedAt: null },
+    })
+    if (website) return { websiteId: website.id, workspaceId: website.workspaceId }
+
+    const workspace = await prisma.workspace.findFirst({
+      select: { id: true },
+      where: { customDomain: host },
+    })
+    if (workspace) return { websiteId: null, workspaceId: workspace.id }
+  }
+
+  const siteSlug = siteSlugFromPath(path)
+  if (!siteSlug) return { websiteId: null, workspaceId: null }
+
+  const website = await prisma.website.findFirst({
+    select: { id: true, workspaceId: true },
+    where: { subdomain: siteSlug, deletedAt: null },
+  })
+  if (website) return { websiteId: website.id, workspaceId: website.workspaceId }
+
+  const workspace = await prisma.workspace.findFirst({
+    select: { id: true },
+    where: { OR: [{ slug: siteSlug }, { websiteSubdomain: siteSlug }] },
+  })
+  if (!workspace) return { websiteId: null, workspaceId: null }
+
+  const primaryWebsite = await prisma.website.findFirst({
+    orderBy: { createdAt: "asc" },
+    select: { id: true },
+    where: { deletedAt: null, workspaceId: workspace.id, OR: [{ isPrimary: true }, { subdomain: siteSlug }] },
+  })
+  return { websiteId: primaryWebsite?.id ?? null, workspaceId: workspace.id }
+}
+
 function cleanMetadata(value: unknown) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return undefined
   const entries = Object.entries(value).slice(0, 20)
@@ -86,18 +148,21 @@ export async function POST(request: NextRequest) {
   }
 
   const userAgent = request.headers.get("user-agent") ?? ""
+  const host = normalizedHost(request)
   const durationMs = typeof payload.durationMs === "number" && Number.isFinite(payload.durationMs)
     ? Math.max(0, Math.min(24 * 60 * 60 * 1000, Math.round(payload.durationMs)))
     : null
 
   try {
     const prisma = getPrismaClient()
+    const attribution = await resolveSiteAttribution(path, host)
     await prisma.analyticsEvent.create({
       data: {
         deviceType: deviceTypeFromUserAgent(userAgent),
         durationMs,
         eventType,
         galleryId: galleryIdFromPath(path),
+        host,
         ipAddress: anonymizedIp(request),
         metadata: cleanMetadata(payload.metadata),
         path,
@@ -106,6 +171,8 @@ export async function POST(request: NextRequest) {
         title: cleanString(payload.title, 200),
         userAgent: cleanString(userAgent, 500),
         visitorId: cleanString(payload.visitorId, 120),
+        websiteId: attribution.websiteId,
+        workspaceId: attribution.workspaceId,
       },
     })
   } catch (error) {

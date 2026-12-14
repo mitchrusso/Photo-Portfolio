@@ -2692,6 +2692,12 @@ export default async function SuperAdminPage({ searchParams }: SuperAdminPagePro
               <Users className="size-4" />
               Subscriber ops
             </Link>
+            {hasAdminCapability(session, "stats") ? (
+              <Link className="inline-flex h-11 items-center gap-2 rounded-md border border-[#d7cec0] bg-white px-4 text-sm font-semibold" href="/admin/analytics">
+                <BarChart3 className="size-4" />
+                Analytics
+              </Link>
+            ) : null}
             {isSuperAdminSession(session) ? (
               <Link className="inline-flex h-11 items-center gap-2 rounded-md border border-[#d7cec0] bg-white px-4 text-sm font-semibold" href="/admin/outreach">
                 <Send className="size-4" />

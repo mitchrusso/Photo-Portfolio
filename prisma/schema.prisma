@@ -1113,25 +1113,31 @@ model AdminAuditLog {
 }
 
 model AnalyticsEvent {
-  id         String   @id @default(cuid())
-  eventType  String
-  path       String
-  title      String?
-  referrer   String?
-  visitorId  String?
-  sessionId  String?
-  deviceType String
-  galleryId  String?
-  durationMs Int?
-  metadata   Json?
-  ipAddress  String?
-  userAgent  String?
-  createdAt  DateTime @default(now())
+  id          String   @id @default(cuid())
+  eventType   String
+  path        String
+  host        String?
+  title       String?
+  referrer    String?
+  visitorId   String?
+  sessionId   String?
+  deviceType  String
+  workspaceId String?
+  websiteId   String?
+  galleryId   String?
+  durationMs  Int?
+  metadata    Json?
+  ipAddress   String?
+  userAgent   String?
+  createdAt   DateTime @default(now())
 
   @@index([createdAt])
   @@index([eventType, createdAt])
   @@index([path, createdAt])
   @@index([deviceType, createdAt])
+  @@index([host, createdAt])
+  @@index([workspaceId, createdAt])
+  @@index([websiteId, createdAt])
   @@index([galleryId, createdAt])
 }
 

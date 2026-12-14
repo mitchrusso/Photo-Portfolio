@@ -57,7 +57,8 @@ const authenticatedRequest: NextMiddleware = auth((req: NextAuthRequest, event: 
     return NextResponse.redirect(loginUrl)
   }
 
-  if (isAdminRoute && !isAdminIdentity(req.auth?.user)) {
+  const isLocalAnalyticsPreview = isDevMode && (pathname === "/admin/analytics-preview" || pathname === "/admin/analytics")
+  if (isAdminRoute && !isLocalAnalyticsPreview && !isAdminIdentity(req.auth?.user)) {
     const requestedAdminPath = `${pathname}${req.nextUrl.search}`
     return NextResponse.redirect(new URL(adminAccessDeniedPath(requestedAdminPath), req.nextUrl.origin))
   }
