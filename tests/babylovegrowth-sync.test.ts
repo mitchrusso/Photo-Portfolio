@@ -105,6 +105,25 @@ test("BabyLoveGrowth editorial review evaluates the final rendered article inste
   assert.equal(babyLoveGrowthArticlePassesEditorialReview(rawHtml, "Responsive image sizing for photographers"), true)
 })
 
+test("BabyLoveGrowth preparation stores varied editorial headings instead of provider boilerplate", () => {
+  const article = prepareBabyLoveGrowthArticle({
+    content_html: [
+      "<h2>TL;DR</h2><p>This explains the decision.</p>",
+      "<h2>Table of Contents</h2><p>One section.</p>",
+      "<h2>FAQ</h2><p>One answer.</p>",
+      "<h2>Sources</h2><p>Primary documentation.</p>",
+      "<h2>Recommended</h2><p>Related reading.</p>",
+    ].join(""),
+    id: 91,
+    slug: "varied-portfolio-structure",
+    title: "A varied portfolio structure",
+  })
+
+  assert.doesNotMatch(article.contentHtml, />(?:TL;DR|Table of Contents|FAQ|Sources|Recommended)</i)
+  assert.match(article.contentHtml, /A varied portfolio structure/)
+  assert.ok((article.contentHtml.match(/<h2/g) || []).length < 5)
+})
+
 test("BabyLoveGrowth routes require private bearer secrets and never publish provider authorship", () => {
   const webhook = readSource("src/app/api/integrations/babylovegrowth/webhook/route.ts")
   const syncRoute = readSource("src/app/api/integrations/babylovegrowth/sync/route.ts")

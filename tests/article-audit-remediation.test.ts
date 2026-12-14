@@ -7,7 +7,9 @@ import {
   PHOTOVIEW_ORGANIZATION_SAME_AS,
   buildArticleMetadataTitle,
   buildArticleStructuredData,
+  diversifyArticleHtmlStructure,
   evaluateArticleEditorialQuality,
+  getArticlePresentationProfile,
   getArticleTopic,
   getRelatedArticles,
   improveArticleHtmlHeadings,
@@ -46,6 +48,25 @@ test("plain section labels become useful question headings", () => {
   assert.match(improved, /<h2>What matters on mobile\?<\/h2>/)
 })
 
+test("article presentation headings are title-specific instead of one repeated template", () => {
+  const profiles = approvedSeoArticles.slice(0, 12).map((article) => getArticlePresentationProfile(article))
+  assert.equal(new Set(profiles.map((profile) => profile.sourceHeading)).size, profiles.length)
+  assert.equal(new Set(profiles.map((profile) => profile.relatedHeading)).size, profiles.length)
+
+  const html = [
+    "<h2>TL;DR</h2>",
+    "<h2>Table of Contents</h2>",
+    "<h2>FAQ</h2>",
+    "<h2>Sources</h2>",
+    "<h2>Recommended</h2>",
+  ].join("")
+  const diversified = diversifyArticleHtmlStructure(html, "A focused portfolio workflow", "focused-portfolio-workflow")
+
+  assert.doesNotMatch(diversified, />(?:TL;DR|Table of Contents|FAQ|Sources|Recommended)</i)
+  assert.match(diversified, /A focused portfolio workflow/)
+  assert.ok((diversified.match(/<h2/g) || []).length < 5, "expected the fixed H2 count to vary")
+})
+
 test("new syndicated articles must pass the measurable editorial gate before publication", () => {
   const weak = evaluateArticleEditorialQuality({
     contentHtml: '<h2>Overview</h2><p>This is short.</p><img src="https://example.com/photo.jpg">',
@@ -71,6 +92,19 @@ test("new syndicated articles must pass the measurable editorial gate before pub
   assert.equal(publicationStateForSyndicatedArticle({ editorialPasses: false, existingPublished: true, sourcePublished: true }), true)
   assert.equal(publicationStateForSyndicatedArticle({ editorialPasses: true, existingPublished: false, sourcePublished: true }), false)
   assert.equal(publicationStateForSyndicatedArticle({ editorialPasses: true, existingPublished: true, sourcePublished: false }), false)
+})
+
+test("new syndicated articles are held when provider boilerplate overwhelms the subject", () => {
+  const repeated = Array.from({ length: 3 }, () => (
+    "<p>Apply this checkpoint to a sample guide, not to the topic cluster in the abstract.</p>"
+  )).join("")
+  const result = evaluateArticleEditorialQuality({
+    contentHtml: `<h2>How should a photographer decide?</h2>${repeated}`,
+    title: "A sample guide",
+  })
+
+  assert.ok(result.issues.includes("boilerplate-heavy"))
+  assert.equal(result.passes, false)
 })
 
 test("article structured data identifies the accountable human editor", () => {

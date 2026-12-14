@@ -4,6 +4,7 @@ import { z } from "zod"
 
 import { evaluateArticleEditorialQuality, improveArticleHtmlClarity } from "./article-audit.ts"
 import { applyAuditedArticleCopyCorrections } from "../data/article-copy-corrections.ts"
+import { applyArticleQuotabilityCorrections } from "../data/article-quotability-corrections.ts"
 import { getAuditedArticleSeoTitle } from "../data/article-seo-titles.ts"
 import { transformMarketingArticleImages } from "./marketing-article-images.ts"
 
@@ -121,13 +122,16 @@ export function sanitizeBabyLoveGrowthHtml(value: string) {
   }).trim()
 }
 
-export function prepareBabyLoveGrowthEditorialHtml(contentHtml: string, title: string) {
-  return improveArticleHtmlClarity(transformMarketingArticleImages(contentHtml), title)
+export function prepareBabyLoveGrowthEditorialHtml(contentHtml: string, title: string, slug = "") {
+  return applyArticleQuotabilityCorrections(
+    improveArticleHtmlClarity(transformMarketingArticleImages(contentHtml), title, slug),
+    slug,
+  )
 }
 
-export function babyLoveGrowthArticlePassesEditorialReview(contentHtml: string, title: string) {
+export function babyLoveGrowthArticlePassesEditorialReview(contentHtml: string, title: string, slug = "") {
   return evaluateArticleEditorialQuality({
-    contentHtml: prepareBabyLoveGrowthEditorialHtml(contentHtml, title),
+    contentHtml: prepareBabyLoveGrowthEditorialHtml(contentHtml, title, slug),
     title,
   }).passes
 }
@@ -165,7 +169,8 @@ export function prepareBabyLoveGrowthArticle(input: unknown): PreparedMarketingA
   const title = getAuditedArticleSeoTitle(slug, sourceTitle)
 
   const sanitizedContentHtml = sanitizeBabyLoveGrowthHtml(article.content_html || article.content || "")
-  const contentHtml = applyAuditedArticleCopyCorrections(sanitizedContentHtml, slug) || ""
+  const auditedContentHtml = applyAuditedArticleCopyCorrections(sanitizedContentHtml, slug) || ""
+  const contentHtml = prepareBabyLoveGrowthEditorialHtml(auditedContentHtml, title, slug)
   if (!contentHtml) throw new Error("BabyLoveGrowth article did not provide usable HTML content.")
 
   const sourceCreatedAt = parseDate(article.created_at || article.createdAt)
@@ -182,7 +187,7 @@ export function prepareBabyLoveGrowthArticle(input: unknown): PreparedMarketingA
       : []
 
   return {
-    contentHash: contentFingerprint(title, contentHtml),
+    contentHash: contentFingerprint(title, auditedContentHtml),
     contentHtml,
     description,
     excerpt,

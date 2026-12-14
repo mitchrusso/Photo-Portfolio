@@ -93,7 +93,7 @@ export async function storeBabyLoveGrowthArticle(input: unknown) {
       : Prisma.JsonNull,
     heroImageUrl: prepared.heroImageUrl,
     isPublished: publicationStateForSyndicatedArticle({
-      editorialPasses: babyLoveGrowthArticlePassesEditorialReview(prepared.contentHtml, prepared.title),
+      editorialPasses: babyLoveGrowthArticlePassesEditorialReview(prepared.contentHtml, prepared.title, prepared.slug),
       existingPublished: existing?.isPublished ?? null,
       sourcePublished: prepared.isPublished,
     }),
@@ -179,7 +179,7 @@ export async function syncBabyLoveGrowthArticles(): Promise<BabyLoveGrowthSyncRe
         || staticArticleTitles.has(normalizedTitle)
         || staticContentHashes.has(article.contentHash)
       if (duplicatesStaticArticle) return []
-      return babyLoveGrowthArticlePassesEditorialReview(article.contentHtml, article.title) ? [article.id] : []
+      return babyLoveGrowthArticlePassesEditorialReview(article.contentHtml, article.title, article.slug) ? [article.id] : []
     })
 
     if (recoverableIds.length > 0) {

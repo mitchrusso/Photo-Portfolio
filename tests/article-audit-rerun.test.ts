@@ -4,6 +4,10 @@ import test from "node:test"
 import { getPublishedSeoArticles, getSeoArticle } from "../src/data/articles.ts"
 import { marketingArticleRedirects } from "../src/data/marketing-article-redirects.ts"
 import {
+  applyArticleQuotabilityCorrections,
+  quotabilityAuditSlugs,
+} from "../src/data/article-quotability-corrections.ts"
+import {
   buildAnswerFirstIntroduction,
   buildArticleMetaDescription,
   getArticlePrimarySources,
@@ -44,6 +48,40 @@ test("vague paragraph openings name the article subject", () => {
     const result = makeParagraphOpeningSelfContained(paragraph, title)
     assert.match(result, /Client photo selection/i)
     assert.doesNotMatch(result, /^(this|they|it|these|those|such an approach)\b/i)
+  }
+})
+
+test("all 16 quotability-audit pages receive targeted human editorial corrections", () => {
+  assert.equal(quotabilityAuditSlugs.length, 16)
+  assert.equal(new Set(quotabilityAuditSlugs).size, 16)
+
+  const examples = [
+    {
+      after: /PhotoView customer conversations reveal/,
+      before: "We see the same pattern with photographers who come to us. They have",
+      slug: "best-online-portfolio-builders",
+    },
+    {
+      after: /The practical watermark question/,
+      before: "So the honest question is not",
+      slug: "watermark-on-portfolio",
+    },
+    {
+      after: /The PhotoView desktop watcher/,
+      before: "The watcher runs on the computer",
+      slug: "smart-folders-automatically-update-photo-portfolio-embeds",
+    },
+    {
+      after: /Gallery speed compounds every presentation issue/,
+      before: "Speed compounds all of this.",
+      slug: "wedding-photography-portfolio-website",
+    },
+  ]
+
+  for (const example of examples) {
+    const corrected = applyArticleQuotabilityCorrections(example.before, example.slug)
+    assert.match(corrected, example.after)
+    assert.notEqual(corrected, example.before)
   }
 })
 

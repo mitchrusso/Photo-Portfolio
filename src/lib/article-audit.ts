@@ -53,6 +53,14 @@ type ArticleLike = {
   title: string
 }
 
+export type ArticlePresentationProfile = {
+  nextEyebrow: string
+  relatedEyebrow: string
+  relatedHeading: string
+  sourceEyebrow: string
+  sourceHeading: string
+}
+
 export type ArticlePrimarySource = {
   href: string
   label: string
@@ -69,12 +77,14 @@ type StructuredArticle = {
 }
 
 export type EditorialIssue =
+  | "boilerplate-heavy"
   | "image-missing-dimensions"
   | "insufficient-primary-links"
   | "legacy-image-format"
   | "missing-question-heading"
   | "repetitive-ending"
   | "thin-content"
+  | "template-heavy-structure"
   | "vague-opening"
 
 const TITLE_MIN = 30
@@ -82,6 +92,67 @@ const TITLE_MAX = 60
 
 function cleanTitle(value: string) {
   return value.replace(/\s+/g, " ").trim().replace(/[.:;,–—-]+$/, "")
+}
+
+function stableArticleVariant(value: string, variants = 6) {
+  const checksum = [...value].reduce((total, character) => total + character.charCodeAt(0), 0)
+  return checksum % variants
+}
+
+function headingSubject(title: string) {
+  const clean = cleanTitle(title)
+  if (clean.length <= 72) return clean
+  return clean.slice(0, 72).replace(/\s+\S*$/, "").replace(/[,:;–—-]+$/, "").trim()
+}
+
+function escapeHtmlText(value: string) {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;")
+}
+
+export function getArticlePresentationProfile(article: Pick<ArticleLike, "slug" | "title">): ArticlePresentationProfile {
+  const subject = headingSubject(article.title)
+  const variant = stableArticleVariant(article.slug || article.title)
+  const sourceEyebrows = ["Evidence", "Documentation", "Source notes", "Research trail", "Verification", "References"]
+  const nextEyebrows = ["Put it to work", "Practical next move", "From reading to publishing", "Try the workflow", "Apply the guide", "Your next decision"]
+  const relatedEyebrows = ["Continue exploring", "Related guidance", "Build on this", "Another useful angle", "Keep learning", "Next in the topic"]
+
+  return {
+    nextEyebrow: nextEyebrows[variant],
+    relatedEyebrow: relatedEyebrows[variant],
+    relatedHeading: `More guidance related to ${subject}`,
+    sourceEyebrow: sourceEyebrows[variant],
+    sourceHeading: `Sources used to verify ${subject}`,
+  }
+}
+
+export function diversifyArticleHtmlStructure(html: string, title: string, slug = "") {
+  const subject = headingSubject(title)
+  const escapedSubject = escapeHtmlText(subject)
+  const variant = stableArticleVariant(slug || title)
+  const labels: Record<string, string> = {
+    "faq": `Questions photographers ask about ${escapedSubject}`,
+    "recommended": `Continue from ${escapedSubject}`,
+    "sources": `Evidence used for ${escapedSubject}`,
+    "table of contents": `Inside the ${escapedSubject} guide`,
+    "tl;dr": `${escapedSubject}: the short answer`,
+  }
+
+  return html.replace(/<(h2|h3)([^>]*)>\s*(tl;dr|table of contents|faq|sources|recommended)\s*<\/\1>/gi, (_match, tag: string, attributes: string, label: string) => {
+    const normalized = label.toLowerCase()
+    const shouldDemote = tag.toLowerCase() === "h2" && (
+      (normalized === "table of contents" && variant % 2 === 0)
+      || (normalized === "faq" && variant % 3 === 0)
+      || (normalized === "sources" && variant % 4 === 0)
+      || (normalized === "recommended" && variant % 2 === 1)
+    )
+    const outputTag = shouldDemote ? "h3" : tag.toLowerCase()
+    return `<${outputTag}${attributes}>${labels[normalized]}</${outputTag}>`
+  })
 }
 
 function cleanSentence(value: string) {
@@ -243,18 +314,22 @@ export function questionHeading(heading: string) {
   return `What should photographers know about ${clean.toLowerCase()}?`
 }
 
-export function improveArticleHtmlHeadings(html: string) {
+export function improveArticleHtmlHeadings(html: string, maximumConversions = 2) {
   let converted = 0
   return html.replace(/<(h2|h3)([^>]*)>([^<]+)<\/\1>/gi, (match, tag: string, attributes: string, text: string) => {
     if (/\?\s*$/.test(text.trim())) return match
-    if (converted >= 2) return match
+    if (/^(?:tl;dr|table of contents|faq|sources|recommended)$/i.test(text.trim())) return match
+    if (/(?:\: the short answer$|^inside the .+ guide$|^questions photographers ask about |^evidence used for |^continue from )/i.test(text.trim())) return match
+    if (converted >= maximumConversions) return match
     converted += 1
     return `<${tag}${attributes}>${questionHeading(text)}</${tag}>`
   })
 }
 
-export function improveArticleHtmlClarity(html: string, title: string) {
-  return improveArticleHtmlHeadings(html).replace(/<p([^>]*)>([\s\S]*?)<\/p>/gi, (_match, attributes: string, paragraphHtml: string) => {
+export function improveArticleHtmlClarity(html: string, title: string, slug = "") {
+  const maximumQuestionHeadings = 1 + stableArticleVariant(slug || title, 3)
+  const improvedHeadings = improveArticleHtmlHeadings(html, maximumQuestionHeadings)
+  return diversifyArticleHtmlStructure(improvedHeadings, title, slug).replace(/<p([^>]*)>([\s\S]*?)<\/p>/gi, (_match, attributes: string, paragraphHtml: string) => {
     const leadingText = paragraphHtml.match(/^(\s*)([^<]+)/)
     if (!leadingText) return `<p${attributes}>${paragraphHtml}</p>`
 
@@ -342,6 +417,12 @@ export function evaluateArticleEditorialQuality({ contentHtml, title }: { conten
   if (!headings.some((match) => /\?\s*(?:<[^>]+>\s*)*$/.test(match[1].replace(/<[^>]*>/g, "").trim()))) {
     issues.add("missing-question-heading")
   }
+  const normalizedHeadings = headings.map((match) => match[1].replace(/<[^>]*>/g, "").trim().toLowerCase())
+  const genericStructureHeadings = normalizedHeadings.filter((heading) => /^(?:tl;dr|table of contents|faq|sources|recommended)$/.test(heading))
+  if (genericStructureHeadings.length >= 4) issues.add("template-heavy-structure")
+
+  const repeatedCheckpointCount = (contentHtml.match(/apply this checkpoint to[\s\S]{0,220}?not to the topic cluster in the abstract/gi) || []).length
+  if (repeatedCheckpointCount >= 2) issues.add("boilerplate-heavy")
 
   const externalHosts = new Set([...contentHtml.matchAll(/<a\b[^>]*href=["'](https:\/\/[^"']+)["'][^>]*>/gi)].flatMap((match) => {
     try {

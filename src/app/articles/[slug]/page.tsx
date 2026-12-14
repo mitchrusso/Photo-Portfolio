@@ -8,6 +8,7 @@ import { SiteHeader } from "@/components/site/site-header"
 import { JsonLd } from "@/components/seo/json-ld"
 import { getArticleImage } from "@/data/article-images"
 import { applyAuditedArticleCopyCorrections } from "@/data/article-copy-corrections"
+import { applyArticleQuotabilityCorrections } from "@/data/article-quotability-corrections"
 import {
   ARTICLE_AUTHOR,
   buildAnswerFirstIntroduction,
@@ -16,6 +17,7 @@ import {
   buildArticleStructuredData,
   getArticlePrimarySources,
   getArticleNextStep,
+  getArticlePresentationProfile,
   getArticleTopic,
   getRelatedArticles,
   improveArticleHtmlClarity,
@@ -80,11 +82,15 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   // the final render boundary so legacy or manually edited rows cannot inject
   // executable markup.
   const safeArticleHtml = article.html
-    ? improveArticleHtmlClarity(
-        transformMarketingArticleImages(
-          applyAuditedArticleCopyCorrections(sanitizeBabyLoveGrowthHtml(article.html), article.slug) || "",
+    ? applyArticleQuotabilityCorrections(
+        improveArticleHtmlClarity(
+          transformMarketingArticleImages(
+            applyAuditedArticleCopyCorrections(sanitizeBabyLoveGrowthHtml(article.html), article.slug) || "",
+          ),
+          article.title,
+          article.slug,
         ),
-        article.title,
+        article.slug,
       )
     : ""
 
@@ -96,6 +102,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   const relatedArticles = getRelatedArticles(article, allArticles, 4)
   const topic = getArticleTopic(article)
   const nextStep = getArticleNextStep(article)
+  const presentation = getArticlePresentationProfile(article)
   const answerFirstIntroduction = buildAnswerFirstIntroduction(article)
   const primarySources = getArticlePrimarySources(article)
   const breadcrumbJsonLd = {
@@ -171,7 +178,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
               <h2 className="text-2xl font-semibold">{index < 2 ? questionHeading(section.heading) : section.heading}</h2>
               <div className="mt-4 space-y-4 text-lg leading-8 text-[#5f594f]">
                 {section.body.map((paragraph) => (
-                  <p key={paragraph}>{makeParagraphOpeningSelfContained(paragraph, article.title)}</p>
+                  <p key={paragraph}>{makeParagraphOpeningSelfContained(applyArticleQuotabilityCorrections(paragraph, article.slug), article.title)}</p>
                 ))}
               </div>
             </section>
@@ -184,8 +191,8 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
         )}
 
         <section className="mt-12 border-t border-[#ded8cc] pt-10">
-          <p className="text-sm uppercase tracking-[0.18em] text-[#b37a1a]">Primary sources</p>
-          <h2 className="mt-2 text-2xl font-semibold">Where can you verify the underlying guidance?</h2>
+          <p className="text-sm uppercase tracking-[0.18em] text-[#b37a1a]">{presentation.sourceEyebrow}</p>
+          <h2 className="mt-2 text-2xl font-semibold">{presentation.sourceHeading}</h2>
           <p className="mt-3 max-w-3xl leading-7 text-[#5f594f]">PhotoView&apos;s primary-source list names the standards, documentation, and official guidance used to check the practical recommendations on this page.</p>
           <ul className="mt-5 space-y-3">
             {primarySources.map((source) => (
@@ -197,7 +204,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
         </section>
 
         <aside className="mt-12 rounded-md border border-[#ded8cc] bg-white p-6 shadow-sm">
-          <p className="text-sm uppercase tracking-[0.18em] text-[#b37a1a]">Next step</p>
+          <p className="text-sm uppercase tracking-[0.18em] text-[#b37a1a]">{presentation.nextEyebrow}</p>
           <h2 className="mt-2 text-2xl font-semibold">{nextStep.heading}</h2>
           <p className="mt-3 text-base leading-7 text-[#5f594f]">{nextStep.body}</p>
           <div className="mt-5 flex flex-wrap gap-3">
@@ -217,8 +224,8 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
         <section className="mt-12 border-t border-[#ded8cc] pt-10">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-sm uppercase tracking-[0.18em] text-[#b37a1a]">Keep reading</p>
-              <h2 className="mt-2 text-2xl font-semibold">What should you read next?</h2>
+              <p className="text-sm uppercase tracking-[0.18em] text-[#b37a1a]">{presentation.relatedEyebrow}</p>
+              <h2 className="mt-2 text-2xl font-semibold">{presentation.relatedHeading}</h2>
             </div>
             <Link className="text-sm font-semibold underline underline-offset-4" href={`/articles/topics/${topic.slug}`}>See all {topic.label.toLowerCase()}</Link>
           </div>
