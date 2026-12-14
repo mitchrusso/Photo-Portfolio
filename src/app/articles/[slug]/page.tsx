@@ -178,8 +178,8 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
             <section key={section.heading}>
               <h2 className="text-2xl font-semibold">{index < 2 ? questionHeading(section.heading) : section.heading}</h2>
               <div className="mt-4 space-y-4 text-lg leading-8 text-[#5f594f]">
-                {section.body.map((paragraph) => (
-                  <p key={paragraph}>{makeParagraphOpeningSelfContained(applyArticleQuotabilityCorrections(paragraph, article.slug, article.title), article.title)}</p>
+                {section.body.map((paragraph, paragraphIndex) => (
+                  <p key={`${article.slug}-${index}-${paragraphIndex}`}>{makeParagraphOpeningSelfContained(applyArticleQuotabilityCorrections(paragraph, article.slug, article.title), article.title)}</p>
                 ))}
               </div>
             </section>

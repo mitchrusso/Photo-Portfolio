@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
+import { readFileSync } from "node:fs"
 
 import { getPublishedSeoArticles, getSeoArticle } from "../src/data/articles.ts"
 import { marketingArticleRedirects } from "../src/data/marketing-article-redirects.ts"
@@ -118,6 +119,13 @@ test("every published article receives an inbound link from another article", ()
   for (const article of publishedArticles) {
     assert.ok(inboundSlugs.has(article.slug), `${article.slug} had no inbound related-article link`)
   }
+})
+
+test("article React keys never serialize unedited provider paragraphs", () => {
+  const articlePage = readFileSync(new URL("../src/app/articles/[slug]/page.tsx", import.meta.url), "utf8")
+
+  assert.match(articlePage, /key=\{`\$\{article\.slug\}-\$\{index\}-\$\{paragraphIndex\}`\}/)
+  assert.doesNotMatch(articlePage, /<p key=\{paragraph\}>/)
 })
 
 test("article metadata descriptions stay between 110 and 160 characters", () => {
