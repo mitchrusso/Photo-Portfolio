@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { SiteFooter } from "@/components/site/site-footer"
 import { SiteHeader } from "@/components/site/site-header"
 import { JsonLd } from "@/components/seo/json-ld"
 
@@ -49,6 +50,7 @@ export default function TripsPage() {
           ))}
         </div>
       </section>
+      <SiteFooter />
     </main>
   )
 }

@@ -368,8 +368,8 @@ const homepageWebsiteTemplates: Array<{ id: WebsiteTemplate; label: string }> = 
 const websiteBuilderPages = [
   { label: "Home", detail: "Hero image or video, galleries, and featured work with its own description." },
   { label: "About me", detail: "Your story, portrait, and creative point of view." },
-  { label: "What's in My Bag", detail: "Gear, recommendations, and product links." },
-  { label: "Trips / Blog", detail: "Reorderable stories linked to the photographs or portfolios that illustrate them." },
+  { label: "What's in My Bag", detail: "Gear, recommendations, and product links.", href: "/whats-in-my-bag" },
+  { label: "Trips / Blog", detail: "Reorderable stories linked to the photographs or portfolios that illustrate them.", href: "/trips" },
   { label: "Useful Articles", detail: "Publish one simple article or an ordered collection with summaries and Library cover images." },
   { label: "Contact", detail: "A contact form delivered to your private email." },
   { label: "Custom pages", detail: "Add up to five pages for workshops, services, press, licensing, or anything else." },
@@ -514,6 +514,9 @@ export default function HomePage() {
               </article>
             ))}
           </div>
+          <p className="mt-6 text-center text-sm leading-6 text-[#5f594f]">
+            Not sure whether the workflow fits your work? <Link className="font-semibold underline decoration-[#d8a84f] underline-offset-4" href="/for-photographers">See who PhotoView is built for.</Link>
+          </p>
         </div>
       </section>
 
@@ -886,12 +889,17 @@ export default function HomePage() {
             </div>
 
             <div className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4 md:p-5">
-              {websiteBuilderPages.map(({ label, detail }) => (
+              {websiteBuilderPages.map(({ label, detail, href }) => (
                 <div className="flex items-start gap-3 rounded-md border border-[#ded8cc] bg-white p-3" key={label}>
                   <GripVertical aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-[#a49b8e]" />
                   <div className="min-w-0 flex-1">
                     <h4 className="text-base font-semibold text-[#1f211e]">{label}</h4>
                     <p className="mt-1 text-sm leading-5 text-[#6f685d]">{detail}</p>
+                    {href ? (
+                      <Link className="mt-2 inline-flex text-xs font-semibold text-[#76500b] underline decoration-[#d8a84f] underline-offset-4" href={href}>
+                        View public example
+                      </Link>
+                    ) : null}
                   </div>
                   <ChevronRight aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-[#8a8277]" />
                 </div>

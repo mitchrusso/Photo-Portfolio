@@ -6,6 +6,14 @@ const articleQuotabilityCorrections: Record<string, ReadonlyArray<readonly [stri
     ["Practice this step on a short field sequence", "Test the proposed portrait camera settings on a short field sequence"],
     ["Document the starting condition before you record the successful setup", "Record the starting light, location, and exposure before documenting the successful portrait setup"],
   ],
+  "best-commercial-photography-website-builders": [
+    ["We built PhotoView", "PhotoView was built"],
+    ["The point is the single source of truth", "A single source of truth is the central advantage"],
+    ["Price is the thing most comparison pages flatten", "Portfolio-builder comparisons often flatten price into one monthly number"],
+    ["We talk with photographers", "PhotoView customer conversations show"],
+    ["We think the portfolio", "PhotoView treats the portfolio"],
+    ["We also include", "PhotoView also includes"],
+  ],
   "best-online-portfolio-builders": [
     ["That figure is second-hand", "The reported 123% figure is second-hand"],
     ["The trade-off is scope. These platforms are built for any business", "General website builders trade specialization for scope because the platforms are built for any business"],
@@ -16,6 +24,15 @@ const articleQuotabilityCorrections: Record<string, ReadonlyArray<readonly [stri
     ["A general website builder asks you to rebuild your portfolio inside it. That is fine once.", "A general website builder asks photographers to rebuild the portfolio inside the builder. Rebuilding is manageable once."],
     ["So we design around one idea", "PhotoView follows one design principle"],
     ["That is why templates are included", "The publishing principle explains why templates are included"],
+  ],
+  "fashion-photography-website": [
+    ["What the buyer reads into the images", "A fashion buyer reads several business signals into the images"],
+    ["Fashion images carry their own styling", "Fashion photographs carry their own styling"],
+    ["Most first looks happen on a phone", "Most first reviews of a fashion portfolio happen on a phone"],
+    ["Photographers lose that look", "Fashion photographers lose the intended look"],
+    ["Nine seconds is enough to spot", "A nine-second mobile review is enough to spot"],
+    ["The routine that avoids it", "A consistent publishing routine avoids duplicate portfolio work"],
+    ["Most photographers we talk to", "PhotoView customer conversations show that most photographers"],
   ],
   "best-photo-video-portfolio-sites": [
     ["Who it fits:", "PhotoView fits"],
@@ -62,10 +79,27 @@ const articleQuotabilityCorrections: Record<string, ReadonlyArray<readonly [stri
     ["testing that it actually fires", "testing that the autoresponder actually fires"],
     ["Definitions of this rule vary", "Definitions of the contact-page rule vary"],
   ],
+  "present-photography-portfolio": [
+    ["It does not have to be the loudest frame, but it should make the right viewer want to continue.", "The opening photograph does not have to be the loudest frame, but the opening should make the right viewer want to continue."],
+    ["Use the middle of the sequence to add evidence.", "Use the middle of the portfolio sequence to add evidence."],
+    ["Video should support the same body of work instead of interrupting it.", "Portfolio video should support the same body of work instead of interrupting the sequence."],
+    ["On desktop, check the opening impression", "During desktop review, check the opening impression"],
+    ["The portfolio earns attention; the surrounding website converts that attention", "A focused portfolio earns attention; the surrounding photography website converts viewer interest"],
+  ],
   "prime-vs-zoom-lens-for-portrait-photographers": [
     ["Practice this step on a short field sequence made without disturbing the location or subject", "Test the prime and zoom options on a short portrait sequence without disturbing the location or subject"],
     ["Document the starting condition before you choose", "Record the portrait conditions before choosing"],
     ["Close the loop after you choose by scenario and document", "After choosing a portrait lens for the scenario, document"],
+  ],
+  "responsive-image-sizing": [
+    ["Here’s a worked case.", "A responsive-image example makes the sizing decision concrete."],
+    ["The sizes list", "The responsive-image sizes list"],
+    ["That surprises people", "The browser's choice often surprises photographers"],
+    ["That’s layout shift", "The visible jump is layout shift"],
+    ["It happens when", "Layout shift happens when"],
+    ["The routine above", "The responsive-image routine above"],
+    ["Most photographers we talk about this with", "PhotoView customer conversations about responsive images show that most photographers"],
+    ["They want", "Those photographers want"],
   ],
   "share-portfolio-to-instagram": [
     ["all of it reads better across five to ten swipeable frames", "a multi-image project reads better across five to ten swipeable frames"],
@@ -115,14 +149,37 @@ function alternateApostropheVariant(value: string) {
   return value.includes("’") ? value.replaceAll("’", "'") : value.replaceAll("'", "’")
 }
 
+function articleSubject(slug: string, title?: string) {
+  return (title || slug.replaceAll("-", " ")).replace(/\s+/g, " ").trim()
+}
+
+function rewriteProviderBoilerplate(value: string, slug: string, title?: string) {
+  const subject = articleSubject(slug, title)
+
+  return value
+    .replace(/Apply this checkpoint to ([^.<]{3,180}), not to the topic cluster in the abstract\./gi, (_match, checkpointSubject: string) => (
+      `Use the ${checkpointSubject.trim()} checkpoint on the current photograph, sequence, or publishing decision.`
+    ))
+    .replace(/Clear ownership prevents a common failure in [^:]{3,180}: everyone sees the concern, but each person assumes someone else will make the decision\./gi, `${subject} needs one named decision owner; otherwise a visible concern can remain unresolved.`)
+    .replace(/Change one variable, keep the other conditions stable, and inspect the result before expanding the scope\./g, `For ${subject}, change one variable and inspect the result before widening the test.`)
+    .replace(/A small test is useful only when it represents the difficult condition that the full workflow must handle\./g, `The ${subject} test must include the hardest condition the finished workflow will face.`)
+    .replace(/Without a baseline, the team may notice change but cannot judge whether it is acceptable\./g, `A saved ${subject} baseline makes improvement measurable instead of subjective.`)
+    .replace(/The baseline for [^.]{3,180} should be brief, observable, and saved with/g, `Save a brief, observable ${subject} baseline with`)
+    .replace(/Record the actual outcome, including friction and near misses, rather than only marking the task complete\./g, `Document ${subject} friction and near misses, not merely task completion.`)
+    .replace(/Use that result to revise the next [^.]{3,180} attempt while the details are still fresh\./gi, `Revise the next ${subject} attempt while the evidence is fresh.`)
+    .replace(/This short briefing matters because [^.]{3,180} can drift when people improvise without noticing that the original conditions changed\./gi, `A brief ${subject} plan prevents unnoticed improvisation from changing the original conditions.`)
+}
+
 export const quotabilityAuditSlugs = Object.freeze(Object.keys(articleQuotabilityCorrections))
 
-export function applyArticleQuotabilityCorrections(value: string, slug: string) {
+export function applyArticleQuotabilityCorrections(value: string, slug: string, title?: string) {
   const corrections = articleQuotabilityCorrections[slug]
-  if (!corrections) return value
+  const humanEdited = corrections
+    ? corrections.reduce((result, [from, to]) => {
+        const direct = result.replaceAll(from, to)
+        return direct.replaceAll(alternateApostropheVariant(from), to)
+      }, value)
+    : value
 
-  return corrections.reduce((result, [from, to]) => {
-    const direct = result.replaceAll(from, to)
-    return direct.replaceAll(alternateApostropheVariant(from), to)
-  }, value)
+  return rewriteProviderBoilerplate(humanEdited, slug, title)
 }

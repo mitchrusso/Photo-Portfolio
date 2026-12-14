@@ -11,6 +11,7 @@ import {
   buildAnswerFirstIntroduction,
   buildArticleMetaDescription,
   getArticlePrimarySources,
+  getRelatedArticles,
   improveArticleHtmlClarity,
   makeParagraphOpeningSelfContained,
 } from "../src/lib/article-audit.ts"
@@ -51,9 +52,9 @@ test("vague paragraph openings name the article subject", () => {
   }
 })
 
-test("all 16 quotability-audit pages receive targeted human editorial corrections", () => {
-  assert.equal(quotabilityAuditSlugs.length, 16)
-  assert.equal(new Set(quotabilityAuditSlugs).size, 16)
+test("all quotability-audit pages receive targeted human editorial corrections", () => {
+  assert.equal(quotabilityAuditSlugs.length, 20)
+  assert.equal(new Set(quotabilityAuditSlugs).size, 20)
 
   const examples = [
     {
@@ -82,6 +83,40 @@ test("all 16 quotability-audit pages receive targeted human editorial correction
     const corrected = applyArticleQuotabilityCorrections(example.before, example.slug)
     assert.match(corrected, example.after)
     assert.notEqual(corrected, example.before)
+  }
+})
+
+test("provider boilerplate becomes article-specific editorial guidance", () => {
+  const title = "Best Camera Settings for Outdoor Portrait Photography"
+  const source = [
+    "Change one variable, keep the other conditions stable, and inspect the result before expanding the scope.",
+    "A small test is useful only when it represents the difficult condition that the full workflow must handle.",
+    "Apply this checkpoint to best camera settings for outdoor portrait photography, not to the topic cluster in the abstract.",
+    "Without a baseline, the team may notice change but cannot judge whether it is acceptable.",
+  ].join(" ")
+  const corrected = applyArticleQuotabilityCorrections(
+    source,
+    "best-camera-settings-for-outdoor-portrait-photography",
+    title,
+  )
+
+  assert.match(corrected, /For Best Camera Settings for Outdoor Portrait Photography/)
+  assert.match(corrected, /current photograph, sequence, or publishing decision/)
+  assert.doesNotMatch(corrected, /topic cluster in the abstract/)
+  assert.doesNotMatch(corrected, /Without a baseline/)
+})
+
+test("every published article receives an inbound link from another article", () => {
+  const inboundSlugs = new Set<string>()
+
+  for (const article of publishedArticles) {
+    for (const related of getRelatedArticles(article, publishedArticles, 4)) {
+      inboundSlugs.add(related.slug)
+    }
+  }
+
+  for (const article of publishedArticles) {
+    assert.ok(inboundSlugs.has(article.slug), `${article.slug} had no inbound related-article link`)
   }
 })
 

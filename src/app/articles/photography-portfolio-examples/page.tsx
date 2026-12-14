@@ -49,7 +49,7 @@ type PortfolioExample = {
 const examples: PortfolioExample[] = [
   {
     name: "Travel and landscape storytelling",
-    body: "A travel portfolio becomes stronger when it feels like a journey instead of a folder. Begin with a photograph that establishes place, vary wide scenes and details, and use short context only where it helps the viewer understand the experience.",
+    body: "A travel portfolio becomes stronger when the sequence feels like a journey instead of a folder. Begin with a photograph that establishes place, vary wide scenes and details, and use short context only where the context helps the viewer understand the experience.",
     image: "/marketing-preview/photography-portfolio-examples.webp",
     imageAlt: "Greenland landscape photography portfolio example",
     imageHeight: 934,
@@ -155,7 +155,7 @@ export default function PhotographyPortfolioExamplesPage() {
           <div className="mx-auto max-w-4xl text-lg leading-8 text-[#5f594f]">
             <h2 className="text-3xl font-semibold text-[#1f211e]">What makes a photography portfolio work?</h2>
             <p className="mt-5">
-              The strongest portfolio is not necessarily the one with the most photographs or the most elaborate design. It is the one that helps the intended viewer understand the work quickly, remember it clearly, and continue looking without fighting the interface.
+              The strongest portfolio is not necessarily the one with the most photographs or the most elaborate design. A strong portfolio helps the intended viewer understand the work quickly, remember the photographs clearly, and continue looking without fighting the interface.
             </p>
             <p className="mt-4">
               A travel story needs pacing and context. A commercial case study needs clear project labels. Fine art often benefits from restraint. Wedding work needs warmth, trust, and a coherent emotional sequence. The presentation should support what the photographer wants the work to accomplish.
@@ -245,7 +245,7 @@ export default function PhotographyPortfolioExamplesPage() {
           <div className="mx-auto max-w-4xl border-t border-[#ded8cc] pt-10">
             <p className="text-sm uppercase tracking-[0.2em] text-[#b37a1a]">Primary sources</p>
             <h2 className="mt-3 text-3xl font-semibold">Standards behind responsive portfolio images</h2>
-            <p className="mt-3 leading-7 text-[#5f594f]">These official references explain responsive image markup, accessibility, image discovery, and delivery practices used in the review checklist.</p>
+            <p className="mt-3 leading-7 text-[#5f594f]">The official references below explain responsive image markup, accessibility, image discovery, and delivery practices used in the portfolio review checklist.</p>
             <ul className="mt-5 space-y-3">
               {primarySources.map((source) => (
                 <li key={source.href}><a className="font-semibold underline decoration-[#d8a84f] underline-offset-4" href={source.href} rel="noreferrer" target="_blank">{source.label}</a></li>

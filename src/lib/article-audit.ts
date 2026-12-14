@@ -289,17 +289,49 @@ function normalizedKeywords(article: ArticleLike) {
 export function getRelatedArticles<T extends ArticleLike>(current: T, articles: T[], limit = 4) {
   const currentTopic = getArticleTopic(current).slug
   const currentKeywords = normalizedKeywords(current)
+  const targetCount = Math.max(3, Math.min(5, limit))
+  const sameTopicArticles = articles
+    .filter((article) => getArticleTopic(article).slug === currentTopic)
+    .sort((left, right) => left.slug.localeCompare(right.slug))
+  const currentIndex = sameTopicArticles.findIndex((article) => article.slug === current.slug)
+  const selected: T[] = []
+  const allArticles = [...articles].sort((left, right) => left.slug.localeCompare(right.slug))
+  const globalIndex = allArticles.findIndex((article) => article.slug === current.slug)
 
-  return articles
+  // One circular catalog neighbor guarantees that no published article is an
+  // orphan, including a guide that is currently the only item in its topic.
+  if (globalIndex >= 0 && allArticles.length > 1) {
+    selected.push(allArticles[(globalIndex + 1) % allArticles.length])
+  }
+
+  // Relevance alone repeatedly promoted the same few articles and left other
+  // valid guides without an inbound article link. Circular topic neighbors
+  // preserve relevance while ensuring every guide participates in the graph.
+  if (currentIndex >= 0 && sameTopicArticles.length > 1) {
+    for (const offset of [1, -1, 2, -2]) {
+      const candidate = sameTopicArticles[
+        (currentIndex + offset + sameTopicArticles.length) % sameTopicArticles.length
+      ]
+      if (candidate.slug !== current.slug && !selected.some((article) => article.slug === candidate.slug)) {
+        selected.push(candidate)
+      }
+      if (selected.length >= targetCount) return selected
+    }
+  }
+
+  const relevanceMatches = articles
     .filter((article) => article.slug !== current.slug)
+    .filter((article) => !selected.some((selectedArticle) => selectedArticle.slug === article.slug))
     .map((article) => {
       const sharedKeywords = [...normalizedKeywords(article)].filter((keyword) => currentKeywords.has(keyword)).length
       const score = (getArticleTopic(article).slug === currentTopic ? 10 : 0) + sharedKeywords * 3
       return { article, score }
     })
     .sort((left, right) => right.score - left.score || left.article.slug.localeCompare(right.article.slug))
-    .slice(0, Math.max(3, Math.min(5, limit)))
+    .slice(0, targetCount - selected.length)
     .map(({ article }) => article)
+
+  return [...selected, ...relevanceMatches]
 }
 
 export function questionHeading(heading: string) {

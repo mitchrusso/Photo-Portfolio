@@ -126,6 +126,7 @@ export function prepareBabyLoveGrowthEditorialHtml(contentHtml: string, title: s
   return applyArticleQuotabilityCorrections(
     improveArticleHtmlClarity(transformMarketingArticleImages(contentHtml), title, slug),
     slug,
+    title,
   )
 }
 

@@ -4618,6 +4618,10 @@ test("homepage and website builder explain flexible storytelling and self-servic
   for (const pageName of ["Home", "About me", "What's in My Bag", "Trips \/ Blog", "Useful Articles", "Contact", "Custom pages", "Custom branding"]) {
     assert.match(homepageSource, new RegExp(`label: "${pageName}"`))
   }
+  assert.match(homepageSource, /href: "\/whats-in-my-bag"/)
+  assert.match(homepageSource, /href: "\/trips"/)
+  assert.match(homepageSource, /href="\/for-photographers"/)
+  assert.match(homepageSource, /View public example/)
   assert.match(homepageSource, /name\.photoview\.io/)
   assert.match(homepageSource, /no platform can guarantee search rankings/)
   assert.doesNotMatch(homepageSource, /website-builder-pages\.png/)
