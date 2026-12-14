@@ -123,6 +123,9 @@
     },
     "mysql2": "3.24.5",
     "postcss": "8.5.25",
+    "@vercel/oidc": {
+      "jose": "6.2.5"
+    },
     "sharp": "$sharp",
     "preact-render-to-string": "6.8.4",
     "undici": "7.30.1",
