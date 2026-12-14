@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react"
 
 import { SiteFooter } from "@/components/site/site-footer"
 import { SiteHeader } from "@/components/site/site-header"
+import { PriorityArticleGuideLinks } from "@/components/site/priority-article-guide-links"
 import { ARTICLE_TOPICS, buildAnswerFirstIntroduction, buildArticleMetaDescription, getArticleTopic } from "@/lib/article-audit"
 import { getPublishedMarketingArticles } from "@/lib/marketing-articles"
 
@@ -62,6 +63,11 @@ export default async function ArticleTopicPage({ params }: TopicPageProps) {
           <p className="mt-5 max-w-3xl text-xl leading-9 text-[#5f594f]">{answerFirstIntroduction}</p>
         </div>
       </section>
+      <PriorityArticleGuideLinks
+        description={`Begin with a focused ${topic.label.toLowerCase()} guide, then explore every article in this topic.`}
+        heading={`Recommended ${topic.label.toLowerCase()} guides`}
+        topic={topic.slug}
+      />
       <section className="px-6 py-12 md:px-10">
         <div className="mx-auto grid max-w-5xl gap-4 md:grid-cols-2">
           {articles.map((article) => (

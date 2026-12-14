@@ -5,6 +5,7 @@ import { SiteFooter } from "@/components/site/site-footer"
 import { SiteHeader } from "@/components/site/site-header"
 import { SettingsCapabilitiesShowcase } from "@/components/site/settings-capabilities-showcase"
 import { ThirdPartyValidationStrip } from "@/components/site/third-party-validation-strip"
+import { PriorityArticleGuideLinks } from "@/components/site/priority-article-guide-links"
 import { WebsiteTemplateMiniPreview } from "@/components/portfolio/website-template-mini-preview"
 import { marketingFaqs, marketingFaqStructuredData } from "@/data/marketing-faqs"
 import { TestimonialCarousel } from "@/components/testimonials/testimonial-carousel"
@@ -537,6 +538,11 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <PriorityArticleGuideLinks
+        description="Compare private sharing, secure hosting, high-volume storage, and mixed photo-and-video presentation before choosing the workflow that fits your work."
+        heading="Practical guides for the decisions photographers face"
+      />
 
       <section id="features" className="scroll-mt-24 border-b border-[#d7e2dc] bg-[#fff8f4] px-6 py-16 md:px-10">
         <div className="mx-auto max-w-6xl">

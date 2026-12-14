@@ -93,6 +93,31 @@ test("article index cards open from the complete tile", () => {
   assert.doesNotMatch(articlesSource, /<Link[^>]*>[\s\S]{0,240}Read article or tutorial[\s\S]{0,80}<\/Link>/)
 })
 
+test("priority article guides receive descriptive internal links from discovery pages", () => {
+  const articlesSource = readFileSync(new URL("../src/app/articles/page.tsx", import.meta.url), "utf8")
+  const topicSource = readFileSync(new URL("../src/app/articles/topics/[topic]/page.tsx", import.meta.url), "utf8")
+  const guideComponentSource = readFileSync(new URL("../src/components/site/priority-article-guide-links.tsx", import.meta.url), "utf8")
+  const guideDataSource = readFileSync(new URL("../src/data/priority-article-guides.ts", import.meta.url), "utf8")
+
+  assert.match(homepageSource, /<PriorityArticleGuideLinks/)
+  assert.match(articlesSource, /<PriorityArticleGuideLinks/)
+  assert.match(topicSource, /<PriorityArticleGuideLinks[\s\S]*topic=\{topic\.slug\}/)
+  assert.match(guideComponentSource, /href=\{guide\.href\}/)
+
+  for (const slug of [
+    "best-password-protected-photo-galleries",
+    "best-private-photo-sharing",
+    "best-secure-photo-hosting",
+    "high-volume-photo-storage",
+    "photo-and-video-portfolio",
+  ]) {
+    assert.match(guideDataSource, new RegExp(`href: "/articles/${slug}"`))
+  }
+
+  assert.match(guideDataSource, /Compare password-protected photo galleries/)
+  assert.match(guideDataSource, /Build a photo-and-video portfolio/)
+})
+
 test("audited public routes have canonical metadata and truthful structured data", () => {
   const routes = ["tutorials", "license/2026-07-16", "terms", "contact", "whats-in-my-bag", "privacy", "trips", "portfolio", "copyright"]
 

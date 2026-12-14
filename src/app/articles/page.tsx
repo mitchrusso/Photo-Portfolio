@@ -4,6 +4,7 @@ import Link from "next/link"
 import { ArrowRight, Search } from "lucide-react"
 import { SiteFooter } from "@/components/site/site-footer"
 import { SiteHeader } from "@/components/site/site-header"
+import { PriorityArticleGuideLinks } from "@/components/site/priority-article-guide-links"
 import { getArticleImage } from "@/data/article-images"
 import { ARTICLE_TOPICS, buildArticleMetaDescription, getArticleTopic } from "@/lib/article-audit"
 import { getPublishedMarketingArticles } from "@/lib/marketing-articles"
@@ -84,6 +85,11 @@ export default async function ArticlesPage() {
           </div>
         </div>
       </nav>
+
+      <PriorityArticleGuideLinks
+        description="These guides answer five common questions about protecting, storing, and presenting a serious body of photographic work."
+        heading="Start with a popular photography publishing guide"
+      />
 
       <section className="px-6 py-12 md:px-10">
         <div className="mx-auto grid max-w-6xl gap-5 md:grid-cols-2 xl:grid-cols-3">
