@@ -23,8 +23,14 @@
 
 - Focused account-scope tests cover active, trialing, canceled, cancel-at-period-end, access-disabled, deletion-scheduled, and missing-subscription cases.
 - Focused range tests cover independent 7-, 30-, and 90-day series and per-website traffic values.
-- TypeScript compilation and the focused analytics tests passed before deployment.
+- Changed-file lint, TypeScript compilation, the 747-test core suite, and the 9-test React suite passed before deployment.
+- The production build completed successfully with all 204 static pages generated.
 
 ## Production proof
 
-Pending deployment verification.
+- Commit `efab114` deployed READY as Vercel deployment `dpl_C4d8nGm7GYxJgjLe6BVzi682MnUy` and was aliased to `https://photoview.io`.
+- The live website inventory fell from 106 rows to 62 eligible website rows after canceled and deletion-bound accounts were removed.
+- The known canceled examples `Gar S Vision, Realized` and `PeeblesPair` are absent from the live inventory.
+- Seven independent time-frame controls are visible: Audience activity, Signups, Revenue growth, Uploads in GB, Sites built, Traffic per website, and Retention watch.
+- Selecting Uploads `7d` changed its displayed total and label to `0.7 GB in 7 days` without changing another chart.
+- Selecting Traffic per website `90d` changed that card to `Top sites · 90 days` independently.
