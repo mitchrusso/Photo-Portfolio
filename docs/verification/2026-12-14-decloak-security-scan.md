@@ -63,3 +63,15 @@
 - Builderify remains the configured integration loaded from `https://app.builderify.com/bdf-connect.js`; its presence is intentional and CSP-scoped.
 - The wildcard subdomain surface did not expose separate admin, staging, or infrastructure applications. Unassigned subscriber labels resolved to the public-site route and returned 404, while reserved platform labels stayed on the marketing route.
 - DNSSEC is the only confirmed report item still open. Live DS and DNSKEY queries are empty; RDAP/WHOIS identifies Namecheap as registrar and the domain uses Vercel nameservers. Enabling DNSSEC requires a coordinated registrar/DNS-provider change and is not an application-code mutation.
+
+## Independent recheck — 2026-12-15
+
+- Re-read the complete 21-page source PDF and matched all 30 findings to the current application, dependencies, Vercel edge behavior, third-party integrations, and DNS boundary.
+- Crawled all 166 URLs in the current live sitemap. Every URL returned a successful status and every response had `Access-Control-Allow-Origin: https://photoview.io`, `Cross-Origin-Resource-Policy: same-origin`, and `X-Frame-Options: DENY`; zero failures were found.
+- Replayed an arbitrary `Origin: https://attacker.invalid` request against `/register`. The origin was not reflected, credentials were not enabled, and the response remained pinned to `https://photoview.io`.
+- Replayed the historical `x-middleware-subrequest` bypass header against `/dashboard`, `/admin`, and `/account`. Status, redirect destination, and response-body hash were identical to the baseline for every route.
+- Rechecked `/.env`, `/.env.local`, `/.env.production`, `/firebase-config.json`, `/.git/config`, and `/.git/HEAD`; all returned 404.
+- Reinspected the current production JavaScript. The reported `message` listener remains Core-JS's same-origin `setImmediate` scheduler; the other `postMessage` call is React's internal `MessageChannel` scheduler. Neither is an application data channel.
+- Confirmed Builderify is still the explicit account integration requested for PhotoView and remains restricted to the configured `app.builderify.com` CSP origin. The Vercel Blob hostname remains the configured PhotoView media tenant.
+- Production dependency audit returned zero vulnerabilities. All 17 focused security regression tests and TypeScript passed.
+- DNSSEC remains the only confirmed unresolved report item: live `DS` and `DNSKEY` queries still return no records. Vercel CLI confirms the domain uses `ns1.vercel-dns.com` and `ns2.vercel-dns.com`, and its available DNS record controls expose no DNSSEC signing workflow.
