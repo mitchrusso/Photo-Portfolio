@@ -45,6 +45,7 @@
 - Audience activity displayed numeric Y-axis labels `81`, `61`, `41`, `20`, and `0`, plus `973 page views` and `285 visitor-days` for the selected 30-day graph range.
 - Uploads displayed `32.2 GB` as `Total storage currently used`, while preserving the separate `8.9 GB uploaded in 30 days` figure.
 - Acquisition, Content, and Outcomes each displayed independent `7d`, `30d`, `90d`, and `All` controls and a period-specific total.
-- Outcomes displayed `Site published: 7` for 30 days instead of the former repeated-event total of 207. The separate sites-published graph was then aligned to the same first-activation definition and account scope so the two surfaces cannot disagree.
+- The final scoped production view displayed `Site published: 5` in both Outcomes and the sites-published graph for 30 days, replacing the former repeated-event total of 207. The earlier unscoped canonical query returned 7; excluding canceled, deletion-scheduled, disabled, and deleted accounts removed two ineligible sites.
 - The subscriber website table showed 62 current active/trial websites and explicitly excluded canceled and deletion-scheduled accounts.
 - Browser console inspection returned no production errors.
+- Final consistency deployment: `dpl_92WNZWSyXAqo2viNBXN7hnTAytrW` (READY), commit `fbcf287`.
