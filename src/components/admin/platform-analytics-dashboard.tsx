@@ -18,6 +18,8 @@ import {
 import Link from "next/link"
 import { useMemo, useState } from "react"
 import type {
+  AnalyticsBreakdownRange,
+  AnalyticsBreakdownRanges,
   AnalyticsBreakdownRow,
   AnalyticsMetricPoint,
   AnalyticsRangeDays,
@@ -29,6 +31,7 @@ import { analyticsSeriesForRange, websitePageViewsForRange } from "@/lib/admin-p
 type SortKey = "averageDurationMs" | "bounceRate" | "domain" | "lastVisitAt" | "name" | "pageViews" | "sessions" | "status" | "visitors" | "workspace"
 type SortDirection = "asc" | "desc"
 const ANALYTICS_RANGES: AnalyticsRangeDays[] = [7, 30, 90]
+const BREAKDOWN_RANGES: AnalyticsBreakdownRange[] = [7, 30, 90, "all"]
 
 function compactNumber(value: number) {
   return new Intl.NumberFormat("en-US", { maximumFractionDigits: 1, notation: value >= 10_000 ? "compact" : "standard" }).format(value)
@@ -56,6 +59,13 @@ function metricLabel(value: string) {
 
 function dollarsFromCents(value: number) {
   return new Intl.NumberFormat("en-US", { currency: "USD", maximumFractionDigits: 0, style: "currency" }).format(value / 100)
+}
+
+function axisNumber(value: number) {
+  if (value >= 1_000_000) return `${Math.round(value / 100_000) / 10}M`
+  if (value >= 1_000) return `${Math.round(value / 100) / 10}K`
+  if (value >= 10) return String(Math.round(value))
+  return String(Math.round(value * 10) / 10)
 }
 
 function downloadCsv(rows: AnalyticsWebsiteRow[]) {
@@ -102,6 +112,24 @@ function ChartRangeControl({ label, onChange, value }: { label: string; onChange
   )
 }
 
+function BreakdownRangeControl({ label, onChange, value }: { label: string; onChange: (range: AnalyticsBreakdownRange) => void; value: AnalyticsBreakdownRange }) {
+  return (
+    <div aria-label={`${label} time frame`} className="inline-flex rounded-lg border border-[#d9d0c2] bg-[#f8f5ef] p-1" role="group">
+      {BREAKDOWN_RANGES.map((range) => (
+        <button
+          aria-pressed={range === value}
+          className={`rounded-md px-2 py-1 text-[11px] font-bold transition ${range === value ? "bg-[#203b2a] text-white shadow-sm" : "text-[#756b5f] hover:bg-white hover:text-[#203b2a]"}`}
+          key={range}
+          onClick={() => onChange(range)}
+          type="button"
+        >
+          {range === "all" ? "All" : `${range}d`}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 function TrafficChart({ data }: { data: PlatformAnalyticsData["trend"] }) {
   const width = 900
   const height = 280
@@ -118,7 +146,8 @@ function TrafficChart({ data }: { data: PlatformAnalyticsData["trend"] }) {
       <svg aria-label="Daily page views and visitors chart" className="h-auto w-full" role="img" viewBox={`0 0 ${width} ${height}`}>
         {[0, 0.25, 0.5, 0.75, 1].map((ratio) => {
           const gridY = padding.top + ratio * (height - padding.top - padding.bottom)
-          return <line key={ratio} stroke="#ebe4d8" strokeWidth="1" x1={padding.left} x2={width - padding.right} y1={gridY} y2={gridY} />
+          const gridValue = max * (1 - ratio)
+          return <g key={ratio}><line stroke="#ebe4d8" strokeWidth="1" x1={padding.left} x2={width - padding.right} y1={gridY} y2={gridY} /><text fill="#776f64" fontSize="11" textAnchor="end" x={padding.left - 8} y={gridY + 4}>{axisNumber(gridValue)}</text></g>
         })}
         <path d={`${path} L ${x(data.length - 1)} ${height - padding.bottom} L ${x(0)} ${height - padding.bottom} Z`} fill="url(#trafficArea)" />
         <path d={path} fill="none" stroke="#1b2b20" strokeLinecap="round" strokeLinejoin="round" strokeWidth="4" />
@@ -142,12 +171,15 @@ function TrafficChart({ data }: { data: PlatformAnalyticsData["trend"] }) {
 function TrafficChartCard({ data }: { data: PlatformAnalyticsData["trend"] }) {
   const [range, setRange] = useState<AnalyticsRangeDays>(30)
   const visibleData = analyticsSeriesForRange(data, range)
+  const pageViews = visibleData.reduce((sum, point) => sum + point.pageViews, 0)
+  const visitors = visibleData.reduce((sum, point) => sum + point.visitors, 0)
   return (
     <article className="rounded-xl border border-[#ded6c9] bg-white p-5 shadow-sm md:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div><p className="text-xs font-bold uppercase tracking-[0.14em] text-[#a36b0e]">Traffic over time</p><h2 className="mt-1 text-xl font-semibold">Audience activity</h2></div>
         <div className="flex items-center gap-3"><p className="text-sm text-[#746b60]">Last {range} days</p><ChartRangeControl label="Audience activity" onChange={setRange} value={range} /></div>
       </div>
+      <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold text-[#5f574d]"><span className="rounded-full bg-[#edf2ed] px-3 py-1.5">{compactNumber(pageViews)} page views</span><span className="rounded-full bg-[#fff4dc] px-3 py-1.5">{compactNumber(visitors)} visitor-days</span></div>
       <TrafficChart data={visibleData} />
     </article>
   )
@@ -175,16 +207,19 @@ function Bars({ rows, total }: { rows: AnalyticsBreakdownRow[]; total?: number }
 function MetricChart({ primary, secondary }: { primary: AnalyticsMetricPoint[]; secondary?: AnalyticsMetricPoint[] }) {
   const width = 520
   const height = 150
-  const padding = 8
+  const padding = { bottom: 8, left: 38, right: 8, top: 8 }
   const max = Math.max(1, ...primary.map((point) => point.value), ...(secondary ?? []).map((point) => point.value))
-  const x = (index: number) => padding + (index / Math.max(1, primary.length - 1)) * (width - padding * 2)
-  const y = (value: number) => height - padding - (value / max) * (height - padding * 2)
+  const x = (index: number) => padding.left + (index / Math.max(1, primary.length - 1)) * (width - padding.left - padding.right)
+  const y = (value: number) => height - padding.bottom - (value / max) * (height - padding.top - padding.bottom)
   const line = (rows: AnalyticsMetricPoint[]) => rows.map((point, index) => `${index === 0 ? "M" : "L"} ${x(index)} ${y(point.value)}`).join(" ")
   const primaryPath = line(primary)
   return (
     <svg aria-hidden="true" className="mt-5 h-36 w-full" preserveAspectRatio="none" viewBox={`0 0 ${width} ${height}`}>
-      {[0.25, 0.5, 0.75].map((ratio) => <line key={ratio} stroke="#ece5da" x1="0" x2={width} y1={height * ratio} y2={height * ratio} />)}
-      <path d={`${primaryPath} L ${x(primary.length - 1)} ${height} L ${x(0)} ${height} Z`} fill="url(#metricFill)" />
+      {[0, 0.25, 0.5, 0.75, 1].map((ratio) => {
+        const gridY = padding.top + ratio * (height - padding.top - padding.bottom)
+        return <g key={ratio}><line stroke="#ece5da" x1={padding.left} x2={width - padding.right} y1={gridY} y2={gridY} /><text fill="#776f64" fontSize="10" textAnchor="end" x={padding.left - 6} y={gridY + 3}>{axisNumber(max * (1 - ratio))}</text></g>
+      })}
+      <path d={`${primaryPath} L ${x(primary.length - 1)} ${height - padding.bottom} L ${x(0)} ${height - padding.bottom} Z`} fill="url(#metricFill)" />
       <path d={primaryPath} fill="none" stroke="#23412e" strokeLinecap="round" strokeLinejoin="round" strokeWidth="4" vectorEffect="non-scaling-stroke" />
       {secondary ? <path d={line(secondary)} fill="none" stroke="#d59a31" strokeDasharray="7 6" strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" vectorEffect="non-scaling-stroke" /> : null}
       <defs><linearGradient id="metricFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#31563e" stopOpacity="0.2" /><stop offset="100%" stopColor="#31563e" stopOpacity="0" /></linearGradient></defs>
@@ -192,9 +227,11 @@ function MetricChart({ primary, secondary }: { primary: AnalyticsMetricPoint[]; 
   )
 }
 
-function GrowthChartCard({ detail, formatValue = compactNumber, primary, primaryLabel, secondary, secondaryLabel, title, valueMode = "total" }: {
+function GrowthChartCard({ detail, formatValue = compactNumber, headlineLabel, headlineValue, primary, primaryLabel, secondary, secondaryLabel, title, valueMode = "total" }: {
   detail: string | ((range: AnalyticsRangeDays, total: number) => string)
   formatValue?: (value: number) => string
+  headlineLabel?: string
+  headlineValue?: string
   primary: AnalyticsMetricPoint[]
   primaryLabel: string
   secondary?: AnalyticsMetricPoint[]
@@ -206,20 +243,23 @@ function GrowthChartCard({ detail, formatValue = compactNumber, primary, primary
   const visiblePrimary = analyticsSeriesForRange(primary, range)
   const visibleSecondary = secondary ? analyticsSeriesForRange(secondary, range) : undefined
   const total = visiblePrimary.reduce((sum, point) => sum + point.value, 0)
+  const secondaryTotal = visibleSecondary?.reduce((sum, point) => sum + point.value, 0) ?? 0
   const current = visiblePrimary.at(-1)?.value ?? 0
+  const primaryDisplayValue = valueMode === "latest" ? current : total
   const detailText = typeof detail === "function" ? detail(range, total) : detail
   return (
     <article className="rounded-xl border border-[#ded6c9] bg-white p-5 shadow-sm">
       <div className="flex items-start justify-between gap-3"><p className="text-xs font-bold uppercase tracking-[0.14em] text-[#a36b0e]">{title}</p><ChartRangeControl label={title} onChange={setRange} value={range} /></div>
-      <div className="mt-2 flex items-end justify-between gap-4"><p className="text-3xl font-semibold tracking-tight">{formatValue(valueMode === "latest" ? current : total)}</p><p className="pb-1 text-right text-xs leading-5 text-[#746b60]">{detailText}</p></div>
+      <div className="mt-2 flex items-end justify-between gap-4"><div><p className="text-3xl font-semibold tracking-tight">{headlineValue ?? formatValue(primaryDisplayValue)}</p>{headlineLabel ? <p className="mt-1 text-xs font-semibold text-[#746b60]">{headlineLabel}</p> : null}</div><p className="pb-1 text-right text-xs leading-5 text-[#746b60]">{detailText}</p></div>
       <MetricChart primary={visiblePrimary} secondary={visibleSecondary} />
-      <div className="mt-3 flex flex-wrap gap-4 text-xs font-semibold text-[#655d53]"><span className="inline-flex items-center gap-2"><span className="h-1 w-5 rounded-full bg-[#23412e]" />{primaryLabel}</span>{secondary && secondaryLabel ? <span className="inline-flex items-center gap-2"><span className="h-1 w-5 rounded-full bg-[#d59a31]" />{secondaryLabel}</span> : null}</div>
+      <div className="mt-3 flex flex-wrap gap-4 text-xs font-semibold text-[#655d53]"><span className="inline-flex items-center gap-2"><span className="h-1 w-5 rounded-full bg-[#23412e]" />{primaryLabel}: {formatValue(primaryDisplayValue)}</span>{secondary && secondaryLabel ? <span className="inline-flex items-center gap-2"><span className="h-1 w-5 rounded-full bg-[#d59a31]" />{secondaryLabel}: {formatValue(secondaryTotal)}</span> : null}</div>
     </article>
   )
 }
 
 function WebsiteTrafficCard({ websites }: { websites: AnalyticsWebsiteRow[] }) {
   const [range, setRange] = useState<AnalyticsRangeDays>(30)
+  const totalViews = websites.reduce((sum, row) => sum + websitePageViewsForRange(row, range), 0)
   const rows = [...websites]
     .sort((a, b) => websitePageViewsForRange(b, range) - websitePageViewsForRange(a, range))
     .slice(0, 10)
@@ -230,7 +270,32 @@ function WebsiteTrafficCard({ websites }: { websites: AnalyticsWebsiteRow[] }) {
         <div><p className="text-xs font-bold uppercase tracking-[0.14em] text-[#a36b0e]">Subscriber performance</p><h2 className="mt-1 text-xl font-semibold">Traffic per website</h2></div>
         <div className="flex items-center gap-3"><p className="text-sm text-[#746b60]">Top sites · {range} days</p><ChartRangeControl label="Traffic per website" onChange={setRange} value={range} /></div>
       </div>
+      <p className="mt-3 text-sm font-semibold text-[#5f574d]">{compactNumber(totalViews)} attributed website views in {range} days</p>
       <Bars rows={rows} />
+    </article>
+  )
+}
+
+function BreakdownCard({ eyebrow, icon: Icon, labelRows = false, limit, rowsByRange, title }: {
+  eyebrow: string
+  icon?: typeof BarChart3
+  labelRows?: boolean
+  limit: number
+  rowsByRange: AnalyticsBreakdownRanges
+  title: string
+}) {
+  const [range, setRange] = useState<AnalyticsBreakdownRange>(30)
+  const allRows = rowsByRange[range]
+  const rows = allRows.slice(0, limit).map((row) => labelRows ? { ...row, label: metricLabel(row.label) } : row)
+  const total = allRows.reduce((sum, row) => sum + row.value, 0)
+  return (
+    <article className="rounded-xl border border-[#ded6c9] bg-white p-5 shadow-sm">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div><p className="text-xs font-bold uppercase tracking-[0.14em] text-[#a36b0e]">{eyebrow}</p><h2 className="mt-1 text-xl font-semibold">{title}</h2></div>
+        <div className="flex items-center gap-2">{Icon ? <Icon className="size-5 text-[#a36b0e]" /> : null}<BreakdownRangeControl label={title} onChange={setRange} value={range} /></div>
+      </div>
+      <p className="mt-3 text-sm font-semibold text-[#5f574d]">{compactNumber(total)} total {range === "all" ? "from the beginning" : `in ${range} days`}</p>
+      <Bars rows={rows} total={total} />
     </article>
   )
 }
@@ -313,7 +378,7 @@ export function PlatformAnalyticsDashboard({ data, usesPreviewData = false }: { 
           <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
             <GrowthChartCard detail={(range) => `New trials in ${range} days`} primary={data.signupTrend} primaryLabel="Trial signups" secondary={data.paidActivationTrend} secondaryLabel="Paid activations" title="Signups" />
             <GrowthChartCard detail={(range) => `Current run rate · ${range}-day view`} formatValue={dollarsFromCents} primary={data.estimatedMrrTrend} primaryLabel="Estimated MRR" title="Revenue growth" valueMode="latest" />
-            <GrowthChartCard detail={(range, total) => `${total.toFixed(1)} GB in ${range} days`} formatValue={(value) => `${value.toFixed(1)} GB`} primary={data.uploadTrend} primaryLabel="Original uploads" title="Uploads in GB" />
+            <GrowthChartCard detail={(range, total) => `${total.toFixed(1)} GB uploaded in ${range} days`} formatValue={(value) => `${value.toFixed(1)} GB`} headlineLabel="Total storage currently used" headlineValue={`${data.totalStorageGb.toFixed(1)} GB`} primary={data.uploadTrend} primaryLabel="Original uploads" title="Uploads in GB" />
             <GrowthChartCard detail={(range) => `Created versus published · ${range} days`} primary={data.sitesBuiltTrend} primaryLabel="Sites built" secondary={data.sitesPublishedTrend} secondaryLabel="Sites published" title="Sites built" />
           </div>
         </section>
@@ -363,9 +428,9 @@ export function PlatformAnalyticsDashboard({ data, usesPreviewData = false }: { 
         </section>
 
         <section className="grid gap-6 lg:grid-cols-3">
-          <article className="rounded-xl border border-[#ded6c9] bg-white p-5 shadow-sm"><p className="text-xs font-bold uppercase tracking-[0.14em] text-[#a36b0e]">Acquisition</p><h2 className="mt-1 text-xl font-semibold">Top referrers</h2><Bars rows={data.referrerRows} /></article>
-          <article className="rounded-xl border border-[#ded6c9] bg-white p-5 shadow-sm"><p className="text-xs font-bold uppercase tracking-[0.14em] text-[#a36b0e]">Content</p><h2 className="mt-1 text-xl font-semibold">Most viewed pages</h2><Bars rows={data.topPageRows} /></article>
-          <article className="rounded-xl border border-[#ded6c9] bg-white p-5 shadow-sm"><div className="flex items-start justify-between"><div><p className="text-xs font-bold uppercase tracking-[0.14em] text-[#a36b0e]">Outcomes</p><h2 className="mt-1 text-xl font-semibold">Conversion activity</h2></div><BarChart3 className="size-5 text-[#a36b0e]" /></div><Bars rows={data.conversionRows.map((row) => ({ ...row, label: metricLabel(row.label) }))} /></article>
+          <BreakdownCard eyebrow="Acquisition" limit={8} rowsByRange={data.referrerRowsByRange} title="Top referrers" />
+          <BreakdownCard eyebrow="Content" limit={10} rowsByRange={data.topPageRowsByRange} title="Most viewed pages" />
+          <BreakdownCard eyebrow="Outcomes" icon={BarChart3} labelRows limit={10} rowsByRange={data.conversionRowsByRange} title="Conversion activity" />
         </section>
 
         <aside className="rounded-xl border border-[#d6c8ae] bg-[#fff8e9] px-5 py-4 text-sm leading-6 text-[#5e4a28]">

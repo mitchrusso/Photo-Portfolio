@@ -1,9 +1,11 @@
 import "server-only"
 
 import { getPrismaClient } from "@/lib/db"
+import { replaceBreakdownMetric } from "@/lib/admin-platform-analytics-ranges"
 import { isAnalyticsEligibleAccount } from "@/lib/admin-platform-analytics-scope"
 
 export type AnalyticsRangeDays = 7 | 30 | 90
+export type AnalyticsBreakdownRange = AnalyticsRangeDays | "all"
 
 export type AnalyticsTrendPoint = {
   date: string
@@ -20,6 +22,8 @@ export type AnalyticsBreakdownRow = {
   label: string
   value: number
 }
+
+export type AnalyticsBreakdownRanges = Record<AnalyticsBreakdownRange, AnalyticsBreakdownRow[]>
 
 export type AnalyticsWebsiteRow = {
   averageDurationMs: number
@@ -47,6 +51,7 @@ export type PlatformAnalyticsData = {
   browserRows: AnalyticsBreakdownRow[]
   cancellationTrend: AnalyticsMetricPoint[]
   conversionRows: AnalyticsBreakdownRow[]
+  conversionRowsByRange: AnalyticsBreakdownRanges
   deviceRows: AnalyticsBreakdownRow[]
   estimatedMrrCents: number
   estimatedMrrTrend: AnalyticsMetricPoint[]
@@ -56,11 +61,14 @@ export type PlatformAnalyticsData = {
   rangeDays: AnalyticsRangeDays
   graphRangeDays: AnalyticsRangeDays
   referrerRows: AnalyticsBreakdownRow[]
+  referrerRowsByRange: AnalyticsBreakdownRanges
   sessions: number
   signupTrend: AnalyticsMetricPoint[]
   sitesBuiltTrend: AnalyticsMetricPoint[]
   sitesPublishedTrend: AnalyticsMetricPoint[]
   topPageRows: AnalyticsBreakdownRow[]
+  topPageRowsByRange: AnalyticsBreakdownRanges
+  totalStorageGb: number
   trend: AnalyticsTrendPoint[]
   uniqueVisitors: number
   unattributedPageViews: number
@@ -72,6 +80,13 @@ export type PlatformAnalyticsData = {
 type CountRow = { count: bigint | number }
 type AverageRow = { value: number | null }
 type BreakdownQueryRow = { label: string; value: bigint | number }
+type BreakdownRangeQueryRow = {
+  label: string
+  value7: bigint | number
+  value30: bigint | number
+  value90: bigint | number
+  valueAll: bigint | number
+}
 type TrendQueryRow = { date: Date | string; pageViews: bigint | number; visitors: bigint | number }
 type MetricQueryRow = { date: Date | string; value: bigint | number }
 type WebsiteQueryRow = {
@@ -90,6 +105,19 @@ type WebsiteQueryRow = {
 function numberValue(value: bigint | number | null | undefined) {
   if (typeof value === "bigint") return Number(value)
   return value ?? 0
+}
+
+function breakdownRanges(rows: BreakdownRangeQueryRow[]): AnalyticsBreakdownRanges {
+  const values = (key: keyof Omit<BreakdownRangeQueryRow, "label">) => rows
+    .map((row) => ({ label: row.label, value: numberValue(row[key]) }))
+    .filter((row) => row.value > 0)
+    .sort((left, right) => right.value - left.value)
+  return {
+    7: values("value7"),
+    30: values("value30"),
+    90: values("value90"),
+    all: values("valueAll"),
+  }
 }
 
 function isoDate(value: Date | string) {
@@ -170,9 +198,11 @@ export async function getPlatformAnalytics(rangeDays: AnalyticsRangeDays, graphR
     trendRows,
     deviceRows,
     browserRows,
-    referrerRows,
-    topPageRows,
-    conversionRows,
+    referrerRangeRows,
+    topPageRangeRows,
+    conversionRangeRows,
+    sitePublishedOutcomeRows,
+    totalStorageRows,
     liveSubscriberRows,
     signupTrendRows,
     paidActivationTrendRows,
@@ -219,28 +249,53 @@ export async function getPlatformAnalytics(rangeDays: AnalyticsRangeDays, graphR
       FROM "AnalyticsEvent" WHERE "createdAt" >= ${since} AND "eventType" = 'PAGE_VIEW'
       GROUP BY label ORDER BY value DESC
     `,
-    prisma.$queryRaw<BreakdownQueryRow[]>`
+    prisma.$queryRaw<BreakdownRangeQueryRow[]>`
       SELECT CASE
         WHEN "referrer" IS NULL OR "referrer" = '' THEN 'Direct / unknown'
         ELSE REGEXP_REPLACE(REGEXP_REPLACE("referrer", '^https?://', ''), '/.*$', '')
-      END AS label, COUNT(*)::bigint AS value
-      FROM "AnalyticsEvent" WHERE "createdAt" >= ${since} AND "eventType" = 'PAGE_VIEW'
-      GROUP BY label ORDER BY value DESC LIMIT 8
+      END AS label,
+        COUNT(*) FILTER (WHERE "createdAt" >= ${since7Days})::bigint AS "value7",
+        COUNT(*) FILTER (WHERE "createdAt" >= ${since30Days})::bigint AS "value30",
+        COUNT(*) FILTER (WHERE "createdAt" >= ${since90Days})::bigint AS "value90",
+        COUNT(*)::bigint AS "valueAll"
+      FROM "AnalyticsEvent" WHERE "eventType" = 'PAGE_VIEW'
+      GROUP BY label ORDER BY "valueAll" DESC
     `,
-    prisma.$queryRaw<BreakdownQueryRow[]>`
-      SELECT path AS label, COUNT(*)::bigint AS value
-      FROM "AnalyticsEvent" WHERE "createdAt" >= ${since} AND "eventType" = 'PAGE_VIEW'
-      GROUP BY path ORDER BY value DESC LIMIT 10
+    prisma.$queryRaw<BreakdownRangeQueryRow[]>`
+      SELECT path AS label,
+        COUNT(*) FILTER (WHERE "createdAt" >= ${since7Days})::bigint AS "value7",
+        COUNT(*) FILTER (WHERE "createdAt" >= ${since30Days})::bigint AS "value30",
+        COUNT(*) FILTER (WHERE "createdAt" >= ${since90Days})::bigint AS "value90",
+        COUNT(*)::bigint AS "valueAll"
+      FROM "AnalyticsEvent" WHERE "eventType" = 'PAGE_VIEW'
+      GROUP BY path ORDER BY "valueAll" DESC
     `,
-    prisma.$queryRaw<BreakdownQueryRow[]>`
-      SELECT "eventType" AS label, COUNT(*)::bigint AS value
+    prisma.$queryRaw<BreakdownRangeQueryRow[]>`
+      SELECT "eventType" AS label,
+        COUNT(*) FILTER (WHERE "createdAt" >= ${since7Days})::bigint AS "value7",
+        COUNT(*) FILTER (WHERE "createdAt" >= ${since30Days})::bigint AS "value30",
+        COUNT(*) FILTER (WHERE "createdAt" >= ${since90Days})::bigint AS "value90",
+        COUNT(*)::bigint AS "valueAll"
       FROM "AnalyticsEvent"
-      WHERE "createdAt" >= ${since} AND "eventType" IN (
+      WHERE "eventType" IN (
         'SIGNUP_CLICK', 'PRICING_CLICK', 'CHECKOUT_START', 'COUPON_APPLY',
         'LEAD_CAPTURE', 'TRIAL_STARTED', 'SITE_PUBLISHED', 'PAID_CONVERSION',
         'SHARE_CLICK', 'DOWNLOAD_CLICK'
       )
-      GROUP BY "eventType" ORDER BY value DESC
+      GROUP BY "eventType" ORDER BY "valueAll" DESC
+    `,
+    prisma.$queryRaw<Array<{ value7: bigint | number; value30: bigint | number; value90: bigint | number; valueAll: bigint | number }>>`
+      SELECT
+        COUNT(*) FILTER (WHERE "activatedAt" >= ${since7Days})::bigint AS "value7",
+        COUNT(*) FILTER (WHERE "activatedAt" >= ${since30Days})::bigint AS "value30",
+        COUNT(*) FILTER (WHERE "activatedAt" >= ${since90Days})::bigint AS "value90",
+        COUNT(*)::bigint AS "valueAll"
+      FROM "Website"
+      WHERE "deletedAt" IS NULL AND "activatedAt" IS NOT NULL
+    `,
+    prisma.$queryRaw<AverageRow[]>`
+      SELECT COALESCE(SUM("bytes" + "displayBytes" + "thumbnailBytes"), 0)::float / 1073741824.0 AS value
+      FROM "Photo"
     `,
     prisma.$queryRaw<CountRow[]>`
       SELECT COUNT(*)::bigint AS count
@@ -385,6 +440,16 @@ export async function getPlatformAnalytics(rangeDays: AnalyticsRangeDays, graphR
   const bounceSessions = numberValue(bounceRows[0]?.count)
   const estimatedMrrTrend = fillMetricTrend(graphRangeDays, mrrAdditionRows, true, Math.round(openingMrrRows[0]?.value ?? 0))
   const uploadTrend = fillMetricTrend(graphRangeDays, uploadTrendRows)
+  const referrerRowsByRange = breakdownRanges(referrerRangeRows)
+  const topPageRowsByRange = breakdownRanges(topPageRangeRows)
+  const rawConversionRowsByRange = breakdownRanges(conversionRangeRows)
+  const canonicalPublished = sitePublishedOutcomeRows[0]
+  const conversionRowsByRange = replaceBreakdownMetric(rawConversionRowsByRange, "SITE_PUBLISHED", {
+    7: numberValue(canonicalPublished?.value7),
+    30: numberValue(canonicalPublished?.value30),
+    90: numberValue(canonicalPublished?.value90),
+    all: numberValue(canonicalPublished?.valueAll),
+  })
 
   return {
     activeWebsites: eligibleWebsites.filter((website) => website.status === "ACTIVE").length,
@@ -392,7 +457,8 @@ export async function getPlatformAnalytics(rangeDays: AnalyticsRangeDays, graphR
     bounceRate: sessions > 0 ? Math.round((bounceSessions / sessions) * 1000) / 10 : 0,
     browserRows: browserRows.map((row) => ({ label: row.label, value: numberValue(row.value) })),
     cancellationTrend: fillMetricTrend(graphRangeDays, cancellationTrendRows),
-    conversionRows: conversionRows.map((row) => ({ label: row.label, value: numberValue(row.value) })),
+    conversionRows: conversionRowsByRange[rangeDays],
+    conversionRowsByRange,
     deviceRows: deviceRows.map((row) => ({ label: row.label, value: numberValue(row.value) })),
     estimatedMrrCents: Math.round(estimatedMrrTrend.at(-1)?.value ?? 0),
     estimatedMrrTrend,
@@ -401,12 +467,15 @@ export async function getPlatformAnalytics(rangeDays: AnalyticsRangeDays, graphR
     pageViews: numberValue(pageViewRows[0]?.count),
     paidActivationTrend: fillMetricTrend(graphRangeDays, paidActivationTrendRows),
     rangeDays,
-    referrerRows: referrerRows.map((row) => ({ label: row.label, value: numberValue(row.value) })),
+    referrerRows: referrerRowsByRange[rangeDays].slice(0, 8),
+    referrerRowsByRange,
     sessions,
     signupTrend: fillMetricTrend(graphRangeDays, signupTrendRows),
     sitesBuiltTrend: fillMetricTrend(graphRangeDays, sitesBuiltTrendRows),
     sitesPublishedTrend: fillMetricTrend(graphRangeDays, sitesPublishedTrendRows),
-    topPageRows: topPageRows.map((row) => ({ label: row.label, value: numberValue(row.value) })),
+    topPageRows: topPageRowsByRange[rangeDays].slice(0, 10),
+    topPageRowsByRange,
+    totalStorageGb: Math.round((totalStorageRows[0]?.value ?? 0) * 100) / 100,
     trend,
     unattributedPageViews,
     uniqueVisitors: numberValue(visitorRows[0]?.count),

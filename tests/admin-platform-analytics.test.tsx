@@ -39,7 +39,14 @@ test("the analytics dashboard exposes the approved company growth and subscriber
   assert.match(html, /Export CSV/)
   assert.match(html, /Audience activity time frame/)
   assert.match(html, /Traffic per website time frame/)
+  assert.match(html, /Top referrers time frame/)
+  assert.match(html, /Most viewed pages time frame/)
+  assert.match(html, /Conversion activity time frame/)
+  assert.match(html, /Total storage currently used/)
+  assert.match(html, /37\.0 GB/)
+  assert.match(html, />0<\/text>/)
   assert.match(html, /Summary &amp; table/)
+  assert.equal(data.conversionRowsByRange.all.find((row) => row.label === "SITE_PUBLISHED")?.value, 59)
 })
 
 test("all supported analytics ranges produce aligned trend series", () => {
