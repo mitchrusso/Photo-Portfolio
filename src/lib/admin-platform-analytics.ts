@@ -1,6 +1,7 @@
 import "server-only"
 
 import { getPrismaClient } from "@/lib/db"
+import { isAnalyticsEligibleAccount } from "@/lib/admin-platform-analytics-scope"
 
 export type AnalyticsRangeDays = 7 | 30 | 90
 
@@ -29,6 +30,9 @@ export type AnalyticsWebsiteRow = {
   name: string
   owner: string
   pageViews: number
+  pageViews7Days: number
+  pageViews30Days: number
+  pageViews90Days: number
   publishedAt: string | null
   sessions: number
   status: string
@@ -50,6 +54,7 @@ export type PlatformAnalyticsData = {
   pageViews: number
   paidActivationTrend: AnalyticsMetricPoint[]
   rangeDays: AnalyticsRangeDays
+  graphRangeDays: AnalyticsRangeDays
   referrerRows: AnalyticsBreakdownRow[]
   sessions: number
   signupTrend: AnalyticsMetricPoint[]
@@ -74,6 +79,9 @@ type WebsiteQueryRow = {
   bounceSessions: bigint | number
   lastVisitAt: Date | null
   pageViews: bigint | number
+  pageViews7Days: bigint | number
+  pageViews30Days: bigint | number
+  pageViews90Days: bigint | number
   sessions: bigint | number
   visitors: bigint | number
   websiteId: string
@@ -107,9 +115,13 @@ function fillMetricTrend(days: number, rows: MetricQueryRow[], cumulative = fals
   })
 }
 
-export async function getPlatformAnalytics(rangeDays: AnalyticsRangeDays): Promise<PlatformAnalyticsData> {
+export async function getPlatformAnalytics(rangeDays: AnalyticsRangeDays, graphRangeDays: AnalyticsRangeDays = 90): Promise<PlatformAnalyticsData> {
   const prisma = getPrismaClient()
   const since = new Date(Date.now() - rangeDays * 24 * 60 * 60 * 1000)
+  const graphSince = new Date(Date.now() - graphRangeDays * 24 * 60 * 60 * 1000)
+  const since7Days = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
+  const since30Days = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
+  const since90Days = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000)
 
   const websites = await prisma.website.findMany({
     orderBy: [{ status: "asc" }, { publishedAt: "desc" }],
@@ -122,18 +134,32 @@ export async function getPlatformAnalytics(rangeDays: AnalyticsRangeDays): Promi
       subdomain: true,
       workspace: {
         select: {
+          accessDisabledAt: true,
+          deletionScheduledAt: true,
           members: {
             orderBy: { createdAt: "asc" },
             select: { role: true, user: { select: { email: true, name: true } } },
           },
           name: true,
           slug: true,
-          subscription: { select: { status: true } },
+          subscription: { select: { cancelAtPeriodEnd: true, status: true } },
         },
       },
     },
-    where: { deletedAt: null },
+    where: {
+      deletedAt: null,
+      status: { not: "DELETED" },
+      workspace: {
+        accessDisabledAt: null,
+        deletionScheduledAt: null,
+        subscription: {
+          cancelAtPeriodEnd: false,
+          status: { in: ["ACTIVE", "TRIALING"] },
+        },
+      },
+    },
   })
+  const eligibleWebsites = websites.filter((website) => isAnalyticsEligibleAccount(website.workspace))
 
   const [
     pageViewRows,
@@ -173,7 +199,7 @@ export async function getPlatformAnalytics(rangeDays: AnalyticsRangeDays): Promi
         COUNT(*)::bigint AS "pageViews",
         COUNT(DISTINCT "visitorId")::bigint AS visitors
       FROM "AnalyticsEvent"
-      WHERE "createdAt" >= ${since} AND "eventType" = 'PAGE_VIEW'
+      WHERE "createdAt" >= ${graphSince} AND "eventType" = 'PAGE_VIEW'
       GROUP BY DATE_TRUNC('day', "createdAt") ORDER BY date ASC
     `,
     prisma.$queryRaw<BreakdownQueryRow[]>`
@@ -217,39 +243,56 @@ export async function getPlatformAnalytics(rangeDays: AnalyticsRangeDays): Promi
       GROUP BY "eventType" ORDER BY value DESC
     `,
     prisma.$queryRaw<CountRow[]>`
-      SELECT COUNT(*)::bigint AS count FROM "Subscription"
-      WHERE status IN ('ACTIVE', 'TRIALING')
+      SELECT COUNT(*)::bigint AS count
+      FROM "Subscription" s
+      JOIN "Workspace" ws ON ws.id = s."workspaceId"
+      WHERE s.status IN ('ACTIVE', 'TRIALING')
+        AND s."cancelAtPeriodEnd" = false
+        AND ws."accessDisabledAt" IS NULL
+        AND ws."deletionScheduledAt" IS NULL
     `,
     prisma.$queryRaw<MetricQueryRow[]>`
       SELECT DATE_TRUNC('day', "createdAt") AS date, COUNT(*)::bigint AS value
-      FROM "TrialSignup" WHERE "createdAt" >= ${since}
+      FROM "TrialSignup" WHERE "createdAt" >= ${graphSince}
       GROUP BY DATE_TRUNC('day', "createdAt") ORDER BY date ASC
     `,
     prisma.$queryRaw<MetricQueryRow[]>`
       SELECT DATE_TRUNC('day', "createdAt") AS date, COUNT(*)::bigint AS value
-      FROM "Subscription" WHERE "createdAt" >= ${since} AND status = 'ACTIVE'
+      FROM "Subscription" WHERE "createdAt" >= ${graphSince} AND status = 'ACTIVE'
       GROUP BY DATE_TRUNC('day', "createdAt") ORDER BY date ASC
     `,
     prisma.$queryRaw<MetricQueryRow[]>`
       SELECT DATE_TRUNC('day', "createdAt") AS date,
         (SUM(GREATEST("bytesDelta", 0))::float8 / 1073741824.0) AS value
       FROM "StorageUsageEvent"
-      WHERE "createdAt" >= ${since} AND type IN ('ORIGINAL_UPLOADED', 'IMPORTED')
+      WHERE "createdAt" >= ${graphSince} AND type IN ('ORIGINAL_UPLOADED', 'IMPORTED')
       GROUP BY DATE_TRUNC('day', "createdAt") ORDER BY date ASC
     `,
     prisma.$queryRaw<MetricQueryRow[]>`
-      SELECT DATE_TRUNC('day', "createdAt") AS date, COUNT(*)::bigint AS value
-      FROM "Website" WHERE "createdAt" >= ${since} AND "deletedAt" IS NULL
-      GROUP BY DATE_TRUNC('day', "createdAt") ORDER BY date ASC
+      SELECT DATE_TRUNC('day', w."createdAt") AS date, COUNT(*)::bigint AS value
+      FROM "Website" w
+      JOIN "Workspace" ws ON ws.id = w."workspaceId"
+      JOIN "Subscription" s ON s."workspaceId" = ws.id
+      WHERE w."createdAt" >= ${graphSince}
+        AND w."deletedAt" IS NULL AND w.status <> 'DELETED'
+        AND ws."accessDisabledAt" IS NULL AND ws."deletionScheduledAt" IS NULL
+        AND s.status IN ('ACTIVE', 'TRIALING') AND s."cancelAtPeriodEnd" = false
+      GROUP BY DATE_TRUNC('day', w."createdAt") ORDER BY date ASC
     `,
     prisma.$queryRaw<MetricQueryRow[]>`
-      SELECT DATE_TRUNC('day', "publishedAt") AS date, COUNT(*)::bigint AS value
-      FROM "Website" WHERE "publishedAt" >= ${since} AND "deletedAt" IS NULL
-      GROUP BY DATE_TRUNC('day', "publishedAt") ORDER BY date ASC
+      SELECT DATE_TRUNC('day', w."publishedAt") AS date, COUNT(*)::bigint AS value
+      FROM "Website" w
+      JOIN "Workspace" ws ON ws.id = w."workspaceId"
+      JOIN "Subscription" s ON s."workspaceId" = ws.id
+      WHERE w."publishedAt" >= ${graphSince}
+        AND w."deletedAt" IS NULL AND w.status <> 'DELETED'
+        AND ws."accessDisabledAt" IS NULL AND ws."deletionScheduledAt" IS NULL
+        AND s.status IN ('ACTIVE', 'TRIALING') AND s."cancelAtPeriodEnd" = false
+      GROUP BY DATE_TRUNC('day', w."publishedAt") ORDER BY date ASC
     `,
     prisma.$queryRaw<MetricQueryRow[]>`
       SELECT DATE_TRUNC('day', "createdAt") AS date, COUNT(*)::bigint AS value
-      FROM "CancellationSurvey" WHERE "createdAt" >= ${since}
+      FROM "CancellationSurvey" WHERE "createdAt" >= ${graphSince}
       GROUP BY DATE_TRUNC('day', "createdAt") ORDER BY date ASC
     `,
     prisma.$queryRaw<AverageRow[]>`
@@ -257,15 +300,21 @@ export async function getPlatformAnalytics(rangeDays: AnalyticsRangeDays): Promi
         CASE WHEN s."billingCycle" = 'ANNUAL' AND p."annualPriceCents" IS NOT NULL
           THEN p."annualPriceCents" / 12.0 ELSE p."monthlyPriceCents" END
       ), 0)::float AS value
-      FROM "Subscription" s JOIN "Plan" p ON p.id = s."planId"
-      WHERE s.status = 'ACTIVE' AND s."createdAt" < ${since}
+      FROM "Subscription" s
+      JOIN "Plan" p ON p.id = s."planId"
+      JOIN "Workspace" ws ON ws.id = s."workspaceId"
+      WHERE s.status = 'ACTIVE' AND s."cancelAtPeriodEnd" = false AND s."createdAt" < ${graphSince}
+        AND ws."accessDisabledAt" IS NULL AND ws."deletionScheduledAt" IS NULL
     `,
     prisma.$queryRaw<MetricQueryRow[]>`
       SELECT DATE_TRUNC('day', s."createdAt") AS date,
         SUM(CASE WHEN s."billingCycle" = 'ANNUAL' AND p."annualPriceCents" IS NOT NULL
           THEN p."annualPriceCents" / 12.0 ELSE p."monthlyPriceCents" END)::float AS value
-      FROM "Subscription" s JOIN "Plan" p ON p.id = s."planId"
-      WHERE s.status = 'ACTIVE' AND s."createdAt" >= ${since}
+      FROM "Subscription" s
+      JOIN "Plan" p ON p.id = s."planId"
+      JOIN "Workspace" ws ON ws.id = s."workspaceId"
+      WHERE s.status = 'ACTIVE' AND s."cancelAtPeriodEnd" = false AND s."createdAt" >= ${graphSince}
+        AND ws."accessDisabledAt" IS NULL AND ws."deletionScheduledAt" IS NULL
       GROUP BY DATE_TRUNC('day', s."createdAt") ORDER BY date ASC
     `,
   ])
@@ -286,23 +335,26 @@ export async function getPlatformAnalytics(rangeDays: AnalyticsRangeDays): Promi
           AND ae.host IS NOT NULL
           AND domain_site."deletedAt" IS NULL
           AND domain_site."customDomain" = ae.host
-        WHERE ae."createdAt" >= ${since}
+        WHERE ae."createdAt" >= ${since90Days}
       ), page_sessions AS (
         SELECT "resolvedWebsiteId", "sessionId", COUNT(*) AS views
         FROM resolved_events
-        WHERE "eventType" = 'PAGE_VIEW' AND "resolvedWebsiteId" IS NOT NULL AND "sessionId" IS NOT NULL
+        WHERE "createdAt" >= ${since} AND "eventType" = 'PAGE_VIEW' AND "resolvedWebsiteId" IS NOT NULL AND "sessionId" IS NOT NULL
         GROUP BY "resolvedWebsiteId", "sessionId"
       ), durations AS (
         SELECT "resolvedWebsiteId", AVG("durationMs")::float AS duration
         FROM resolved_events
-        WHERE "eventType" = 'PAGE_EXIT' AND "resolvedWebsiteId" IS NOT NULL AND "durationMs" IS NOT NULL
+        WHERE "createdAt" >= ${since} AND "eventType" = 'PAGE_EXIT' AND "resolvedWebsiteId" IS NOT NULL AND "durationMs" IS NOT NULL
         GROUP BY "resolvedWebsiteId"
       )
       SELECT re."resolvedWebsiteId" AS "websiteId",
-        COUNT(*) FILTER (WHERE re."eventType" = 'PAGE_VIEW')::bigint AS "pageViews",
-        COUNT(DISTINCT re."sessionId") FILTER (WHERE re."eventType" = 'PAGE_VIEW')::bigint AS sessions,
-        COUNT(DISTINCT re."visitorId") FILTER (WHERE re."eventType" = 'PAGE_VIEW')::bigint AS visitors,
-        MAX(re."createdAt") FILTER (WHERE re."eventType" = 'PAGE_VIEW') AS "lastVisitAt",
+        COUNT(*) FILTER (WHERE re."createdAt" >= ${since} AND re."eventType" = 'PAGE_VIEW')::bigint AS "pageViews",
+        COUNT(*) FILTER (WHERE re."createdAt" >= ${since7Days} AND re."eventType" = 'PAGE_VIEW')::bigint AS "pageViews7Days",
+        COUNT(*) FILTER (WHERE re."createdAt" >= ${since30Days} AND re."eventType" = 'PAGE_VIEW')::bigint AS "pageViews30Days",
+        COUNT(*) FILTER (WHERE re."createdAt" >= ${since90Days} AND re."eventType" = 'PAGE_VIEW')::bigint AS "pageViews90Days",
+        COUNT(DISTINCT re."sessionId") FILTER (WHERE re."createdAt" >= ${since} AND re."eventType" = 'PAGE_VIEW')::bigint AS sessions,
+        COUNT(DISTINCT re."visitorId") FILTER (WHERE re."createdAt" >= ${since} AND re."eventType" = 'PAGE_VIEW')::bigint AS visitors,
+        MAX(re."createdAt") FILTER (WHERE re."createdAt" >= ${since} AND re."eventType" = 'PAGE_VIEW') AS "lastVisitAt",
         COALESCE(MAX(d.duration), 0)::float AS "averageDurationMs",
         COALESCE((SELECT COUNT(*) FROM page_sessions ps WHERE ps."resolvedWebsiteId" = re."resolvedWebsiteId" AND ps.views = 1), 0)::bigint AS "bounceSessions"
       FROM resolved_events re
@@ -321,7 +373,7 @@ export async function getPlatformAnalytics(rangeDays: AnalyticsRangeDays): Promi
 
   const metricsByWebsite = new Map(websiteMetricRows.map((row) => [row.websiteId, row]))
   const trendMap = new Map(trendRows.map((row) => [isoDate(row.date), row]))
-  const trend = emptyTrend(rangeDays).map((point) => {
+  const trend = emptyTrend(graphRangeDays).map((point) => {
     const stored = trendMap.get(point.date)
     return stored ? {
       date: point.date,
@@ -331,35 +383,36 @@ export async function getPlatformAnalytics(rangeDays: AnalyticsRangeDays): Promi
   })
   const sessions = numberValue(sessionRows[0]?.count)
   const bounceSessions = numberValue(bounceRows[0]?.count)
-  const estimatedMrrTrend = fillMetricTrend(rangeDays, mrrAdditionRows, true, Math.round(openingMrrRows[0]?.value ?? 0))
-  const uploadTrend = fillMetricTrend(rangeDays, uploadTrendRows)
+  const estimatedMrrTrend = fillMetricTrend(graphRangeDays, mrrAdditionRows, true, Math.round(openingMrrRows[0]?.value ?? 0))
+  const uploadTrend = fillMetricTrend(graphRangeDays, uploadTrendRows)
 
   return {
-    activeWebsites: websites.filter((website) => website.status === "ACTIVE").length,
+    activeWebsites: eligibleWebsites.filter((website) => website.status === "ACTIVE").length,
     averageDurationMs: Math.round(durationRows[0]?.value ?? 0),
     bounceRate: sessions > 0 ? Math.round((bounceSessions / sessions) * 1000) / 10 : 0,
     browserRows: browserRows.map((row) => ({ label: row.label, value: numberValue(row.value) })),
-    cancellationTrend: fillMetricTrend(rangeDays, cancellationTrendRows),
+    cancellationTrend: fillMetricTrend(graphRangeDays, cancellationTrendRows),
     conversionRows: conversionRows.map((row) => ({ label: row.label, value: numberValue(row.value) })),
     deviceRows: deviceRows.map((row) => ({ label: row.label, value: numberValue(row.value) })),
     estimatedMrrCents: Math.round(estimatedMrrTrend.at(-1)?.value ?? 0),
     estimatedMrrTrend,
+    graphRangeDays,
     liveSubscribers: numberValue(liveSubscriberRows[0]?.count),
     pageViews: numberValue(pageViewRows[0]?.count),
-    paidActivationTrend: fillMetricTrend(rangeDays, paidActivationTrendRows),
+    paidActivationTrend: fillMetricTrend(graphRangeDays, paidActivationTrendRows),
     rangeDays,
     referrerRows: referrerRows.map((row) => ({ label: row.label, value: numberValue(row.value) })),
     sessions,
-    signupTrend: fillMetricTrend(rangeDays, signupTrendRows),
-    sitesBuiltTrend: fillMetricTrend(rangeDays, sitesBuiltTrendRows),
-    sitesPublishedTrend: fillMetricTrend(rangeDays, sitesPublishedTrendRows),
+    signupTrend: fillMetricTrend(graphRangeDays, signupTrendRows),
+    sitesBuiltTrend: fillMetricTrend(graphRangeDays, sitesBuiltTrendRows),
+    sitesPublishedTrend: fillMetricTrend(graphRangeDays, sitesPublishedTrendRows),
     topPageRows: topPageRows.map((row) => ({ label: row.label, value: numberValue(row.value) })),
     trend,
     unattributedPageViews,
     uniqueVisitors: numberValue(visitorRows[0]?.count),
     uploadGb: Math.round(uploadTrend.reduce((sum, point) => sum + point.value, 0) * 100) / 100,
     uploadTrend,
-    websiteRows: websites.map((website) => {
+    websiteRows: eligibleWebsites.map((website) => {
       const metrics = metricsByWebsite.get(website.id)
       const websiteSessions = numberValue(metrics?.sessions)
       const ownerMembership = website.workspace.members.find((member) => member.role === "OWNER") ?? website.workspace.members[0]
@@ -372,6 +425,9 @@ export async function getPlatformAnalytics(rangeDays: AnalyticsRangeDays): Promi
         name: website.name,
         owner: ownerMembership?.user.name || ownerMembership?.user.email || "Unknown owner",
         pageViews: numberValue(metrics?.pageViews),
+        pageViews7Days: numberValue(metrics?.pageViews7Days),
+        pageViews30Days: numberValue(metrics?.pageViews30Days),
+        pageViews90Days: numberValue(metrics?.pageViews90Days),
         publishedAt: website.publishedAt?.toISOString() ?? null,
         sessions: websiteSessions,
         status: website.status,

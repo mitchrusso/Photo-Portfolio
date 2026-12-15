@@ -10,7 +10,8 @@ function emptyTrend(days: number) {
 }
 
 export function getPlatformAnalyticsPreviewFixture(rangeDays: AnalyticsRangeDays): PlatformAnalyticsData {
-  const trend = emptyTrend(rangeDays).map((point, index) => ({
+  const graphRangeDays: AnalyticsRangeDays = 90
+  const trend = emptyTrend(graphRangeDays).map((point, index) => ({
     ...point,
     pageViews: 115 + Math.round(Math.sin(index * 0.72) * 34) + index * 4,
     visitors: 62 + Math.round(Math.sin(index * 0.72) * 17) + index * 2,
@@ -18,11 +19,11 @@ export function getPlatformAnalyticsPreviewFixture(rangeDays: AnalyticsRangeDays
   const uploadTrend = trend.map((point, index) => ({ date: point.date, value: Math.round((0.35 + ((index * 13) % 17) / 10) * 100) / 100 }))
   const latestVisit = new Date().toISOString()
   const websiteRows: AnalyticsWebsiteRow[] = [
-    { averageDurationMs: 174000, bounceRate: 31.2, domain: "melbendiumpressofficial.com", id: "preview-1", lastVisitAt: latestVisit, name: "Melbendium Press", owner: "Mitch Russo", pageViews: 1842, publishedAt: "2026-10-28T14:00:00.000Z", sessions: 1106, status: "ACTIVE", visitors: 876, workspace: "Mitch Russo Photography" },
-    { averageDurationMs: 221000, bounceRate: 24.8, domain: "travelandnight.photoview.io", id: "preview-2", lastVisitAt: latestVisit, name: "Travel & Night", owner: "Mitch Russo", pageViews: 1376, publishedAt: "2026-11-03T14:00:00.000Z", sessions: 792, status: "ACTIVE", visitors: 641, workspace: "Mitch Russo Photography" },
-    { averageDurationMs: 143000, bounceRate: 38.1, domain: "madvisionphotography.photoview.io", id: "preview-3", lastVisitAt: latestVisit, name: "Mad Vision Photography", owner: "Subscriber", pageViews: 914, publishedAt: "2026-11-15T14:00:00.000Z", sessions: 554, status: "ACTIVE", visitors: 463, workspace: "Mad Vision Photography" },
-    { averageDurationMs: 96000, bounceRate: 44.6, domain: "gift-of-sight.photoview.io", id: "preview-4", lastVisitAt: latestVisit, name: "Gift of Sight", owner: "Subscriber", pageViews: 626, publishedAt: "2026-11-21T14:00:00.000Z", sessions: 381, status: "ACTIVE", visitors: 329, workspace: "Gift of Sight" },
-    { averageDurationMs: 0, bounceRate: 0, domain: "Not published", id: "preview-5", lastVisitAt: null, name: "Commercial Casebook", owner: "Subscriber", pageViews: 0, publishedAt: null, sessions: 0, status: "DRAFT", visitors: 0, workspace: "Commercial Work" },
+    { averageDurationMs: 174000, bounceRate: 31.2, domain: "melbendiumpressofficial.com", id: "preview-1", lastVisitAt: latestVisit, name: "Melbendium Press", owner: "Mitch Russo", pageViews: 1842, pageViews7Days: 482, pageViews30Days: 1842, pageViews90Days: 5104, publishedAt: "2026-10-28T14:00:00.000Z", sessions: 1106, status: "ACTIVE", visitors: 876, workspace: "Mitch Russo Photography" },
+    { averageDurationMs: 221000, bounceRate: 24.8, domain: "travelandnight.photoview.io", id: "preview-2", lastVisitAt: latestVisit, name: "Travel & Night", owner: "Mitch Russo", pageViews: 1376, pageViews7Days: 376, pageViews30Days: 1376, pageViews90Days: 4208, publishedAt: "2026-11-03T14:00:00.000Z", sessions: 792, status: "ACTIVE", visitors: 641, workspace: "Mitch Russo Photography" },
+    { averageDurationMs: 143000, bounceRate: 38.1, domain: "madvisionphotography.photoview.io", id: "preview-3", lastVisitAt: latestVisit, name: "Mad Vision Photography", owner: "Subscriber", pageViews: 914, pageViews7Days: 231, pageViews30Days: 914, pageViews90Days: 2771, publishedAt: "2026-11-15T14:00:00.000Z", sessions: 554, status: "ACTIVE", visitors: 463, workspace: "Mad Vision Photography" },
+    { averageDurationMs: 96000, bounceRate: 44.6, domain: "gift-of-sight.photoview.io", id: "preview-4", lastVisitAt: latestVisit, name: "Gift of Sight", owner: "Subscriber", pageViews: 626, pageViews7Days: 154, pageViews30Days: 626, pageViews90Days: 1809, publishedAt: "2026-11-21T14:00:00.000Z", sessions: 381, status: "ACTIVE", visitors: 329, workspace: "Gift of Sight" },
+    { averageDurationMs: 0, bounceRate: 0, domain: "Not published", id: "preview-5", lastVisitAt: null, name: "Commercial Casebook", owner: "Subscriber", pageViews: 0, pageViews7Days: 0, pageViews30Days: 0, pageViews90Days: 0, publishedAt: null, sessions: 0, status: "DRAFT", visitors: 0, workspace: "Commercial Work" },
   ]
   return {
     activeWebsites: 68,
@@ -37,6 +38,7 @@ export function getPlatformAnalyticsPreviewFixture(rangeDays: AnalyticsRangeDays
     liveSubscribers: 61,
     pageViews: 5424,
     paidActivationTrend: trend.map((point, index) => ({ date: point.date, value: index % 5 === 0 ? 2 : index % 3 === 0 ? 1 : 0 })),
+    graphRangeDays,
     rangeDays,
     referrerRows: [{ label: "Direct / unknown", value: 2319 }, { label: "google.com", value: 1382 }, { label: "facebook.com", value: 674 }, { label: "instagram.com", value: 526 }, { label: "photoview.io", value: 311 }],
     sessions: 3278,

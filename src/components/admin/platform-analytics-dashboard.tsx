@@ -20,12 +20,15 @@ import { useMemo, useState } from "react"
 import type {
   AnalyticsBreakdownRow,
   AnalyticsMetricPoint,
+  AnalyticsRangeDays,
   AnalyticsWebsiteRow,
   PlatformAnalyticsData,
 } from "@/lib/admin-platform-analytics"
+import { analyticsSeriesForRange, websitePageViewsForRange } from "@/lib/admin-platform-analytics-ranges"
 
 type SortKey = "averageDurationMs" | "bounceRate" | "domain" | "lastVisitAt" | "name" | "pageViews" | "sessions" | "status" | "visitors" | "workspace"
 type SortDirection = "asc" | "desc"
+const ANALYTICS_RANGES: AnalyticsRangeDays[] = [7, 30, 90]
 
 function compactNumber(value: number) {
   return new Intl.NumberFormat("en-US", { maximumFractionDigits: 1, notation: value >= 10_000 ? "compact" : "standard" }).format(value)
@@ -81,6 +84,24 @@ function Kpi({ detail, icon: Icon, label, value }: { detail: string; icon: typeo
   )
 }
 
+function ChartRangeControl({ label, onChange, value }: { label: string; onChange: (range: AnalyticsRangeDays) => void; value: AnalyticsRangeDays }) {
+  return (
+    <div aria-label={`${label} time frame`} className="inline-flex rounded-lg border border-[#d9d0c2] bg-[#f8f5ef] p-1" role="group">
+      {ANALYTICS_RANGES.map((range) => (
+        <button
+          aria-pressed={range === value}
+          className={`rounded-md px-2.5 py-1 text-xs font-bold transition ${range === value ? "bg-[#203b2a] text-white shadow-sm" : "text-[#756b5f] hover:bg-white hover:text-[#203b2a]"}`}
+          key={range}
+          onClick={() => onChange(range)}
+          type="button"
+        >
+          {range}d
+        </button>
+      ))}
+    </div>
+  )
+}
+
 function TrafficChart({ data }: { data: PlatformAnalyticsData["trend"] }) {
   const width = 900
   const height = 280
@@ -115,6 +136,20 @@ function TrafficChart({ data }: { data: PlatformAnalyticsData["trend"] }) {
         <span className="inline-flex items-center gap-2"><span className="h-1 w-7 rounded-full bg-[#d7a340]" />Unique visitors</span>
       </div>
     </div>
+  )
+}
+
+function TrafficChartCard({ data }: { data: PlatformAnalyticsData["trend"] }) {
+  const [range, setRange] = useState<AnalyticsRangeDays>(30)
+  const visibleData = analyticsSeriesForRange(data, range)
+  return (
+    <article className="rounded-xl border border-[#ded6c9] bg-white p-5 shadow-sm md:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div><p className="text-xs font-bold uppercase tracking-[0.14em] text-[#a36b0e]">Traffic over time</p><h2 className="mt-1 text-xl font-semibold">Audience activity</h2></div>
+        <div className="flex items-center gap-3"><p className="text-sm text-[#746b60]">Last {range} days</p><ChartRangeControl label="Audience activity" onChange={setRange} value={range} /></div>
+      </div>
+      <TrafficChart data={visibleData} />
+    </article>
   )
 }
 
@@ -157,23 +192,45 @@ function MetricChart({ primary, secondary }: { primary: AnalyticsMetricPoint[]; 
   )
 }
 
-function GrowthChartCard({ detail, formatValue = compactNumber, primary, primaryLabel, secondary, secondaryLabel, title }: {
-  detail: string
+function GrowthChartCard({ detail, formatValue = compactNumber, primary, primaryLabel, secondary, secondaryLabel, title, valueMode = "total" }: {
+  detail: string | ((range: AnalyticsRangeDays, total: number) => string)
   formatValue?: (value: number) => string
   primary: AnalyticsMetricPoint[]
   primaryLabel: string
   secondary?: AnalyticsMetricPoint[]
   secondaryLabel?: string
   title: string
+  valueMode?: "latest" | "total"
 }) {
-  const total = primary.reduce((sum, point) => sum + point.value, 0)
-  const current = primary.at(-1)?.value ?? 0
+  const [range, setRange] = useState<AnalyticsRangeDays>(30)
+  const visiblePrimary = analyticsSeriesForRange(primary, range)
+  const visibleSecondary = secondary ? analyticsSeriesForRange(secondary, range) : undefined
+  const total = visiblePrimary.reduce((sum, point) => sum + point.value, 0)
+  const current = visiblePrimary.at(-1)?.value ?? 0
+  const detailText = typeof detail === "function" ? detail(range, total) : detail
   return (
     <article className="rounded-xl border border-[#ded6c9] bg-white p-5 shadow-sm">
-      <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#a36b0e]">{title}</p>
-      <div className="mt-2 flex items-end justify-between gap-4"><p className="text-3xl font-semibold tracking-tight">{formatValue(title.includes("Revenue") ? current : total)}</p><p className="pb-1 text-right text-xs leading-5 text-[#746b60]">{detail}</p></div>
-      <MetricChart primary={primary} secondary={secondary} />
+      <div className="flex items-start justify-between gap-3"><p className="text-xs font-bold uppercase tracking-[0.14em] text-[#a36b0e]">{title}</p><ChartRangeControl label={title} onChange={setRange} value={range} /></div>
+      <div className="mt-2 flex items-end justify-between gap-4"><p className="text-3xl font-semibold tracking-tight">{formatValue(valueMode === "latest" ? current : total)}</p><p className="pb-1 text-right text-xs leading-5 text-[#746b60]">{detailText}</p></div>
+      <MetricChart primary={visiblePrimary} secondary={visibleSecondary} />
       <div className="mt-3 flex flex-wrap gap-4 text-xs font-semibold text-[#655d53]"><span className="inline-flex items-center gap-2"><span className="h-1 w-5 rounded-full bg-[#23412e]" />{primaryLabel}</span>{secondary && secondaryLabel ? <span className="inline-flex items-center gap-2"><span className="h-1 w-5 rounded-full bg-[#d59a31]" />{secondaryLabel}</span> : null}</div>
+    </article>
+  )
+}
+
+function WebsiteTrafficCard({ websites }: { websites: AnalyticsWebsiteRow[] }) {
+  const [range, setRange] = useState<AnalyticsRangeDays>(30)
+  const rows = [...websites]
+    .sort((a, b) => websitePageViewsForRange(b, range) - websitePageViewsForRange(a, range))
+    .slice(0, 10)
+    .map((row) => ({ label: row.name, value: websitePageViewsForRange(row, range) }))
+  return (
+    <article className="rounded-xl border border-[#ded6c9] bg-white p-5 shadow-sm md:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div><p className="text-xs font-bold uppercase tracking-[0.14em] text-[#a36b0e]">Subscriber performance</p><h2 className="mt-1 text-xl font-semibold">Traffic per website</h2></div>
+        <div className="flex items-center gap-3"><p className="text-sm text-[#746b60]">Top sites · {range} days</p><ChartRangeControl label="Traffic per website" onChange={setRange} value={range} /></div>
+      </div>
+      <Bars rows={rows} />
     </article>
   )
 }
@@ -225,7 +282,8 @@ export function PlatformAnalyticsDashboard({ data, usesPreviewData = false }: { 
             <p className="mt-2 max-w-3xl text-sm leading-6 text-[#d6d8d2]">See PhotoView activity and traffic across every subscriber website from one operational view.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            {[7, 30, 90].map((days) => <Link className={`rounded-lg px-4 py-2 text-sm font-semibold ${data.rangeDays === days ? "bg-[#e0ad4e] text-[#172019]" : "border border-white/20 bg-white/5 text-white hover:bg-white/10"}`} href={`/admin/analytics?range=${days}`} key={days}>{days} days</Link>)}
+            <span className="mr-1 text-xs font-bold uppercase tracking-[0.12em] text-[#d6d8d2]">Summary & table</span>
+            {ANALYTICS_RANGES.map((days) => <Link className={`rounded-lg px-4 py-2 text-sm font-semibold ${data.rangeDays === days ? "bg-[#e0ad4e] text-[#172019]" : "border border-white/20 bg-white/5 text-white hover:bg-white/10"}`} href={`/admin/analytics?range=${days}`} key={days}>{days} days</Link>)}
             <button className="ml-1 inline-flex items-center gap-2 rounded-lg border border-white/20 bg-white/5 px-4 py-2 text-sm font-semibold hover:bg-white/10" onClick={() => downloadCsv(visibleWebsites)} type="button"><Download className="size-4" />Export CSV</button>
           </div>
         </div>
@@ -242,13 +300,7 @@ export function PlatformAnalyticsDashboard({ data, usesPreviewData = false }: { 
         </section>
 
         <section className="grid gap-6 xl:grid-cols-[1.8fr_0.8fr]">
-          <article className="rounded-xl border border-[#ded6c9] bg-white p-5 shadow-sm md:p-6">
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div><p className="text-xs font-bold uppercase tracking-[0.14em] text-[#a36b0e]">Traffic over time</p><h2 className="mt-1 text-xl font-semibold">Audience activity</h2></div>
-              <p className="text-sm text-[#746b60]">Daily totals · last {data.rangeDays} days</p>
-            </div>
-            <TrafficChart data={data.trend} />
-          </article>
+          <TrafficChartCard data={data.trend} />
           <article className="rounded-xl border border-[#ded6c9] bg-white p-5 shadow-sm md:p-6">
             <div className="flex items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[0.14em] text-[#a36b0e]">Audience</p><h2 className="mt-1 text-xl font-semibold">Device mix</h2></div><MonitorSmartphone className="size-5 text-[#a36b0e]" /></div>
             <Bars rows={data.deviceRows} total={data.pageViews} />
@@ -259,24 +311,21 @@ export function PlatformAnalyticsDashboard({ data, usesPreviewData = false }: { 
         <section>
           <div className="mb-4 flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[0.14em] text-[#a36b0e]">Company growth</p><h2 className="mt-1 text-2xl font-semibold">Growth, revenue, and product adoption</h2></div><p className="max-w-xl text-sm leading-6 text-[#746b60]">The operating signals that show whether PhotoView is attracting, activating, retaining, and economically serving more photographers.</p></div>
           <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-            <GrowthChartCard detail={`New trials in ${data.rangeDays} days`} primary={data.signupTrend} primaryLabel="Trial signups" secondary={data.paidActivationTrend} secondaryLabel="Paid activations" title="Signups" />
-            <GrowthChartCard detail="Current recurring run rate" formatValue={dollarsFromCents} primary={data.estimatedMrrTrend} primaryLabel="Estimated MRR" title="Revenue growth" />
-            <GrowthChartCard detail={`${data.uploadGb.toFixed(1)} GB uploaded`} formatValue={(value) => `${value.toFixed(1)} GB`} primary={data.uploadTrend} primaryLabel="Original uploads" title="Uploads in GB" />
-            <GrowthChartCard detail="Created versus published" primary={data.sitesBuiltTrend} primaryLabel="Sites built" secondary={data.sitesPublishedTrend} secondaryLabel="Sites published" title="Sites built" />
+            <GrowthChartCard detail={(range) => `New trials in ${range} days`} primary={data.signupTrend} primaryLabel="Trial signups" secondary={data.paidActivationTrend} secondaryLabel="Paid activations" title="Signups" />
+            <GrowthChartCard detail={(range) => `Current run rate · ${range}-day view`} formatValue={dollarsFromCents} primary={data.estimatedMrrTrend} primaryLabel="Estimated MRR" title="Revenue growth" valueMode="latest" />
+            <GrowthChartCard detail={(range, total) => `${total.toFixed(1)} GB in ${range} days`} formatValue={(value) => `${value.toFixed(1)} GB`} primary={data.uploadTrend} primaryLabel="Original uploads" title="Uploads in GB" />
+            <GrowthChartCard detail={(range) => `Created versus published · ${range} days`} primary={data.sitesBuiltTrend} primaryLabel="Sites built" secondary={data.sitesPublishedTrend} secondaryLabel="Sites published" title="Sites built" />
           </div>
         </section>
 
         <section className="grid gap-6 xl:grid-cols-[1.35fr_0.65fr]">
-          <article className="rounded-xl border border-[#ded6c9] bg-white p-5 shadow-sm md:p-6">
-            <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[0.14em] text-[#a36b0e]">Subscriber performance</p><h2 className="mt-1 text-xl font-semibold">Traffic per website</h2></div><p className="text-sm text-[#746b60]">Top sites by page views</p></div>
-            <Bars rows={[...data.websiteRows].sort((a, b) => b.pageViews - a.pageViews).slice(0, 10).map((row) => ({ label: row.name, value: row.pageViews }))} />
-          </article>
-          <GrowthChartCard detail="Cancellation requests to investigate" primary={data.cancellationTrend} primaryLabel="Cancellations" title="Retention watch" />
+          <WebsiteTrafficCard websites={data.websiteRows} />
+          <GrowthChartCard detail={(range) => `Cancellation requests in ${range} days`} primary={data.cancellationTrend} primaryLabel="Cancellations" title="Retention watch" />
         </section>
 
         <section className="rounded-xl border border-[#ded6c9] bg-white shadow-sm">
           <div className="flex flex-col gap-4 border-b border-[#e7e0d4] p-5 md:flex-row md:items-end md:justify-between md:p-6">
-            <div><p className="text-xs font-bold uppercase tracking-[0.14em] text-[#a36b0e]">Subscriber websites</p><h2 className="mt-1 text-2xl font-semibold">Traffic by website</h2><p className="mt-1 text-sm text-[#746b60]">Search, filter, and sort every active, draft, or disabled PhotoView website.</p></div>
+            <div><p className="text-xs font-bold uppercase tracking-[0.14em] text-[#a36b0e]">Subscriber websites</p><h2 className="mt-1 text-2xl font-semibold">Traffic by website</h2><p className="mt-1 text-sm text-[#746b60]">Search, filter, and sort websites belonging to current active or trial subscribers. Canceled and deletion-scheduled accounts are excluded.</p></div>
             <div className="flex flex-col gap-2 sm:flex-row">
               <label className="relative"><Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#81786c]" /><span className="sr-only">Search websites</span><input className="h-10 min-w-64 rounded-lg border border-[#d8d0c3] bg-[#fbfaf7] pl-9 pr-3 text-sm outline-none focus:border-[#9c6b18]" onChange={(event) => setQuery(event.target.value)} placeholder="Search website, owner, or domain" value={query} /></label>
               <label><span className="sr-only">Filter by status</span><select className="h-10 rounded-lg border border-[#d8d0c3] bg-[#fbfaf7] px-3 text-sm font-semibold outline-none focus:border-[#9c6b18]" onChange={(event) => setStatus(event.target.value)} value={status}><option value="ALL">All statuses</option><option value="ACTIVE">Active</option><option value="DRAFT">Draft</option><option value="DISABLED">Disabled</option><option value="BILLING_FAILED">Billing failed</option></select></label>
