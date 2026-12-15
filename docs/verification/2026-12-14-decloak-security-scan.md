@@ -48,4 +48,18 @@
 
 - Preview deployment: `dpl_EcGuxaHUuTKrZGbv6LQxjaKwcUXy` on Vercel project `photo-portfolio`; READY at `photo-portfolio-d14mpl1sk-mitchrusso-8229s-projects.vercel.app` with Vercel Authentication enabled.
 - The preview is the existing production project and not a newly created lookalike project. It was not promoted and did not receive production aliases.
-- Production deployment identity, aliases, and post-publication header replay remain pending. Until that evidence exists, the production correction must not be called verified.
+- Commit `9a7537128e643a0e67bac3008a549ec9dedb69ef` was fast-forwarded to `main` and pushed to `origin/main`.
+- Vercel production deployment `dpl_4KhYsHEi4X9g3NH5Ho8aVvQxBT3w` reached READY for that commit.
+- Post-publication replay confirmed exact-origin CORS, `Cross-Origin-Resource-Policy: same-origin`, and `X-Frame-Options: DENY` on the homepage, registration, article, and solution routes. `/embed` and `/api` retained their specialized behavior.
+
+## Production rescan
+
+- Crawled all 163 URLs in the live sitemap after deployment. Every URL returned a successful status; every HTML response had `Access-Control-Allow-Origin: https://photoview.io`, `Cross-Origin-Resource-Policy: same-origin`, and `X-Frame-Options: DENY`.
+- Arbitrary Origin replay did not reflect the supplied origin; the response remained pinned to `https://photoview.io` without credentials.
+- `/dashboard`, `/admin`, and `/account` returned identical protected redirects and response hashes with and without the historical `x-middleware-subrequest` bypass header.
+- `/.env`, `/.env.local`, `/.env.production`, `/firebase-config.json`, `/.git/config`, and `/.git/HEAD` all returned 404.
+- The live certificate is trusted, TLS 1.3 is available, and the certificate is valid from November 18, 2026 through February 16, 2027.
+- The current production bundle's `message` listener is still the Core-JS `setImmediate` polyfill, and its `postMessage` target is the page's own scheme and host. No application message channel was found.
+- Builderify remains the configured integration loaded from `https://app.builderify.com/bdf-connect.js`; its presence is intentional and CSP-scoped.
+- The wildcard subdomain surface did not expose separate admin, staging, or infrastructure applications. Unassigned subscriber labels resolved to the public-site route and returned 404, while reserved platform labels stayed on the marketing route.
+- DNSSEC is the only confirmed report item still open. Live DS and DNSKEY queries are empty; RDAP/WHOIS identifies Namecheap as registrar and the domain uses Vercel nameservers. Enabling DNSSEC requires a coordinated registrar/DNS-provider change and is not an application-code mutation.
