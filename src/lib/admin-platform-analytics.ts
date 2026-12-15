@@ -286,12 +286,16 @@ export async function getPlatformAnalytics(rangeDays: AnalyticsRangeDays, graphR
     `,
     prisma.$queryRaw<Array<{ value7: bigint | number; value30: bigint | number; value90: bigint | number; valueAll: bigint | number }>>`
       SELECT
-        COUNT(*) FILTER (WHERE "activatedAt" >= ${since7Days})::bigint AS "value7",
-        COUNT(*) FILTER (WHERE "activatedAt" >= ${since30Days})::bigint AS "value30",
-        COUNT(*) FILTER (WHERE "activatedAt" >= ${since90Days})::bigint AS "value90",
+        COUNT(*) FILTER (WHERE w."activatedAt" >= ${since7Days})::bigint AS "value7",
+        COUNT(*) FILTER (WHERE w."activatedAt" >= ${since30Days})::bigint AS "value30",
+        COUNT(*) FILTER (WHERE w."activatedAt" >= ${since90Days})::bigint AS "value90",
         COUNT(*)::bigint AS "valueAll"
-      FROM "Website"
-      WHERE "deletedAt" IS NULL AND "activatedAt" IS NOT NULL
+      FROM "Website" w
+      JOIN "Workspace" ws ON ws.id = w."workspaceId"
+      JOIN "Subscription" s ON s."workspaceId" = ws.id
+      WHERE w."deletedAt" IS NULL AND w."activatedAt" IS NOT NULL AND w.status <> 'DELETED'
+        AND ws."accessDisabledAt" IS NULL AND ws."deletionScheduledAt" IS NULL
+        AND s.status IN ('ACTIVE', 'TRIALING') AND s."cancelAtPeriodEnd" = false
     `,
     prisma.$queryRaw<AverageRow[]>`
       SELECT COALESCE(SUM("bytes" + "displayBytes" + "thumbnailBytes"), 0)::float / 1073741824.0 AS value
@@ -335,15 +339,15 @@ export async function getPlatformAnalytics(rangeDays: AnalyticsRangeDays, graphR
       GROUP BY DATE_TRUNC('day', w."createdAt") ORDER BY date ASC
     `,
     prisma.$queryRaw<MetricQueryRow[]>`
-      SELECT DATE_TRUNC('day', w."publishedAt") AS date, COUNT(*)::bigint AS value
+      SELECT DATE_TRUNC('day', w."activatedAt") AS date, COUNT(*)::bigint AS value
       FROM "Website" w
       JOIN "Workspace" ws ON ws.id = w."workspaceId"
       JOIN "Subscription" s ON s."workspaceId" = ws.id
-      WHERE w."publishedAt" >= ${graphSince}
+      WHERE w."activatedAt" >= ${graphSince}
         AND w."deletedAt" IS NULL AND w.status <> 'DELETED'
         AND ws."accessDisabledAt" IS NULL AND ws."deletionScheduledAt" IS NULL
         AND s.status IN ('ACTIVE', 'TRIALING') AND s."cancelAtPeriodEnd" = false
-      GROUP BY DATE_TRUNC('day', w."publishedAt") ORDER BY date ASC
+      GROUP BY DATE_TRUNC('day', w."activatedAt") ORDER BY date ASC
     `,
     prisma.$queryRaw<MetricQueryRow[]>`
       SELECT DATE_TRUNC('day', "createdAt") AS date, COUNT(*)::bigint AS value

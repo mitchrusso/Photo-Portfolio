@@ -18,7 +18,7 @@
 
 - Current storage is the sum of original, display, and thumbnail bytes for media still stored in `Photo` records.
 - Recent upload totals remain the positive original/imported bytes recorded during the selected chart period.
-- Site-published outcomes use distinct, non-deleted Website records with an `activatedAt` timestamp. Repeat publication events no longer inflate the count.
+- Site-published outcomes and the published-sites graph use the same distinct Website records and first `activatedAt` timestamp. Only current active or trial accounts are included; canceled, deletion-scheduled, disabled, and deleted records are excluded. Repeat publication events no longer inflate either count.
 - Acquisition and Content totals count page-view activity in the selected period. Outcomes retain their event totals except Site published, which uses the canonical distinct website count.
 
 ## Verification matrix
@@ -45,6 +45,6 @@
 - Audience activity displayed numeric Y-axis labels `81`, `61`, `41`, `20`, and `0`, plus `973 page views` and `285 visitor-days` for the selected 30-day graph range.
 - Uploads displayed `32.2 GB` as `Total storage currently used`, while preserving the separate `8.9 GB uploaded in 30 days` figure.
 - Acquisition, Content, and Outcomes each displayed independent `7d`, `30d`, `90d`, and `All` controls and a period-specific total.
-- Outcomes displayed `Site published: 7` for 30 days instead of the former repeated-event total of 207.
+- Outcomes displayed `Site published: 7` for 30 days instead of the former repeated-event total of 207. The separate sites-published graph was then aligned to the same first-activation definition and account scope so the two surfaces cannot disagree.
 - The subscriber website table showed 62 current active/trial websites and explicitly excluded canceled and deletion-scheduled accounts.
 - Browser console inspection returned no production errors.
