@@ -35,7 +35,7 @@ export default function AboutPage() {
             />
             <figcaption className="border-t border-[#d8a84f]/40 px-5 py-4 text-sm leading-6 text-white/80">
               <span className="block font-semibold text-white">Mitch Russo</span>
-              Founder of PhotoView.io and award-winning photographer
+              Founder of PhotoView.io<br />Sierra Club Image of the Year, 1988 — Landscape
             </figcaption>
           </figure>
 
@@ -60,6 +60,7 @@ export default function AboutPage() {
               <p className="text-base font-semibold">— Mitch Russo, founder of PhotoView.io</p>
               <FounderLinkedInLink />
             </div>
+            <p className="mt-3 text-sm font-semibold text-[#76500b]">Sierra Club Image of the Year, 1988 — Landscape</p>
           </div>
         </div>
       </section>

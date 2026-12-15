@@ -25,6 +25,7 @@ export default async function MitchRussoAuthorPage() {
   const personJsonLd = {
     "@context": "https://schema.org",
     "@type": "Person",
+    award: "Sierra Club Image of the Year, 1988 — Landscape",
     name: ARTICLE_AUTHOR.name,
     sameAs: [...ARTICLE_AUTHOR.sameAs],
     url: ARTICLE_AUTHOR.url,
@@ -50,7 +51,7 @@ export default async function MitchRussoAuthorPage() {
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#76500b]">Author and editor</p>
             <h1 className="mt-3 text-4xl font-semibold md:text-6xl">Mitch Russo</h1>
             <div className="mt-6 space-y-4 text-lg leading-8 text-[#5f594f]">
-              <p>Mitch Russo is the founder of PhotoView.io, an award-winning landscape photographer, an internationally published photographer, and a veteran of multiple solo gallery shows.</p>
+              <p>Mitch Russo is the founder of PhotoView.io, recipient of the Sierra Club Image of the Year award in 1988 for landscape photography, an internationally published photographer, and a veteran of multiple solo gallery shows.</p>
               <p>After years of trying to make existing portfolio platforms fit his work, Mitch built PhotoView to give serious photographers a simpler way to store, curate, present, and publish finished photographs and video.</p>
               <p>Mitch is responsible for the editorial review of PhotoView articles. He checks each published piece for practical relevance to photographers and maintains the standards described in PhotoView&apos;s editorial policy.</p>
             </div>

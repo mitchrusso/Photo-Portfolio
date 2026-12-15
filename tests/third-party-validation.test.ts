@@ -14,4 +14,6 @@ test("homepage repeats a dated, linked third-party validation near the hero and 
   assert.match(validationStrip, /https:\/\/www\.youtube\.com\/watch\?v=E9KcX6vF2-g/)
   assert.match(validationStrip, /target="_blank"/)
   assert.match(validationStrip, /rel="noopener noreferrer"/)
+  assert.match(validationStrip, /Sierra Club Image of the Year · 1988/)
+  assert.match(validationStrip, /Landscape award · Mitch Russo/)
 })
