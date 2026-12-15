@@ -66,7 +66,7 @@ test("JSON-LD escapes opening delimiters without raw HTML insertion", () => {
 test("reported dependency paths resolve to the remediated versions", () => {
   const lock = JSON.parse(read("package-lock.json")) as { packages: Record<string, { version?: string }> }
   assert.equal(lock.packages["node_modules/openai"]?.version, "7.8.0")
-  assert.equal(lock.packages["node_modules/undici"]?.version, "7.30.1")
+  assert.equal(lock.packages["node_modules/undici"]?.version, "7.30.5")
   assert.equal(lock.packages["node_modules/jose"]?.version, "6.3.1")
   assert.equal(lock.packages["node_modules/preact-render-to-string"]?.version, "6.8.4")
 })
