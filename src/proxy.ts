@@ -5,6 +5,7 @@ import { isAdminIdentity } from "@/lib/admin-access"
 import { getPublicSiteSubdomain } from "@/lib/site-domain"
 import { isSameOriginRequest } from "@/lib/request-origin"
 import { adminAccessDeniedPath } from "@/lib/login-return-path"
+import { publicPageSecurityHeaders } from "@/lib/public-page-security-headers"
 import { type NextFetchEvent, type NextMiddleware, type NextRequest, NextResponse } from "next/server"
 
 const SAME_ORIGIN_API_PREFIXES = [
@@ -32,6 +33,13 @@ const SAME_ORIGIN_API_PREFIXES = [
   "/api/trial",
   "/api/website",
 ]
+
+function applyPublicPageSecurityHeaders(response: NextResponse, pathname: string) {
+  for (const [name, value] of Object.entries(publicPageSecurityHeaders(pathname))) {
+    response.headers.set(name, value)
+  }
+  return response
+}
 
 const authenticatedRequest: NextMiddleware = auth((req: NextAuthRequest, event: NextFetchEvent) => {
   void event
@@ -85,20 +93,20 @@ export default function proxy(req: NextRequest, event: NextFetchEvent) {
   if (publicSiteSubdomain && pathname === "/") {
     const publishedSiteUrl = req.nextUrl.clone()
     publishedSiteUrl.pathname = `/site/${encodeURIComponent(publicSiteSubdomain)}`
-    return NextResponse.rewrite(publishedSiteUrl)
+    return applyPublicPageSecurityHeaders(NextResponse.rewrite(publishedSiteUrl), pathname)
   }
 
   if (customSiteHost && pathname === "/") {
     const publishedSiteUrl = req.nextUrl.clone()
     publishedSiteUrl.pathname = `/site-domain/${encodeURIComponent(customSiteHost)}`
-    return NextResponse.rewrite(publishedSiteUrl)
+    return applyPublicPageSecurityHeaders(NextResponse.rewrite(publishedSiteUrl), pathname)
   }
 
   // Public marketing, gallery, auth, and read-only API traffic never needs the
   // Auth.js middleware wrapper. Keeping it off these paths prevents per-user
   // CSRF cookies from being attached to otherwise shared-cacheable pages.
   if (!isProtectedRoute && !isProtectedApiRoute) {
-    return NextResponse.next()
+    return applyPublicPageSecurityHeaders(NextResponse.next(), pathname)
   }
 
   return authenticatedRequest(req, event)

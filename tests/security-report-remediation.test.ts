@@ -22,7 +22,7 @@ test("public cacheable pages bypass Auth.js middleware cookies", () => {
   const proxy = read("src/proxy.ts")
   assert.match(proxy, /const authenticatedRequest(?:: NextMiddleware)? = auth\(/)
   assert.match(proxy, /export default function proxy\(req: NextRequest, event: NextFetchEvent\)/)
-  assert.match(proxy, /if \(!isProtectedRoute && !isProtectedApiRoute\) \{[\s\S]*return NextResponse\.next\(\)/)
+  assert.match(proxy, /if \(!isProtectedRoute && !isProtectedApiRoute\) \{[\s\S]*return applyPublicPageSecurityHeaders\(NextResponse\.next\(\), pathname\)/)
   assert.match(proxy, /return authenticatedRequest\(req, event\)/)
   assert.doesNotMatch(proxy, /export default auth\(/)
 })
