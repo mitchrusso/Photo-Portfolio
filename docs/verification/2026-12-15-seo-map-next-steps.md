@@ -31,4 +31,10 @@
 
 ## Production verification
 
-Pending deployment.
+- Application commit: `a54354a` (`Restore SEO guides and add photographer intent pages`).
+- Vercel production deployment: `dpl_7MA2HWBHZgZbwPiPMpNgt5at9eY3` reached `READY` after a 51-second build.
+- `/articles/build-a-photography-portfolio-with-photos-and-video` returned its original article at the same URL and visibly linked to `/solutions/photography-portfolio-with-video`.
+- `/articles/how-many-photos-should-be-in-a-photography-portfolio` returned its original article at the same URL instead of redirecting.
+- `/pricing` visibly showed the payment-card and day-14 charge terms before the primary CTA and rendered both approved testimonials in the initial page.
+- `/for-photographers` visibly rendered the new photographer-types hub, eight specialty routes, workflow guidance, pricing context, and the existing wedding-guide link.
+- `/articles/wedding-photography-portfolio-website` visibly rendered the title and H1 `Wedding Photographer Portfolio Websites` at its existing canonical URL.
