@@ -527,6 +527,14 @@ export function buildArticleStructuredData(article: StructuredArticle) {
 }
 
 export function getArticleNextStep(article: ArticleLike) {
+  if (article.slug === "build-a-photography-portfolio-with-photos-and-video") {
+    return {
+      body: "See how PhotoView keeps still photographs and purposeful motion together in one responsive portfolio, including poster images and mobile playback.",
+      featureHref: "/solutions/photography-portfolio-with-video",
+      featureLabel: "See photo and video portfolios",
+      heading: "Ready to build a portfolio with still photographs and video?",
+    }
+  }
   if (article.slug === "present-photography-portfolio") {
     return {
       body: "Compare presentation structures with your own photographs, then review the complete sequence on desktop and mobile before publishing.",

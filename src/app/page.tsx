@@ -9,6 +9,7 @@ import { PriorityArticleGuideLinks } from "@/components/site/priority-article-gu
 import { WebsiteTemplateMiniPreview } from "@/components/portfolio/website-template-mini-preview"
 import { marketingFaqs, marketingFaqStructuredData } from "@/data/marketing-faqs"
 import { TestimonialCarousel } from "@/components/testimonials/testimonial-carousel"
+import { getFeaturedPublicTestimonials } from "@/lib/public-testimonials"
 import { ARTICLE_AUTHOR, PHOTOVIEW_ORGANIZATION_SAME_AS } from "@/lib/article-audit"
 import { SELECTABLE_WEBSITE_TEMPLATE_IDS, type WebsiteTemplate } from "@/lib/website-builder-rules"
 import {
@@ -53,6 +54,8 @@ import {
 
 const pageTitle = "Photography Website & Portfolio Builder | PhotoView.io"
 const pageDescription = "Build a photography website for finished photos and video with portfolios, blogs, trip reports, gear pages, social campaigns, and a 14-day PhotoView trial."
+
+export const dynamic = "force-dynamic"
 
 const includedFeatureGroups = [
   {
@@ -464,7 +467,9 @@ const importMethods = [
   },
 ]
 
-export default function HomePage() {
+export default async function HomePage() {
+  const testimonials = await getFeaturedPublicTestimonials()
+
   return (
     <main className="min-h-screen bg-[#f7f8f5] text-[#1f211e]" data-marketing-home>
       <script
@@ -490,7 +495,7 @@ export default function HomePage() {
       </div>
       <HomeHero />
       <ThirdPartyValidationStrip placement="hero" />
-      <TestimonialCarousel />
+      <TestimonialCarousel initialTestimonials={testimonials} />
 
       <section className="border-b border-[#d7e2dc] bg-[#fbfaf7] px-6 py-16 md:px-10">
         <div className="mx-auto max-w-6xl">

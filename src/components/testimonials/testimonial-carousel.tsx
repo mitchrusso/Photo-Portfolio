@@ -3,16 +3,14 @@
 import Image from "next/image"
 import { Quote } from "lucide-react"
 import { useEffect, useState } from "react"
+import type { PublicTestimonial } from "@/lib/public-testimonials"
 
-type PublicTestimonial = {
-  body: string
-  firstName: string
-  id: string
-  lastInitial: string
+type TestimonialCarouselProps = {
+  initialTestimonials?: PublicTestimonial[]
 }
 
-export function TestimonialCarousel() {
-  const [testimonials, setTestimonials] = useState<PublicTestimonial[]>([])
+export function TestimonialCarousel({ initialTestimonials = [] }: TestimonialCarouselProps) {
+  const [testimonials, setTestimonials] = useState<PublicTestimonial[]>(initialTestimonials)
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set())
 
   useEffect(() => {

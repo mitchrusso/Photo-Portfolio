@@ -4,9 +4,13 @@ import { PricingPlanGrid } from "@/components/site/pricing-plan-grid"
 import { SiteFooter } from "@/components/site/site-footer"
 import { SiteHeader } from "@/components/site/site-header"
 import { ThirdPartyValidationStrip } from "@/components/site/third-party-validation-strip"
+import { TestimonialCarousel } from "@/components/testimonials/testimonial-carousel"
 import { marketingFaqs, marketingFaqStructuredData } from "@/data/marketing-faqs"
 import { CUSTOM_STORAGE_THRESHOLD_GB, formatPlanStorage, subscriberPlans } from "@/lib/plans"
 import { SELECTABLE_WEBSITE_TEMPLATE_IDS } from "@/lib/website-builder-rules"
+import { getFeaturedPublicTestimonials } from "@/lib/public-testimonials"
+
+export const dynamic = "force-dynamic"
 
 const title = "PhotoView.io Pricing: Plans From $39.99 a Year"
 const description = "Compare PhotoView storage plans, monthly or annual billing, included website tools, photo and video support, and the complete 14-day trial terms."
@@ -73,7 +77,8 @@ const pricingStructuredData = {
 }
 
 export default async function PricingPage({ searchParams }: { searchParams: Promise<{ billing?: string }> }) {
-  const billingCycle = (await searchParams).billing === "monthly" ? "monthly" : "annual"
+  const [params, testimonials] = await Promise.all([searchParams, getFeaturedPublicTestimonials()])
+  const billingCycle = params.billing === "monthly" ? "monthly" : "annual"
   return (
     <main className="min-h-screen bg-[#f7f8f5] text-[#1f211e]">
       <script dangerouslySetInnerHTML={{ __html: JSON.stringify(pricingStructuredData).replace(/</g, "\\u003c") }} type="application/ld+json" />
@@ -86,7 +91,7 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
           <p className="mx-auto mt-4 max-w-3xl text-sm leading-6 text-[#5f594f] sm:mt-5 sm:text-base sm:leading-7 md:text-lg md:leading-8">
             Every plan includes all {SELECTABLE_WEBSITE_TEMPLATE_IDS.length} website designs, custom domains, photo and video portfolios, Lightroom and Smart Folder imports, live embeds, and guided help.
           </p>
-          <p className="mt-3 text-sm font-semibold text-[#1d2b22] sm:mt-4 sm:text-base">Build and publish free for 14 days. Cancel before day 14 and pay nothing.</p>
+          <p className="mt-3 text-sm font-semibold text-[#1d2b22] sm:mt-4 sm:text-base">Payment card required for a standard trial. Nothing is charged until day 14. Cancel before then and pay nothing.</p>
           <Link
             className="mt-4 inline-flex h-12 items-center justify-center rounded-md bg-[#1d2b22] px-5 text-sm font-semibold text-white hover:bg-[#26382d] sm:mt-6"
             data-analytics-event="SIGNUP_CLICK"
@@ -108,6 +113,8 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
           </div>
         </div>
       </section>
+
+      <TestimonialCarousel initialTestimonials={testimonials} />
 
       <section className="border-t border-[#ded8cc] bg-white px-6 py-16 md:px-10">
         <div className="mx-auto max-w-4xl">

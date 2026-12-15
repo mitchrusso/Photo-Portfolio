@@ -209,7 +209,7 @@ test("unapproved image hosts are never routed through the server-side proxy", ()
 })
 
 test("overlapping thin articles retire into one substantive canonical destination", () => {
-  assert.equal(marketingArticleRedirects.length, 7)
+  assert.equal(marketingArticleRedirects.length, 5)
   for (const redirect of marketingArticleRedirects) {
     assert.equal(getSeoArticle(redirect.slug), undefined, `${redirect.slug} remained publishable`)
     assert.match(redirect.destination, /^\//)

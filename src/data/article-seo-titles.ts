@@ -88,7 +88,7 @@ export const auditedArticleSeoTitles = {
   "upload-photos-to-portfolio": "How to Upload Photos to Your Portfolio",
   "watermark-on-portfolio": "Watermark on a Portfolio: When and How",
   "weather-sealed-camera-bodies-for-outdoor-photographers": "Weather Sealed Cameras for Outdoor Photographers",
-  "wedding-photography-portfolio-website": "How to Build a Wedding Photography Portfolio Website",
+  "wedding-photography-portfolio-website": "Wedding Photographer Portfolio Websites",
   "weebly-alternatives-for-photographers": "Weebly Alternatives for Photographers",
   "wildlife-photo-culling-and-editing-workflow": "Wildlife Photo Culling and Editing Workflow",
   "wix-alternatives-for-photographers": "Wix Alternatives for Photographers",
