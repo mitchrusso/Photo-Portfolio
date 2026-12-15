@@ -31,8 +31,20 @@
 
 ## Verification evidence
 
-- Focused lint, TypeScript, and five analytics behavior/rendering tests passed before deployment.
+- Focused lint and TypeScript passed before deployment.
+- Five focused analytics behavior/rendering tests passed.
+- The complete automated suite passed: 750 core tests plus 9 React/TSX tests (759 total).
+- The production build completed successfully and generated all 204 static pages.
+- `git diff --check` passed.
 
 ## Production proof
 
-Pending deployment verification.
+- Commit: `61aca54` (`Add analytics totals and lifetime ranges`).
+- Production deployment: `dpl_E5UD4xBqhgD1r33ibeegZhHKvvQ8` (READY).
+- Verified at `https://photoview.io/admin/analytics` on 2026-12-15 after a production reload.
+- Audience activity displayed numeric Y-axis labels `81`, `61`, `41`, `20`, and `0`, plus `973 page views` and `285 visitor-days` for the selected 30-day graph range.
+- Uploads displayed `32.2 GB` as `Total storage currently used`, while preserving the separate `8.9 GB uploaded in 30 days` figure.
+- Acquisition, Content, and Outcomes each displayed independent `7d`, `30d`, `90d`, and `All` controls and a period-specific total.
+- Outcomes displayed `Site published: 7` for 30 days instead of the former repeated-event total of 207.
+- The subscriber website table showed 62 current active/trial websites and explicitly excluded canceled and deletion-scheduled accounts.
+- Browser console inspection returned no production errors.
