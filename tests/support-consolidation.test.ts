@@ -26,6 +26,25 @@ test("bulk newsletters are ignored before a support case is created", () => {
   }), true)
 })
 
+test("unsolicited directory sales pitches are ignored before an acknowledgment is queued", () => {
+  assert.equal(ignoreSupportMailboxMessage({
+    body: [
+      "I'm Aditya, founder of a software discovery directory.",
+      "What you get with our $9 one-time Premium Launch:",
+      "Two permanent DR 41 do-follow backlinks from our homepage and product page.",
+      "Launch PhotoView.io now from our pricing page or submit directly.",
+    ].join("\n"),
+    fromEmail: "hello@findalternate.com",
+    subject: "Launch PhotoView.io for long-term buyer discovery",
+  }), true)
+
+  assert.equal(ignoreSupportMailboxMessage({
+    body: "Could PhotoView add a pricing page and let me feature one portfolio on my homepage?",
+    fromEmail: "subscriber@example.com",
+    subject: "PhotoView feature request",
+  }), false)
+})
+
 test("support mailbox self-notifications cannot create recursive customer cases", () => {
   assert.equal(ignoreSupportMailboxMessage({
     fromEmail: " SUPPORT@PHOTOVIEW.IO ",
