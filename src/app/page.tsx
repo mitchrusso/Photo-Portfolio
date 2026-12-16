@@ -351,6 +351,7 @@ const homepageWebsiteTemplates: Array<{ id: WebsiteTemplate; label: string }> = 
   { id: "museum-index", label: "Museum index" },
   { id: "split-hero", label: "Split hero" },
   { id: "gallery-wall", label: "Gallery wall" },
+  { id: "gallery-room", label: "Gallery room" },
   { id: "clean-grid", label: "Clean portfolio grid" },
   { id: "editorial-magazine", label: "Editorial magazine" },
   { id: "story-journal", label: "Story journal" },

@@ -35,6 +35,14 @@ import type {
 } from "@/lib/website-builder-rules"
 import type { WebsiteGearCategory, WebsiteGearItemSize } from "@/lib/website-gear"
 import type { WebsiteStoryAccordionSettings } from "@/lib/website-story-accordion"
+import type {
+  WebsiteRoomArtworkSize,
+  WebsiteRoomFrameStyle,
+  WebsiteRoomScene,
+  WebsiteSignatureRailSide,
+  WebsiteSignatureRailTheme,
+  WebsiteSignatureRailWidth,
+} from "@/lib/website-room-scene"
 
 export type WebsiteHeroVerticalAlignment = "top" | "middle" | "bottom"
 
@@ -112,6 +120,12 @@ export type WebsiteBuilderSettings = {
   imageFrame: WebsiteImageFrame
   imageFrameThickness: number
   imageShape: WebsiteImageShape
+  roomArtworkSize: WebsiteRoomArtworkSize
+  roomFrameStyle: WebsiteRoomFrameStyle
+  roomScene: WebsiteRoomScene
+  signatureRailSide: WebsiteSignatureRailSide
+  signatureRailTheme: WebsiteSignatureRailTheme
+  signatureRailWidth: WebsiteSignatureRailWidth
   navigationLabels: Record<WebsiteBuilderPageKey, string>
   navigationPlacement: Record<WebsiteBuilderPageKey, WebsiteNavigationPlacement>
   pageCopy: {

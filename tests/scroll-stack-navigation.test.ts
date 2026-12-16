@@ -6,6 +6,7 @@ import { runInNewContext } from "node:vm"
 import { createElement, type ComponentProps } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import ts from "typescript"
+import * as WebsiteRoomScene from "../src/lib/website-room-scene.ts"
 
 import type { StoryPortfolioExperience } from "../src/components/site/story-portfolio-experience.tsx"
 
@@ -19,6 +20,7 @@ runInNewContext(executable, {
   exports,
   require: (name: string) => {
     if (name === "@/components/site/inspired-portfolio-experience") return {}
+    if (name === "@/lib/website-room-scene") return WebsiteRoomScene
     return require(name)
   },
 })

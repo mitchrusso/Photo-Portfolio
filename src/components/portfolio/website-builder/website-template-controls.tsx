@@ -14,6 +14,15 @@ import {
   normalizeWebsiteFontSize,
 } from "@/lib/website-font-size"
 import type { WebsiteImageFrame } from "@/lib/website-image-frame"
+import {
+  WEBSITE_ROOM_SCENES,
+  type WebsiteRoomArtworkSize,
+  type WebsiteRoomFrameStyle,
+  type WebsiteRoomScene,
+  type WebsiteSignatureRailSide,
+  type WebsiteSignatureRailTheme,
+  type WebsiteSignatureRailWidth,
+} from "@/lib/website-room-scene"
 
 export type WebsiteFontStyle = "clean" | "editorial" | "classic" | "mono"
 export type WebsiteImageShape = "square" | "soft" | "pill" | "arch"
@@ -49,6 +58,12 @@ export type WebsiteTemplateControlSettings = {
   imageFrame: WebsiteImageFrame
   imageFrameThickness: number
   imageShape: WebsiteImageShape
+  roomArtworkSize: WebsiteRoomArtworkSize
+  roomFrameStyle: WebsiteRoomFrameStyle
+  roomScene: WebsiteRoomScene
+  signatureRailSide: WebsiteSignatureRailSide
+  signatureRailTheme: WebsiteSignatureRailTheme
+  signatureRailWidth: WebsiteSignatureRailWidth
   preventImageRightClick: boolean
   scrollStackCardHeight: number
   siteAccentColor: string
@@ -115,6 +130,7 @@ const fixedSignatureImagePresentationTemplates = new Set<WebsiteTemplate>([
   "dark-filmstrip",
   "editorial-rail",
   "editorial-story",
+  "gallery-room",
   "kinetic-headline",
   "masonry-journal",
   "museum-index",
@@ -229,6 +245,111 @@ export function WebsiteTemplateControls({
               ))}
             </div>
           </div>
+
+          {settings.template === "editorial-rail" ? (
+            <div className="rounded-md border border-[#ded8cc] bg-white p-3 text-[#1e211d]" data-testid="signature-rail-controls">
+              <p className="text-xs font-semibold">Signature rail</p>
+              <p className="mt-1 text-[11px] leading-4 text-[#756c60]">Choose where the identity rail sits and how strongly it frames the photographs.</p>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                {(["left", "right"] as const).map((side) => (
+                  <button
+                    aria-pressed={settings.signatureRailSide === side}
+                    className={`rounded-md border px-2 py-2 text-xs font-semibold capitalize ${settings.signatureRailSide === side ? "border-[#b08336] bg-[#fff8e8]" : "border-[#ded8cc]"}`}
+                    key={side}
+                    onClick={() => onUpdate({ signatureRailSide: side })}
+                    type="button"
+                  >
+                    {side} side
+                  </button>
+                ))}
+              </div>
+              <div className="mt-2 grid grid-cols-3 gap-2">
+                {(["narrow", "standard", "wide"] as const).map((width) => (
+                  <button
+                    aria-pressed={settings.signatureRailWidth === width}
+                    className={`rounded-md border px-2 py-2 text-[11px] font-semibold capitalize ${settings.signatureRailWidth === width ? "border-[#b08336] bg-[#fff8e8]" : "border-[#ded8cc]"}`}
+                    key={width}
+                    onClick={() => onUpdate({ signatureRailWidth: width })}
+                    type="button"
+                  >
+                    {width}
+                  </button>
+                ))}
+              </div>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                {(["light", "dark"] as const).map((theme) => (
+                  <button
+                    aria-pressed={settings.signatureRailTheme === theme}
+                    className={`rounded-md border px-2 py-2 text-xs font-semibold capitalize ${settings.signatureRailTheme === theme ? "border-[#b08336] bg-[#fff8e8]" : "border-[#ded8cc]"}`}
+                    key={theme}
+                    onClick={() => onUpdate({ signatureRailTheme: theme })}
+                    type="button"
+                  >
+                    {theme} rail
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          {settings.template === "gallery-room" ? (
+            <div className="rounded-md border border-[#ded8cc] bg-white p-3 text-[#1e211d]" data-testid="gallery-room-controls">
+              <p className="text-xs font-semibold">Gallery room</p>
+              <p className="mt-1 text-[11px] leading-4 text-[#756c60]">Select a real room setting, then tune the artwork presentation. Visitors can always switch to an unobstructed artwork view.</p>
+              <div className="mt-3 grid grid-cols-3 gap-2" role="group" aria-label="Room setting">
+                {WEBSITE_ROOM_SCENES.map((scene) => (
+                  <button
+                    aria-label={`Use ${scene.label} room`}
+                    aria-pressed={settings.roomScene === scene.id}
+                    className={`overflow-hidden rounded-md border-2 text-left ${settings.roomScene === scene.id ? "border-[#b08336] ring-2 ring-[#f2d28d]" : "border-[#ded8cc]"}`}
+                    key={scene.id}
+                    onClick={() => onUpdate({ roomScene: scene.id })}
+                    title={scene.note}
+                    type="button"
+                  >
+                    <span className="relative block aspect-[4/3] bg-[#eee8dd]">
+                      <Image alt="" className="object-cover" fill sizes="96px" src={scene.imageUrl} />
+                    </span>
+                    <span className="block px-1.5 py-1 text-[10px] font-semibold leading-4">{scene.label}</span>
+                  </button>
+                ))}
+              </div>
+              <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#756c60]">Artwork size</p>
+              <div className="mt-2 grid grid-cols-3 gap-2">
+                {(["small", "medium", "large"] as const).map((size) => (
+                  <button
+                    aria-pressed={settings.roomArtworkSize === size}
+                    className={`rounded-md border px-2 py-2 text-[11px] font-semibold capitalize ${settings.roomArtworkSize === size ? "border-[#b08336] bg-[#fff8e8]" : "border-[#ded8cc]"}`}
+                    key={size}
+                    onClick={() => onUpdate({ roomArtworkSize: size })}
+                    type="button"
+                  >
+                    {size}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#756c60]">Frame</p>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                {([
+                  ["black", "Black"],
+                  ["white", "White"],
+                  ["natural", "Natural wood"],
+                  ["frameless", "Frameless"],
+                ] as const).map(([frame, label]) => (
+                  <button
+                    aria-pressed={settings.roomFrameStyle === frame}
+                    className={`rounded-md border px-2 py-2 text-[11px] font-semibold ${settings.roomFrameStyle === frame ? "border-[#b08336] bg-[#fff8e8]" : "border-[#ded8cc]"}`}
+                    key={frame}
+                    onClick={() => onUpdate({ roomFrameStyle: frame })}
+                    type="button"
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-3 text-[10px] leading-4 text-[#756c60]">Room previews are illustrative and do not promise exact print-to-wall scale.</p>
+            </div>
+          ) : null}
 
           <div>
             <p className={`text-[11px] font-semibold uppercase tracking-[0.16em] ${mutedTextClass}`}>Footer size</p>

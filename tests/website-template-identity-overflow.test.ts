@@ -11,7 +11,7 @@ test("narrow template identity rails wrap long website names instead of clipping
   const story = read("src/components/site/story-portfolio-experience.tsx")
   const inspired = read("src/components/site/inspired-portfolio-experience.tsx")
 
-  assert.match(story, /md:grid-cols-\[248px_1fr\][\s\S]*?min-h-screen min-w-0 flex-col border-r/)
+  assert.match(story, /signatureRailWidth === "narrow" \? 190[\s\S]*?signatureRailSide === "right" \? "border-l" : "border-r"/)
   assert.match(story, /text-base font-semibold uppercase tracking-\[0\.18em\][^>]*\[overflow-wrap:anywhere\][^>]*xl:text-xl/)
   assert.match(story, /compact \? "block shrink-0 whitespace-nowrap" : "block w-full min-w-0 whitespace-normal break-words \[overflow-wrap:anywhere\]"/)
   assert.match(story, /data-scroll-stack-experience[\s\S]*?max-w-\[55%\][^>]*\[overflow-wrap:anywhere\]/)
@@ -41,6 +41,7 @@ test("every selectable website template is covered by the identity overflow audi
     "atelier-split",
     "coral-panorama",
     "editorial-rail",
+    "gallery-room",
     "masonry-journal",
     "scroll-stack",
     "studio-split",
@@ -73,7 +74,7 @@ test("every selectable website template is covered by the identity overflow audi
     "triptych-stage",
   ])
 
-  assert.equal(selectableTemplates.length, 31)
+  assert.equal(selectableTemplates.length, 32)
   assert.deepEqual(
     selectableTemplates.filter((template) => !hardenedNarrowIdentities.has(template) && !previouslySafeIdentities.has(template)),
     [],

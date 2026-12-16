@@ -187,7 +187,7 @@ export const releaseNotifications: ReleaseNotification[] = [
       "Clean website Preview with current PhotoView content",
       "Archive cards use portfolio covers and open the right portfolio",
       "Scroll Stack controls update Canvas, Preview, and published sites",
-      "All 31 templates now show only controls that work",
+      "All 32 templates now show only controls that work",
     ],
     eyebrow: "System update",
     title: "October 18 fixes and improvements",

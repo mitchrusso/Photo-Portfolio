@@ -3241,7 +3241,7 @@ test("dashboard release notifications announce recent features and persist read 
   assert.match(notificationSource, /Clean website Preview with current PhotoView content/)
   assert.match(notificationSource, /Archive cards use portfolio covers and open the right portfolio/)
   assert.match(notificationSource, /Scroll Stack controls update Canvas, Preview, and published sites/)
-  assert.match(notificationSource, /All 31 templates now show only controls that work/)
+  assert.match(notificationSource, /All 32 templates now show only controls that work/)
   assert.match(notificationSource, /eyebrow: "New feature"/)
   assert.match(notificationSource, /Hide photo file names across your website/)
   assert.match(notificationSource, /One switch for every website portfolio/)
@@ -4411,7 +4411,7 @@ test("homepage previews website templates between its introduction and feature c
   assert.match(heroSource, /Lightroom Plugin/)
   assert.match(heroSource, /SELECTABLE_WEBSITE_TEMPLATE_IDS\.length/)
   const selectableTemplatesSource = rulesSource.match(/export const SELECTABLE_WEBSITE_TEMPLATE_IDS = \[([\s\S]*?)\] as const/)?.[1] ?? ""
-  assert.equal((selectableTemplatesSource.match(/"[^"]+"/g) ?? []).length, 31)
+  assert.equal((selectableTemplatesSource.match(/"[^"]+"/g) ?? []).length, 32)
   for (const templateId of ["scroll-stack", "kinetic-headline", "atelier-split", "triptych-stage", "commercial-casebook", "studio-split", "swiss-sequence", "object-stage", "specimen-wall", "quiet-sequence", "acclaim-portfolio", "cinematic-home", "editorial-rail", "masonry-journal", "dark-filmstrip", "coral-panorama", "gear-notebook", "bold-color"]) {
     assert.match(homepageSource, new RegExp(`id: "${templateId}"`))
   }
@@ -5322,7 +5322,7 @@ test("every selectable website template exposes only functional home controls", 
   const selectableTemplatesSource = rulesSource.match(/export const SELECTABLE_WEBSITE_TEMPLATE_IDS = \[([\s\S]*?)\] as const/)?.[1] ?? ""
   const templateIds = [...selectableTemplatesSource.matchAll(/"([a-z-]+)"/g)].map((match) => match[1])
 
-  assert.equal(templateIds.length, 31)
+  assert.equal(templateIds.length, 32)
   for (const templateId of templateIds) {
     const capabilities = getWebsiteTemplateHomeCapabilities(templateId as Parameters<typeof getWebsiteTemplateHomeCapabilities>[0])
     assert.ok(capabilities.blocks.length > 0 || templateId === "blank-canvas", `${templateId} needs at least one usable home control`)

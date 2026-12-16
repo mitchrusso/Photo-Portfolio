@@ -386,6 +386,7 @@ export type WebsiteTemplate =
   | "fine-art-index"
   | "gallery-wall"
   | "gallery-luxe"
+  | "gallery-room"
   | "gear-notebook"
   | "landing-portfolios"
   | "kinetic-headline"
@@ -445,6 +446,7 @@ export const SELECTABLE_WEBSITE_TEMPLATE_IDS = [
   "museum-index",
   "split-hero",
   "gallery-wall",
+  "gallery-room",
   "clean-grid",
   "editorial-magazine",
   "story-journal",

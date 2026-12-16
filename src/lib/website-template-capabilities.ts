@@ -49,6 +49,7 @@ const fixedTemplateCapabilities: Partial<Record<WebsiteTemplate, WebsiteTemplate
   "coral-panorama": fixedCapabilities(["portfolioGrid"]),
   "dark-filmstrip": fixedCapabilities(["hero", "filmStrip"], { bodyBlocks: ["hero"], headlineBlocks: ["hero"], heroButton: true, heroEyebrow: true }),
   "editorial-rail": fixedCapabilities(["hero", "filmStrip"]),
+  "gallery-room": fixedCapabilities(["hero", "filmStrip"]),
   "editorial-story": fixedCapabilities(["hero", "textBlock", "featuredPortfolio"], { bodyBlocks: ["hero", "textBlock"], headlineBlocks: ["hero", "textBlock"], heroButton: true, heroEyebrow: true }),
   "kinetic-headline": fixedCapabilities(["hero"], { bodyBlocks: ["hero"], headlineBlocks: ["hero"] }),
   "masonry-journal": fixedCapabilities(["portfolioGrid"]),

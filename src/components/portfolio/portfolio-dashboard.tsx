@@ -219,6 +219,20 @@ import {
 import { getWebsiteImageFramePresentation } from "@/lib/website-image-frame"
 import { getWebsiteTemplateHomeCapabilities } from "@/lib/website-template-capabilities"
 import {
+  DEFAULT_WEBSITE_ROOM_ARTWORK_SIZE,
+  DEFAULT_WEBSITE_ROOM_FRAME_STYLE,
+  DEFAULT_WEBSITE_ROOM_SCENE,
+  DEFAULT_WEBSITE_SIGNATURE_RAIL_SIDE,
+  DEFAULT_WEBSITE_SIGNATURE_RAIL_THEME,
+  DEFAULT_WEBSITE_SIGNATURE_RAIL_WIDTH,
+  normalizeWebsiteRoomArtworkSize,
+  normalizeWebsiteRoomFrameStyle,
+  normalizeWebsiteRoomScene,
+  normalizeWebsiteSignatureRailSide,
+  normalizeWebsiteSignatureRailTheme,
+  normalizeWebsiteSignatureRailWidth,
+} from "@/lib/website-room-scene"
+import {
   DEFAULT_WEBSITE_HOME_SECTION_ORDER,
   DEFAULT_WEBSITE_NAVIGATION_PLACEMENT,
   DEFAULT_WEBSITE_PAGE_ORDER,
@@ -612,6 +626,12 @@ const websiteTemplates: Array<{ id: WebsiteTemplate; label: string; description:
     bestFor: "Portfolio cover grids and visual indexes",
   },
   {
+    id: "gallery-room",
+    label: "Gallery room",
+    description: "Stage a selected photograph in a choice of real interiors, with responsive artwork-first viewing on phones.",
+    bestFor: "Fine art, print sales, interiors, and collector-facing work",
+  },
+  {
     id: "adventure-map",
     label: "Adventure map",
     description: "Location-led hero, route-inspired navigation, and featured trips arranged like field notes.",
@@ -684,6 +704,7 @@ const websiteTemplateStylePresets: Record<WebsiteTemplate, WebsiteTemplateStyleP
   "fashion-panel": { imageFrame: "none", imageFrameThickness: 1, imageShape: "square", siteAccentColor: "#c99a5a", siteBackgroundColor: "#f4eee7", siteFontStyle: "editorial", siteTextColor: "#17110d", workDisplayMode: "slideshow" },
   "fine-art-index": { imageFrame: "thin", imageFrameThickness: 1, imageShape: "square", siteAccentColor: "#282828", siteBackgroundColor: "#faf8f3", siteFontStyle: "classic", siteTextColor: "#171814", workDisplayMode: "thumbnail-grid" },
   "gallery-wall": { imageFrame: "none", imageFrameThickness: 1, imageShape: "square", siteAccentColor: "#ffffff", siteBackgroundColor: "#9a9d9d", siteFontStyle: "clean", siteTextColor: "#ffffff", workDisplayMode: "thumbnail-grid", workSourceMode: "featured", homeSectionOrder: ["portfolioGrid", "featuredPortfolio", "hero", "textBlock"] },
+  "gallery-room": { imageFrame: "none", imageFrameThickness: 1, imageShape: "square", siteAccentColor: "#d8a84f", siteBackgroundColor: "#141813", siteFontStyle: "classic", siteTextColor: "#ffffff", workDisplayMode: "slideshow", workSourceMode: "featured", homeSectionOrder: ["hero", "filmStrip", "featuredPortfolio", "portfolioGrid", "textBlock"] },
   "gallery-luxe": { imageFrame: "gold", imageFrameThickness: 4, imageShape: "soft", siteAccentColor: "#caa46a", siteBackgroundColor: "#17130f", siteFontStyle: "classic", siteTextColor: "#f7ead8", workDisplayMode: "cover-cards" },
   "gear-notebook": { imageFrame: "thin", imageFrameThickness: 2, imageShape: "soft", siteAccentColor: "#2d6e63", siteBackgroundColor: "#f3ead9", siteFontStyle: "mono", siteTextColor: "#25211b", workDisplayMode: "thumbnail-grid", homeSectionOrder: ["textBlock", "portfolioGrid", "hero", "featuredPortfolio"] },
   "landing-portfolios": { imageFrame: "gold", imageFrameThickness: 2, imageShape: "soft", siteAccentColor: "#d8a84f", siteBackgroundColor: "#f9f6ef", siteFontStyle: "clean", siteTextColor: "#171814", workDisplayMode: "thumbnail-grid" },
@@ -717,6 +738,7 @@ const websiteTemplatesWithoutPositionableHeroCopy = new Set<WebsiteTemplate>([
   "acclaim-portfolio",
   "commercial-casebook",
   "coral-panorama",
+  "gallery-room",
   "editorial-rail",
   "masonry-journal",
   "object-stage",
@@ -912,6 +934,12 @@ function createDefaultWebsiteSettings(galleries: Gallery[], subscriberName = "Ph
     imageFrame: "gold",
     imageFrameThickness: 2,
     imageShape: "soft",
+    roomArtworkSize: DEFAULT_WEBSITE_ROOM_ARTWORK_SIZE,
+    roomFrameStyle: DEFAULT_WEBSITE_ROOM_FRAME_STYLE,
+    roomScene: DEFAULT_WEBSITE_ROOM_SCENE,
+    signatureRailSide: DEFAULT_WEBSITE_SIGNATURE_RAIL_SIDE,
+    signatureRailTheme: DEFAULT_WEBSITE_SIGNATURE_RAIL_THEME,
+    signatureRailWidth: DEFAULT_WEBSITE_SIGNATURE_RAIL_WIDTH,
     pageCopy: {
       aboutBody: "Write a short photographer bio, artist statement, or welcome note that helps visitors understand the person behind the work.",
       aboutButtonLabel: "Get in touch",
@@ -1133,6 +1161,12 @@ function mergeWebsiteBuilderSettings(
       typeof parsedSettings.hideWebsitePhotoFileNames === "boolean"
         ? parsedSettings.hideWebsitePhotoFileNames
         : current.hideWebsitePhotoFileNames,
+    roomArtworkSize: normalizeWebsiteRoomArtworkSize(parsedSettings.roomArtworkSize),
+    roomFrameStyle: normalizeWebsiteRoomFrameStyle(parsedSettings.roomFrameStyle),
+    roomScene: normalizeWebsiteRoomScene(parsedSettings.roomScene),
+    signatureRailSide: normalizeWebsiteSignatureRailSide(parsedSettings.signatureRailSide),
+    signatureRailTheme: normalizeWebsiteSignatureRailTheme(parsedSettings.signatureRailTheme),
+    signatureRailWidth: normalizeWebsiteSignatureRailWidth(parsedSettings.signatureRailWidth),
     pageOrder: normalizeWebsitePageOrder(parsedSettings.pageOrder),
     portfolioGridDisplayMode:
       parsedSettings.portfolioGridDisplayMode ?? parsedSettings.workDisplayMode ?? current.portfolioGridDisplayMode,
@@ -2914,6 +2948,7 @@ export function PortfolioDashboard({
     || websiteSettings.template === "cinematic-chapters"
     || websiteSettings.template === "museum-index"
     || websiteSettings.template === "editorial-rail"
+    || websiteSettings.template === "gallery-room"
     || websiteSettings.template === "masonry-journal"
     || websiteSettings.template === "dark-filmstrip"
     || websiteSettings.template === "coral-panorama"

@@ -1,4 +1,5 @@
 import { Plus } from "lucide-react"
+import Image from "next/image"
 
 import type { WebsiteTemplate } from "@/lib/website-builder-rules"
 
@@ -15,6 +16,7 @@ type WebsiteTemplatePreviewLayout =
   | "panorama"
   | "portrait"
   | "poster"
+  | "room"
   | "sidecar"
   | "scrollstack"
   | "split"
@@ -307,6 +309,15 @@ const websiteTemplatePreviewDesigns: Record<WebsiteTemplate, {
     muted: "bg-white/26",
     text: "font-sans",
     title: "text-[13px]",
+  },
+  "gallery-room": {
+    accent: "bg-[#d8a84f]",
+    background: "bg-[#141813] text-white",
+    image: "bg-[#d8a84f]",
+    layout: "room",
+    muted: "bg-white/25",
+    text: "font-serif",
+    title: "text-[14px]",
   },
   "gallery-luxe": {
     accent: "bg-[#caa46a]",
@@ -617,6 +628,14 @@ export function WebsiteTemplateMiniPreview({ isSelected, templateId }: { isSelec
               <div className={`${design.title} h-4 w-20 rounded-sm ${design.muted}`} />
               <div className={`mt-2 h-2 w-14 rounded-full ${design.muted}`} />
               <div className={`mt-3 h-4 w-16 rounded-sm ${design.accent}`} />
+            </div>
+          </div>
+        )}
+        {design.layout === "room" && (
+          <div className="relative h-[82px] overflow-hidden rounded-sm bg-[#d7c9b8]">
+            <Image alt="Gallery room preview" className="object-cover" fill sizes="220px" src="/room-scenes/warm-modern.jpg" />
+            <div className="absolute left-1/2 top-[31%] aspect-[4/3] w-[28%] -translate-x-1/2 -translate-y-1/2 border-[3px] border-[#1c1a17] bg-white p-1 shadow-lg">
+              <Image alt="" className="object-cover" fill sizes="64px" src="/marketing-preview/gallery-greenland.webp" />
             </div>
           </div>
         )}

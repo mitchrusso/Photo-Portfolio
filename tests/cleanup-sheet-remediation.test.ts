@@ -92,6 +92,6 @@ test("every article topic has a live feature path and pricing is present in the 
 })
 
 test("previously corrected template and storage facts stay authoritative", () => {
-  assert.equal(SELECTABLE_WEBSITE_TEMPLATE_IDS.length, 31)
+  assert.equal(SELECTABLE_WEBSITE_TEMPLATE_IDS.length, 32)
   assert.equal(CUSTOM_STORAGE_THRESHOLD_GB, 150)
 })

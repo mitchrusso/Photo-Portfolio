@@ -6,6 +6,7 @@ import { runInNewContext } from "node:vm"
 import * as React from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import ts from "typescript"
+import * as WebsiteRoomScene from "../src/lib/website-room-scene.ts"
 
 import type {
   StoryPortfolioExperience,
@@ -37,6 +38,7 @@ function createExperience() {
         },
       }
       if (name === "@/components/site/inspired-portfolio-experience") return {}
+      if (name === "@/lib/website-room-scene") return WebsiteRoomScene
       return require(name)
     },
   })

@@ -355,6 +355,12 @@ export function WebsiteLiveCanvas({
                             portfolioGridHeadline={websiteSettings.pageCopy.portfolioGridHeadline}
                             portfolioGridHeadlineAlignment={websiteSettings.headlineAlignment["home:portfolioGrid"]}
                             portfolioGridHeadlineStyle={getWebsiteSectionHeadlineSizeStyle(websiteSettings.headlineSize["home:portfolioGrid"], websiteSettings.siteFontSize)}
+                            roomArtworkSize={websiteSettings.roomArtworkSize}
+                            roomFrameStyle={websiteSettings.roomFrameStyle}
+                            roomScene={websiteSettings.roomScene}
+                            signatureRailSide={websiteSettings.signatureRailSide}
+                            signatureRailTheme={websiteSettings.signatureRailTheme}
+                            signatureRailWidth={websiteSettings.signatureRailWidth}
                             stories={websiteStoryPortfolioItems}
                             template={websiteSettings.template as StoryPortfolioTemplate}
                             textColor={accessibleSiteTextColor}

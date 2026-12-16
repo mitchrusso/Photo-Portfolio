@@ -100,6 +100,7 @@ const fixedPresentationTemplates = new Set([
   "dark-filmstrip",
   "editorial-rail",
   "editorial-story",
+  "gallery-room",
   "kinetic-headline",
   "masonry-journal",
   "museum-index",

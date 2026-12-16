@@ -98,6 +98,26 @@ import {
   normalizeWebsiteStoryAccordion,
   type WebsiteStoryAccordionSettings,
 } from "@/lib/website-story-accordion"
+import {
+  DEFAULT_WEBSITE_ROOM_ARTWORK_SIZE,
+  DEFAULT_WEBSITE_ROOM_FRAME_STYLE,
+  DEFAULT_WEBSITE_ROOM_SCENE,
+  DEFAULT_WEBSITE_SIGNATURE_RAIL_SIDE,
+  DEFAULT_WEBSITE_SIGNATURE_RAIL_THEME,
+  DEFAULT_WEBSITE_SIGNATURE_RAIL_WIDTH,
+  normalizeWebsiteRoomArtworkSize,
+  normalizeWebsiteRoomFrameStyle,
+  normalizeWebsiteRoomScene,
+  normalizeWebsiteSignatureRailSide,
+  normalizeWebsiteSignatureRailTheme,
+  normalizeWebsiteSignatureRailWidth,
+  type WebsiteRoomArtworkSize,
+  type WebsiteRoomFrameStyle,
+  type WebsiteRoomScene,
+  type WebsiteSignatureRailSide,
+  type WebsiteSignatureRailTheme,
+  type WebsiteSignatureRailWidth,
+} from "@/lib/website-room-scene"
 
 const WEBSITE_BUILDER_UI_STORAGE_KEY = "photoviewpro-website-builder-ui-v1"
 
@@ -125,6 +145,7 @@ type WebsiteTemplate =
   | "fine-art-index"
   | "gallery-wall"
   | "gallery-luxe"
+  | "gallery-room"
   | "gear-notebook"
   | "landing-portfolios"
   | "kinetic-headline"
@@ -208,6 +229,7 @@ const storyPortfolioTemplates = new Set<WebsiteTemplate>([
   "cinematic-chapters",
   "museum-index",
   "editorial-rail",
+  "gallery-room",
   "masonry-journal",
   "dark-filmstrip",
   "coral-panorama",
@@ -435,6 +457,12 @@ type WebsiteBuilderSettings = {
   imageFrame: WebsiteImageFrame
   imageFrameThickness: number
   imageShape: WebsiteImageShape
+  roomArtworkSize: WebsiteRoomArtworkSize
+  roomFrameStyle: WebsiteRoomFrameStyle
+  roomScene: WebsiteRoomScene
+  signatureRailSide: WebsiteSignatureRailSide
+  signatureRailTheme: WebsiteSignatureRailTheme
+  signatureRailWidth: WebsiteSignatureRailWidth
   pageCopy: {
     aboutBody: string
     aboutButtonLabel: string
@@ -590,6 +618,12 @@ function createDefaultWebsiteSettings(galleries: PortfolioGallery[]): WebsiteBui
     imageFrame: "gold",
     imageFrameThickness: 2,
     imageShape: "soft",
+    roomArtworkSize: DEFAULT_WEBSITE_ROOM_ARTWORK_SIZE,
+    roomFrameStyle: DEFAULT_WEBSITE_ROOM_FRAME_STYLE,
+    roomScene: DEFAULT_WEBSITE_ROOM_SCENE,
+    signatureRailSide: DEFAULT_WEBSITE_SIGNATURE_RAIL_SIDE,
+    signatureRailTheme: DEFAULT_WEBSITE_SIGNATURE_RAIL_THEME,
+    signatureRailWidth: DEFAULT_WEBSITE_SIGNATURE_RAIL_WIDTH,
     pageCopy: {
       aboutBody: "Write a short photographer bio, artist statement, or welcome note that helps visitors understand the person behind the work.",
       aboutButtonLabel: "Get in touch",
@@ -808,6 +842,12 @@ function mergeWebsitePreviewSettings(
       typeof parsedSettings.hideWebsitePhotoFileNames === "boolean"
         ? parsedSettings.hideWebsitePhotoFileNames
         : defaults.hideWebsitePhotoFileNames,
+    roomArtworkSize: normalizeWebsiteRoomArtworkSize(parsedSettings.roomArtworkSize),
+    roomFrameStyle: normalizeWebsiteRoomFrameStyle(parsedSettings.roomFrameStyle),
+    roomScene: normalizeWebsiteRoomScene(parsedSettings.roomScene),
+    signatureRailSide: normalizeWebsiteSignatureRailSide(parsedSettings.signatureRailSide),
+    signatureRailTheme: normalizeWebsiteSignatureRailTheme(parsedSettings.signatureRailTheme),
+    signatureRailWidth: normalizeWebsiteSignatureRailWidth(parsedSettings.signatureRailWidth),
     pageOrder: normalizeWebsitePageOrder(parsedSettings.pageOrder),
     portfolioGridDisplayMode:
       parsedSettings.portfolioGridDisplayMode ?? parsedSettings.workDisplayMode ?? defaults.portfolioGridDisplayMode,
@@ -950,6 +990,19 @@ const websitePreviewThemes: Partial<Record<WebsiteTemplate, WebsitePreviewTheme>
     mutedClass: "text-white/72",
     pageClass: "bg-[#9a9d9d] text-white",
     secondaryButtonClass: "border-white/30",
+  },
+  "gallery-room": {
+    ...defaultPreviewTheme,
+    borderClass: "border-white/15",
+    cardClass: "bg-[#181c17] text-white",
+    ctaClass: "bg-[#d8a84f] text-[#171814]",
+    eyebrowClass: "text-[#d8a84f]",
+    headerClass: "bg-[#0e130f]/94",
+    headlineClass: "font-serif text-4xl font-medium leading-tight md:text-6xl",
+    logoClass: "bg-[#d8a84f] text-[#171814]",
+    mutedClass: "text-white/62",
+    pageClass: "bg-[#11140f] text-white",
+    secondaryButtonClass: "border-white/20",
   },
   "bold-color": {
     ...defaultPreviewTheme,
@@ -2017,6 +2070,12 @@ export function WebsiteDraftPreview({
           portfolioGridHeadline={settings.pageCopy.portfolioGridHeadline}
           portfolioGridHeadlineAlignment={settings.headlineAlignment["home:portfolioGrid"]}
           portfolioGridHeadlineStyle={getWebsiteSectionHeadlineSizeStyle(settings.headlineSize["home:portfolioGrid"], settings.siteFontSize)}
+          roomArtworkSize={settings.roomArtworkSize}
+          roomFrameStyle={settings.roomFrameStyle}
+          roomScene={settings.roomScene}
+          signatureRailSide={settings.signatureRailSide}
+          signatureRailTheme={settings.signatureRailTheme}
+          signatureRailWidth={settings.signatureRailWidth}
           stories={storyPortfolioItems}
           template={settings.template as StoryPortfolioTemplate}
           textColor={accessibleSiteTextColor}

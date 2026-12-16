@@ -20,12 +20,30 @@ import {
   type InspiredPortfolioTemplate,
 } from "@/components/site/inspired-portfolio-experience"
 import type { WebsiteFooterSize, WebsiteHomeBlockOrderKey } from "@/lib/website-builder-rules"
+import {
+  DEFAULT_WEBSITE_ROOM_ARTWORK_SIZE,
+  DEFAULT_WEBSITE_ROOM_FRAME_STYLE,
+  DEFAULT_WEBSITE_ROOM_SCENE,
+  DEFAULT_WEBSITE_SIGNATURE_RAIL_SIDE,
+  DEFAULT_WEBSITE_SIGNATURE_RAIL_THEME,
+  DEFAULT_WEBSITE_SIGNATURE_RAIL_WIDTH,
+  getWebsiteRoomArtworkGeometry,
+  getWebsiteRoomFramePresentation,
+  WEBSITE_ROOM_SCENES,
+  type WebsiteRoomArtworkSize,
+  type WebsiteRoomFrameStyle,
+  type WebsiteRoomScene,
+  type WebsiteSignatureRailSide,
+  type WebsiteSignatureRailTheme,
+  type WebsiteSignatureRailWidth,
+} from "@/lib/website-room-scene"
 
 export type StoryPortfolioTemplate =
   | "editorial-story"
   | "cinematic-chapters"
   | "museum-index"
   | "editorial-rail"
+  | "gallery-room"
   | "masonry-journal"
   | "dark-filmstrip"
   | "coral-panorama"
@@ -128,6 +146,12 @@ type StoryPortfolioExperienceProps = {
   showIntroHeadline: boolean
   showPortfolioGrid: boolean
   showPortfolioGridHeadline: boolean
+  roomArtworkSize?: WebsiteRoomArtworkSize
+  roomFrameStyle?: WebsiteRoomFrameStyle
+  roomScene?: WebsiteRoomScene
+  signatureRailSide?: WebsiteSignatureRailSide
+  signatureRailTheme?: WebsiteSignatureRailTheme
+  signatureRailWidth?: WebsiteSignatureRailWidth
   siteName: string
   portfolioGridHeadline: string
   portfolioGridHeadlineAlignment: "left" | "center" | "right"
@@ -547,6 +571,157 @@ function FullFrameStoryImage({
   )
 }
 
+function GalleryRoomExperience({
+  accentColor,
+  activeImage,
+  activeLabel,
+  activePhotos,
+  compact,
+  navItems,
+  onNavigate,
+  onChoosePhoto,
+  onNext,
+  onPrevious,
+  photoIndex,
+  roomArtworkSize,
+  roomFrameStyle,
+  roomScene,
+  showFilmStrip,
+  showHero,
+  siteName,
+  storyIndex,
+  stories,
+  onChooseStory,
+}: {
+  accentColor: string
+  activeImage?: StoryPortfolioPhoto
+  activeLabel: string
+  activePhotos: StoryPortfolioPhoto[]
+  compact: boolean
+  navItems: StoryPortfolioNavItem[]
+  onChoosePhoto: (index: number) => void
+  onChooseStory: (index: number) => void
+  onNavigate: (key: string, href: string) => void
+  onNext: () => void
+  onPrevious: () => void
+  photoIndex: number
+  roomArtworkSize: WebsiteRoomArtworkSize
+  roomFrameStyle: WebsiteRoomFrameStyle
+  roomScene: WebsiteRoomScene
+  showFilmStrip: boolean
+  showHero: boolean
+  siteName: string
+  stories: StoryPortfolioItem[]
+  storyIndex: number
+}) {
+  const [roomViewOverride, setRoomViewOverride] = useState<boolean | null>(null)
+  const showRoom = roomViewOverride ?? !compact
+  const scene = WEBSITE_ROOM_SCENES.find((candidate) => candidate.id === roomScene) ?? WEBSITE_ROOM_SCENES[0]
+  const geometry = activeImage ? getWebsiteRoomArtworkGeometry(activeImage, scene, roomArtworkSize) : null
+  const framePresentation = getWebsiteRoomFramePresentation(roomFrameStyle, compact)
+
+  return (
+    <div className={`${compact ? "" : "md:grid md:grid-cols-[210px_minmax(0,1fr)]"} min-h-svh bg-[#11140f] text-white`} data-gallery-room-experience>
+      <aside className={`${compact ? "border-b border-white/15 px-4 py-4" : "flex min-h-svh min-w-0 flex-col border-r border-white/15 bg-[#0e130f]/95 px-6 py-8"}`}>
+        <button className="min-w-0 max-w-full text-left" onClick={() => onChooseStory(storyIndex)} type="button">
+          <span className="block whitespace-normal break-words font-serif text-xl leading-tight [overflow-wrap:anywhere]">{siteName}</span>
+          <span className="mt-2 block text-[9px] uppercase tracking-[0.28em]" style={{ color: accentColor }}>Gallery room</span>
+        </button>
+        <nav aria-label="Portfolio categories" className={`${compact ? "mt-4 flex gap-4 overflow-x-auto" : "mt-16 max-h-[48vh] space-y-3 overflow-y-auto pr-2"} text-[10px] uppercase tracking-[0.14em]`}>
+          {stories.map((story, index) => (
+            <button
+              className={`${compact ? "shrink-0 whitespace-nowrap" : "block w-full break-words text-left"} ${index === storyIndex ? "text-white" : "text-white/50 hover:text-white"}`}
+              key={story.id}
+              onClick={() => onChooseStory(index)}
+              type="button"
+            >
+              {story.name}
+            </button>
+          ))}
+        </nav>
+        {!compact ? (
+          <nav aria-label="Website pages" className="mt-auto space-y-2 border-t border-white/15 pt-5 text-[9px] uppercase tracking-[0.14em] text-white/60">
+            {navItems.map((item) => (
+              <button className="block hover:text-white" key={`${item.key}:${item.href}`} onClick={() => onNavigate(item.key, item.href)} type="button">{item.label}</button>
+            ))}
+          </nav>
+        ) : null}
+      </aside>
+      <main className="flex min-h-0 min-w-0 flex-col">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/12 px-4 py-3 md:px-6">
+          <div className="min-w-0">
+            <p className="truncate text-xs font-semibold">{activeLabel || "Selected work"}</p>
+            <p className="mt-1 text-[9px] uppercase tracking-[0.16em] text-white/45">Illustrative room preview</p>
+          </div>
+          {showHero && activeImage ? <div className="flex rounded-full border border-white/20 bg-black/25 p-1 text-[10px] font-semibold uppercase tracking-[0.12em]">
+            <button aria-pressed={showRoom} className={`rounded-full px-3 py-2 ${showRoom ? "bg-white text-black" : "text-white/65"}`} onClick={() => setRoomViewOverride(true)} type="button">Room</button>
+            <button aria-pressed={!showRoom} className={`rounded-full px-3 py-2 ${!showRoom ? "bg-white text-black" : "text-white/65"}`} onClick={() => setRoomViewOverride(false)} type="button">Artwork</button>
+          </div> : null}
+        </div>
+        {showHero ? <div className="flex min-h-0 flex-1 items-center justify-center bg-[#080a08] p-3 md:p-6">
+          {!activeImage ? (
+            <p className="text-sm text-white/55">Choose a portfolio with at least one photograph.</p>
+          ) : showRoom ? (
+            <div className="relative aspect-[3/2] w-full max-w-[1500px] overflow-hidden bg-[#d5cec2] shadow-2xl" data-gallery-room-scene={scene.id}>
+              <Image alt={`${scene.label} room setting`} className="object-cover" fill priority sizes={compact ? "100vw" : "calc(100vw - 210px)"} src={scene.imageUrl} />
+              {geometry ? (
+                <button
+                  aria-label={`View ${activeImage.title} without the room setting`}
+                  className="absolute overflow-hidden shadow-[0_12px_30px_rgba(0,0,0,0.42)] transition hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                  onClick={() => setRoomViewOverride(false)}
+                  style={{
+                    aspectRatio: `${activeImage.width || 4} / ${activeImage.height || 3}`,
+                    boxShadow: framePresentation.boxShadow,
+                    height: `${geometry.height}%`,
+                    left: `${scene.artCenterX}%`,
+                    top: `${scene.artCenterY}%`,
+                    transform: "translate(-50%, -50%)",
+                    width: `${geometry.width}%`,
+                  }}
+                  type="button"
+                >
+                  <span className="relative block size-full overflow-hidden bg-[#f5f2ea]">
+                    <Image alt={activeImage.title} className="object-contain" fill sizes="35vw" src={activeImage.source} unoptimized />
+                  </span>
+                </button>
+              ) : null}
+            </div>
+          ) : (
+            <div className="flex min-h-[55svh] w-full items-center justify-center">
+              <FullFrameStoryImage photo={activeImage} sizes={compact ? "100vw" : "calc(100vw - 260px)"} />
+            </div>
+          )}
+        </div> : null}
+        {showHero && activePhotos.length > 0 ? <div className="flex items-center justify-between gap-4 border-t border-white/12 px-4 py-3 md:px-6">
+          <button aria-label="Previous artwork" className="inline-flex size-11 items-center justify-center rounded-full border border-white/20 disabled:opacity-30" disabled={activePhotos.length < 2} onClick={onPrevious} type="button"><ArrowLeft className="size-4" /></button>
+          <div className="text-center">
+            <p className="text-[10px] uppercase tracking-[0.16em] text-white/65">Artwork {formatStoryIndex(photoIndex)} / {formatStoryIndex(Math.max(activePhotos.length - 1, 0))}</p>
+            <p className="mt-1 text-[9px] text-white/42">Room preview is illustrative and not exact print scale.</p>
+          </div>
+          <button aria-label="Next artwork" className="inline-flex size-11 items-center justify-center rounded-full border border-white/20 disabled:opacity-30" disabled={activePhotos.length < 2} onClick={onNext} type="button"><ArrowRight className="size-4" /></button>
+        </div> : null}
+        {showFilmStrip && activePhotos.length > 0 ? (
+          <div className="flex gap-2 overflow-x-auto border-t border-white/12 bg-[#0b0d0b] px-4 py-3 md:px-6" aria-label="Artwork film strip">
+            {activePhotos.map((photo, index) => (
+              <button
+                aria-label={`Show ${photo.title}`}
+                aria-pressed={index === photoIndex}
+                className={`relative h-16 min-w-24 shrink-0 overflow-hidden border-2 bg-black ${index === photoIndex ? "border-white" : "border-transparent opacity-65 hover:opacity-100"}`}
+                key={`${photo.id}:${index}`}
+                onClick={() => onChoosePhoto(index)}
+                type="button"
+              >
+                <Image alt="" className="object-contain" fill sizes="96px" src={photo.source} unoptimized />
+              </button>
+            ))}
+          </div>
+        ) : null}
+        {compact ? <StoryPageLinks className="border-t border-white/12 px-4 py-4 text-white/60" navItems={navItems} onNavigate={onNavigate} /> : null}
+      </main>
+    </div>
+  )
+}
+
 export function DarkFilmstripActivePhoto({
   compact,
   imageFit = "contain",
@@ -847,6 +1022,12 @@ export function StoryPortfolioExperience({
   showIntroHeadline,
   showPortfolioGrid,
   showPortfolioGridHeadline,
+  roomArtworkSize = DEFAULT_WEBSITE_ROOM_ARTWORK_SIZE,
+  roomFrameStyle = DEFAULT_WEBSITE_ROOM_FRAME_STYLE,
+  roomScene = DEFAULT_WEBSITE_ROOM_SCENE,
+  signatureRailSide = DEFAULT_WEBSITE_SIGNATURE_RAIL_SIDE,
+  signatureRailTheme = DEFAULT_WEBSITE_SIGNATURE_RAIL_THEME,
+  signatureRailWidth = DEFAULT_WEBSITE_SIGNATURE_RAIL_WIDTH,
   siteName,
   portfolioGridHeadline,
   portfolioGridHeadlineAlignment,
@@ -869,12 +1050,13 @@ export function StoryPortfolioExperience({
   const isEditorial = template === "editorial-story"
   const isCinematic = template === "cinematic-chapters"
   const isEditorialRail = template === "editorial-rail"
+  const isGalleryRoom = template === "gallery-room"
   const isMasonryJournal = template === "masonry-journal"
   const isDarkFilmstrip = template === "dark-filmstrip"
   const isCoralPanorama = template === "coral-panorama"
   const signatureWorkVisible = isMasonryJournal || isCoralPanorama
     ? showPortfolioGrid
-    : isEditorialRail || isDarkFilmstrip
+    : isEditorialRail || isGalleryRoom || isDarkFilmstrip
       ? showHero || showFilmStrip
       : showHero || showFeaturedPortfolio
   const experienceStories = signatureWorkVisible ? stories : []
@@ -886,6 +1068,11 @@ export function StoryPortfolioExperience({
     : []
   const normalizedPhotoIndex = activePhotos.length > 0 ? activePhotoIndex % activePhotos.length : 0
   const activeImage = activePhotos[normalizedPhotoIndex]
+  const galleryRoomPhotos = isGalleryRoom && showFilmStrip && filmStripPhotos.length > 0
+    ? filmStripPhotos
+    : activePhotos
+  const galleryRoomPhotoIndex = galleryRoomPhotos.length > 0 ? activePhotoIndex % galleryRoomPhotos.length : 0
+  const galleryRoomActiveImage = galleryRoomPhotos[galleryRoomPhotoIndex]
   const activeHeroSource = heroMediaSource || activeImage?.source || activeStory?.cover || ""
   const allStoryPhotos = experienceStories.flatMap((story) => story.photos.map((photo) => ({ photo, story })))
   const visibleFilmStripPhotos = filmStripPhotos.length > 0 ? filmStripPhotos : activePhotos
@@ -955,6 +1142,14 @@ export function StoryPortfolioExperience({
         return
       }
 
+      if (isGalleryRoom) {
+        const photoCount = galleryRoomPhotos.length
+        if (photoCount < 2) return
+        event.preventDefault()
+        setActivePhotoIndex((current) => (current + direction + photoCount) % photoCount)
+        return
+      }
+
       if (viewMode !== "single" || storyCount < 2) return
       event.preventDefault()
       setActiveStoryIndex((current) => (current + direction + storyCount) % storyCount)
@@ -963,7 +1158,7 @@ export function StoryPortfolioExperience({
 
     window.addEventListener("keydown", handlePhotoNavigationKeydown)
     return () => window.removeEventListener("keydown", handlePhotoNavigationKeydown)
-  }, [coralPhotos.length, darkFilmstripPhotos.length, editing, isCoralPanorama, isDarkFilmstrip, isIndexOpen, isMasonryJournal, storyCount, template, viewMode])
+  }, [coralPhotos.length, darkFilmstripPhotos.length, editing, galleryRoomPhotos.length, isCoralPanorama, isDarkFilmstrip, isGalleryRoom, isIndexOpen, isMasonryJournal, storyCount, template, viewMode])
 
   if (template === "scroll-stack") {
     return (
@@ -1083,6 +1278,33 @@ export function StoryPortfolioExperience({
     setViewMode("single")
   }
 
+  if (isGalleryRoom) {
+    return (
+      <GalleryRoomExperience
+        accentColor={accentColor}
+        activeImage={galleryRoomActiveImage}
+        activeLabel={showFilmStrip && filmStripPhotos.length > 0 ? filmStripHeadline : activeStory?.name || ""}
+        activePhotos={galleryRoomPhotos}
+        compact={compact}
+        navItems={navItems}
+        onChoosePhoto={setActivePhotoIndex}
+        onChooseStory={chooseStory}
+        onNavigate={onNavigate}
+        onNext={() => setActivePhotoIndex((current) => galleryRoomPhotos.length > 0 ? (current + 1) % galleryRoomPhotos.length : 0)}
+        onPrevious={() => setActivePhotoIndex((current) => galleryRoomPhotos.length > 0 ? (current - 1 + galleryRoomPhotos.length) % galleryRoomPhotos.length : 0)}
+        photoIndex={galleryRoomPhotoIndex}
+        roomArtworkSize={roomArtworkSize}
+        roomFrameStyle={roomFrameStyle}
+        roomScene={roomScene}
+        showFilmStrip={showFilmStrip}
+        showHero={showHero}
+        siteName={siteName}
+        stories={experienceStories}
+        storyIndex={normalizedStoryIndex}
+      />
+    )
+  }
+
   const menuButton = (
     <button
       aria-expanded={isIndexOpen}
@@ -1158,8 +1380,18 @@ export function StoryPortfolioExperience({
       ) : null}
 
       {isEditorialRail ? (
-        <div className={`min-h-screen bg-[#f6f5f1] text-[#202224] ${compact ? "" : "md:grid md:grid-cols-[248px_1fr]"}`}>
-          <aside className={`${compact ? "border-b px-5 py-4" : "flex min-h-screen min-w-0 flex-col border-r px-8 py-10"} border-black/10`}>
+        <div
+          className={`min-h-screen ${signatureRailTheme === "dark" ? "bg-[#111] text-[#f5f3ed]" : "bg-[#f6f5f1] text-[#202224]"} ${compact ? "" : "md:grid"}`}
+          style={compact ? undefined : {
+            gridTemplateColumns: signatureRailSide === "left"
+              ? `${signatureRailWidth === "narrow" ? 190 : signatureRailWidth === "wide" ? 320 : 248}px minmax(0, 1fr)`
+              : `minmax(0, 1fr) ${signatureRailWidth === "narrow" ? 190 : signatureRailWidth === "wide" ? 320 : 248}px`,
+          }}
+        >
+          <aside
+            className={`${compact ? "border-b px-5 py-4" : `flex min-h-screen min-w-0 flex-col px-8 py-10 ${signatureRailSide === "right" ? "border-l" : "border-r"}`} ${signatureRailTheme === "dark" ? "border-white/15 bg-[#121514] text-[#f5f3ed]" : "border-black/10 bg-[#f6f5f1] text-[#202224]"}`}
+            style={compact ? undefined : { gridColumn: signatureRailSide === "left" ? 1 : 2, gridRow: 1 }}
+          >
             <button className="min-w-0 max-w-full text-left" onClick={() => setIsIndexOpen(true)} type="button">
               <span className="block max-w-full whitespace-normal break-words text-base font-semibold uppercase tracking-[0.18em] [overflow-wrap:anywhere] xl:text-xl xl:tracking-[0.3em]">{siteName}</span>
               <span className="mt-2 block text-[10px] uppercase tracking-[0.28em]" style={{ color: accentColor }}>Photography</span>
@@ -1177,16 +1409,16 @@ export function StoryPortfolioExperience({
               ))}
             </nav>
             {!compact ? (
-              <div className="mt-auto space-y-2 border-t border-black/10 pt-6 text-[10px] uppercase tracking-[0.14em] opacity-60">
+              <div className={`mt-auto space-y-2 border-t pt-6 text-[10px] uppercase tracking-[0.14em] opacity-60 ${signatureRailTheme === "dark" ? "border-white/15" : "border-black/10"}`}>
                 {navItems.map((item) => (
                   <button className="block" key={item.key} onClick={() => onNavigate(item.key, item.href)} type="button">{item.label}</button>
                 ))}
               </div>
             ) : null}
           </aside>
-          <main className={`${compact ? "p-4" : "flex min-h-screen flex-col px-10 py-9"}`}>
+          <main className={`${compact ? "p-4" : "flex min-h-screen flex-col px-10 py-9"}`} style={compact ? undefined : { gridColumn: signatureRailSide === "left" ? 2 : 1, gridRow: 1 }}>
             {showHero && activeImage ? (
-              <div className="flex min-h-0 flex-1 items-center justify-center bg-white">
+              <div className={`flex min-h-0 flex-1 items-center justify-center ${signatureRailTheme === "dark" ? "bg-[#111]" : "bg-white"}`}>
                 <FullFrameStoryImage photo={activeImage} sizes={compact ? "100vw" : "calc(100vw - 330px)"} />
               </div>
             ) : null}
@@ -1196,7 +1428,7 @@ export function StoryPortfolioExperience({
               <button aria-label="Next portfolio" disabled={storyCount < 2} onClick={() => moveStory(1)} type="button"><ArrowRight className="size-4" /></button>
             </div>
             {showFilmStrip ? (
-              <div className="flex gap-2 overflow-x-auto border-t border-black/10 pt-3">
+              <div className={`flex gap-2 overflow-x-auto border-t pt-3 ${signatureRailTheme === "dark" ? "border-white/15" : "border-black/10"}`}>
                 {visibleFilmStripPhotos.map((photo, index) => (
                   <button className="flex h-16 min-w-20 shrink-0 items-center justify-center bg-black/5 p-1" key={`${photo.id}:${index}`} onClick={() => setActivePhotoIndex(index % Math.max(activePhotos.length, 1))} type="button">
                     <FullFrameStoryImage photo={photo} sizes="112px" />
