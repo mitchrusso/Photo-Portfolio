@@ -84,7 +84,13 @@ export default function PrivacyPage() {
           {sections.map((section) => (
             <section
               className="scroll-mt-24 rounded-md border border-[#ded8cc] bg-white p-5 shadow-sm"
-              id={section.title === "Privacy and data requests" ? "privacy-requests" : undefined}
+              id={
+                section.title === "Privacy and data requests"
+                  ? "privacy-requests"
+                  : section.title === "Data retention and security"
+                    ? "data-retention-security"
+                    : undefined
+              }
               key={section.title}
             >
               <h2 className="text-xl font-semibold">{section.title}</h2>

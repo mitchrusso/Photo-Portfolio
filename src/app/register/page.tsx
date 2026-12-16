@@ -101,8 +101,38 @@ export default function RegisterPage() {
             <p className="text-sm uppercase tracking-[0.22em] text-[#b67b14]">14-day free trial</p>
             <h1 className="mt-4 text-4xl font-semibold leading-tight md:text-6xl">Create your account. Build your portfolio next.</h1>
             <p className="mt-5 max-w-xl text-lg leading-8 text-[#625b52]">
-              Start with only your first name and email. We will send a secure one-time link that opens the rest of setup in your dashboard—no password to remember. If access ends, your files remain private for 7 days so you can reactivate or request deletion. After that, they are queued for deletion.
+              Start with only your first name and email. We will send a secure one-time link that opens the rest of setup in your dashboard—no password to remember.
             </p>
+            <div className="mt-5 max-w-xl rounded-md border border-[#ded8cc] bg-[#fbfaf7]/80 p-5 text-sm leading-7 text-[#625b52]">
+              <h2 className="text-lg font-semibold text-[#1d1d1b]">What happens next</h2>
+              <ol className="mt-2 grid gap-2">
+                <li><span className="font-semibold text-[#1d1d1b]">1. Open your secure link.</span> We email it after you create your account.</li>
+                <li><span className="font-semibold text-[#1d1d1b]">2. Activate your trial.</span> Review your plan, billing, and agreements, then add a payment method. Billing begins after the 14-day trial unless you cancel first.</li>
+                <li><span className="font-semibold text-[#1d1d1b]">3. Bring in your finished work.</span> Import from Lightroom Classic, Adobe Bridge, your phone, SmugMug, Smart Folders, or direct upload. Choose a design and publish when you are ready.</li>
+              </ol>
+            </div>
+            <div className="mt-5 max-w-xl rounded-md border border-[#ded8cc] bg-white/70 p-5 text-sm leading-7 text-[#625b52]">
+              <h2 className="text-lg font-semibold text-[#1d1d1b]">Your work stays yours</h2>
+              <p className="mt-2">
+                You retain ownership of the photographs, videos, text, and other materials you upload. PhotoView processes your content only as needed to provide the services and features you choose. You control what is public, private, password-protected, or hidden.
+              </p>
+              <p className="mt-3">
+                PhotoView does not use subscriber photographs, videos, captions, portfolio content, or private account data to train PhotoView or third-party AI models.
+              </p>
+              <p className="mt-3">
+                If access ends, public portfolios and sharing links are disabled. Your files remain private for 7 days so you can reactivate or request deletion. After that, they are queued for deletion from active storage.
+              </p>
+              <nav aria-label="Learn more about how PhotoView protects your work" className="mt-3">
+                <span className="font-semibold text-[#1d1d1b]">Learn more:</span>{" "}
+                <Link className="font-semibold underline decoration-[#d8a84f] underline-offset-4" href="/privacy#data-retention-security">Privacy &amp; Security</Link>
+                <span aria-hidden="true"> · </span>
+                <Link className="font-semibold underline decoration-[#d8a84f] underline-offset-4" href="/terms#content-ownership">Content Ownership</Link>
+                <span aria-hidden="true"> · </span>
+                <Link className="font-semibold underline decoration-[#d8a84f] underline-offset-4" href="/ai-training-policy">AI Training</Link>
+                <span aria-hidden="true"> · </span>
+                <Link className="font-semibold underline decoration-[#d8a84f] underline-offset-4" href="/terms#file-retention">Retention &amp; Deletion</Link>
+              </nav>
+            </div>
             <div className="mt-7 grid gap-3 text-sm text-[#4f4a42] sm:grid-cols-2">
               {["No charge today", "Payment starts after the trial", "Cancel before day 14 and pay nothing", "Your work stays private until you publish"].map((item) => (
                 <span className="flex items-center gap-2" key={item}><Check className="size-4 text-[#9a6610]" />{item}</span>
@@ -133,7 +163,7 @@ export default function RegisterPage() {
 
             <div className="mt-5 flex items-start gap-3 rounded-md border border-[#e0bd69] bg-[#fff8e8] p-4">
               <ShieldCheck className="mt-0.5 size-5 shrink-0 text-[#b67b14]" />
-              <p className="text-sm leading-6 text-[#5f574c]">No charge today! Review your plan and start your trial activation now.</p>
+              <p className="text-sm leading-6 text-[#5f574c]"><strong className="font-semibold text-[#1d1d1b]">No charge today.</strong> A payment method is required in step 2 to activate the 14-day trial. Billing begins after the trial unless you cancel first.</p>
             </div>
 
             <button className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-md bg-[#1a211b] px-4 text-sm font-semibold text-white disabled:cursor-wait disabled:opacity-55" disabled={status === "submitting"} type="submit">
