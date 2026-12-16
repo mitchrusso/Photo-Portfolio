@@ -101,7 +101,7 @@ export default function RegisterPage() {
             <p className="text-sm uppercase tracking-[0.22em] text-[#b67b14]">14-day free trial</p>
             <h1 className="mt-4 text-4xl font-semibold leading-tight md:text-6xl">Create your account. Build your portfolio next.</h1>
             <p className="mt-5 max-w-xl text-lg leading-8 text-[#625b52]">
-              Start with only your first name and email. We will send a secure one-time link that opens the rest of setup in your dashboard—no password to remember.
+              Start with only your first name and email. We will send a secure one-time link that opens the rest of setup in your dashboard—no password to remember. If access ends, your files remain private for 7 days so you can reactivate or request deletion. After that, they are queued for deletion.
             </p>
             <div className="mt-7 grid gap-3 text-sm text-[#4f4a42] sm:grid-cols-2">
               {["No charge today", "Payment starts after the trial", "Cancel before day 14 and pay nothing", "Your work stays private until you publish"].map((item) => (
