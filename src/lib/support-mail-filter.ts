@@ -17,9 +17,13 @@ export function ignoreSupportMailboxMessage(input: SupportMailFilterInput) {
   ].some((pattern) => pattern.test(body))
     && /\b(?:pricing|\$\d+|one[ -]?time|book (?:a )?call|launch .{0,30}now|submit directly|what you get)\b/i.test(body)
     && /\b(?:founder|sales|partnership|promotion|visibility|buyers?|customers?)\b/i.test(body)
+  const unsolicitedDraftListing = /\b(?:launch board|launch directory|product directory|weekly launch)\b/i.test(body)
+    && /\b(?:listing|profile)\b[\s\S]{0,120}\b(?:draft|claim(?:ing)?|goes live|approved)\b/i.test(body)
+    && /\b(?:followed link|backlink|badge|fast track|free|founder)\b/i.test(body)
   return Boolean(input.isBulkAutomated)
     || selfGeneratedOperationalAlert
     || reactionOnlyNotification
     || commercialPitch
+    || unsolicitedDraftListing
     || /mailer-daemon|postmaster|delivery status notification|undeliverable|do-not-reply|donotreply|no-reply/.test(value)
 }

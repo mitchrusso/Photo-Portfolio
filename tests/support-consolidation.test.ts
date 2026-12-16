@@ -43,6 +43,23 @@ test("unsolicited directory sales pitches are ignored before an acknowledgment i
     fromEmail: "subscriber@example.com",
     subject: "PhotoView feature request",
   }), false)
+
+  assert.equal(ignoreSupportMailboxMessage({
+    body: [
+      "I put together a listing for PhotoView.io on DebutYard, a weekly launch board.",
+      "It's sitting as a draft waiting for you to claim it.",
+      "Claiming is free and gives you a followed link. Fast Track skips the badge and goes live after approval.",
+      "Best, Henry, Founder",
+    ].join("\n"),
+    fromEmail: "henrym@trydebutyard.com",
+    subject: "PhotoView.io is ready to launch",
+  }), true)
+
+  assert.equal(ignoreSupportMailboxMessage({
+    body: "I created a draft portfolio listing in PhotoView, but claiming my custom domain still fails after approval.",
+    fromEmail: "subscriber@example.com",
+    subject: "My PhotoView draft will not publish",
+  }), false)
 })
 
 test("support mailbox self-notifications cannot create recursive customer cases", () => {
