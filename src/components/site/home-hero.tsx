@@ -28,6 +28,12 @@ const planProof = [
   "Featured by f.64 Academy",
 ] as const
 
+const workflowSteps = [
+  { title: "Bring in your work", body: "Lightroom, Bridge, desktop, or phone" },
+  { title: "Build your presentation", body: "Portfolios and a complete photography website" },
+  { title: "Share it your way", body: "Publicly, privately, socially, or through an existing site" },
+] as const
+
 export function HomeHero() {
   return (
     <section className="border-b border-[#ded8cc] bg-[#fbf8f2]">
@@ -38,12 +44,19 @@ export function HomeHero() {
             PhotoView.io: the photography website and portfolio builder for finished work
           </h1>
           <p className="mt-4 max-w-2xl text-[2.75rem] font-extrabold leading-[0.98] tracking-[-0.045em] text-[#1f211e] sm:text-5xl md:text-[3.55rem]">
-            A portfolio website as passionate as your photography.
+            Your photographs. Your portfolio. One connected place.
           </p>
           <p className="mt-6 max-w-xl text-base leading-7 text-[#5f594f] md:text-lg md:leading-8">
-            <strong className="font-extrabold text-[#1f211e]">More than portfolios.</strong>{" "}
-            Publish blogs, trip reports, and a native gear page with affiliate links for the equipment you use. Automate social posts from the same PhotoView workspace—no separate tools to maintain.
+            Import your finished work, create a photography website that reflects your style, and share it with your audience—without piecing together multiple tools.
           </p>
+          <div className="mt-6 grid gap-3 sm:grid-cols-3" aria-label="PhotoView workflow">
+            {workflowSteps.map((step, index) => (
+              <div className="rounded-md border border-[#ded8cc] bg-white px-4 py-3 shadow-sm" key={step.title}>
+                <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-[#9a6917]">{index + 1}. {step.title}</p>
+                <p className="mt-1.5 text-sm leading-5 text-[#5f594f]">{step.body}</p>
+              </div>
+            ))}
+          </div>
           <p className="mt-4 max-w-xl text-sm leading-6 text-[#6f685d] md:text-[15px]">
             PhotoView helps you securely store, curate, and showcase photographs and video. Import with the Lightroom Plugin, Adobe Bridge, or your computer, then choose from {SELECTABLE_WEBSITE_TEMPLATE_IDS.length} designs and publish one or more websites. Photos, MP4, and MOV are supported.
           </p>

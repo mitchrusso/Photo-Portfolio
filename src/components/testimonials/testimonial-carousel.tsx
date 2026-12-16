@@ -38,8 +38,8 @@ export function TestimonialCarousel({ initialTestimonials = [] }: TestimonialCar
       <div className="mx-auto max-w-6xl">
         <div className="text-center">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#9c6f1d]">From the PhotoView community</p>
-          <h2 className="mt-2 text-2xl font-semibold md:text-3xl">Built for photographers. Praised by photographers.</h2>
-          <p className="mx-auto mt-3 max-w-2xl text-base leading-7 text-[#6f685d]">Real experiences from photographers using PhotoView to organize, present, and publish their work.</p>
+          <h2 className="mt-2 text-2xl font-semibold md:text-3xl">Built for what comes after the edit.</h2>
+          <p className="mx-auto mt-3 max-w-2xl text-base leading-7 text-[#6f685d]">Organize your library, create a portfolio that reflects your style, and share your work—all in one connected workflow.</p>
         </div>
         <div className="mt-8 grid gap-5 md:grid-cols-2 md:items-start">
           {testimonials.map((testimonial) => {

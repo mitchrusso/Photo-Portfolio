@@ -56,7 +56,7 @@ export default function OpenGraphImage() {
               lineHeight: 1.04,
             }}
           >
-            A portfolio website as passionate as your photography.
+            Your photographs. Your portfolio. One connected place.
           </div>
           <div
             style={{
@@ -68,7 +68,7 @@ export default function OpenGraphImage() {
               maxWidth: 980,
             }}
           >
-            Publish finished photographs and video with portfolios, blogs, trip reports, gear pages, social campaigns, and 31 responsive designs.
+            Import finished work, create a photography website that reflects your style, and share it without piecing together multiple tools.
           </div>
         </div>
 

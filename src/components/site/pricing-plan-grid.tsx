@@ -15,7 +15,7 @@ const includedFeatures = [
   "Photo and video portfolios",
   "Custom domains and live embeds",
   "Lightroom and Smart Folder imports",
-  "Guided AI help and sharing controls",
+  "Sharing and privacy controls",
 ]
 
 export function PricingPlanGrid({ billingCycle, plans }: { billingCycle: "annual" | "monthly"; plans: PricingPlan[] }) {

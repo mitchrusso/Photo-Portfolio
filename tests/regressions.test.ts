@@ -1203,7 +1203,7 @@ test("public homepage sharing uses a dedicated PhotoView.io image instead of sub
   assert.match(layoutSource, /card: "summary_large_image"/)
   assert.match(openGraphSource, /width: 1200/)
   assert.match(openGraphSource, /height: 630/)
-  assert.match(openGraphSource, /A portfolio website as passionate as your photography/)
+  assert.match(openGraphSource, /Your photographs\. Your portfolio\. One connected place\./)
   assert.doesNotMatch(openGraphSource, /migratedGalleries|subscriber|gallery\.cover|\/api\/media/)
 })
 

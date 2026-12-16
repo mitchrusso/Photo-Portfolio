@@ -32,7 +32,10 @@ test("homepage exposes complete canonical metadata and structured data", () => {
   assert.match(homepageSource, /category: "Annual subscription"/)
   assert.match(homepageSource, /price: "39\.99"/)
   assert.match(homepageComponentSource, /PhotoView\.io: the photography website and portfolio builder for finished work/)
-  assert.match(homepageComponentSource, /A portfolio website as passionate as your photography\./)
+  assert.match(homepageComponentSource, /Your photographs\. Your portfolio\. One connected place\./)
+  assert.match(homepageComponentSource, /Bring in your work/)
+  assert.match(homepageComponentSource, /Build your presentation/)
+  assert.match(homepageComponentSource, /Share it your way/)
   assert.match(homepageComponentSource, /Two quick steps:/)
   assert.match(homepageComponentSource, /Plans start at \$39\.99 annually\. Every feature is included\. You are not charged until day 14\./)
 })
@@ -40,7 +43,7 @@ test("homepage exposes complete canonical metadata and structured data", () => {
 test("homepage social preview matches the approved positioning", () => {
   const socialImageSource = readFileSync(new URL("../src/app/opengraph-image.tsx", import.meta.url), "utf8")
 
-  assert.match(socialImageSource, /A portfolio website as passionate as your photography\./)
+  assert.match(socialImageSource, /Your photographs\. Your portfolio\. One connected place\./)
   assert.match(socialImageSource, /Portfolios.*Stories.*Reach/)
   assert.match(socialImageSource, /Plans from \$39\.99 annually.*14-day trial/)
 })
@@ -79,7 +82,7 @@ test("founder trust links and mobile conversion controls stay explicit", () => {
 })
 
 test("homepage names the mobile gallery performance mechanism", () => {
-  assert.match(homepageSource, /Photographs that load fast on phones/)
+  assert.match(homepageSource, /Mobile photo portfolios that load quickly, display full screen, and look gorgeous\./)
   assert.match(homepageSource, /right-sized display files in modern WebP format/)
   assert.match(homepageSource, /without downloading every full-size original/)
 })

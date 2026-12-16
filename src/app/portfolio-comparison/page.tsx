@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowRight, Check, ExternalLink, Minus } from "lucide-react"
+import { ArrowRight, Check, ExternalLink } from "lucide-react"
 import { SiteFooter } from "@/components/site/site-footer"
 import { SiteHeader } from "@/components/site/site-header"
 
@@ -10,7 +10,7 @@ const platforms = [
     bestFor: "Serious photographers who want to store, curate, display, and share their best work",
     pricing: "$3.99-$11.99/mo or $39.99-$119.99/yr",
     storage: "5 GB to 150 GB, with custom plans for larger libraries",
-    strengths: ["Portfolio-first display", "Phone import", "AI help", "Embeds", "Simple sharing"],
+    strengths: ["Portfolio-first display", "Phone import", "Privacy controls", "Embeds", "Simple sharing"],
     tradeoff: "Intentionally not a full wedding, proofing, invoicing, or print-sales suite at launch.",
     source: "/pricing",
     sourceLabel: "PhotoView.io pricing",
@@ -65,7 +65,6 @@ const featureRows = [
   ["Direct phone import to portfolio", true, "Manual", "Manual", "Manual", "Manual"],
   ["Lightroom Plugin", true, "Check plan/tools", "Check integrations", "Check integrations", "Check integrations"],
   ["Embed gallery on existing website", true, "Partial", "Partial", "Partial", "Partial"],
-  ["AI help inside dashboard", true, false, false, false, false],
 ] as const
 
 function FeatureCell({ value }: { value: (typeof featureRows)[number][number] }) {
@@ -74,15 +73,6 @@ function FeatureCell({ value }: { value: (typeof featureRows)[number][number] })
       <span className="inline-flex items-center gap-2 font-semibold text-[#1d2b22]">
         <Check className="size-4 text-[#d8a84f]" />
         Yes
-      </span>
-    )
-  }
-
-  if (value === false) {
-    return (
-      <span className="inline-flex items-center gap-2 text-[#8a8175]">
-        <Minus className="size-4" />
-        No
       </span>
     )
   }

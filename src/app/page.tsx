@@ -15,7 +15,6 @@ import { SELECTABLE_WEBSITE_TEMPLATE_IDS, type WebsiteTemplate } from "@/lib/web
 import {
   Aperture,
   ArrowRight,
-  Bot,
   CalendarClock,
   Check,
   ChevronLeft,
@@ -98,7 +97,7 @@ const includedFeatureGroups = [
       "Email signup forms from your existing email provider",
       "Portfolio SEO titles and descriptions",
       "Social campaign designer and scheduler",
-      "Guided tours, AI help, and support email",
+      "Guided tours and support email",
       "Additional live websites using the same photo library",
     ],
   },
@@ -215,11 +214,6 @@ const featureCards = [
     body: "Choose covers, reorder images, hide weaker photos, write captions, and keep originals protected while showing only the version of the portfolio you want visitors to see.",
   },
   {
-    icon: Bot,
-    title: "Guided AI help throughout",
-    body: "Ask AI How To answers product questions, Edit Hints point to the exact control, and Tours guide subscribers through multi-step tasks without taking away creative control.",
-  },
-  {
     icon: Smartphone,
     title: "Direct phone import",
     body: "Choose photographs, MP4 files, and MOV files from a mobile device, import only the keepers, then arrange, hide, move, download, or share them with the same familiar controls.",
@@ -291,7 +285,7 @@ const comparisonRows = [
   },
   {
     area: "Guided help",
-    photoViewPro: "Ask AI How To, contextual Edit Hints, guided Tours, and contact support available 24/7 for questions, comments, or suggestions",
+    photoViewPro: "Contextual Edit Hints, guided Tours, and contact support available 24/7 for questions, comments, or suggestions",
     smugMug: "24/7 live human support",
     zenfolio: "24/7 support plus AI gallery creation and tagging",
     photoShelter: "Help resources plus access to independent PhotoShelter Certified Consultants for setup and design",
@@ -434,7 +428,7 @@ const presentationCards = [
   },
   {
     icon: Gauge,
-    title: "Photographs that load fast on phones",
+    title: "Mobile photo portfolios that load quickly, display full screen, and look gorgeous.",
     body: "PhotoView serves right-sized display files in modern WebP format, so mobile visitors can move through your galleries without downloading every full-size original.",
   },
   {
@@ -826,7 +820,7 @@ export default async function HomePage() {
           </section>
 
           <div className="mx-auto mt-14 max-w-4xl text-center">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#76500b]">Everything you need after the edit</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#76500b]">From finished work to a finished website</p>
             <h2 className="mt-3 text-3xl font-semibold leading-tight md:text-4xl">One clear workflow for your library, portfolio website, and audience.</h2>
             <p className="mt-4 text-lg leading-8 text-[#5f594f]">Start with the finished photographs you already have. PhotoView keeps the practical work of organizing, presenting, and publishing them connected.</p>
           </div>
@@ -1042,11 +1036,6 @@ export default async function HomePage() {
         <div className="mx-auto grid max-w-6xl gap-5 lg:grid-cols-3">
           {[
             {
-              icon: Bot,
-              label: "AI that shows you what to do next",
-              text: "Ask a question, reveal contextual Edit Hints, or Take a Tour that leads directly to the controls needed to finish the task.",
-            },
-            {
               icon: Smartphone,
               label: "Phone to portfolio",
               text: "Start on the device where the photos already are. Select mobile images, review 50 thumbnails at a time, and turn the best ones into a new portfolio.",
@@ -1097,7 +1086,7 @@ export default async function HomePage() {
               The public experience can open with a rotating hero, move into gallery covers, then present each gallery with a centered image, left/right navigation, a bottom filmstrip, and a clean mobile lightbox.
             </p>
             <div className="mt-6 grid gap-3 text-sm text-white/70">
-              {["Homepage Hero image or looping MP4 video", "Live website builder with editable pages and sections", "Full-frame gallery covers and adjustable preview sizes", "Captions, portfolio information, ordering, and hidden-photo controls", "Subscriber settings for privacy, downloads, HDR, and watermarks", "Guided AI help and designed social campaigns"].map((item) => (
+              {["Homepage Hero image or looping MP4 video", "Live website builder with editable pages and sections", "Full-frame gallery covers and adjustable preview sizes", "Captions, portfolio information, ordering, and hidden-photo controls", "Subscriber settings for privacy, downloads, HDR, and watermarks", "Designed social campaigns"].map((item) => (
                 <div className="flex items-center gap-3" key={item}>
                   <Sparkles className="size-4 text-[#d8a84f]" />
                   <span>{item}</span>
@@ -1308,7 +1297,7 @@ export default async function HomePage() {
               </div>
               <p className="mt-2 text-sm text-[#6f685d]">$39.99/year when billed annually. Save compared with monthly billing.</p>
               <div className="mt-5 grid gap-3 text-sm text-[#4f4a42]">
-                {["5 GB portfolio storage", "Photo and video portfolios", "Original files preserved securely", "Portfolio-first public site", "Visual website builder with one Hero video", "Guided AI help and campaign tutorial", "Social campaign designer and scheduler", "Mobile and desktop gallery viewing", "Public sharing links and embeds"].map((item) => (
+                {["5 GB portfolio storage", "Photo and video portfolios", "Original files preserved securely", "Portfolio-first public site", "Visual website builder with one Hero video", "Social campaign designer and scheduler", "Mobile and desktop gallery viewing", "Public sharing links and embeds"].map((item) => (
                   <div className="flex items-center gap-3" key={item}>
                     <Check className="size-4 text-[#d8a84f]" />
                     <span>{item}</span>
@@ -1338,7 +1327,7 @@ export default async function HomePage() {
               ))}
             </div>
             <div className="mt-4 grid gap-2 text-sm leading-6 text-[#6f685d]">
-              <p>Every plan includes photo and video portfolios, the visual website builder with one Hero video, mobile viewing, embeds, guided AI help, and public sharing. Choose a plan based on the storage your work needs.</p>
+              <p>Every plan includes photo and video portfolios, the visual website builder with one Hero video, mobile viewing, embeds, and public sharing. Choose a plan based on the storage your work needs.</p>
               <p>There is no separate PhotoView.io video-hosting charge. Original video files, web playback copies, and poster images use the storage included with the subscriber&apos;s plan.</p>
               <p>Subscribers receive a personal referral link. Each eligible trial that converts to paid access adds a permanent 1 GB storage bonus once. It never adds subscription time or recurring annual credit.</p>
               <p>Storage is metered with alerts and upgrade prompts as a subscriber approaches their plan limit. Public viewing traffic is monitored for abuse, performance, and reliability, but it is not sold as a separate plan allowance.</p>
