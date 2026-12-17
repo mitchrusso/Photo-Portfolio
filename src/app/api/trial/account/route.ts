@@ -3,6 +3,7 @@ import { z } from "zod"
 
 import { isBlockedIdentity } from "@/lib/blocked-identities"
 import { getPrismaClient } from "@/lib/db"
+import { isReservedEmailAddress } from "@/lib/email-address-safety"
 import { requestMagicLogin } from "@/lib/magic-login"
 import { hasRegistrationSpamSignals } from "@/lib/registration-spam"
 import { checkRequestRateLimit, requestClientKey } from "@/lib/request-rate-limit"
@@ -37,6 +38,9 @@ export async function POST(request: Request) {
   const email = parsed.data.email.toLowerCase()
   if (isBlockedIdentity(email)) {
     return NextResponse.json({ message: "This email address cannot create a PhotoView account." }, { status: 403 })
+  }
+  if (isReservedEmailAddress(email)) {
+    return NextResponse.json({ message: "Enter an email address that can receive your secure setup link." }, { status: 400 })
   }
   if (hasRegistrationSpamSignals({ firstName: parsed.data.firstName })) {
     return NextResponse.json({ message: "Enter a valid first name without links or advertising text." }, { status: 400 })

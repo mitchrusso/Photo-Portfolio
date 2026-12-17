@@ -9,7 +9,7 @@ import { createServerJpegXlPreview } from "../src/lib/server-jpeg-xl-preview.ts"
 import { getAmazonCreatorsProductData, normalizeAmazonCreatorsCredentialVersion } from "../src/lib/amazon-creators.ts"
 import { mapWithConcurrency } from "../src/lib/async-concurrency.ts"
 import { featureAcademySequence } from "../src/lib/feature-academy.ts"
-import { isDeliverableAutomationEmail } from "../src/lib/email-address-safety.ts"
+import { isDeliverableAutomationEmail, isReservedEmailAddress } from "../src/lib/email-address-safety.ts"
 import { getAppUrl } from "../src/lib/app-url.ts"
 import { getWebsiteTemplateHomeCapabilities } from "../src/lib/website-template-capabilities.ts"
 import { hasAuthorizedBearerSecret } from "../src/lib/bearer-auth.ts"
@@ -1559,6 +1559,13 @@ test("lifecycle automation skips reserved development and test email domains", (
   assert.equal(isDeliverableAutomationEmail("tester@product.test"), false)
   assert.equal(isDeliverableAutomationEmail("owner@localhost"), false)
   assert.equal(isDeliverableAutomationEmail("subscriber@yahoo.com"), true)
+})
+
+test("public account capture rejects reserved email domains without blocking real inboxes", () => {
+  assert.equal(isReservedEmailAddress("test@example.com"), true)
+  assert.equal(isReservedEmailAddress("qa@sub.example.net"), true)
+  assert.equal(isReservedEmailAddress("tester@product.test"), true)
+  assert.equal(isReservedEmailAddress("subscriber@yahoo.com"), false)
 })
 
 test("static public portfolio covers bypass database-only media routes", () => {

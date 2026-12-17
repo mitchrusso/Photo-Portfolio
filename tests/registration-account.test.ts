@@ -26,3 +26,11 @@ test("an existing completed account cannot be replaced by signup", () => {
   assert.match(route, /if \(existingSetup\?\.status !== "PENDING"\)/)
   assert.match(route, /An account already exists for this email/)
 })
+
+test("reserved example domains are rejected before account creation and email delivery", () => {
+  const route = source("src/app/api/trial/account/route.ts")
+
+  assert.match(route, /isReservedEmailAddress\(email\)/)
+  assert.ok(route.indexOf("isReservedEmailAddress(email)") < route.indexOf("getPrismaClient()"))
+  assert.ok(route.indexOf("isReservedEmailAddress(email)") < route.indexOf("requestMagicLogin(email"))
+})
