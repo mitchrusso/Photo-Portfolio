@@ -138,6 +138,7 @@ export function PublicGalleryView({
     : ""
   const [loadedImageSource, setLoadedImageSource] = useState("")
   const activePhotoLabel = getWebsitePhotoDisplayLabel(activeGallery, activePhoto, hidePhotoFileNames)
+  const activeInfoLocation = activePhoto?.location?.trim() || activeGallery.infoLocation?.trim()
   const activeImageLoaded = activeIsVideo || loadedImageSource === activeImageSource
   const isCover = activePhotoIndex === -1 || Boolean(activePhoto && photoMatchesCover(activePhoto, activeGallery.cover, activeGallery.coverPhotoId))
   const itemCount = photos.length + (effectiveCover ? 1 : 0)
@@ -1137,8 +1138,8 @@ export function PublicGalleryView({
         </div>
         {activeGallery.infoPaneEnabled && isInfoOpen && (
           <div className="mt-4 grid gap-3 rounded-md border border-white/10 bg-white/5 p-4 text-sm md:grid-cols-3">
-            {activeGallery.infoLocation && (
-              <p className="flex gap-2"><MapPin className="mt-0.5 size-4 shrink-0" />{activeGallery.infoLocation}</p>
+            {activeInfoLocation && (
+              <p className="flex gap-2"><MapPin className="mt-0.5 size-4 shrink-0" />{activeInfoLocation}</p>
             )}
             {activeGallery.infoDate && (
               <p className="flex gap-2"><Calendar className="mt-0.5 size-4 shrink-0" />{activeGallery.infoDate}</p>
