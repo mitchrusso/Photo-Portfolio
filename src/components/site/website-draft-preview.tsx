@@ -2700,7 +2700,7 @@ export function WebsiteDraftPreview({
           {settings.showSectionHeadings["page:contact"] && settings.pageCopy.contactHeadline && (
             <h2 className="text-4xl font-semibold" style={{ ...getWebsiteSectionHeadlineSizeStyle(settings.headlineSize["page:contact"], settings.siteFontSize), textAlign: settings.headlineAlignment["page:contact"] }}>{settings.pageCopy.contactHeadline}</h2>
           )}
-          {(settings.showSectionBodies["page:contact"] ?? true) && settings.pageCopy.contactIntro && <p className={`mt-5 text-lg leading-8 ${mutedClass}`}>{settings.pageCopy.contactIntro}</p>}
+          {(settings.showSectionBodies["page:contact"] ?? true) && settings.pageCopy.contactIntro && <p className={`mt-5 whitespace-pre-wrap text-lg leading-8 ${mutedClass}`}>{settings.pageCopy.contactIntro}</p>}
             <ContactForm
               buttonClassName={`rounded-md px-5 py-3 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60 ${theme.ctaClass}`}
               className="mt-6 grid gap-3 md:grid-cols-2"

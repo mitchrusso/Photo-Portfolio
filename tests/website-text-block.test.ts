@@ -96,6 +96,39 @@ function renderIntro(body: string, device: "desktop" | "mobile", showBody = true
   return renderToStaticMarkup(React.createElement(canvasExports.WebsiteLiveCanvas, props))
 }
 
+function renderContact(body: string, device: "desktop" | "mobile", showBody = true) {
+  const props = {
+    activeWebsiteSectionKey: "page:contact",
+    activeWebsiteTemplate: { label: "Blank canvas" },
+    galleries: [],
+    isWebsiteSectionVisible: () => true,
+    orderedWebsiteNavItems: [],
+    websiteBuilderPage: "contact",
+    websiteBuilderSection: "contact",
+    websiteHomeBlockOrderIndex: () => 0,
+    websitePageLabels: { contact: "Contact", home: "Home" },
+    websitePreviewDevice: device,
+    websiteSectionOrderIndex: () => 0,
+    websiteSettings: {
+      contactEmail: "support@photoview.io",
+      customBlocks: [],
+      enabledBlocks: { textBlock: false },
+      headlineAlignment: { "page:contact": "left" },
+      headlineSize: { "page:contact": 100 },
+      homeBlockOrder: [],
+      pageCopy: { contactHeadline: "Contact", contactIntro: body },
+      showSectionBodies: { "page:contact": showBody },
+      showSectionHeadings: { "page:contact": true },
+      siteBackgroundColor: "#ffffff",
+      siteFontSize: 100,
+      siteTextColor: "#222222",
+      storyAccordion: { enabled: false },
+      template: "blank-canvas",
+    },
+  } as unknown as React.ComponentProps<typeof WebsiteLiveCanvas>
+  return renderToStaticMarkup(React.createElement(canvasExports.WebsiteLiveCanvas, props))
+}
+
 for (const device of ["desktop", "mobile"] as const) {
   test(`${device} intro text blocks display line and paragraph breaks in the live canvas`, () => {
     const body = "First line.\nSecond line.\n\nA new paragraph with <strong>plain text</strong>."
@@ -109,5 +142,19 @@ for (const device of ["desktop", "mobile"] as const) {
     assert.ok(paragraph.includes("&lt;strong&gt;plain text&lt;/strong&gt;"))
     assert.ok(!html.includes("<strong>plain text</strong>"))
     assert.ok(!renderIntro(body, device, false).includes("First line."), "hidden body text stays hidden")
+  })
+
+  test(`${device} Contact body displays line and paragraph breaks in the live canvas`, () => {
+    const body = "Questions or comments on:\n\n- this website, or\n\n- the photographs <strong>shown</strong>."
+    const html = renderContact(body, device)
+    const paragraph = html.match(/<p\b[^>]*data-website-edit-control="body"[^>]*>[\s\S]*?<\/p>/)?.[0]
+
+    assert.ok(paragraph, "the Contact body must appear in the live canvas")
+    assert.match(paragraph, /class="[^"]*\bwhitespace-pre-wrap\b[^"]*"/,
+      "the browser must preserve entered line breaks and blank lines while wrapping text")
+    assert.ok(paragraph.includes("Questions or comments on:\n\n- this website"))
+    assert.ok(paragraph.includes("&lt;strong&gt;shown&lt;/strong&gt;"))
+    assert.ok(!html.includes("<strong>shown</strong>"))
+    assert.ok(!renderContact(body, device, false).includes("Questions or comments"), "hidden body text stays hidden")
   })
 }

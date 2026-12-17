@@ -198,6 +198,23 @@ test("public portfolio captions preserve author line breaks and escape markup", 
   assert.ok(!html.includes("<strong>study</strong>"), "caption markup must never execute as HTML")
 })
 
+test("published Contact body preserves author line breaks and escapes markup", async () => {
+  const contactIntro = "Questions or comments on:\n\n- this website, or\n\n- the photographs <strong>shown</strong>."
+  const preview = await createPreview({
+    contactEmail: "support@photoview.io",
+    pageCopy: { contactHeadline: "Contact", contactIntro },
+    showSectionBodies: { "page:contact": true },
+    visiblePages: { contact: true },
+  }, "published")
+  const html = renderToStaticMarkup(preview.tree())
+  const contactSection = html.match(/<section\b[^>]*id="contact"[^>]*>[\s\S]*?<\/section>/)?.[0]
+
+  assert.ok(contactSection, "the published Contact section must render")
+  assert.match(contactSection, /class="[^"]*\bwhitespace-pre-wrap\b[^"]*"[^>]*>Questions or comments on:\n\n- this website/)
+  assert.ok(contactSection.includes("&lt;strong&gt;shown&lt;/strong&gt;"), "Contact body markup stays escaped plain text")
+  assert.ok(!contactSection.includes("<strong>shown</strong>"), "Contact body markup must never execute as HTML")
+})
+
 test("published, unrelated, and new-tab portfolio links keep their existing navigation", async () => {
   const path = publicGalleryPath(gallery.id, gallery.workspaceSlug)
   const published = await createPreview({ hideWebsitePhotoFileNames: true }, "published")
