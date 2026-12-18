@@ -25,6 +25,10 @@ import {
   isLightroomManagedMetadata,
   selectUniqueLightroomRecoveryCandidate,
 } from "@/lib/lightroom-publish-recovery"
+import {
+  generateImportedPhotoVariants,
+  type ImportedPhotoVariants,
+} from "@/lib/imported-photo-variants"
 
 const ALLOWED_CONTENT_TYPES = new Set([
   "image/jpeg",
@@ -207,6 +211,7 @@ export async function handlePhotoImport(request: Request, source: ImportSource):
   const pathname = `imports/${credential.workspaceId}/${source}/${gallerySlug}/${Date.now()}-${safeFileName}`
 
   let storedPhoto: Awaited<ReturnType<typeof uploadPhotoObject>> | null = null
+  let storedVariants: ImportedPhotoVariants | null = null
 
   try {
     const fileBytes = new Uint8Array(await file.arrayBuffer())
@@ -219,11 +224,17 @@ export async function handlePhotoImport(request: Request, source: ImportSource):
       addRandomSuffix: true,
       cacheControlMaxAge: 60 * 60 * 24 * 30,
     })
+    storedVariants = await generateImportedPhotoVariants({
+      originalPathname: storedPhoto.pathname,
+      photoBytes: fileBytes,
+    })
     const persisted = await persistImportedPhoto({
       caption,
       captureTime: getFormValue(formData, "captureTime", ""),
       clientName,
       destinationMode,
+      displayBytes: storedVariants.display.size,
+      displayUrl: storedVariants.display.url,
       fileName: safeFileName,
       galleryLimit: entitlement.galleryLimit,
       galleryName,
@@ -235,6 +246,8 @@ export async function handlePhotoImport(request: Request, source: ImportSource):
       source,
       storageLimitBytes: entitlement.storageLimitBytes,
       storedUrl: storedPhoto.url,
+      thumbnailBytes: storedVariants.thumbnail.size,
+      thumbnailUrl: storedVariants.thumbnail.url,
       width: imageMetadata.width,
       workspaceId: credential.workspaceId,
     })
@@ -285,9 +298,12 @@ export async function handlePhotoImport(request: Request, source: ImportSource):
 
     return NextResponse.json(payload)
   } catch (error) {
-    if (storedPhoto) {
-      await deleteManagedPhotoObject(storedPhoto.url).catch(() => undefined)
-    }
+    const references = [
+      storedPhoto?.url,
+      storedVariants?.display.url,
+      storedVariants?.thumbnail.url,
+    ].filter((reference): reference is string => Boolean(reference))
+    await Promise.allSettled(references.map((reference) => deleteManagedPhotoObject(reference)))
     const message = error instanceof Error ? error.message : "Photo import failed"
     return NextResponse.json({ error: message }, { status: 400 })
   }
@@ -378,6 +394,7 @@ async function finalizeDirectPhotoImport(request: Request, source: "bridge" | "l
   }
 
   let shouldDelete = true
+  let storedVariants: ImportedPhotoVariants | null = null
   try {
     const stored = await getPhotoObjectMetadata(reference)
     if (!ALLOWED_CONTENT_TYPES.has(stored.contentType)) throw new Error(`The uploaded ${sourceLabel} file type is not supported.`)
@@ -394,10 +411,12 @@ async function finalizeDirectPhotoImport(request: Request, source: "bridge" | "l
     if (access.entitlement.storageUsedBytes - replacedBytes + stored.contentLength > access.entitlement.storageLimitBytes) {
       throw new Error("This import would exceed the account storage allowance. Upgrade storage before importing.")
     }
-    const imageMetadata = await validateImportedImage(
-      await getPhotoObjectBytes(reference, LIGHTROOM_IMPORT_MAX_BYTES),
-      stored.contentType,
-    )
+    const photoBytes = await getPhotoObjectBytes(reference, LIGHTROOM_IMPORT_MAX_BYTES)
+    const imageMetadata = await validateImportedImage(photoBytes, stored.contentType)
+    storedVariants = await generateImportedPhotoVariants({
+      originalPathname: stored.pathname,
+      photoBytes,
+    })
     const caption = resolveImportedCaption(cleanText(body.caption, ""), imageMetadata.caption, source)
     const destinationMode = body.destinationMode === "existing" ? "existing" : "new"
     const galleryName = cleanText(body.galleryName, source === "bridge" ? "Bridge Portfolio" : "Lightroom Portfolio")
@@ -408,6 +427,8 @@ async function finalizeDirectPhotoImport(request: Request, source: "bridge" | "l
       captureTime: cleanText(body.captureTime, ""),
       clientName: cleanText(body.clientName, ""),
       destinationMode,
+      displayBytes: storedVariants.display.size,
+      displayUrl: storedVariants.display.url,
       fileName,
       galleryLimit: access.entitlement.galleryLimit,
       galleryName,
@@ -420,6 +441,8 @@ async function finalizeDirectPhotoImport(request: Request, source: "bridge" | "l
       replacePhotoId: replacement?.id,
       storageLimitBytes: access.entitlement.storageLimitBytes,
       storedUrl: reference,
+      thumbnailBytes: storedVariants.thumbnail.size,
+      thumbnailUrl: storedVariants.thumbnail.url,
       width: imageMetadata.width,
       workspaceId: access.credential.workspaceId,
     })
@@ -471,7 +494,14 @@ async function finalizeDirectPhotoImport(request: Request, source: "bridge" | "l
           where: { originalUrl: reference, workspaceId: access.credential.workspaceId },
         }).catch(() => null)
       : null
-    if (shouldDelete && !savedImport) await deleteManagedPhotoObject(reference).catch(() => undefined)
+    if (shouldDelete && !savedImport) {
+      const references = [
+        reference,
+        storedVariants?.display.url,
+        storedVariants?.thumbnail.url,
+      ].filter((candidate): candidate is string => Boolean(candidate))
+      await Promise.allSettled(references.map((candidate) => deleteManagedPhotoObject(candidate)))
+    }
     return NextResponse.json(
       { error: error instanceof Error ? error.message : `The ${sourceLabel} image could not be saved.` },
       { status: 400 },
@@ -553,6 +583,8 @@ type PersistImportedPhotoInput = {
   captureTime: string
   clientName: string
   destinationMode: "existing" | "new"
+  displayBytes?: number
+  displayUrl?: string | null
   fileName: string
   galleryLimit: number | null
   galleryName: string
@@ -564,6 +596,8 @@ type PersistImportedPhotoInput = {
   source: ImportSource
   storageLimitBytes: number
   storedUrl: string
+  thumbnailBytes?: number
+  thumbnailUrl?: string | null
   width: number | null
   workspaceId: string
   externalId?: string
@@ -621,7 +655,8 @@ export async function persistImportedPhoto(input: PersistImportedPhotoInput) {
     })
     if (!workspace) throw new Error("The subscriber workspace could not be found.")
     const replacementBytes = replacementPhoto ? BigInt(importedPhotoStorageBytes(replacementPhoto)) : BigInt(0)
-    if (workspace.storageUsedBytes - replacementBytes + BigInt(input.size) > BigInt(input.storageLimitBytes)) {
+    const importedBytes = BigInt(input.size + (input.displayBytes ?? 0) + (input.thumbnailBytes ?? 0))
+    if (workspace.storageUsedBytes - replacementBytes + importedBytes > BigInt(input.storageLimitBytes)) {
       throw new Error("This import would exceed the account storage allowance. Upgrade storage before importing.")
     }
 
@@ -665,6 +700,8 @@ export async function persistImportedPhoto(input: PersistImportedPhotoInput) {
         bytes: BigInt(input.size),
         caption: input.caption || null,
         downloadUrl: input.storedUrl,
+        displayBytes: BigInt(input.displayBytes ?? 0),
+        displayUrl: input.displayUrl ?? null,
         fileName: input.fileName,
         galleryId: gallery.id,
         height: input.height,
@@ -678,6 +715,8 @@ export async function persistImportedPhoto(input: PersistImportedPhotoInput) {
         sortOrder: replacementPhoto?.sortOrder ?? (currentSort._max.sortOrder ?? -1) + 1,
         sourceUrl: input.sourceUrl || input.storedUrl,
         title,
+        thumbnailBytes: BigInt(input.thumbnailBytes ?? 0),
+        thumbnailUrl: input.thumbnailUrl ?? null,
         width: input.width,
         workspaceId: input.workspaceId,
       }
@@ -685,10 +724,10 @@ export async function persistImportedPhoto(input: PersistImportedPhotoInput) {
       ? await tx.photo.update({
           data: {
             ...photoData,
-            displayBytes: BigInt(0),
-            displayUrl: null,
-            thumbnailBytes: BigInt(0),
-            thumbnailUrl: null,
+            displayBytes: BigInt(input.displayBytes ?? 0),
+            displayUrl: input.displayUrl ?? null,
+            thumbnailBytes: BigInt(input.thumbnailBytes ?? 0),
+            thumbnailUrl: input.thumbnailUrl ?? null,
           },
           where: { id: replacementPhoto.id },
         })
@@ -698,7 +737,7 @@ export async function persistImportedPhoto(input: PersistImportedPhotoInput) {
     }
     await tx.storageUsageEvent.create({
       data: {
-        bytesDelta: BigInt(input.size) - replacementBytes,
+        bytesDelta: importedBytes - replacementBytes,
         galleryId: gallery.id,
         photoId: photo.id,
         type: replacementPhoto ? "ADJUSTMENT" : "IMPORTED",
@@ -729,7 +768,11 @@ export async function persistImportedPhoto(input: PersistImportedPhotoInput) {
           replacementPhoto.thumbnailUrl,
           replacementPhoto.downloadUrl,
           replacementPhoto.sourceUrl,
-        ]).filter((reference) => reference !== input.storedUrl)
+        ]).filter((reference) => ![
+          input.storedUrl,
+          input.displayUrl,
+          input.thumbnailUrl,
+        ].includes(reference))
       : []
     const deletionJobs = await Promise.all(previousReferences.map((reference) => tx.storageDeletionJob.create({
       data: {
