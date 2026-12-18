@@ -1733,6 +1733,10 @@ test("public gallery navigation returns to a real portfolio grid and accepts web
     "utf8",
   )
   const persistenceSource = readFileSync(join(process.cwd(), "src/lib/portfolio-persistence.ts"), "utf8")
+  const workspacePortfolioPageSource = readFileSync(
+    join(process.cwd(), "src/app/portfolio/[workspaceSlug]/page.tsx"),
+    "utf8",
+  )
 
   assert.match(publicGalleryPageSource, /galleryGridHref=\{mobileReturnPath \?\? publicPortfolioPath\(gallery\.workspaceSlug, gallery\.galleryName\)\}/)
   assert.match(publicGalleryPageSource, /galleryGridLabel=\{mobileReturnPath \? "All portfolios" : "Gallery grid"\}/)
@@ -1755,6 +1759,13 @@ test("public gallery navigation returns to a real portfolio grid and accepts web
   assert.match(publicGalleryViewSource, /flex w-full min-w-0 flex-nowrap gap-2 overflow-x-auto/)
   assert.match(publicGalleryViewSource, /h-11 shrink-0 items-center/)
   assert.match(persistenceSource, /\{ websiteSubdomain: workspaceSlug \}/)
+  assert.match(persistenceSource, /workspaceSlug: workspace\.slug/)
+  assert.match(persistenceSource, /websiteSubdomain: workspace\.websiteSubdomain/)
+  assert.match(workspacePortfolioPageSource, /getPublicWorkspacePortfolioProfile\(workspaceSlug\)/)
+  assert.match(workspacePortfolioPageSource, /getPublishedWebsite\(profile\.websiteSubdomain \?\? profile\.workspaceSlug\)/)
+  assert.match(workspacePortfolioPageSource, /getPublicWebsiteHomeHref\(/)
+  assert.match(workspacePortfolioPageSource, /href=\{websiteHomeHref\}/)
+  assert.match(workspacePortfolioPageSource, />\s*Home\s*</)
 })
 
 test("the built-in public portfolio demo links to working demo gallery routes", () => {

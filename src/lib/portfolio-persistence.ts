@@ -557,6 +557,8 @@ export async function getPublicWorkspacePortfolioProfile(requestedWorkspaceSlug:
       name: true,
       ownerName: true,
       publicBrandName: true,
+      slug: true,
+      websiteSubdomain: true,
     },
     where: {
       OR: [
@@ -572,6 +574,8 @@ export async function getPublicWorkspacePortfolioProfile(requestedWorkspaceSlug:
       || workspace.ownerName?.trim()
       || workspace.name.trim()
       || "PhotoView.io photographer",
+    workspaceSlug: workspace.slug,
+    websiteSubdomain: workspace.websiteSubdomain,
   }
 }
 
