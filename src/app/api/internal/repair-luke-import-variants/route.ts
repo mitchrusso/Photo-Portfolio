@@ -8,7 +8,7 @@ import { reconcileStorageTotals } from "@/lib/storage-reconciliation"
 export const maxDuration = 300
 
 const WORKSPACE_ID = "cmvzrzjp3000308il4w2gu0bk"
-const TOKEN_HASH = "339e4417ec21a6dc695702ba2d1a702cff7dd4ff5309cb83b34a9c1bb5f7c439"
+const TOKEN_HASH = "8cb5a8594ebb291bd3f317ef5711b43d241890179c6d213b92e4c2e703bb3e7e"
 const MAX_ORIGINAL_BYTES = 50 * 1024 * 1024
 const BATCH_SIZE = 3
 
