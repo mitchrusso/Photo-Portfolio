@@ -37,8 +37,11 @@
 
 ## Deployment and subscriber completion
 
-- Commit: pending.
-- Production deployment: pending.
-- Live verification: pending.
-- Support delivery: pending.
+- Feature commit: `16f9bc77ce063e3eba709816a96e709637e4a49b`.
+- Clean production deployment after removal of the one-time delivery endpoint: `dpl_9WsNDEsVF4smRxMQvU84VgKigJv8`.
+- Live verification: `https://photoview.io/portfolio/emo4photography` returned HTTP 200 with Home linked to `/site/emo4photography`; that published website destination returned HTTP 200; production health returned `ok`.
+- Cleanup verification: the scoped delivery endpoint returned HTTP 404 after the clean deployment.
+- Support outbox: `cmxt174vu0000jcuezvfvfjws`, delivery key `feedback-feature-implemented:cmwmnr1uq0000x5uecz28qonf`.
+- Gmail Sent verification: message/thread `1a2895fa6c3e2274` with provider status `gmail_sent_verified:1a2895fa6c3e2274`.
+- The report remains open in `RESPONSE_ACCEPTED` only for the normal no-bounce pass; no duplicate subscriber message is due.
 
