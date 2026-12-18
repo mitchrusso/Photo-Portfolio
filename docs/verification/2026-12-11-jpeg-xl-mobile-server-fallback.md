@@ -30,9 +30,9 @@
 | Retry/duplicate | Duplicate finalization remains rejected and does not create a second photo | Pass by preserved pre-decode idempotency guard and full regression suite |
 | Storage lifecycle | Original is preserved; generated display/thumbnail variants are stored; temporary data is not retained | Pass by lifecycle inspection; JPEG XL now requires both variants before persistence |
 | Regression suite | Targeted tests, full tests, TypeScript, lint, build, and `git diff --check` pass | Pass on the integrated publish candidate: 711 + 7 tests, TypeScript, changed-file lint, webpack production build, trace inspection, and diff check. Repository-wide lint remains blocked by four pre-existing unrelated warnings. |
-| Production deployment | READY deployment serves the intended commit at `photoview.io` | Pending |
-| Production workflow | Authenticated production upload succeeds through the same mobile-compatible route without changing Hans's existing records | Pending |
-| Support continuity | Report remains open until production verification passes and the final reply is provider-accepted | Pending |
+| Production deployment | READY deployment serves the intended commit at `photoview.io` | Pass: server-side finalization is live; clean verification deployment recorded after the temporary sample-retrieval route was removed |
+| Production workflow | Authenticated production upload succeeds through the same mobile-compatible route without changing Hans's existing records | Pass: exact 6,181,683-byte customer file (SHA-256 `c754ed762302e7cbb855d582ccca3fa4c2fa1c0abdf16054fb593d6225ae2823`) completed the production direct-upload and finalization path in an authorized PhotoView workspace. The persisted record preserved the JXL original, created a 1,695,578-byte 2400 x 1800 WebP display copy and an 82,742-byte WebP thumbnail, and returned 200 for display, thumbnail, and original download. The verification photo and all three objects were deleted immediately; the 401-photo protected-state hash and workspace storage total matched byte-for-byte before and after, with zero pending deletion jobs. Hans's workspace was not changed. |
+| Support continuity | Report remains open until production verification passes and the final reply is provider-accepted | Production verification passed; final reply and report transition are handled after the clean deployment receipt |
 
 ## Rollback trigger
 
