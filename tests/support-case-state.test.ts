@@ -39,6 +39,12 @@ test("brief positive confirmations close resolved threads without reopening them
     "In summary, it all works flawlessly.",
     "Thank you so much for your attention to detail. Quality work for sure!",
   ].join("\n")), true)
+  assert.equal(isBenignClosingReply([
+    "Thanks so much for the notice. I’m glad you were interested and did the programming.",
+    "You may have noticed I’ve been quiet (!) lately, traveling now in Europe.",
+    "I did put up additional galleries before I left and will return to flesh them out.",
+    "Best regards, Wayne",
+  ].join("\n")), true)
   assert.equal(isBenignClosingReply("Thank you. I have not yet tested the update, but it still looks broken."), false)
   assert.equal(isBenignClosingReply("Thank you, but it still does not work."), false)
   assert.equal(isBenignClosingReply("Thanks. Can you also help with billing?"), false)

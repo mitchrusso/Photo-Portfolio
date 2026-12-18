@@ -127,8 +127,10 @@ export function isBenignClosingReply(body: string) {
     )
   if (/\b(?:but|however|still|not|problem|issue|error|failed|broken|can't|cannot|won't|help)\b/i.test(issueText)) return false
   const isThankYou = /\b(?:thank you|thanks|appreciate)\b/i.test(reply)
+  const acknowledgesCompletedWork = /\b(?:implemented|implementation|programmed|programming|made (?:the|this|that) change|added (?:the|this|that) (?:feature|enhancement))\b/i.test(issueText)
   return isThankYou && (
     reply.length <= 200
     || /\b(?:looks? good|works?|working|fixed|resolved|all set|good now|check it out|got it|understood|impressed|love|excellent|perfection?)\b/i.test(issueText)
+    || acknowledgesCompletedWork
   )
 }
