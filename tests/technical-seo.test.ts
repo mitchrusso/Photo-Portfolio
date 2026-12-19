@@ -254,9 +254,8 @@ test("public pages defer analytics and do not hydrate subscriber-only session to
   assert.doesNotMatch(readFileSync(new URL("../src/components/site/home-hero.tsx", import.meta.url), "utf8"), /^"use client"/)
 })
 
-test("homepage defers below-the-fold rendering without removing crawlable content", () => {
+test("homepage keeps natural section dimensions to prevent scroll-time layout shifts", () => {
   assert.match(homepageSource, /data-marketing-home/)
-  assert.match(globalStylesSource, /main\[data-marketing-home\] > section:nth-of-type\(n \+ 3\)/)
-  assert.match(globalStylesSource, /content-visibility: auto/)
-  assert.match(globalStylesSource, /contain-intrinsic-size: auto 760px/)
+  assert.doesNotMatch(globalStylesSource, /main\[data-marketing-home\][\s\S]*content-visibility:\s*auto/)
+  assert.doesNotMatch(globalStylesSource, /contain-intrinsic-size:\s*auto\s+760px/)
 })
