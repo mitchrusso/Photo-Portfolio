@@ -9,6 +9,7 @@ import { JsonLd } from "@/components/seo/json-ld"
 import { getArticleImage } from "@/data/article-images"
 import { applyAuditedArticleCopyCorrections } from "@/data/article-copy-corrections"
 import { applyArticleQuotabilityCorrections } from "@/data/article-quotability-corrections"
+import { correctPublicMarketingArticle } from "@/data/public-marketing-copy-corrections"
 import {
   ARTICLE_AUTHOR,
   buildAnswerFirstIntroduction,
@@ -82,16 +83,19 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   // the final render boundary so legacy or manually edited rows cannot inject
   // executable markup.
   const safeArticleHtml = article.html
-    ? applyArticleQuotabilityCorrections(
-        improveArticleHtmlClarity(
-          transformMarketingArticleImages(
-            applyAuditedArticleCopyCorrections(sanitizeBabyLoveGrowthHtml(article.html), article.slug) || "",
+    ? correctPublicMarketingArticle(
+        applyArticleQuotabilityCorrections(
+          improveArticleHtmlClarity(
+            transformMarketingArticleImages(
+              applyAuditedArticleCopyCorrections(sanitizeBabyLoveGrowthHtml(article.html), article.slug) || "",
+            ),
+            article.title,
+            article.slug,
           ),
-          article.title,
           article.slug,
+          article.title,
         ),
         article.slug,
-        article.title,
       )
     : ""
 
