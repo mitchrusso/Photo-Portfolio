@@ -1,3 +1,5 @@
+import { astrophotographyArticleSources } from "../data/astrophotography-articles.ts"
+
 export const PHOTOVIEW_ORGANIZATION_SAME_AS = [
   "https://www.linkedin.com/in/mitch-russo",
   "https://www.youtube.com/@MitchRusso",
@@ -412,6 +414,7 @@ const embedSources: ArticlePrimarySource[] = [
 ]
 
 export function getArticlePrimarySources(article: ArticleLike): ArticlePrimarySource[] {
+  if (Object.hasOwn(astrophotographyArticleSources, article.slug)) return astrophotographyArticleSources[article.slug]
   const haystack = articleSearchText(article)
   if (/embed|iframe|shopify|squarespace|webflow|wix/.test(haystack)) return embedSources
   if (/wildlife|telephoto|national park|animal/.test(haystack)) return wildlifeSources
