@@ -19,6 +19,41 @@ function portfolioImage(path: string, width: number, height: number, location: s
 }
 
 export const articleImages: Record<string, ArticleImage> = {
+  "how-to-photograph-the-milky-way": {
+    alt: "Milky Way above the canyons at Dead Horse Point State Park near Moab",
+    caption: "Night-sky photography by Mitch Russo.",
+    height: 1637,
+    src: `${blobRoot}/moab-night-sky/display/h8dz4xz-finished-dead-horse-pt-state-parkw-noise-reduction.webp`,
+    width: 2400,
+  },
+  "best-equipment-for-astrophotography": {
+    alt: "Milky Way above a sandstone arch in Moab",
+    caption: "A night-sky landscape from Mitch Russo's portfolio; equipment recommendations are discussed in the guide.",
+    height: 1601,
+    src: `${blobRoot}/moab-night-sky/display/8sn5dln-moab-ut-3.webp`,
+    width: 2400,
+  },
+  "how-to-photograph-the-northern-lights": {
+    alt: "Northern lights illuminating the night sky in Lofoten",
+    caption: "Aurora photography by Mitch Russo.",
+    height: 497,
+    src: "/marketing-preview/lofoten-aurora.webp",
+    width: 701,
+  },
+  "how-to-photograph-star-trails": {
+    alt: "Star trails over the Park Avenue rock formations in Moab",
+    caption: "Star-trail photography from Mitch Russo's Moab night-sky collection.",
+    height: 1601,
+    src: `${blobRoot}/moab-night-sky/display/hq6nskm-park-ave-star-trails-plane-trails-removed.webp`,
+    width: 2400,
+  },
+  "how-to-build-an-astrophotography-portfolio-website": {
+    alt: "Star trails sweeping above a sandstone arch in Moab",
+    caption: "From Mitch Russo’s public Moab Night Sky portfolio on PhotoView.",
+    height: 1601,
+    src: `${blobRoot}/moab-night-sky/display/z6rnxsk-moab-ut-9.webp`,
+    width: 2400,
+  },
   "photography-portfolio-examples": {
     alt: "Landscape photography portfolio example displayed in PhotoView.io",
     caption: "A strong portfolio presentation supports the character of the photographs and the way viewers encounter them.",

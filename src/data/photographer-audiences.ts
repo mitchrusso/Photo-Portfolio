@@ -149,8 +149,14 @@ export const photographerAudiences: readonly PhotographerAudience[] = [
       { question: "Can I include astronomy time-lapse clips?", answer: "Yes. Publish finished clips in supported MP4 or MOV formats alongside photographs, subject to the platform's file specifications and storage allowance." },
       { question: "Can I use my own astronomy photography domain?", answer: "Yes. Publish with a PhotoView.io address or connect a domain you already own. You can include an About page and contact information for your work." },
     ],
-    articleSlugs: [],
+    articleSlugs: ["how-to-photograph-the-milky-way", "best-equipment-for-astrophotography", "how-to-photograph-the-northern-lights", "how-to-photograph-star-trails", "how-to-build-an-astrophotography-portfolio-website"],
     related: [
+      { href: "/articles/how-to-photograph-the-milky-way", label: "How to Photograph the Milky Way" },
+      { href: "/articles/best-equipment-for-astrophotography", label: "Best Equipment for Astrophotography" },
+      { href: "/articles/how-to-photograph-the-northern-lights", label: "How to Photograph the Northern Lights" },
+      { href: "/articles/how-to-photograph-star-trails", label: "How to Photograph Star Trails" },
+      { href: "/articles/how-to-build-an-astrophotography-portfolio-website", label: "How to Build an Astrophotography Portfolio Website That Gets Your Work Seen" },
+
       { href: "/portfolio", label: "See the founder's public night-sky collections" },
       { href: "/trips", label: "Explore photography trip stories" },
       { href: "/whats-in-my-bag", label: "See Mitch's photography gear" },

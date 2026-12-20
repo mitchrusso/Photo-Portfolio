@@ -1,3 +1,5 @@
+import { astrophotographySearchCopy } from "./astrophotography-articles.ts"
+
 // Apply only at the public article render boundary, after the existing
 // sanitization and clarity pass. Never mutate imported records or generic
 // references to competitor features.
@@ -52,6 +54,7 @@ export function correctPublicMarketingArticle(html: string, slug: string): strin
 type ArticleSearchCopy = { description: string; intro: string }
 
 const searchDemandCopy: Record<string, ArticleSearchCopy> = {
+  ...astrophotographySearchCopy,
   "best-online-photo-galleries": {
     description: "Compare online photo galleries for portfolios, private sharing, client proofing and print sales. Find the right fit for your photography workflow.",
     intro: "Choose an online photo gallery based on what viewers need to do: explore your portfolio, select client images, order prints or access an archive. PhotoView focuses on presenting finished work, Lightroom Classic publishing and live embeds. Compare the options below, then test the same gallery on a phone before moving your work.",
