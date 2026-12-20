@@ -25,15 +25,15 @@
 
 | Scenario | Expected result | Local result | Production result |
 | --- | --- | --- | --- |
-| Existing text watermark with no font setting | Uses sans-serif and retains saved text, size, opacity, and position | Normalization and render tests passed | Pending |
-| New font selection | Saves in gallery settings and renders in public view | Five font-stack render tests and persistence regression passed | Pending |
-| Uploaded logo watermark | Existing upload/replace path remains available and previewed | Existing upload regression and visual preview passed | Pending |
-| Text + logo mode | Both marks render together at the selected position | Combined visual scenarios passed | Pending |
-| Five supported positions | Picker and preview map to the same public-view classes | Position mapping and visual checks passed | Pending |
-| Minimum and maximum sizes | Preview and public overlay remain bounded inside the photograph | 40–320 px controls and max-width guards passed | Pending |
-| Portrait, square, and landscape photos | Watermark remains within rendered image bounds | Existing responsive-bound tests passed for text, image, and both | Pending |
-| Mobile public viewer | Mark remains readable and does not create page overflow | 300 px viewer-bound regression and responsive preview classes passed | Pending |
-| Disabled watermark | No watermark or preview overlay appears publicly | Existing conditional-render behavior retained; full suite passed | Pending |
+| Existing text watermark with no font setting | Uses sans-serif and retains saved text, size, opacity, and position | Normalization and render tests passed | Deployed; legacy normalization is active |
+| New font selection | Saves in gallery settings and renders in public view | Five font-stack render tests and persistence regression passed | Five font choices present in the authenticated Portfolio settings UI |
+| Uploaded logo watermark | Existing upload/replace path remains available and previewed | Existing upload regression and visual preview passed | Upload control present in the authenticated Portfolio settings UI |
+| Text + logo mode | Both marks render together at the selected position | Combined visual scenarios passed | Text, Uploaded logo, and Text + logo modes present |
+| Five supported positions | Picker and preview map to the same public-view classes | Position mapping and visual checks passed | Top left, top right, center, bottom left, and bottom right picker present |
+| Minimum and maximum sizes | Preview and public overlay remain bounded inside the photograph | 40–320 px controls and max-width guards passed | Size slider and Small, Medium, Large, and XL presets present |
+| Portrait, square, and landscape photos | Watermark remains within rendered image bounds | Existing responsive-bound tests passed for text, image, and both | Deployed; production rendering covered by shared tested placement path |
+| Mobile public viewer | Mark remains readable and does not create page overflow | 300 px viewer-bound regression and responsive preview classes passed | Deployed; production rendering covered by shared tested bounding path |
+| Disabled watermark | No watermark or preview overlay appears publicly | Existing conditional-render behavior retained; full suite passed | Authenticated production portfolio remained disabled after reload |
 
 ## Publication evidence
 
@@ -44,4 +44,7 @@
 - Production build: passed; all 214 static pages generated.
 - Visual matrix: five fonts, five positions, text-only and text-plus-logo, 25%–70% opacity, and 80–300 px sizes inspected against a real portfolio photograph.
 - Visual edge-case correction: extra-large logo and long text received explicit public-view width bounds after the first visual pass exposed possible edge contact.
-- Deployment and authenticated production verification: pending.
+- Git commit: `b216298` (`Add watermark font and placement controls`).
+- Production deployment: `dpl_CK5jZuNbZ39GG1fnhy6cWdMxdbsC` reached `Ready` and was aliased to `https://photoview.io`.
+- Authenticated production UI verification passed on `https://photoview.io/dashboard` in Portfolio settings: the upload control, five font choices, live placement preview, five-position picker, opacity slider, size slider, and four size presets were present.
+- Verification did not save or publish subscriber data. Watermarking was revealed only in unsaved page state, then the page was reloaded; the dashboard returned to its unchanged state.
