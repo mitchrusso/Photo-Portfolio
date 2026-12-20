@@ -63,6 +63,7 @@ import { type CSSProperties, type FocusEvent as ReactFocusEvent, type FormEvent,
 import { AskAiHelp } from "@/components/ai/ask-ai-help"
 import { LogoutButton } from "@/components/auth/logout-button"
 import { SafeImage } from "@/components/portfolio/safe-image"
+import { WatermarkSettingsPreview } from "@/components/portfolio/watermark-settings-preview"
 import {
   inferShowcaseCategory,
   libraryFilterOptions,
@@ -197,6 +198,12 @@ import {
   uniqueGalleryPhotos,
 } from "@/lib/gallery-utils"
 import { getWebsitePhotoDisplayLabel } from "@/lib/website-photo-labels"
+import {
+  normalizeWatermarkFont,
+  normalizeWatermarkPosition,
+  WATERMARK_FONT_OPTIONS,
+  WATERMARK_POSITION_OPTIONS,
+} from "@/lib/watermark-style"
 import {
   createDefaultWebsiteGearCategories,
   normalizeWebsiteGearCategories,
@@ -11966,7 +11973,7 @@ export function PortfolioDashboard({
                         />
                       </label>
                       <p className={`mt-2 text-xs leading-5 ${mutedTextClass}`}>
-                        Watermarks affect public viewing only. Choose text, uploaded image, or both; then set position, opacity, and size. Originals remain unchanged in storage.
+                        Watermarks affect public viewing only. Choose text, an uploaded logo, or both; then set font, placement, opacity, and size. Originals remain unchanged in storage.
                       </p>
 
                     {activeGallery.watermarkEnabled && (
@@ -12016,53 +12023,99 @@ export function PortfolioDashboard({
                           )}
                         </div>
 
-                        <label className="grid gap-1 text-xs font-medium">
-                          Type
-                          <select
-                            className={`h-9 rounded-md border px-2 text-sm font-normal outline-none ${fieldClass}`}
-                            onChange={(event) =>
-                              updateActiveGallery({ watermarkMode: event.target.value as Gallery["watermarkMode"] })
-                            }
-                            value={activeGallery.watermarkMode ?? "text"}
-                          >
-                            <option value="text">Text</option>
-                            <option value="image">Image</option>
-                            <option value="both">Text + image</option>
-                          </select>
-                        </label>
+                        <div className="grid gap-3 sm:grid-cols-2">
+                          <label className="grid gap-1 text-xs font-medium">
+                            Type
+                            <select
+                              className={`h-9 rounded-md border px-2 text-sm font-normal outline-none ${fieldClass}`}
+                              onChange={(event) =>
+                                updateActiveGallery({ watermarkMode: event.target.value as Gallery["watermarkMode"] })
+                              }
+                              value={activeGallery.watermarkMode ?? "text"}
+                            >
+                              <option value="text">Text</option>
+                              <option value="image">Uploaded logo</option>
+                              <option value="both">Text + logo</option>
+                            </select>
+                          </label>
 
-                        {(activeGallery.watermarkMode ?? "text") !== "image" && (
+                          {(activeGallery.watermarkMode ?? "text") !== "image" ? (
+                            <label className="grid gap-1 text-xs font-medium">
+                              Text font
+                              <select
+                                className={`h-9 rounded-md border px-2 text-sm font-normal outline-none ${fieldClass}`}
+                                onChange={(event) => updateActiveGallery({ watermarkFont: normalizeWatermarkFont(event.target.value) })}
+                                value={normalizeWatermarkFont(activeGallery.watermarkFont)}
+                              >
+                                {WATERMARK_FONT_OPTIONS.map((option) => (
+                                  <option key={option.value} value={option.value}>{option.label}</option>
+                                ))}
+                              </select>
+                            </label>
+                          ) : null}
+                        </div>
+
+                        {(activeGallery.watermarkMode ?? "text") !== "image" ? (
                           <label className="grid gap-1 text-xs font-medium">
                             Watermark text
                             <input
                               className={`h-9 rounded-md border px-2 text-sm font-normal outline-none ${fieldClass}`}
+                              maxLength={120}
                               onChange={(event) => updateActiveGallery({ watermarkText: event.target.value })}
                               placeholder={activeGallery.client}
                               value={activeGallery.watermarkText ?? activeGallery.client}
                             />
                           </label>
-                        )}
+                        ) : null}
+
+                        <WatermarkSettingsPreview
+                          coverImage={activeGallery.cover}
+                          font={normalizeWatermarkFont(activeGallery.watermarkFont)}
+                          imageUrl={activeGallery.watermarkImageUrl}
+                          mode={activeGallery.watermarkMode ?? "text"}
+                          opacity={activeGallery.watermarkOpacity ?? 55}
+                          position={normalizeWatermarkPosition(activeGallery.watermarkPosition)}
+                          size={activeGallery.watermarkSize ?? 140}
+                          text={activeGallery.watermarkText ?? activeGallery.client}
+                        />
+
+                        <fieldset className="grid gap-2">
+                          <legend className="text-xs font-medium">Placement</legend>
+                          <p className={`text-[0.68rem] leading-4 ${mutedTextClass}`}>
+                            Choose a corner or center. The watermark stays inside each photograph&apos;s visible edges.
+                          </p>
+                          <div className="grid aspect-[16/7] grid-cols-3 grid-rows-3 gap-1 rounded-md border border-[#ded8cc] bg-black/[0.03] p-2">
+                            {WATERMARK_POSITION_OPTIONS.map((option) => {
+                              const isSelected = normalizeWatermarkPosition(activeGallery.watermarkPosition) === option.value
+                              return (
+                                <button
+                                  aria-label={`Place watermark ${option.label.toLowerCase()}`}
+                                  aria-pressed={isSelected}
+                                  className={`flex min-h-8 items-center justify-center rounded border text-[0.65rem] font-semibold transition ${
+                                    isSelected
+                                      ? "border-[#99702d] bg-[#fff4d8] text-[#5f4315] shadow-sm"
+                                      : "border-[#d8d0c3] bg-white text-[#6c6459] hover:border-[#bda66f]"
+                                  }`}
+                                  key={option.value}
+                                  onClick={() => updateActiveGallery({ watermarkPosition: option.value })}
+                                  style={{ gridColumn: option.column, gridRow: option.row }}
+                                  title={option.label}
+                                  type="button"
+                                >
+                                  {option.label}
+                                </button>
+                              )
+                            })}
+                          </div>
+                        </fieldset>
 
                         <label className="grid gap-1 text-xs font-medium">
-                          Position
-                          <select
-                            className={`h-9 rounded-md border px-2 text-sm font-normal outline-none ${fieldClass}`}
-                            onChange={(event) =>
-                              updateActiveGallery({ watermarkPosition: event.target.value as Gallery["watermarkPosition"] })
-                            }
-                            value={activeGallery.watermarkPosition ?? "bottom-right"}
-                          >
-                            <option value="bottom-right">Bottom right</option>
-                            <option value="bottom-left">Bottom left</option>
-                            <option value="top-right">Top right</option>
-                            <option value="top-left">Top left</option>
-                            <option value="center">Center</option>
-                          </select>
-                        </label>
-
-                        <label className="grid gap-1 text-xs font-medium">
-                          Opacity
+                          <span className="flex items-center justify-between gap-3">
+                            <span>Opacity</span>
+                            <span className={`font-normal ${mutedTextClass}`}>{activeGallery.watermarkOpacity ?? 55}%</span>
+                          </span>
                           <input
+                            aria-label="Watermark opacity"
                             className="accent-[#d8a84f]"
                             max="100"
                             min="10"
@@ -12072,17 +12125,45 @@ export function PortfolioDashboard({
                           />
                         </label>
 
-                        <label className="grid gap-1 text-xs font-medium">
-                          Size
-                          <input
-                            className="accent-[#d8a84f]"
-                            max="260"
-                            min="80"
-                            onChange={(event) => updateActiveGallery({ watermarkSize: Number(event.target.value) })}
-                            type="range"
-                            value={activeGallery.watermarkSize ?? 140}
-                          />
-                        </label>
+                        <div className="grid gap-2">
+                          <label className="grid gap-1 text-xs font-medium">
+                            <span className="flex items-center justify-between gap-3">
+                              <span>Size</span>
+                              <span className={`font-normal ${mutedTextClass}`}>{activeGallery.watermarkSize ?? 140}px</span>
+                            </span>
+                            <input
+                              aria-label="Watermark size"
+                              className="accent-[#d8a84f]"
+                              max="320"
+                              min="40"
+                              onChange={(event) => updateActiveGallery({ watermarkSize: Number(event.target.value) })}
+                              type="range"
+                              value={activeGallery.watermarkSize ?? 140}
+                            />
+                          </label>
+                          <div className="grid grid-cols-4 gap-1" aria-label="Watermark size presets">
+                            {[
+                              [80, "Small"],
+                              [140, "Medium"],
+                              [220, "Large"],
+                              [300, "XL"],
+                            ].map(([size, label]) => (
+                              <button
+                                aria-pressed={(activeGallery.watermarkSize ?? 140) === size}
+                                className={`rounded border px-2 py-1.5 text-[0.68rem] font-semibold ${
+                                  (activeGallery.watermarkSize ?? 140) === size
+                                    ? "border-[#99702d] bg-[#fff4d8] text-[#5f4315]"
+                                    : "border-[#d8d0c3] bg-white text-[#6c6459] hover:border-[#bda66f]"
+                                }`}
+                                key={size}
+                                onClick={() => updateActiveGallery({ watermarkSize: Number(size) })}
+                                type="button"
+                              >
+                                {label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
                       </div>
                     )}
                   </div>

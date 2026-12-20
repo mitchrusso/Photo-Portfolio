@@ -694,10 +694,11 @@ export const aiHelpTopics: AiHelpTopic[] = [
       "Open Portfolio settings, turn on Watermark public view, then use Upload custom watermark to add your own PNG, JPG, or WebP image. A transparent PNG usually gives the cleanest result.",
       "Uploading a custom image automatically selects image watermarking. Use Type afterward if you want text only, the image only, or both together.",
       "Subscribers can choose text watermark, image watermark, or both.",
-      "Adjust watermark position, opacity, and size from Portfolio settings.",
+      "Text watermarks offer clean sans, classic serif, elegant editorial, signature script, and monospace font choices.",
+      "Use the placement preview to choose a corner or the center, then adjust opacity and exact size before saving.",
       "If an optional watermark image is missing, the app hides it instead of showing a broken-image icon.",
     ],
-    keywords: ["watermark", "logo", "image watermark", "text watermark", "opacity", "position"],
+    keywords: ["watermark", "logo", "image watermark", "text watermark", "font", "size", "opacity", "position", "placement"],
   },
   {
     title: "Homepage design",

@@ -1,5 +1,6 @@
 import type { MigratedPhoto } from "@/data/migrated-galleries"
 import type { SocialSchedule } from "@/lib/social-scheduler"
+import type { WatermarkFont, WatermarkPosition } from "@/lib/watermark-style"
 
 export const LOCAL_GALLERY_STORAGE_KEY = "photo-portfolio-galleries-v6"
 export const SITE_SETTINGS_STORAGE_KEY = "photo-portfolio-site-settings-v1"
@@ -533,10 +534,11 @@ export type PortfolioGallerySettings = {
   socialSchedule?: SocialSchedule
   twoFactorEnabled?: boolean
   watermarkEnabled?: boolean
+  watermarkFont?: WatermarkFont
   watermarkImageUrl?: string
   watermarkMode?: "text" | "image" | "both"
   watermarkOpacity?: number
-  watermarkPosition?: "bottom-right" | "bottom-left" | "top-right" | "top-left" | "center"
+  watermarkPosition?: WatermarkPosition
   watermarkSize?: number
   watermarkText?: string
 }

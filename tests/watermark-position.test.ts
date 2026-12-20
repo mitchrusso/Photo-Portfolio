@@ -9,6 +9,7 @@ import ts from "typescript"
 
 import type { PublicGalleryView } from "../src/components/portfolio/public-gallery-view.tsx"
 import type { PortfolioGallery } from "../src/lib/gallery-utils.ts"
+import { getWatermarkFontFamily } from "../src/lib/watermark-style.ts"
 
 const require = createRequire(import.meta.url)
 const executable = ts.transpileModule(readFileSync(new URL("../src/components/portfolio/public-gallery-view.tsx", import.meta.url), "utf8"), {
@@ -166,6 +167,16 @@ test("watermark bounds follow photo navigation and wait for an image to load", (
   assert.deepEqual(viewer.frame().style, { left: 150, top: 0, width: 900, height: 600 })
   viewer.unmount()
 })
+
+for (const watermarkFont of ["sans", "serif", "editorial", "script", "mono"] as const) {
+  test(`${watermarkFont} text watermark uses its safe font stack`, () => {
+    const viewer = createViewer({ watermarkFont, watermarkMode: "text" })
+    const textMark = elements(viewer.frame().mark).find((element) => element.props.children === "Photo credit")
+    assert.ok(textMark)
+    assert.equal((textMark.props.style as React.CSSProperties).fontFamily, getWatermarkFontFamily(watermarkFont))
+    viewer.unmount()
+  })
+}
 
 for (const [watermarkPosition, positionClass] of [
   ["top-left", "left-5 top-5"], ["top-right", "right-5 top-5"],

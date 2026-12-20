@@ -19,6 +19,7 @@ import { findStoredCoverPhotoId, findStoredCoverPhotoIdByUrl } from "@/lib/portf
 import { getPortfolioGroupProtection } from "@/lib/portfolio-group-protection"
 import { assignPortfolioGroupIds, getWorkspacePortfolioGroups } from "@/lib/portfolio-groups"
 import { activationEventTypes, recordActivationEvent } from "@/lib/activation-analytics"
+import { normalizeWatermarkFont } from "@/lib/watermark-style"
 
 type DbGallery = Awaited<ReturnType<typeof getWorkspaceGalleriesFromDb>>[number]
 
@@ -138,6 +139,7 @@ function gallerySettings(gallery: PortfolioGallery) {
     portfolioOpenMode: gallery.portfolioOpenMode ?? "viewer",
     preferHdrDisplay: gallery.preferHdrDisplay,
     viewerThumbnailSize: gallery.viewerThumbnailSize ?? "medium",
+    watermarkFont: normalizeWatermarkFont(gallery.watermarkFont),
     revenue: gallery.revenue,
     seoDescription: gallery.seoDescription,
     seoTitle: gallery.seoTitle,
@@ -313,6 +315,7 @@ function galleryFromDb(gallery: DbGallery): PortfolioGallery {
   const viewerThumbnailSize = settings.viewerThumbnailSize === "small" || settings.viewerThumbnailSize === "large"
     ? settings.viewerThumbnailSize
     : "medium"
+  const watermarkFont = normalizeWatermarkFont(settings.watermarkFont)
   const coverImage =
     (gallery.coverImageUrl ? `/api/media/${encodeURIComponent(gallery.id)}/asset/cover` : undefined) ??
     (resolvedCoverPhoto ? getPhotoCover(photoFromDb(resolvedCoverPhoto, gallery.id)) : undefined) ??
@@ -368,6 +371,7 @@ function galleryFromDb(gallery: DbGallery): PortfolioGallery {
     viewerThumbnailSize,
     url: settings.url as string | undefined,
     watermarkEnabled: gallery.watermarkEnabled,
+    watermarkFont,
     watermarkImageUrl: gallery.watermarkImageUrl
       ? `/api/media/${encodeURIComponent(gallery.id)}/asset/watermark`
       : undefined,

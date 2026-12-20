@@ -26,6 +26,7 @@ import {
   uniqueGalleryPhotos,
 } from "@/lib/gallery-utils"
 import { getWebsitePhotoDisplayLabel } from "@/lib/website-photo-labels"
+import { getWatermarkFontFamily, getWatermarkPositionClass, normalizeWatermarkFont } from "@/lib/watermark-style"
 import {
   buildMarketingImageSrcSet,
   isApprovedMarketingImageUrl,
@@ -150,6 +151,7 @@ export function PublicGalleryView({
   const allowFavorites = activeGallery.allowFavorites ?? true
   const isFavorite = favoritePhotoIds.includes(activeFavoriteId)
   const watermarkEnabled = activeGallery.watermarkEnabled ?? false
+  const watermarkFont = normalizeWatermarkFont(activeGallery.watermarkFont)
   const watermarkMode = activeGallery.watermarkMode ?? "text"
   const watermarkOpacity = (activeGallery.watermarkOpacity ?? 55) / 100
   const watermarkPosition = activeGallery.watermarkPosition ?? "bottom-right"
@@ -206,13 +208,7 @@ export function PublicGalleryView({
     siteSettings.publicBackground === "white"
       ? "border-black/15 text-black"
       : "border-white/15 text-white"
-  const watermarkPositionClass = {
-    "bottom-left": "bottom-5 left-5",
-    "bottom-right": "bottom-5 right-5",
-    center: "left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2",
-    "top-left": "left-5 top-5",
-    "top-right": "right-5 top-5",
-  }[watermarkPosition]
+  const watermarkPositionClass = getWatermarkPositionClass(watermarkPosition)
 
   useEffect(() => {
     const image = viewerImageRef.current
@@ -1003,13 +999,13 @@ export function PublicGalleryView({
                 : { visibility: "hidden" }}
             >
               <div
-                className={`pointer-events-none absolute flex flex-col items-center gap-2 ${watermarkPositionClass}`}
+                className={`pointer-events-none absolute flex max-w-[calc(100%-2.5rem)] flex-col items-center gap-2 ${watermarkPositionClass}`}
                 style={{ opacity: watermarkOpacity }}
               >
                 {(watermarkMode === "image" || watermarkMode === "both") && activeGallery.watermarkImageUrl && (
                   <SafeImage
                     alt=""
-                    className="object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)]"
+                    className="h-auto max-w-full object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.65)]"
                     height={watermarkSize}
                     src={activeGallery.watermarkImageUrl}
                     unoptimized
@@ -1018,8 +1014,11 @@ export function PublicGalleryView({
                 )}
                 {(watermarkMode === "text" || watermarkMode === "both") && (
                   <div
-                    className="rounded-sm bg-black/35 px-3 py-2 font-semibold tracking-wide text-white"
-                    style={{ fontSize: Math.max(12, Math.round(watermarkSize / 10)) }}
+                    className="max-w-full truncate rounded-sm bg-black/35 px-3 py-2 font-semibold tracking-wide text-white"
+                    style={{
+                      fontFamily: getWatermarkFontFamily(watermarkFont),
+                      fontSize: Math.max(12, Math.round(watermarkSize / 10)),
+                    }}
                   >
                     {watermarkText}
                   </div>
