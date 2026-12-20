@@ -45,4 +45,8 @@
 - Lint: passed with the repository's existing four unrelated warnings and no new warnings.
 - Production build: passed with Next.js webpack build; all 209 static pages generated.
 - Local browser checks: desktop card remained contained; 400 px mobile viewport reported `scrollWidth === clientWidth` and kept the review action visible.
-- Production deployment and live-width verification: pending.
+- Code commit: `2c5dc6c` (`Contain registration testimonial width`) pushed to `origin/main`.
+- Production deployment: `dpl_CgroX69NsRTPWmE9VVwpLc1CPvqH`, status `Ready`, aliased to `https://photoview.io`.
+- Live desktop check: `clientWidth`, document `scrollWidth`, and body `scrollWidth` all measured `1265`; the review row remained within the registration column.
+- Live phone check: at a requested 375 px viewport, document `clientWidth` and `scrollWidth` both measured `360`; the review action remained visible.
+- Live expanded-review check: the disclosure opened successfully, document `scrollWidth` remained `360`, and the panel's right edge remained bounded at `334`.
