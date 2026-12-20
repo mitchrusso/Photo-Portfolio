@@ -22,7 +22,7 @@ test("existing comparison URLs link to exactly one new audience, and selected gu
     assert.equal(getPhotographerAudienceForArticle(slug)?.slug, audience.slug)
     assert.ok(audience.related.some((link) => link.href === `/articles/${slug}`))
   }
-  assert.equal(new Set(photographerAudiences.flatMap(({ articleSlugs }) => articleSlugs)).size, 7)
+  assert.equal(new Set(photographerAudiences.flatMap(({ articleSlugs }) => articleSlugs)).size, 12)
 })
 
 test("audience copy, metadata, actual marketing images, and public routes are distinct", () => {
