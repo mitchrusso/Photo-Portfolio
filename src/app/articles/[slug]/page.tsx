@@ -9,7 +9,7 @@ import { JsonLd } from "@/components/seo/json-ld"
 import { getArticleImage } from "@/data/article-images"
 import { applyAuditedArticleCopyCorrections } from "@/data/article-copy-corrections"
 import { applyArticleQuotabilityCorrections } from "@/data/article-quotability-corrections"
-import { correctPublicMarketingArticle } from "@/data/public-marketing-copy-corrections"
+import { correctPublicMarketingArticle, getPublicArticleSearchCopy } from "@/data/public-marketing-copy-corrections"
 import {
   ARTICLE_AUTHOR,
   buildAnswerFirstIntroduction,
@@ -50,7 +50,7 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
 
   const articleImage = getArticleImage(article.slug)
   const heroImageUrl = articleImage?.src || marketingArticleImageUrl(article.heroImageUrl)
-  const metaDescription = buildArticleMetaDescription(article.description, article.title)
+  const metaDescription = getPublicArticleSearchCopy(article.slug)?.description ?? buildArticleMetaDescription(article.description, article.title)
 
   return {
     title: { absolute: buildArticleMetadataTitle(article.title, article.slug) },
@@ -108,7 +108,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   const topic = getArticleTopic(article)
   const nextStep = getArticleNextStep(article)
   const presentation = getArticlePresentationProfile(article)
-  const answerFirstIntroduction = buildAnswerFirstIntroduction(article)
+  const answerFirstIntroduction = getPublicArticleSearchCopy(article.slug)?.intro ?? buildAnswerFirstIntroduction(article)
   const primarySources = getArticlePrimarySources(article)
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
