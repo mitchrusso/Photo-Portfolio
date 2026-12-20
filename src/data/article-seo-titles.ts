@@ -13,7 +13,7 @@ export const auditedArticleSeoTitles = {
   "best-lightroom-plugins": "Best Lightroom Plugins for Photographers",
   "best-lightroom-publish-services": "Best Lightroom Publish Services for Photographers",
   "best-mobile-portfolio-sites": "Best Mobile Portfolio Sites for Photographers",
-  "best-online-photo-galleries": "Online Gallery for Photographers: The Best Options",
+  "best-online-photo-galleries": "Best Online Photo Galleries for Photographers",
   "best-online-portfolio-builders": "Best Portfolio Website Builder for Photographers",
   "best-password-protected-photo-galleries": "Best Password Protected Photo Galleries",
   "best-photo-curation-software": "Best Photo Curation Software for Photographers",
