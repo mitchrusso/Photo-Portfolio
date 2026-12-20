@@ -495,7 +495,7 @@ export default async function HomePage() {
         <HomeHero />
         <ThirdPartyValidationStrip placement="hero" />
         <div id="testimonials">
-          <TestimonialCarousel initialTestimonials={testimonials} />
+          <TestimonialCarousel initialTestimonials={testimonials} limit={2} />
         </div>
 
       <section className="border-b border-[#d7e2dc] bg-[#fbfaf7] px-6 py-16 md:px-10">

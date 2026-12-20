@@ -4,11 +4,9 @@ import { PricingPlanGrid } from "@/components/site/pricing-plan-grid"
 import { SiteFooter } from "@/components/site/site-footer"
 import { SiteHeader } from "@/components/site/site-header"
 import { ThirdPartyValidationStrip } from "@/components/site/third-party-validation-strip"
-import { TestimonialCarousel } from "@/components/testimonials/testimonial-carousel"
 import { marketingFaqs, marketingFaqStructuredData } from "@/data/marketing-faqs"
 import { CUSTOM_STORAGE_THRESHOLD_GB, formatPlanStorage, subscriberPlans } from "@/lib/plans"
 import { SELECTABLE_WEBSITE_TEMPLATE_IDS } from "@/lib/website-builder-rules"
-import { getFeaturedPublicTestimonials } from "@/lib/public-testimonials"
 
 export const dynamic = "force-dynamic"
 
@@ -77,7 +75,7 @@ const pricingStructuredData = {
 }
 
 export default async function PricingPage({ searchParams }: { searchParams: Promise<{ billing?: string }> }) {
-  const [params, testimonials] = await Promise.all([searchParams, getFeaturedPublicTestimonials()])
+  const params = await searchParams
   const billingCycle = params.billing === "monthly" ? "monthly" : "annual"
   return (
     <main className="min-h-screen bg-[#f7f8f5] text-[#1f211e]">
@@ -113,8 +111,6 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
           </div>
         </div>
       </section>
-
-      <TestimonialCarousel initialTestimonials={testimonials} />
 
       <section className="border-t border-[#ded8cc] bg-white px-6 py-16 md:px-10">
         <div className="mx-auto max-w-4xl">

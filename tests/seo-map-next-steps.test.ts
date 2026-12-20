@@ -24,18 +24,16 @@ test("the two high-value guides remain canonical articles instead of redirects",
   assert.equal(getArticleNextStep(videoGuide).featureHref, "/solutions/photography-portfolio-with-video")
 })
 
-test("pricing exposes the card requirement before the trial CTA and renders approved testimonials", () => {
+test("pricing exposes the card requirement before the trial CTA", () => {
   const pricing = readSource("src/app/pricing/page.tsx")
   assert.match(pricing, /Payment card required for a standard trial\. Nothing is charged until day 14\./)
-  assert.match(pricing, /<TestimonialCarousel initialTestimonials=\{testimonials\} \/>/)
-  assert.match(pricing, /getFeaturedPublicTestimonials/)
 })
 
 test("the homepage sends approved testimonials in the initial render", () => {
   const homepage = readSource("src/app/page.tsx")
   const carousel = readSource("src/components/testimonials/testimonial-carousel.tsx")
   assert.match(homepage, /getFeaturedPublicTestimonials/)
-  assert.match(homepage, /<TestimonialCarousel initialTestimonials=\{testimonials\} \/>/)
+  assert.match(homepage, /<TestimonialCarousel initialTestimonials=\{testimonials\} limit=\{2\} \/>/)
   assert.match(carousel, /useState<PublicTestimonial\[]>\(initialTestimonials\)/)
 })
 

@@ -9,6 +9,7 @@ import { RedditConversionEvent } from "@/components/analytics/reddit-conversion-
 import { getCampaignAttribution, trackConversionEvent } from "@/components/analytics/visitor-analytics"
 import { trackRedditConversionEvent } from "@/components/analytics/reddit-pixel"
 import { trackMetaConversionEvent } from "@/components/analytics/meta-pixel"
+import { TestimonialCarousel } from "@/components/testimonials/testimonial-carousel"
 import { subscriberPlans } from "@/lib/plans"
 
 type AccountResponse = { loginEmailSent?: boolean; message?: string }
@@ -140,7 +141,11 @@ export default function RegisterPage() {
             </div>
           </section>
 
-          <form className="rounded-md border border-[#d9d0c4] bg-white p-6 shadow-[0_22px_60px_rgba(62,55,46,0.12)] md:p-8" onSubmit={submit}>
+          <div className="grid gap-3">
+            <div className="min-h-12">
+              <TestimonialCarousel limit={1} presentation="inline" startIndex={2} />
+            </div>
+            <form className="rounded-md border border-[#d9d0c4] bg-white p-6 shadow-[0_22px_60px_rgba(62,55,46,0.12)] md:p-8" onSubmit={submit}>
             <p className="text-sm uppercase tracking-[0.2em] text-[#b67b14]">Step 1 of 2</p>
             <h2 className="mt-2 text-2xl font-semibold">Create your secure account</h2>
             <p className="mt-2 text-sm leading-6 text-[#6b6257]">We will email a secure setup link. Your plan, billing, and agreements come next.</p>
@@ -174,7 +179,8 @@ export default function RegisterPage() {
 
             <p className="mt-5 text-center text-xs leading-5 text-[#756c60]">By continuing, you acknowledge our <Link className="font-semibold underline" href="/privacy" target="_blank">Privacy Policy</Link>. Terms and the Subscriber License are reviewed before trial activation.</p>
             <p className="mt-4 text-center text-sm text-[#6b6257]">Already have an account? <Link className="font-semibold text-[#1d2b22] underline decoration-[#d8a84f] underline-offset-4" href="/login">Sign in</Link></p>
-          </form>
+            </form>
+          </div>
         </div>
       </div>
     </main>

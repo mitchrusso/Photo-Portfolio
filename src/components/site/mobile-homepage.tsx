@@ -1,6 +1,7 @@
 import { ArrowRight, Check, Globe2, Images, Play, ShieldCheck, Sparkles, UploadCloud } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
+import { TestimonialCarousel } from "@/components/testimonials/testimonial-carousel"
 import type { PublicTestimonial } from "@/lib/public-testimonials"
 import { SELECTABLE_WEBSITE_TEMPLATE_IDS } from "@/lib/website-builder-rules"
 
@@ -39,8 +40,6 @@ const mobileFaqs = [
 ] as const
 
 export function MobileHomepage({ testimonials }: MobileHomepageProps) {
-  const featuredTestimonial = testimonials[0]
-
   return (
     <div className="md:hidden" data-mobile-marketing-home>
       <section className="border-b border-[#ded8cc] bg-[#fbf8f2] px-5 pb-8 pt-7">
@@ -169,17 +168,12 @@ export function MobileHomepage({ testimonials }: MobileHomepageProps) {
         </div>
       </section>
 
-      {featuredTestimonial ? (
-        <section className="border-b border-[#d7e2dc] bg-[#fffaf2] px-5 py-9">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#9a6917]">From a PhotoView photographer</p>
-          <blockquote className="mt-4 line-clamp-6 text-lg leading-8 text-[#35322d]">“{featuredTestimonial.body}”</blockquote>
-          <p className="mt-4 text-sm font-semibold">{featuredTestimonial.firstName} {featuredTestimonial.lastInitial}.</p>
-          <Link className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline decoration-[#d8a84f] decoration-2 underline-offset-4" href="/for-photographers">
-            See who PhotoView is built for
-            <ArrowRight aria-hidden="true" className="size-4" />
-          </Link>
-        </section>
-      ) : null}
+      <TestimonialCarousel
+        description="Tap a photographer's name to read the complete review."
+        heading="What photographers say."
+        initialTestimonials={testimonials}
+        limit={2}
+      />
 
       <section className="border-b border-[#d7e2dc] bg-[#f5f3fa] px-5 py-9">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#76500b]">Everything included</p>
