@@ -93,7 +93,7 @@ export function PublicGalleryView({
   const [shareDialogMode, setShareDialogMode] = useState<"share" | "qr">("share")
   const [shareCopyStatus, setShareCopyStatus] = useState<"idle" | "copied">("idle")
   const [isLightboxOpen, setIsLightboxOpen] = useState(false)
-  const [isInfoOpen, setIsInfoOpen] = useState(false)
+  const [isInfoOpen, setIsInfoOpen] = useState(Boolean(gallery.infoPaneEnabled && gallery.infoPaneDefaultOpen))
   const [favoritePhotoIds, setFavoritePhotoIds] = useState<string[]>([])
   const [siteSettings, setSiteSettings] = useState<SiteSettings>(() => siteSettingsForGallery(gallery))
   const [portfolioViewMode, setPortfolioViewMode] = useState<"viewer" | "thumbnail-grid">(

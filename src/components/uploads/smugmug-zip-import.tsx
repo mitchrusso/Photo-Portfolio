@@ -111,6 +111,7 @@ export function SmugMugZipImport({ existingPortfolioIds, fallbackCover, onImport
       favorites: 0,
       id: galleryId,
       images: 0,
+      infoPaneDefaultOpen: false,
       infoPaneEnabled: false,
       name,
       photoLabelMode: "caption",

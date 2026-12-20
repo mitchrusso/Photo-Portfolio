@@ -155,6 +155,7 @@ export async function DELETE(_request: Request, { params }: GalleryRouteProps) {
               { mode: "inherit" },
             ),
             favorites: 0,
+            infoPaneDefaultOpen: false,
             infoPaneEnabled: false,
             revenue: "$0",
           },

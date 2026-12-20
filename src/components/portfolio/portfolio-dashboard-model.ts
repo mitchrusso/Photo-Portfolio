@@ -14,6 +14,7 @@ export const starterGallery: Gallery = {
   favorites: 0,
   id: "my-first-portfolio",
   images: 0,
+  infoPaneDefaultOpen: false,
   infoPaneEnabled: false,
   name: "My First Portfolio",
   photoLabelMode: "none",

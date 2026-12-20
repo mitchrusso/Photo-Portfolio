@@ -233,10 +233,11 @@ export const aiHelpTopics: AiHelpTopic[] = [
     summary: "The portfolio info pane adds optional visitor-facing context beneath the public photo viewer.",
     details: [
       "When shown, visitors see location, date, time, and notes on the public portfolio page beneath the photo viewer.",
+      "Open by default starts the Info panel open for visitors, who can still hide and reopen it.",
       "When hidden, that entire visitor info panel is removed.",
       "The info pane is portfolio-specific, so each portfolio can have different context.",
     ],
-    keywords: ["info", "info pane", "location", "date", "time", "notes", "show info", "hide info"],
+    keywords: ["info", "info pane", "location", "date", "time", "notes", "show info", "hide info", "open by default", "default open"],
   },
   {
     title: "Mobile viewing",

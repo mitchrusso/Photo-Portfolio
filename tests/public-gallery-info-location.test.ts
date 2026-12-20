@@ -101,6 +101,20 @@ test("the info panel displays the current photo's location below its caption, in
   assert.doesNotMatch(viewer.html(), /Alpine &lt;valley&gt;/)
 })
 
+test("an owner can open the info panel by default while visitors retain the hide and show controls", () => {
+  const viewer = createViewer({ infoPaneDefaultOpen: true })
+
+  assert.match(viewer.html(), /Hide info/)
+  assert.match(viewer.html(), /<\/svg>Cover location<\/p>/)
+
+  viewer.click("Hide info")
+  assert.match(viewer.html(), /Show info/)
+  assert.doesNotMatch(viewer.html(), /Cover location/)
+
+  viewer.click("Show info")
+  assert.match(viewer.html(), /<\/svg>Cover location<\/p>/)
+})
+
 test("photo locations take precedence and missing or blank locations fall back to the portfolio location", () => {
   const viewer = createViewer({ infoDate: "2026-12-01", infoTime: "12:30", infoNotes: "Public portfolio notes" })
   viewer.click("Show info")
@@ -117,7 +131,7 @@ test("photo locations take precedence and missing or blank locations fall back t
 })
 
 test("disabling the info pane keeps photo and portfolio locations hidden", () => {
-  const viewer = createViewer({ infoPaneEnabled: false })
+  const viewer = createViewer({ infoPaneDefaultOpen: true, infoPaneEnabled: false })
   assert.doesNotMatch(viewer.html(), /Show info|Cover location|Portfolio location/)
   viewer.click("Show Photo 1")
   assert.doesNotMatch(viewer.html(), /Show info|Alpine|Portfolio location|Private photo notes/)

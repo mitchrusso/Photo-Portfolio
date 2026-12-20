@@ -505,6 +505,7 @@ export type PortfolioGallerySettings = {
   infoDate?: string
   infoLocation?: string
   infoNotes?: string
+  infoPaneDefaultOpen?: boolean
   infoPaneEnabled?: boolean
   infoTime?: string
   password?: string

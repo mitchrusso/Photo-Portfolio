@@ -1977,12 +1977,17 @@ test("mobile companion routes remain workspace scoped and preserve explicit sele
 
 test("portfolio visitor details persist immediately when a field loses focus", () => {
   const dashboardSource = readWebsiteBuilderImplementation()
+  const persistenceSource = readFileSync(join(process.cwd(), "src/lib/portfolio-persistence.ts"), "utf8")
 
+  assert.match(dashboardSource, /checked=\{activeGallery\.infoPaneDefaultOpen \?\? false\}/)
+  assert.match(dashboardSource, /updateActiveGallery\(\{ infoPaneDefaultOpen: event\.target\.checked \}\)/)
   assert.match(dashboardSource, /onBlur=\{\(event\) => persistActiveGalleryField\(\{ infoLocation: event\.currentTarget\.value \}\)\}/)
   assert.match(dashboardSource, /onBlur=\{\(event\) => persistActiveGalleryField\(\{ infoDate: event\.currentTarget\.value \}\)\}/)
   assert.match(dashboardSource, /onBlur=\{\(event\) => persistActiveGalleryField\(\{ infoTime: event\.currentTarget\.value \}\)\}/)
   assert.match(dashboardSource, /onBlur=\{\(event\) => persistActiveGalleryField\(\{ infoNotes: event\.currentTarget\.value \}\)\}/)
   assert.match(dashboardSource, /void syncPortfolioGalleriesNow\(nextGalleries\)/)
+  assert.match(persistenceSource, /infoPaneDefaultOpen: gallery\.infoPaneDefaultOpen \?\? false/)
+  assert.match(persistenceSource, /typeof settings\.infoPaneDefaultOpen === "boolean" \? settings\.infoPaneDefaultOpen : false/)
 })
 
 test("bounded concurrency preserves result order and limits active work", async () => {

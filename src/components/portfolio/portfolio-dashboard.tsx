@@ -4339,6 +4339,7 @@ export function PortfolioDashboard({
       cover: activeGallery.cover,
       description: "New portfolio gallery ready for uploads, curation, and sharing.",
       allowDownloads: true,
+      infoPaneDefaultOpen: false,
       infoPaneEnabled: false,
       captionAlignment: presentationDefaults.captionAlignment,
       captionSize: presentationDefaults.captionSize,
@@ -4927,6 +4928,7 @@ export function PortfolioDashboard({
       description: "Imported from a mobile device. Choose a cover, hide weak images, and drag the order before sharing.",
       allowDownloads: true,
       embedEnabled: true,
+      infoPaneDefaultOpen: false,
       infoPaneEnabled: false,
       photoLabelMode: "caption",
       photos: [],
@@ -8719,6 +8721,20 @@ export function PortfolioDashboard({
                     </div>
                     {(activeGallery.infoPaneEnabled ?? false) && (
                       <div className="mt-3 grid gap-3 lg:grid-cols-3">
+                        <label className={`flex items-start gap-3 rounded-md border px-3 py-2 lg:col-span-3 ${fieldClass}`}>
+                          <input
+                            checked={activeGallery.infoPaneDefaultOpen ?? false}
+                            className="mt-0.5 size-4 accent-[#99702d]"
+                            onChange={(event) => updateActiveGallery({ infoPaneDefaultOpen: event.target.checked })}
+                            type="checkbox"
+                          />
+                          <span>
+                            <span className="block text-xs font-semibold">Open by default</span>
+                            <span className={`mt-0.5 block text-xs font-normal leading-5 ${mutedTextClass}`}>
+                              Start the Info panel open for visitors. They can still hide and reopen it.
+                            </span>
+                          </span>
+                        </label>
                         <label className="grid gap-1 text-xs font-medium">
                           <span className="flex items-center gap-2"><MapPin className="size-3.5 text-[#99702d]" /> Location</span>
                           <input
