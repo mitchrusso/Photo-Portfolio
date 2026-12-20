@@ -7,7 +7,7 @@ import { SiteFooter } from "@/components/site/site-footer"
 import { SiteHeader } from "@/components/site/site-header"
 import { JsonLd } from "@/components/seo/json-ld"
 import { getArticleImage } from "@/data/article-images"
-import { getPhotographerAudienceForComparison, photographerAudiencePath } from "@/data/photographer-audiences"
+import { getPhotographerAudienceForArticle, photographerAudiencePath } from "@/data/photographer-audiences"
 import { applyAuditedArticleCopyCorrections } from "@/data/article-copy-corrections"
 import { applyArticleQuotabilityCorrections } from "@/data/article-quotability-corrections"
 import { correctPublicMarketingArticle, getPublicArticleSearchCopy } from "@/data/public-marketing-copy-corrections"
@@ -111,7 +111,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   const presentation = getArticlePresentationProfile(article)
   const answerFirstIntroduction = getPublicArticleSearchCopy(article.slug)?.intro ?? buildAnswerFirstIntroduction(article)
   const primarySources = getArticlePrimarySources(article)
-  const audience = getPhotographerAudienceForComparison(article.slug)
+  const audience = getPhotographerAudienceForArticle(article.slug)
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",

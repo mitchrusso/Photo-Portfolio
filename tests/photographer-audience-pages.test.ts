@@ -2,29 +2,36 @@ import assert from "node:assert/strict"
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import test from "node:test"
-import { getPhotographerAudience, getPhotographerAudienceForComparison, photographerAudiencePath, photographerAudiences } from "../src/data/photographer-audiences.ts"
+import { getPhotographerAudience, getPhotographerAudienceForArticle, photographerAudiencePath, photographerAudiences } from "../src/data/photographer-audiences.ts"
 
 const source = (path: string) => readFileSync(join(process.cwd(), path), "utf8")
 
-test("only the two approved audience slugs resolve, including adversarial inputs", () => {
-  assert.deepEqual(photographerAudiences.map(({ slug }) => slug), ["travel", "fine-art"])
-  for (const slug of ["", "nature", "wildlife", "__proto__", "constructor", "Travel", "../dashboard", "travel/other"]) {
+test("only the approved audience slugs resolve, including adversarial inputs", () => {
+  assert.deepEqual(photographerAudiences.map(({ slug }) => slug), ["travel", "fine-art", "landscape", "wildlife", "astrophotography"])
+  for (const slug of ["", "nature", "wedding", "__proto__", "constructor", "Travel", "../dashboard", "travel/other"]) {
     assert.equal(getPhotographerAudience(slug), undefined)
   }
-  for (const slug of ["travel", "fine-art"]) assert.equal(getPhotographerAudience(slug)?.slug, slug)
+  for (const { slug } of photographerAudiences) assert.equal(getPhotographerAudience(slug)?.slug, slug)
 })
 
-test("existing comparison URLs link to exactly one new audience, while other articles remain unchanged", () => {
-  assert.equal(getPhotographerAudienceForComparison("best-travel-photography-portfolio-sites")?.slug, "travel")
-  assert.equal(getPhotographerAudienceForComparison("best-fine-art-portfolio-sites")?.slug, "fine-art")
-  for (const slug of ["best-online-photo-galleries", "wildlife-photography-website", "__proto__", ""]) assert.equal(getPhotographerAudienceForComparison(slug), undefined)
-  for (const audience of photographerAudiences) assert.ok(audience.related.some((link) => link.href === `/articles/${audience.comparisonSlug}`))
+test("existing article URLs link to exactly one relevant audience, while other articles remain unchanged", () => {
+  assert.equal(getPhotographerAudienceForArticle("best-travel-photography-portfolio-sites")?.slug, "travel")
+  assert.equal(getPhotographerAudienceForArticle("best-fine-art-portfolio-sites")?.slug, "fine-art")
+  assert.equal(getPhotographerAudienceForArticle("landscape-photo-color-grading-techniques")?.slug, "landscape")
+  assert.equal(getPhotographerAudienceForArticle("wildlife-photo-culling-and-editing-workflow")?.slug, "wildlife")
+  for (const slug of ["best-online-photo-galleries", "wildlife-photography-website", "__proto__", ""]) assert.equal(getPhotographerAudienceForArticle(slug), undefined)
+  for (const audience of photographerAudiences) {
+    for (const articleSlug of audience.articleSlugs) {
+      assert.equal(getPhotographerAudienceForArticle(articleSlug)?.slug, audience.slug)
+      assert.ok(audience.related.some((link) => link.href === `/articles/${articleSlug}`))
+    }
+  }
 })
 
 test("audience copy, metadata, actual marketing images, and public routes are distinct", () => {
-  assert.equal(new Set(photographerAudiences.map(({ title }) => title)).size, 2)
-  assert.equal(new Set(photographerAudiences.map(({ description }) => description)).size, 2)
-  assert.equal(new Set(photographerAudiences.map(({ campaign }) => campaign)).size, 2)
+  assert.equal(new Set(photographerAudiences.map(({ title }) => title)).size, photographerAudiences.length)
+  assert.equal(new Set(photographerAudiences.map(({ description }) => description)).size, photographerAudiences.length)
+  assert.equal(new Set(photographerAudiences.map(({ campaign }) => campaign)).size, photographerAudiences.length)
   for (const audience of photographerAudiences) {
     assert.ok(audience.title.length <= 60)
     assert.ok(audience.description.length <= 160)
