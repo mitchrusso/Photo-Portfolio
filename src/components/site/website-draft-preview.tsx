@@ -159,6 +159,7 @@ type WebsiteTemplate =
   | "object-stage"
   | "portfolio-index"
   | "portrait-card"
+  | "quiet-portfolio-index"
   | "quiet-sequence"
   | "scroll-stack"
   | "social-hub"
@@ -341,9 +342,11 @@ function getWebsiteHeroSources(gallery?: PortfolioGallery) {
 }
 
 function WebsiteHeroPreviewImage({
+  objectFit = "contain",
   objectPosition,
   sources,
 }: {
+  objectFit?: "contain" | "cover"
   objectPosition: string
   sources: string[]
 }) {
@@ -355,7 +358,7 @@ function WebsiteHeroPreviewImage({
   return (
     <Image
       alt="Website hero preview"
-      className="object-contain"
+      className={objectFit === "cover" ? "object-cover" : "object-contain"}
       fill
       key={source}
       onError={() => setSourceIndex((current) => current + 1)}
@@ -443,6 +446,7 @@ type WebsiteBuilderSettings = {
   heroImagePosition: WebsiteHeroImagePosition
   heroLayout: WebsiteHeroLayout
   heroOverlayStrength: number
+  heroOverlayTone: "dark" | "light"
   heroImageUrl: string
   heroVideoPosterUrl: string
   heroVideoUrl: string
@@ -605,6 +609,7 @@ function createDefaultWebsiteSettings(galleries: PortfolioGallery[]): WebsiteBui
     heroImagePosition: "center",
     heroLayout: "overlay",
     heroOverlayStrength: 35,
+    heroOverlayTone: "dark",
     heroImageUrl: "",
     heroVideoPosterUrl: "",
     heroVideoUrl: "",
@@ -818,6 +823,7 @@ function mergeWebsitePreviewSettings(
         : "middle",
     heroHeadlineScrollSlowdown: normalizeWebsiteHeroScrollSlowdown(parsedSettings.heroHeadlineScrollSlowdown, defaults.heroHeadlineScrollSlowdown),
     heroHeadlineScrollSpeed: normalizeWebsiteHeroScrollSpeed(parsedSettings.heroHeadlineScrollSpeed, defaults.heroHeadlineScrollSpeed),
+    heroOverlayTone: parsedSettings.heroOverlayTone === "light" ? "light" : "dark",
     navigationLabels: {
       ...defaults.navigationLabels,
       ...parsedSettings.navigationLabels,
@@ -1258,6 +1264,20 @@ const websitePreviewThemes: Partial<Record<WebsiteTemplate, WebsitePreviewTheme>
     mutedClass: "text-black/58",
     pageClass: "bg-[#f7f4ee] text-[#161616]",
     secondaryButtonClass: "border-black/18",
+  },
+  "quiet-portfolio-index": {
+    ...defaultPreviewTheme,
+    accentClass: "text-[#5b665d]",
+    borderClass: "border-[#d9d7cf]",
+    cardClass: "bg-transparent text-[#20231f]",
+    ctaClass: "bg-[#20231f] text-white",
+    eyebrowClass: "text-[#5b665d]",
+    headerClass: "bg-[#f7f5ef]/94",
+    headlineClass: "font-serif text-4xl font-normal leading-[1.04] md:text-6xl",
+    logoClass: "bg-[#5b665d] text-white",
+    mutedClass: "text-[#686d68]",
+    pageClass: "bg-[#f7f5ef] text-[#20231f]",
+    secondaryButtonClass: "border-[#c9cbc5]",
   },
   "mosaic-board": {
     ...defaultPreviewTheme,
@@ -1712,6 +1732,7 @@ export function WebsiteDraftPreview({
   const isTravelAtlasWebsite = settings.template === "travel-atlas"
   const isEditorialMagazineWebsite = settings.template === "editorial-magazine"
   const isGalleryWallWebsite = settings.template === "gallery-wall"
+  const isQuietPortfolioIndexWebsite = settings.template === "quiet-portfolio-index"
   const isStoryPortfolioWebsite = isStoryPortfolioTemplate(settings.template)
   const isOverlayHero = settings.heroLayout === "overlay"
   const isStackedHero = settings.heroLayout === "stacked"
@@ -2159,7 +2180,9 @@ export function WebsiteDraftPreview({
         <section
           id="home"
           className={`relative ${contentWidthClass} border-b border-current/10 ${
-            isOverlayHero
+            isQuietPortfolioIndexWebsite
+              ? "flex min-h-[520px] overflow-hidden md:min-h-[640px]"
+              : isOverlayHero
               ? "flex flex-col overflow-hidden md:block md:min-h-[560px]"
               : `grid gap-6 p-6 ${heroVerticalItemsClass} ${isStackedHero ? "lg:grid-cols-1" : "lg:grid-cols-[0.9fr_1.1fr]"}`
           }`}
@@ -2167,7 +2190,9 @@ export function WebsiteDraftPreview({
         >
           <div
             className={`${heroHorizontalItemsClass} flex flex-col ${
-              isOverlayHero
+              isQuietPortfolioIndexWebsite
+                ? `relative z-20 min-h-[520px] w-full items-center justify-center px-7 py-20 text-center md:min-h-[640px] md:px-12 md:py-24 ${settings.heroOverlayTone === "light" ? "text-[#20231f]" : "text-white"}`
+                : isOverlayHero
                 ? `order-2 relative z-20 bg-black p-6 text-white md:absolute md:inset-x-0 md:max-w-2xl md:bg-transparent md:p-8 ${overlayHeroCopyPositionClass}`
                 : isStackedHero
                   ? "order-2"
@@ -2177,7 +2202,7 @@ export function WebsiteDraftPreview({
           >
             {settings.showSectionHeadings["home:hero"] && settings.heroHeadline && (
               <h1
-                className={`max-w-3xl font-semibold leading-tight ${
+                className={`max-w-3xl font-semibold leading-tight ${isQuietPortfolioIndexWebsite ? "photoview-quiet-index-reveal" : ""} ${
                   isTravelAtlasWebsite
                     ? "font-mono uppercase tracking-[-0.01em]"
                     : isEditorialMagazineWebsite
@@ -2190,7 +2215,7 @@ export function WebsiteDraftPreview({
               </h1>
             )}
             {(settings.showSectionBodies["home:hero"] ?? true) && settings.heroSubhead && (
-              <p className={`mt-5 max-w-2xl whitespace-pre-wrap text-lg leading-8 ${isOverlayHero ? "text-white/85" : mutedClass}`}>{settings.heroSubhead}</p>
+              <p className={`mt-5 max-w-2xl whitespace-pre-wrap text-lg leading-8 ${isQuietPortfolioIndexWebsite ? `photoview-quiet-index-reveal photoview-quiet-index-delay ${settings.heroOverlayTone === "light" ? "text-[#20231f]/78" : "text-white/82"}` : isOverlayHero ? "text-white/85" : mutedClass}`}>{settings.heroSubhead}</p>
             )}
             {settings.enabledBlocks.callToAction && (
               <div className="mt-7 flex flex-wrap gap-3">
@@ -2207,14 +2232,16 @@ export function WebsiteDraftPreview({
               </div>
             )}
           </div>
-          <div className={`${isOverlayHero ? "relative order-1 aspect-[16/10] w-full md:!absolute md:inset-0 md:aspect-auto" : "relative aspect-[16/10] md:aspect-auto"} overflow-hidden bg-transparent ${shapeClass} ${frameClass} ${
-            isOverlayHero ? "" : isStackedHero ? "order-1 min-h-[240px] w-full md:aspect-[16/9] md:min-h-[420px]" : "md:min-h-[390px]"
+          <div className={`${isQuietPortfolioIndexWebsite ? "absolute inset-0" : isOverlayHero ? "relative order-1 aspect-[16/10] w-full md:!absolute md:inset-0 md:aspect-auto" : "relative aspect-[16/10] md:aspect-auto"} overflow-hidden bg-transparent ${isQuietPortfolioIndexWebsite ? "" : `${shapeClass} ${frameClass}`} ${
+            isQuietPortfolioIndexWebsite ? "" : isOverlayHero ? "" : isStackedHero ? "order-1 min-h-[240px] w-full md:aspect-[16/9] md:min-h-[420px]" : "md:min-h-[390px]"
           }`} style={frameStyle}>
             {showHeroVideo ? (
               <video
                 aria-label="Website Hero video"
                 autoPlay
-                className="absolute inset-0 size-full bg-transparent object-contain"
+                className={isQuietPortfolioIndexWebsite
+                  ? "absolute inset-0 size-full bg-transparent object-cover"
+                  : "absolute inset-0 size-full bg-transparent object-contain"}
                 loop
                 muted
                 onError={() => setFailedHeroVideoUrl(settings.heroVideoUrl)}
@@ -2224,10 +2251,13 @@ export function WebsiteDraftPreview({
                 style={{ objectPosition: heroObjectPosition }}
               />
             ) : (
-              <WebsiteHeroPreviewImage key={normalizedHeroCoverSources.join("|")} objectPosition={heroObjectPosition} sources={normalizedHeroCoverSources} />
+              <WebsiteHeroPreviewImage key={normalizedHeroCoverSources.join("|")} objectFit={isQuietPortfolioIndexWebsite ? "cover" : "contain"} objectPosition={heroObjectPosition} sources={normalizedHeroCoverSources} />
             )}
             {settings.heroOverlayStrength > 0 && (
-              <div className="absolute inset-0 hidden bg-black md:block" style={{ opacity: Math.max(0, Math.min(80, settings.heroOverlayStrength)) / 100 }} />
+              <div
+                className={`absolute inset-0 ${isQuietPortfolioIndexWebsite ? "block" : "hidden md:block"} ${settings.heroOverlayTone === "light" ? "bg-white" : "bg-black"}`}
+                style={{ opacity: Math.max(0, Math.min(80, settings.heroOverlayStrength)) / 100 }}
+              />
             )}
             {!isOverlayHero && isTravelAtlasWebsite && (
               <div className="absolute inset-x-5 bottom-5 rounded-md bg-black/55 p-4 text-white backdrop-blur">
@@ -2238,6 +2268,15 @@ export function WebsiteDraftPreview({
               <div className="absolute left-5 top-5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#171814] shadow">Cover story</div>
             )}
           </div>
+          {isQuietPortfolioIndexWebsite && (
+            <a
+              aria-label="Explore portfolios"
+              className={`photoview-quiet-index-reveal photoview-quiet-index-delay-2 absolute bottom-6 left-1/2 z-30 inline-flex size-11 -translate-x-1/2 items-center justify-center rounded-full border ${settings.heroOverlayTone === "light" ? "border-[#20231f]/30 text-[#20231f]" : "border-white/45 text-white"}`}
+              href="#portfolios"
+            >
+              <ChevronDown aria-hidden="true" className="size-5" />
+            </a>
+          )}
           {!isOverlayHero && isTravelAtlasWebsite && (
             <div className="grid gap-3 rounded-md border border-current/10 bg-black/5 p-4 font-mono text-xs uppercase tracking-[0.12em] lg:col-span-2 md:grid-cols-3">
               <span>01 Featured route</span>
@@ -2426,7 +2465,7 @@ export function WebsiteDraftPreview({
       )}
 
       {activePage === "home" && !isStoryPortfolioWebsite && settings.enabledBlocks.portfolioGrid && (
-        <section className={`scroll-mt-28 ${isGalleryWallWebsite ? "w-full px-0 py-8" : `${contentWidthClass} p-6`}`} id="portfolios" style={{ order: homeBlockOrderIndex("portfolioGrid") }}>
+        <section className={`scroll-mt-28 ${isQuietPortfolioIndexWebsite ? `${contentWidthClass} px-5 py-16 md:px-8 md:py-24` : isGalleryWallWebsite ? "w-full px-0 py-8" : `${contentWidthClass} p-6`}`} id="portfolios" style={{ order: homeBlockOrderIndex("portfolioGrid") }}>
           <div className={isGalleryWallWebsite ? "px-7" : ""}>
             {settings.showSectionHeadings["home:portfolioGrid"] && settings.pageCopy.portfolioGridHeadline && (
               <h2 className={isGalleryWallWebsite ? "mt-2 text-2xl font-light" : "mt-2 text-3xl font-semibold"} style={{ ...getWebsiteSectionHeadlineSizeStyle(settings.headlineSize["home:portfolioGrid"], settings.siteFontSize), textAlign: settings.headlineAlignment["home:portfolioGrid"] }}>{settings.pageCopy.portfolioGridHeadline}</h2>
@@ -2442,14 +2481,27 @@ export function WebsiteDraftPreview({
             </Link>
           )}
           {settings.portfolioGridDisplayMode === "thumbnail-grid" && (
-            <div className={`mt-4 grid ${isGalleryWallWebsite ? "gap-2 px-7 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4" : "gap-3 md:grid-cols-3"}`}>
-              {portfolioGridGalleries.map((gallery) => (
-                <Link className={`group overflow-hidden bg-black ${isGalleryWallWebsite ? "relative aspect-[16/10]" : `${shapeClass} ${frameClass}`}`} href={publicGalleryPath(gallery.id, gallery.workspaceSlug)} key={gallery.id} style={isGalleryWallWebsite ? undefined : frameStyle}>
-                  <div className={isGalleryWallWebsite ? "absolute inset-0" : "relative aspect-[4/3]"}>
-                    <Image alt={`${gallery.name} cover`} className="object-cover transition duration-300 group-hover:scale-[1.03]" fill sizes="33vw" src={gallery.cover} unoptimized />
-                    <span className="absolute inset-x-0 bottom-0 bg-black/55 px-3 py-2 text-sm font-semibold text-white">{gallery.name}</span>
-                  </div>
-                </Link>
+            <div className={`mt-4 grid ${isQuietPortfolioIndexWebsite ? "gap-x-7 gap-y-12 md:grid-cols-2" : isGalleryWallWebsite ? "gap-2 px-7 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4" : "gap-3 md:grid-cols-3"}`}>
+              {portfolioGridGalleries.map((gallery, index) => (
+                isQuietPortfolioIndexWebsite ? (
+                  <article
+                    className="photoview-quiet-index-reveal group min-w-0"
+                    key={gallery.id}
+                    style={{ animationDelay: `${Math.min(index, 10) * 70}ms` }}
+                  >
+                    <h3 className="mb-3 break-words font-serif text-xl font-normal tracking-[0.01em]">{gallery.name}</h3>
+                    <Link className="relative block aspect-[4/3] overflow-hidden bg-[#e7e6e0]" href={publicGalleryPath(gallery.id, gallery.workspaceSlug)}>
+                      <Image alt={`${gallery.name} cover`} className="object-cover transition duration-500 group-hover:scale-[1.015]" fill sizes="(min-width: 768px) 50vw, 100vw" src={gallery.cover} unoptimized />
+                    </Link>
+                  </article>
+                ) : (
+                  <Link className={`group overflow-hidden bg-black ${isGalleryWallWebsite ? "relative aspect-[16/10]" : `${shapeClass} ${frameClass}`}`} href={publicGalleryPath(gallery.id, gallery.workspaceSlug)} key={gallery.id} style={isGalleryWallWebsite ? undefined : frameStyle}>
+                    <div className={isGalleryWallWebsite ? "absolute inset-0" : "relative aspect-[4/3]"}>
+                      <Image alt={`${gallery.name} cover`} className="object-cover transition duration-300 group-hover:scale-[1.03]" fill sizes="33vw" src={gallery.cover} unoptimized />
+                      <span className="absolute inset-x-0 bottom-0 bg-black/55 px-3 py-2 text-sm font-semibold text-white">{gallery.name}</span>
+                    </div>
+                  </Link>
+                )
               ))}
             </div>
           )}

@@ -2,6 +2,7 @@ import { ArrowRight, Check, Globe2, Images, Play, ShieldCheck, Sparkles, UploadC
 import Image from "next/image"
 import Link from "next/link"
 import type { PublicTestimonial } from "@/lib/public-testimonials"
+import { SELECTABLE_WEBSITE_TEMPLATE_IDS } from "@/lib/website-builder-rules"
 
 type MobileHomepageProps = {
   testimonials: PublicTestimonial[]
@@ -9,7 +10,7 @@ type MobileHomepageProps = {
 
 const mobileFeatures = [
   { icon: Images, label: "Photo + video portfolios" },
-  { icon: Sparkles, label: "32 website designs" },
+  { icon: Sparkles, label: `${SELECTABLE_WEBSITE_TEMPLATE_IDS.length} website designs` },
   { icon: UploadCloud, label: "Lightroom, Bridge + phone imports" },
   { icon: Globe2, label: "Blogs + trip reports" },
   { icon: Play, label: "Social campaign automation" },
@@ -93,7 +94,7 @@ export function MobileHomepage({ testimonials }: MobileHomepageProps) {
 
         <div className="mt-5 grid grid-cols-3 border-y border-[#ded8cc] py-4 text-center">
           <div className="border-r border-[#ded8cc] px-2">
-            <strong className="block text-lg text-[#1f211e]">32</strong>
+            <strong className="block text-lg text-[#1f211e]">{SELECTABLE_WEBSITE_TEMPLATE_IDS.length}</strong>
             <span className="text-[10px] uppercase tracking-[0.08em] text-[#6f685d]">designs</span>
           </div>
           <div className="border-r border-[#ded8cc] px-2">
@@ -163,7 +164,7 @@ export function MobileHomepage({ testimonials }: MobileHomepageProps) {
         </div>
         <div className="px-5">
           <Link className="mt-5 flex h-11 w-full items-center justify-center rounded-md border border-[#9f9484] bg-white text-sm font-semibold" href="/photography-website-templates">
-            Explore all 32 designs
+            Explore all {SELECTABLE_WEBSITE_TEMPLATE_IDS.length} designs
           </Link>
         </div>
       </section>
@@ -188,7 +189,7 @@ export function MobileHomepage({ testimonials }: MobileHomepageProps) {
           <p className="mt-1 text-4xl font-extrabold tracking-tight">$3.99<span className="text-base font-medium text-[#6f685d]">/month</span></p>
           <p className="mt-2 text-sm text-[#6f685d]">Or $39.99 annually · 5 GB storage</p>
           <ul className="mt-5 space-y-2 text-sm">
-            {["All 32 designs", "Complete website builder", "Photo + video portfolios", "Hosting, SSL + custom domain"].map((item) => (
+            {[`All ${SELECTABLE_WEBSITE_TEMPLATE_IDS.length} designs`, "Complete website builder", "Photo + video portfolios", "Hosting, SSL + custom domain"].map((item) => (
               <li className="flex items-center gap-2" key={item}><Check aria-hidden="true" className="size-4 text-[#9a6917]" />{item}</li>
             ))}
           </ul>

@@ -1,6 +1,6 @@
 "use client"
 
-import { Eye, Play } from "lucide-react"
+import { ChevronDown, Eye, Play } from "lucide-react"
 import Image from "next/image"
 import type {
   CSSProperties,
@@ -216,6 +216,7 @@ export function WebsiteLiveCanvas({
     websiteSettings.siteBackgroundColor,
     websiteSettings.siteTextColor,
   )
+  const isQuietPortfolioIndexWebsite = websiteSettings.template === "quiet-portfolio-index"
 
   return (
                   <div className={`min-w-0 p-2 sm:p-3 lg:sticky lg:top-2 lg:col-start-2 lg:row-start-1 lg:self-start ${isDark ? "bg-black/20" : "bg-[#efede8]"}`}>
@@ -404,7 +405,9 @@ export function WebsiteLiveCanvas({
                         {websiteBuilderPage === "home" && !isStoryPortfolioWebsite && websiteSettings.enabledBlocks.hero && (
                             <section
                               className={`group relative border-b border-current/10 ${
-                                isOverlayHero
+                                isQuietPortfolioIndexWebsite
+                                  ? websitePreviewDevice === "mobile" ? "min-h-[440px] overflow-hidden" : "min-h-[560px] overflow-hidden"
+                                  : isOverlayHero
                                   ? websitePreviewDevice === "mobile"
                                     ? "flex min-h-0 flex-col overflow-hidden"
                                     : "min-h-[560px] overflow-hidden"
@@ -427,7 +430,9 @@ export function WebsiteLiveCanvas({
                               role="button"
                             >
                               <div className={`${websiteHeroHorizontalItemsClass} flex flex-col ${
-                                isOverlayHero
+                                isQuietPortfolioIndexWebsite
+                                  ? `relative z-20 min-h-[440px] w-full items-center justify-center px-6 py-20 text-center ${websitePreviewDevice === "mobile" ? "" : "min-h-[560px] px-10 py-24"} ${websiteSettings.heroOverlayTone === "light" ? "text-[#20231f]" : "text-white"}`
+                                  : isOverlayHero
                                   ? websitePreviewDevice === "mobile"
                                     ? "relative order-2 z-20 bg-black p-5 text-white"
                                     : `absolute inset-x-0 z-20 max-w-2xl p-8 text-white ${websiteOverlayHeroCopyPositionClass}`
@@ -457,8 +462,10 @@ export function WebsiteLiveCanvas({
                                   </div>
                                 )}
                               </div>
-                              <div data-website-edit-control="media" className={`${isOverlayHero && websitePreviewDevice !== "mobile" ? "absolute" : "relative"} overflow-hidden bg-transparent ${websiteShapeClass} ${websiteFrameClass} ${
-                                isOverlayHero
+                              <div data-website-edit-control="media" className={`${isQuietPortfolioIndexWebsite ? "absolute" : isOverlayHero && websitePreviewDevice !== "mobile" ? "absolute" : "relative"} overflow-hidden bg-transparent ${isQuietPortfolioIndexWebsite ? "" : `${websiteShapeClass} ${websiteFrameClass}`} ${
+                                isQuietPortfolioIndexWebsite
+                                  ? "inset-0 min-h-0"
+                                  : isOverlayHero
                                   ? websitePreviewDevice === "mobile"
                                     ? "order-1 aspect-[16/10] min-h-0"
                                     : "inset-0 min-h-0"
@@ -472,7 +479,7 @@ export function WebsiteLiveCanvas({
                                   <div aria-label="Website Hero video paused while editing" className="absolute inset-0 bg-transparent">
                                     <Image
                                       alt="Hero video placeholder"
-                                      className="object-contain opacity-65"
+                                      className={`${isQuietPortfolioIndexWebsite ? "object-cover" : "object-contain"} opacity-65`}
                                       fill
                                       sizes="50vw"
                                       src={websiteHeroImageSource}
@@ -485,10 +492,10 @@ export function WebsiteLiveCanvas({
                                     </div>
                                   </div>
                                 ) : (
-                                  <Image alt="Website hero cover" className="object-contain" fill priority sizes="50vw" src={websiteHeroImageSource} style={{ objectPosition: websiteHeroObjectPosition }} />
+                                  <Image alt="Website hero cover" className={isQuietPortfolioIndexWebsite ? "object-cover" : "object-contain"} fill priority sizes="50vw" src={websiteHeroImageSource} style={{ objectPosition: websiteHeroObjectPosition }} />
                                 )}
                                 {websiteSettings.heroOverlayStrength > 0 && (
-                                  <div className={`absolute inset-0 bg-black ${websitePreviewDevice === "mobile" ? "hidden" : ""}`} style={{ opacity: Math.max(0, Math.min(80, websiteSettings.heroOverlayStrength)) / 100 }} />
+                                  <div className={`absolute inset-0 ${websiteSettings.heroOverlayTone === "light" ? "bg-white" : "bg-black"} ${websitePreviewDevice === "mobile" && !isQuietPortfolioIndexWebsite ? "hidden" : ""}`} style={{ opacity: Math.max(0, Math.min(80, websiteSettings.heroOverlayStrength)) / 100 }} />
                                 )}
                                 {!isOverlayHero && isTravelAtlasWebsite && (
                                   <div className="absolute inset-x-4 bottom-4 rounded-md bg-black/55 p-3 text-white backdrop-blur">
@@ -499,6 +506,11 @@ export function WebsiteLiveCanvas({
                                   <div className="absolute left-4 top-4 rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#171814] shadow">Cover story</div>
                                 )}
                               </div>
+                              {isQuietPortfolioIndexWebsite && (
+                                <div className={`absolute bottom-5 left-1/2 z-20 inline-flex size-10 -translate-x-1/2 items-center justify-center rounded-full border ${websiteSettings.heroOverlayTone === "light" ? "border-[#20231f]/30 text-[#20231f]" : "border-white/45 text-white"}`}>
+                                  <ChevronDown aria-hidden="true" className="size-5" />
+                                </div>
+                              )}
                               {!isOverlayHero && isTravelAtlasWebsite && (
                                 <div className="grid gap-3 rounded-md border border-current/10 bg-black/5 p-3 font-mono text-xs uppercase tracking-[0.12em] 2xl:col-span-2 md:grid-cols-3">
                                   <span>01 Featured route</span>
@@ -735,12 +747,31 @@ export function WebsiteLiveCanvas({
                                 </div>
                               )}
                               {websiteSettings.portfolioGridDisplayMode === "thumbnail-grid" && (
-                                <div className={websitePreviewDevice === "mobile" ? "grid grid-cols-1 gap-2" : isGalleryWallWebsite ? "grid gap-2 sm:grid-cols-2 lg:grid-cols-3" : "grid gap-3 md:grid-cols-3"} data-website-edit-control="content">
+                                <div className={
+                                  isQuietPortfolioIndexWebsite
+                                    ? websitePreviewDevice === "mobile"
+                                      ? "grid grid-cols-1 gap-8"
+                                      : "grid grid-cols-2 gap-x-6 gap-y-10"
+                                    : websitePreviewDevice === "mobile"
+                                      ? "grid grid-cols-1 gap-2"
+                                      : isGalleryWallWebsite
+                                        ? "grid gap-2 sm:grid-cols-2 lg:grid-cols-3"
+                                        : "grid gap-3 md:grid-cols-3"
+                                } data-website-edit-control="content">
                                   {websitePortfolioGridGalleries.map((gallery) => (
-                                    <div className={`relative overflow-hidden bg-black ${isGalleryWallWebsite ? "aspect-[16/10] rounded-none border-transparent" : `aspect-[4/3] ${websiteShapeClass} ${websiteFrameClass}`}`} key={gallery.id} style={isGalleryWallWebsite ? undefined : websiteFrameStyle}>
-                                      <Image alt={gallery.name} className="object-cover" fill sizes="260px" src={gallery.cover} />
-                                      <span className="absolute inset-x-0 bottom-0 bg-black/55 px-3 py-2 text-sm font-semibold text-white">{gallery.name}</span>
-                                    </div>
+                                    isQuietPortfolioIndexWebsite ? (
+                                      <div className="space-y-3" key={gallery.id}>
+                                        <p className="font-serif text-xl leading-tight">{gallery.name}</p>
+                                        <div className="relative aspect-[4/3] overflow-hidden bg-black/5">
+                                          <Image alt={gallery.name} className="object-cover" fill sizes={websitePreviewDevice === "mobile" ? "100vw" : "50vw"} src={gallery.cover} />
+                                        </div>
+                                      </div>
+                                    ) : (
+                                      <div className={`relative overflow-hidden bg-black ${isGalleryWallWebsite ? "aspect-[16/10] rounded-none border-transparent" : `aspect-[4/3] ${websiteShapeClass} ${websiteFrameClass}`}`} key={gallery.id} style={isGalleryWallWebsite ? undefined : websiteFrameStyle}>
+                                        <Image alt={gallery.name} className="object-cover" fill sizes="260px" src={gallery.cover} />
+                                        <span className="absolute inset-x-0 bottom-0 bg-black/55 px-3 py-2 text-sm font-semibold text-white">{gallery.name}</span>
+                                      </div>
+                                    )
                                   ))}
                                 </div>
                               )}

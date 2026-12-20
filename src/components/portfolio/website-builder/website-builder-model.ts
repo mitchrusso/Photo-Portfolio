@@ -8,6 +8,7 @@ import type {
   WebsiteHeroImageMode,
   WebsiteHeroImagePosition,
   WebsiteHeroLayout,
+  WebsiteHeroOverlayTone,
 } from "@/components/portfolio/website-builder/website-hero-controls"
 import type {
   WebsitePortfolioCardSize,
@@ -109,6 +110,7 @@ export type WebsiteBuilderSettings = {
   heroLayout: WebsiteHeroLayout
   heroLibraryPhotoKey: string
   heroOverlayStrength: number
+  heroOverlayTone: WebsiteHeroOverlayTone
   heroSubhead: string
   heroVideoPosterUrl: string
   heroVideoUrl: string

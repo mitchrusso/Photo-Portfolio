@@ -564,6 +564,7 @@ export function WebsiteSectionEditor({
                               heroLayout: websiteSettings.heroLayout,
                               heroLibraryPhotoKey: websiteSettings.heroLibraryPhotoKey,
                               heroOverlayStrength: websiteSettings.heroOverlayStrength,
+                              heroOverlayTone: websiteSettings.heroOverlayTone,
                               heroVideoUrl: websiteSettings.heroVideoUrl,
                               showCallToAction: websiteSettings.enabledBlocks.callToAction,
                               showHeroEyebrow: websiteSettings.showHeroEyebrow,

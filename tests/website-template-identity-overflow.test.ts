@@ -61,6 +61,7 @@ test("every selectable website template is covered by the identity overflow audi
     "gear-notebook",
     "kinetic-headline",
     "museum-index",
+    "quiet-portfolio-index",
     "museum-wall",
     "object-stage",
     "panorama-scroll",
@@ -74,7 +75,7 @@ test("every selectable website template is covered by the identity overflow audi
     "triptych-stage",
   ])
 
-  assert.equal(selectableTemplates.length, 32)
+  assert.equal(selectableTemplates.length, 33)
   assert.deepEqual(
     selectableTemplates.filter((template) => !hardenedNarrowIdentities.has(template) && !previouslySafeIdentities.has(template)),
     [],

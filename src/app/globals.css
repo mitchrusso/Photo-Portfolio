@@ -217,6 +217,37 @@ body:has([data-portfolio-menu-open="true"]) .subscriber-floating-shortcut--feedb
   }
 }
 
+@keyframes photoview-quiet-index-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.photoview-quiet-index-reveal {
+  animation: photoview-quiet-index-reveal 480ms ease-out both;
+}
+
+.photoview-quiet-index-delay {
+  animation-delay: 110ms;
+}
+
+.photoview-quiet-index-delay-2 {
+  animation-delay: 220ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photoview-quiet-index-reveal,
+  .photoview-quiet-index-delay,
+  .photoview-quiet-index-delay-2 {
+    animation: none;
+  }
+}
+
 @keyframes photoview-notification-bell-pulse {
   0%,
   100% {

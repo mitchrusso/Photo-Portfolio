@@ -7,6 +7,7 @@ export type WebsiteHeroImageMode = "featured" | "portfolio" | "library" | "uploa
 export type WebsiteHeroImageFit = "contain" | "cover"
 export type WebsiteHeroLayout = "overlay" | "split" | "stacked"
 export type WebsiteHeroImagePosition = "left" | "center" | "right"
+export type WebsiteHeroOverlayTone = "dark" | "light"
 
 export type WebsiteHeroLibraryItem = {
   gallery: {
@@ -32,6 +33,7 @@ export type WebsiteHeroControlSettings = {
   heroLayout: WebsiteHeroLayout
   heroLibraryPhotoKey: string
   heroOverlayStrength: number
+  heroOverlayTone: WebsiteHeroOverlayTone
   heroVideoUrl: string
   showCallToAction: boolean
   showHeroEyebrow: boolean
@@ -201,24 +203,46 @@ export function WebsiteHeroControls({
         ) : null}
 
         {settings.heroLayout === "overlay" ? (
-          <label className="mt-3 grid gap-2 text-xs font-medium">
-            <span className="flex items-center justify-between">
-              <span>Overlay strength</span>
-              <span>{settings.heroOverlayStrength}%</span>
-            </span>
-            <input
-              aria-label="Hero overlay strength"
-              className="accent-[#d8a84f]"
-              max="80"
-              min="0"
-              onChange={(event) => {
-                const heroOverlayStrength = Number(event.currentTarget.value)
-                onUpdate({ heroOverlayStrength })
-              }}
-              type="range"
-              value={settings.heroOverlayStrength}
-            />
-          </label>
+          <div className="mt-3 grid gap-3">
+            <div className="grid gap-1 text-xs font-medium">
+              <span>Screen-back color</span>
+              <div className="grid grid-cols-2 gap-2">
+                {(["light", "dark"] as const).map((tone) => (
+                  <button
+                    aria-pressed={settings.heroOverlayTone === tone}
+                    className={`rounded-md border px-3 py-2 text-xs font-semibold capitalize ${
+                      settings.heroOverlayTone === tone
+                        ? "border-[#b08336] bg-[#fff8e8] text-[#1e211d]"
+                        : isDark ? "border-white/10 bg-white/[0.04]" : "border-[#ded8cc] bg-white"
+                    }`}
+                    key={tone}
+                    onClick={() => onUpdate({ heroOverlayTone: tone })}
+                    type="button"
+                  >
+                    {tone}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <label className="grid gap-2 text-xs font-medium">
+              <span className="flex items-center justify-between">
+                <span>Overlay strength</span>
+                <span>{settings.heroOverlayStrength}%</span>
+              </span>
+              <input
+                aria-label="Hero overlay strength"
+                className="accent-[#d8a84f]"
+                max="80"
+                min="0"
+                onChange={(event) => {
+                  const heroOverlayStrength = Number(event.currentTarget.value)
+                  onUpdate({ heroOverlayStrength })
+                }}
+                type="range"
+                value={settings.heroOverlayStrength}
+              />
+            </label>
+          </div>
         ) : null}
       </div>
 

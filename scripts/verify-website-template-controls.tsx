@@ -575,6 +575,48 @@ for (const template of SELECTABLE_WEBSITE_TEMPLATE_IDS) {
   })
 }
 
+const quietIndexLight = render("quiet-portfolio-index", {
+  heroOverlayStrength: 70,
+  heroOverlayTone: "light",
+  portfolioGridDisplayMode: "thumbnail-grid",
+})
+const quietIndexDark = render("quiet-portfolio-index", {
+  heroOverlayStrength: 55,
+  heroOverlayTone: "dark",
+  portfolioGridDisplayMode: "thumbnail-grid",
+})
+assert.notEqual(quietIndexLight, quietIndexDark, "quiet portfolio index overlay tones must render differently")
+assert.match(quietIndexLight, /bg-white/)
+assert.match(quietIndexDark, /bg-black/)
+assert.match(quietIndexLight, /md:grid-cols-2/)
+assert.match(quietIndexLight, /Verification Portfolio One[\s\S]*Verification Portfolio Two/)
+verifiedControlVariants += 4
+
+const manyQuietIndexGalleries = Array.from({ length: 40 }, (_, index) => ({
+  ...galleries[index % galleries.length],
+  id: `verification-many-${index + 1}`,
+  name: `Verification Portfolio ${index + 1}`,
+  photos: galleries[index % galleries.length].photos.map((photo) => ({
+    ...photo,
+    id: `${photo.id}-${index + 1}`,
+  })),
+}))
+const quietIndexMany = renderToStaticMarkup(
+  <WebsiteDraftPreview
+    initialGalleries={manyQuietIndexGalleries as never}
+    initialSettings={{
+      ...baseSettings,
+      heroOverlayStrength: 70,
+      heroOverlayTone: "light",
+      portfolioGridDisplayMode: "thumbnail-grid",
+      template: "quiet-portfolio-index",
+    }}
+    mode="published"
+  />,
+)
+assert.match(quietIndexMany, /Verification Portfolio 40/, "quiet portfolio index must not cap the portfolio list")
+verifiedControlVariants += 1
+
 console.log(
   `Verified ${verifiedControlVariants} independent rendering-control variants across ${SELECTABLE_WEBSITE_TEMPLATE_IDS.length} templates.`,
 )

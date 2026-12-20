@@ -400,6 +400,7 @@ export type WebsiteTemplate =
   | "object-stage"
   | "portfolio-index"
   | "portrait-card"
+  | "quiet-portfolio-index"
   | "quiet-sequence"
   | "scroll-stack"
   | "social-hub"
@@ -444,6 +445,7 @@ export const SELECTABLE_WEBSITE_TEMPLATE_IDS = [
   "editorial-story",
   "cinematic-chapters",
   "museum-index",
+  "quiet-portfolio-index",
   "split-hero",
   "gallery-wall",
   "gallery-room",
@@ -532,6 +534,18 @@ export function getWebsiteTemplateEnabledBlocks(
       featuredPortfolio: false,
       filmStrip: false,
       hero: false,
+      portfolioGrid: true,
+      textBlock: false,
+    }
+  }
+
+  if (template === "quiet-portfolio-index") {
+    return {
+      ...current,
+      callToAction: false,
+      featuredPortfolio: false,
+      filmStrip: false,
+      hero: true,
       portfolioGrid: true,
       textBlock: false,
     }

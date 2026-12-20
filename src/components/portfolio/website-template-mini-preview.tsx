@@ -16,6 +16,7 @@ type WebsiteTemplatePreviewLayout =
   | "panorama"
   | "portrait"
   | "poster"
+  | "quiet-index"
   | "room"
   | "sidecar"
   | "scrollstack"
@@ -400,6 +401,15 @@ const websiteTemplatePreviewDesigns: Record<WebsiteTemplate, {
     text: "font-serif",
     title: "text-[19px]",
   },
+  "quiet-portfolio-index": {
+    accent: "bg-[#5b665d]",
+    background: "bg-[#f7f5ef] text-[#20231f]",
+    image: "bg-gradient-to-br from-[#d9ddd4] via-[#9ba59a] to-[#4f5d52]",
+    layout: "quiet-index",
+    muted: "bg-[#20231f]/20",
+    text: "font-serif",
+    title: "text-[17px]",
+  },
   "panorama-scroll": {
     accent: "bg-[#5c7e92]",
     background: "bg-[#eef3f4] text-[#1d2e35]",
@@ -663,6 +673,23 @@ export function WebsiteTemplateMiniPreview({ isSelected, templateId }: { isSelec
               <div className={`${design.title} h-5 w-24 rounded-sm bg-white/85`} />
               <div className="mt-1 h-5 w-16 rounded-sm bg-white/70" />
               <div className={`mt-3 h-3 w-12 rounded-sm ${design.accent}`} />
+            </div>
+          </div>
+        )}
+        {design.layout === "quiet-index" && (
+          <div className="flex h-[82px] flex-col gap-1.5">
+            <div className={`relative min-h-0 flex-[1.25] overflow-hidden rounded-sm ${design.image}`}>
+              <div className="absolute inset-0 bg-white/65" />
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-1">
+                <div className={`h-3 w-24 rounded-sm ${design.muted}`} />
+                <div className={`h-1.5 w-16 rounded-full ${design.muted}`} />
+              </div>
+            </div>
+            <div className="grid min-h-0 flex-1 grid-cols-2 gap-1.5">
+              <div className={imageClass} />
+              <div className={imageClass} />
+              <div className={imageClass} />
+              <div className={imageClass} />
             </div>
           </div>
         )}

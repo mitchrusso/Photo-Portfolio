@@ -464,6 +464,12 @@ const websiteTemplates: Array<{ id: WebsiteTemplate; label: string; description:
     bestFor: "Fine art and collector-facing work",
   },
   {
+    id: "quiet-portfolio-index",
+    label: "Quiet portfolio index",
+    description: "A softly screened photograph introduces the work before a spacious two-column portfolio index.",
+    bestFor: "Landscape, nature, fine art, and photographers with several collections",
+  },
+  {
     id: "story-journal",
     label: "Story journal",
     description: "Homepage copy, trip/blog emphasis, and selected portfolios woven into the page.",
@@ -678,7 +684,7 @@ const websitePageOptions: Array<{ key: keyof WebsiteBuilderSettings["enabledPage
 type WebsiteTemplateStylePreset = Pick<
   WebsiteBuilderSettings,
   "imageFrame" | "imageFrameThickness" | "imageShape" | "siteAccentColor" | "siteBackgroundColor" | "siteFontStyle" | "siteTextColor" | "workDisplayMode"
-> & Partial<Pick<WebsiteBuilderSettings, "featuredPortfolioCardSize" | "featuredPortfolioLimit" | "homeSectionOrder" | "sectionOrder" | "workSourceMode">>
+> & Partial<Pick<WebsiteBuilderSettings, "featuredPortfolioCardSize" | "featuredPortfolioLimit" | "heroLayout" | "heroOverlayStrength" | "heroOverlayTone" | "homeSectionOrder" | "sectionOrder" | "workSourceMode">>
 
 const websiteTemplateStylePresets: Record<WebsiteTemplate, WebsiteTemplateStylePreset> = {
   "acclaim-portfolio": { imageFrame: "none", imageFrameThickness: 1, imageShape: "square", siteAccentColor: "#222222", siteBackgroundColor: "#ffffff", siteFontStyle: "clean", siteTextColor: "#222222", workDisplayMode: "slideshow", workSourceMode: "featured", homeSectionOrder: ["hero", "portfolioGrid", "featuredPortfolio", "textBlock"] },
@@ -715,6 +721,7 @@ const websiteTemplateStylePresets: Record<WebsiteTemplate, WebsiteTemplateStyleP
   "object-stage": { imageFrame: "none", imageFrameThickness: 1, imageShape: "square", siteAccentColor: "#252525", siteBackgroundColor: "#f4f2ed", siteFontStyle: "clean", siteTextColor: "#171717", workDisplayMode: "full-frame-grid", workSourceMode: "all", homeSectionOrder: ["hero", "portfolioGrid", "featuredPortfolio", "textBlock"] },
   "mosaic-board": { imageFrame: "thin", imageFrameThickness: 2, imageShape: "soft", siteAccentColor: "#d8a84f", siteBackgroundColor: "#f4f0e8", siteFontStyle: "clean", siteTextColor: "#171814", workDisplayMode: "thumbnail-grid" },
   "museum-index": { imageFrame: "none", imageFrameThickness: 1, imageShape: "square", siteAccentColor: "#7d2f29", siteBackgroundColor: "#f7f4ee", siteFontStyle: "classic", siteTextColor: "#161616", workDisplayMode: "slideshow", workSourceMode: "featured", homeSectionOrder: ["hero", "featuredPortfolio", "portfolioGrid", "textBlock"] },
+  "quiet-portfolio-index": { imageFrame: "none", imageFrameThickness: 1, imageShape: "square", siteAccentColor: "#5b665d", siteBackgroundColor: "#f7f5ef", siteFontStyle: "classic", siteTextColor: "#20231f", workDisplayMode: "thumbnail-grid", heroLayout: "overlay", heroOverlayStrength: 72, heroOverlayTone: "light", homeSectionOrder: ["hero", "portfolioGrid", "featuredPortfolio", "textBlock"] },
   "museum-wall": { imageFrame: "print", imageFrameThickness: 10, imageShape: "square", siteAccentColor: "#8c785c", siteBackgroundColor: "#f8f4ec", siteFontStyle: "classic", siteTextColor: "#171814", workDisplayMode: "thumbnail-grid", homeSectionOrder: ["featuredPortfolio", "portfolioGrid", "hero", "textBlock"] },
   "panorama-scroll": { imageFrame: "thin", imageFrameThickness: 1, imageShape: "soft", siteAccentColor: "#5c7e92", siteBackgroundColor: "#eef3f4", siteFontStyle: "clean", siteTextColor: "#1d2e35", workDisplayMode: "slideshow", homeSectionOrder: ["hero", "featuredPortfolio", "portfolioGrid", "textBlock"] },
   "portfolio-index": { imageFrame: "thin", imageFrameThickness: 1, imageShape: "square", siteAccentColor: "#6c6c5f", siteBackgroundColor: "#f6f3ec", siteFontStyle: "clean", siteTextColor: "#1f1f1d", workDisplayMode: "thumbnail-grid" },
@@ -920,6 +927,7 @@ function createDefaultWebsiteSettings(galleries: Gallery[], subscriberName = "Ph
     heroImagePosition: "center",
     heroLayout: "overlay",
     heroOverlayStrength: 35,
+    heroOverlayTone: "dark",
     heroImageUrl: "",
     heroVideoPosterUrl: "",
     heroVideoUrl: "",
@@ -1127,6 +1135,7 @@ function mergeWebsiteBuilderSettings(
         : "middle",
     heroHeadlineScrollSlowdown: normalizeWebsiteHeroScrollSlowdown(parsedSettings.heroHeadlineScrollSlowdown, current.heroHeadlineScrollSlowdown),
     heroHeadlineScrollSpeed: normalizeWebsiteHeroScrollSpeed(parsedSettings.heroHeadlineScrollSpeed, current.heroHeadlineScrollSpeed),
+    heroOverlayTone: parsedSettings.heroOverlayTone === "light" ? "light" : "dark",
     gearAffiliate: {
       ...current.gearAffiliate,
       ...parsedSettings.gearAffiliate,
@@ -2556,6 +2565,13 @@ export function PortfolioDashboard({
           current.customBlocks,
         ),
         sectionOrder: getWebsiteTemplateSectionOrder(templateId, preset.homeSectionOrder, current.sectionOrder),
+        headlineAlignment: templateId === "quiet-portfolio-index"
+          ? {
+              ...current.headlineAlignment,
+              "home:hero": "center",
+              "home:portfolioGrid": "left",
+            }
+          : current.headlineAlignment,
         template: templateId,
       }
     })
