@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { HomeHero } from "@/components/site/home-hero"
+import { MobileHomepage } from "@/components/site/mobile-homepage"
 import { HomeVideoShowcase } from "@/components/site/home-video-showcase"
 import { SiteFooter } from "@/components/site/site-footer"
 import { SiteHeader } from "@/components/site/site-header"
@@ -476,7 +477,7 @@ export default async function HomePage() {
         type="application/ld+json"
       />
       <SiteHeader />
-      <div className="border-b border-[#d8a84f] bg-[#fff4d7]">
+      <div className="hidden border-b border-[#d8a84f] bg-[#fff4d7] md:block">
         <Link
           className="group mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-2 gap-y-1 px-5 py-2.5 text-center text-xs font-semibold leading-5 text-[#59400f] transition-colors hover:bg-[#ffedbd] sm:text-sm"
           href="#multiple-websites"
@@ -488,9 +489,13 @@ export default async function HomePage() {
           <ArrowRight aria-hidden="true" className="hidden size-4 shrink-0 transition-transform group-hover:translate-x-0.5 sm:block" />
         </Link>
       </div>
-      <HomeHero />
-      <ThirdPartyValidationStrip placement="hero" />
-      <TestimonialCarousel initialTestimonials={testimonials} />
+      <MobileHomepage testimonials={testimonials} />
+      <div className="hidden md:block">
+        <HomeHero />
+        <ThirdPartyValidationStrip placement="hero" />
+        <div id="testimonials">
+          <TestimonialCarousel initialTestimonials={testimonials} />
+        </div>
 
       <section className="border-b border-[#d7e2dc] bg-[#fbfaf7] px-6 py-16 md:px-10">
         <div className="mx-auto max-w-6xl">
@@ -1381,7 +1386,10 @@ export default async function HomePage() {
           </p>
         </div>
       </section>
-      <SiteFooter />
+      </div>
+      <div className="hidden md:block">
+        <SiteFooter />
+      </div>
     </main>
   )
 }
