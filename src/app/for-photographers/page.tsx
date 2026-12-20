@@ -1,12 +1,12 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { ArrowRight, Aperture, Building2, Camera, Clapperboard, Compass, Heart, Images, Mountain, ScanFace } from "lucide-react"
+import { ArrowRight, Aperture, Building2, Camera, Clapperboard, Compass, Heart, Images, Mountain, ScanFace, Stars } from "lucide-react"
 import { JsonLd } from "@/components/seo/json-ld"
 import { SiteFooter } from "@/components/site/site-footer"
 import { SiteHeader } from "@/components/site/site-header"
 
 const title = "Portfolio Websites for Every Kind of Photographer"
-const description = "See how wedding, portrait, landscape, wildlife, travel, commercial, fine-art, and documentary photographers can build a focused PhotoView portfolio website."
+const description = "See how wedding, portrait, landscape, wildlife, astrophotography, travel, commercial, fine-art, and documentary photographers can build a focused PhotoView portfolio website."
 
 export const metadata: Metadata = {
   alternates: { canonical: "/for-photographers" },
@@ -40,8 +40,8 @@ const photographerTypes = [
   },
   {
     body: "Give panoramic, vertical, black-and-white, and detail photographs enough room while keeping every collection intentional.",
-    cta: "Compare presentation styles",
-    href: "/photography-website-templates",
+    cta: "Explore landscape photography websites",
+    href: "/photographers/landscape",
     icon: Mountain,
     title: "Landscape photographers",
   },
@@ -54,10 +54,17 @@ const photographerTypes = [
   },
   {
     body: "Build bodies of work by species, habitat, season, or location, then update the selected photographs from Lightroom Classic.",
-    cta: "See Lightroom publishing",
-    href: "/solutions/lightroom-portfolio-website",
+    cta: "Explore wildlife photography websites",
+    href: "/photographers/wildlife",
     icon: Aperture,
     title: "Wildlife photographers",
+  },
+  {
+    body: "Create dedicated Milky Way, aurora, star trail, and night-sky galleries, with captions and stories that explain your finished work.",
+    cta: "Explore astrophotography websites",
+    href: "/photographers/astrophotography",
+    icon: Stars,
+    title: "Astrophotographers",
   },
   {
     body: "Combine finished portfolios with trip reports, maps, stories, and short video clips without turning the site into an endless feed.",
@@ -130,7 +137,7 @@ export default function ForPhotographersPage() {
             <Images className="size-8 text-[#ffd66f]" />
             <h2 className="mt-5 text-3xl font-semibold">Different photographers need different front doors.</h2>
             <div className="mt-7 grid gap-3 sm:grid-cols-2">
-              {["Weddings", "Portraits", "Landscape", "Wildlife", "Travel", "Commercial", "Fine art", "Documentary"].map((label) => (
+              {["Weddings", "Portraits", "Landscape", "Wildlife", "Astrophotography", "Travel", "Commercial", "Fine art", "Documentary"].map((label) => (
                 <div className="rounded-md border border-white/12 bg-white/[0.05] px-4 py-3 text-sm font-semibold" key={label}>{label}</div>
               ))}
             </div>
