@@ -51,7 +51,7 @@ test("cleanup-sheet article titles are complete, unique, and no longer than 60 c
   assert.ok(titles.length >= 90)
   assert.equal(new Set(titles).size, titles.length)
   for (const title of titles) assert.ok(title.length <= 60, `${title.length}: ${title}`)
-  assert.equal(getAuditedArticleSeoTitle("best-online-photo-galleries", "Old title"), "Online Gallery for Photographers: The Best Options")
+  assert.equal(getAuditedArticleSeoTitle("best-online-photo-galleries", "Old title"), "Best Online Photo Galleries for Photographers")
   assert.equal(getAuditedArticleSeoTitle("future-article", "Future title"), "Future title")
 })
 
