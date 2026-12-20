@@ -10,18 +10,18 @@
 
 | Scenario | Exact input/state | Surface/component | Pre-change evidence | Expected result | Post-change local | Deployed production | External/provider evidence | Protected-state check | Status |
 |---|---|---|---|---|---|---|---|---|---|
-| Reported path | Info enabled + default open | Public portfolio viewer | Always starts collapsed | Starts open; visitor can hide/reopen | Behavioral regression passes | Pending | Pending | Unrelated viewer behavior passes | Local pass |
-| Existing default | Info enabled + no stored preference | Public portfolio viewer | Starts collapsed | Remains collapsed | Existing viewer tests pass | Pending | N/A | Legacy portfolios remain collapsed | Local pass |
-| Disabled pane | Info disabled + default-open true | Public portfolio viewer | No default exists | Pane and toggle remain absent | Behavioral regression passes | Pending | N/A | Location/notes remain hidden | Local pass |
-| Owner persistence | Toggle default-open in Portfolio settings | Dashboard → gallery JSON settings → public reader | Setting does not exist | Boolean survives save/reload | Dashboard and persistence assertions pass | Pending | N/A | Existing settings preserved by JSON merge | Local pass |
-| Bob backfill | Seven existing public portfolios, Info enabled | Production gallery settings | No default-open preference | Only `infoPaneDefaultOpen: true` is added | Pending | Pending | N/A | Pending | Open |
-| Production alias/cache | Bob's public portfolio URL | Vercel production alias | Deployed viewer starts collapsed | Production serves verified commit and starts open | Pending | Pending | Pending | Pending | Open |
-| Subscriber completion | Verified feature and Bob configuration | Authenticated PhotoView support outbox | Earlier answer said feature was unavailable | One completion reply, provider accepted and Gmail Sent verified | N/A | Pending | Pending | N/A | Open |
+| Reported path | Info enabled + default open | Public portfolio viewer | Always starts collapsed | Starts open; visitor can hide/reopen | Behavioral regression passes | `photoview.io/g/bob-novak-photography/landscapes` starts with Hide info and Leeds Point, NJ visible; live hide/reopen interaction passes | HTTP 200 from Vercel | Unrelated viewer behavior passes | Pass |
+| Existing default | Info enabled + no stored preference | Public portfolio viewer | Starts collapsed | Remains collapsed | Existing viewer tests pass | Deployed with backward-compatible false fallback | N/A | Legacy portfolios remain collapsed | Pass |
+| Disabled pane | Info disabled + default-open true | Public portfolio viewer | No default exists | Pane and toggle remain absent | Behavioral regression passes | Deployed from verified build | N/A | Location/notes remain hidden | Pass |
+| Owner persistence | Toggle default-open in Portfolio settings | Dashboard → gallery JSON settings → public reader | Setting does not exist | Boolean survives save/reload | Dashboard and persistence assertions pass | Commit `fcf6474` deployed | Vercel deployment `dpl_66uRAuVAh8zSVnd98hw8y8LG9MJH` READY | Existing settings preserved by JSON merge | Pass |
+| Bob backfill | Seven existing public portfolios, Info enabled | Production gallery settings | No default-open preference | Only `infoPaneDefaultOpen: true` is added | Scoped mutation guard passes | All seven known slugs read back true | Production PostgreSQL transaction accepted | Protected before/after hash identical: `fe148420b5b0f1fa7c58af5117c3f21b7569929a7ad16b6dc2c6ceb720856212` | Pass |
+| Production alias/cache | Bob's public portfolio URL | Vercel production alias | Deployed viewer starts collapsed | Production serves verified commit and starts open | Webpack production build passes | Exact PhotoView URL serves default-open state | Vercel HTTP 200; dynamic no-cache response | Existing public navigation, photos, captions, and location pass | Pass |
+| Subscriber completion | Verified feature and Bob configuration | Authenticated PhotoView support outbox | Earlier answer said feature was unavailable | One completion reply, provider accepted and Gmail Sent verified | N/A | Completion notice sent | Outbox `cmxw7zh6l0000ieuefwzu10g7`; `gmail_sent_verified:1a294dcb6dd346cd`; target `IMPLEMENTED` | Existing Gmail thread retained | Pass |
 
 ## Completion gate
 
-1. Exact deployed path passes: local behavior passes; production pending.
-2. Adjacent/default/disabled paths pass: 777-test suite, focused behavioral test, TypeScript, lint (0 errors), and webpack production build pass.
-3. Provider delivery and protected-state reconciliation pass: pending.
+1. Exact deployed path passes: production starts open, hides, and reopens with the location restored.
+2. Adjacent/default/disabled paths pass: 804-test suite, focused behavioral test, TypeScript, lint (0 errors), and webpack production build pass after rebasing the concurrent release.
+3. Provider delivery and protected-state reconciliation pass: Gmail Sent verification succeeded; Bob's protected-state hashes are identical. The scheduled outbox reconciliation may later advance Sent to no-bounce Delivered without another customer message.
 
-Classification: implementation in progress.
+Classification: implemented, production verified, and subscriber notified.
