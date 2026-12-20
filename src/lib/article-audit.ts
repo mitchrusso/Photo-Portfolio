@@ -539,7 +539,7 @@ export function getArticleNextStep(article: ArticleLike) {
     return {
       body: "Compare presentation structures with your own photographs, then review the complete sequence on desktop and mobile before publishing.",
       featureHref: "/photography-website-templates",
-      featureLabel: "Explore 31 portfolio designs",
+      featureLabel: "Explore all portfolio designs",
       heading: "Ready to choose the presentation that fits the work?",
     }
   }
