@@ -3,6 +3,7 @@ import { productTutorials } from "@/data/product-tutorials"
 import { ARTICLE_TOPICS } from "@/lib/article-audit"
 import { getPublishedMarketingArticles } from "@/lib/marketing-articles"
 import { marketingSolutions } from "@/data/marketing-solutions"
+import { photographerAudiencePath, photographerAudiences } from "@/data/photographer-audiences"
 import { SUBSCRIBER_SHOWCASE_ENABLED } from "@/lib/release-flags"
 
 const baseUrl = "https://photoview.io"
@@ -43,6 +44,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date("2026-07-07"),
       changeFrequency: route === "/articles" ? "daily" as const : route === "" ? "weekly" as const : "monthly" as const,
       priority: route === "" ? 1 : 0.7,
+    })),
+    ...photographerAudiences.map(({ slug }) => ({
+      url: `${baseUrl}${photographerAudiencePath(slug)}`,
+      lastModified: new Date("2026-12-20"),
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
     })),
     ...articles.map((article) => ({
       url: `${baseUrl}/articles/${article.slug}`,
