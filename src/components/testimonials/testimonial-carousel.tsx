@@ -52,16 +52,16 @@ export function TestimonialCarousel({
   }
 
   const reviewRows = (
-    <div className={presentation === "inline" ? "space-y-2" : "mt-4 space-y-1.5"}>
+    <div className={`min-w-0 max-w-full ${presentation === "inline" ? "space-y-2" : "mt-4 space-y-1.5"}`}>
       {visibleTestimonials.map((testimonial) => {
             const isExpanded = expandedIds.has(testimonial.id)
             const panelId = `testimonial-panel-${testimonial.id}`
             return (
-              <article className="overflow-hidden rounded-md border border-[#ded8cc] bg-white shadow-[0_6px_16px_rgba(80,65,45,0.05)]" key={testimonial.id}>
+              <article className="min-w-0 max-w-full overflow-hidden rounded-md border border-[#ded8cc] bg-white shadow-[0_6px_16px_rgba(80,65,45,0.05)]" key={testimonial.id}>
                 <button
                   aria-controls={panelId}
                   aria-expanded={isExpanded}
-                  className="flex min-h-12 w-full items-center gap-2.5 px-3 py-1.5 text-left hover:bg-[#fffdf8]"
+                  className="flex min-h-12 min-w-0 w-full max-w-full items-center gap-2.5 overflow-hidden px-3 py-1.5 text-left hover:bg-[#fffdf8]"
                   onClick={() => toggleExpanded(testimonial.id)}
                   type="button"
                 >
@@ -73,9 +73,9 @@ export function TestimonialCarousel({
                     unoptimized
                     width={32}
                   />
-                  <div className="min-w-0 shrink-0">
-                    <p className="text-sm font-semibold text-[#1f211e]">{testimonial.firstName} {testimonial.lastInitial}.</p>
-                    <p className="text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-[#9c6f1d]">PhotoView photographer</p>
+                  <div className="min-w-0 flex-1 sm:max-w-[11rem] sm:flex-none">
+                    <p className="truncate text-sm font-semibold text-[#1f211e]">{testimonial.firstName} {testimonial.lastInitial}.</p>
+                    <p className="truncate text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-[#9c6f1d]">PhotoView photographer</p>
                   </div>
                   <p className="hidden min-w-0 flex-1 truncate text-xs text-[#6f685d] sm:block">“{testimonial.body.replace(/\s+/g, " ")}”</p>
                   <span className="ml-auto shrink-0 text-xs font-semibold text-[#72501b]">{isExpanded ? "Close" : "Read review"}</span>
@@ -94,7 +94,7 @@ export function TestimonialCarousel({
   )
 
   if (presentation === "inline") {
-    return <div aria-label="PhotoView subscriber testimonial">{reviewRows}</div>
+    return <div aria-label="PhotoView subscriber testimonial" className="min-w-0 max-w-full">{reviewRows}</div>
   }
 
   return (

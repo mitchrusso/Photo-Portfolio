@@ -88,7 +88,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[linear-gradient(115deg,#edf8f4_0%,#fff8f3_52%,#f4f1fa_100%)] px-5 py-8 text-[#1d1d1b] md:px-10">
+    <main className="min-h-screen overflow-x-hidden bg-[linear-gradient(115deg,#edf8f4_0%,#fff8f3_52%,#f4f1fa_100%)] px-5 py-8 text-[#1d1d1b] md:px-10">
       <RedditConversionEvent dedupeKey="registration-page" eventName="ViewContent" />
       <MetaConversionEvent dedupeKey="registration-page" eventName="ViewContent" />
       <div className="mx-auto max-w-5xl">
@@ -97,8 +97,8 @@ export default function RegisterPage() {
           <span className="font-semibold">PhotoView.io</span>
         </Link>
 
-        <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_0.82fr] lg:items-start">
-          <section className="pt-4">
+        <div className="mt-10 grid min-w-0 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.82fr)] lg:items-start">
+          <section className="min-w-0 pt-4">
             <p className="text-sm uppercase tracking-[0.22em] text-[#b67b14]">14-day free trial</p>
             <h1 className="mt-4 text-4xl font-semibold leading-tight md:text-6xl">Create your account. Build your portfolio next.</h1>
             <p className="mt-5 max-w-xl text-lg leading-8 text-[#625b52]">
@@ -141,11 +141,11 @@ export default function RegisterPage() {
             </div>
           </section>
 
-          <div className="grid gap-3">
-            <div className="min-h-12">
+          <div className="grid min-w-0 gap-3">
+            <div className="min-h-12 min-w-0">
               <TestimonialCarousel limit={1} presentation="inline" startIndex={2} />
             </div>
-            <form className="rounded-md border border-[#d9d0c4] bg-white p-6 shadow-[0_22px_60px_rgba(62,55,46,0.12)] md:p-8" onSubmit={submit}>
+            <form className="min-w-0 rounded-md border border-[#d9d0c4] bg-white p-6 shadow-[0_22px_60px_rgba(62,55,46,0.12)] md:p-8" onSubmit={submit}>
             <p className="text-sm uppercase tracking-[0.2em] text-[#b67b14]">Step 1 of 2</p>
             <h2 className="mt-2 text-2xl font-semibold">Create your secure account</h2>
             <p className="mt-2 text-sm leading-6 text-[#6b6257]">We will email a secure setup link. Your plan, billing, and agreements come next.</p>
