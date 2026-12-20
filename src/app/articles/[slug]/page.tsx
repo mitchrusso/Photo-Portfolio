@@ -7,6 +7,7 @@ import { SiteFooter } from "@/components/site/site-footer"
 import { SiteHeader } from "@/components/site/site-header"
 import { JsonLd } from "@/components/seo/json-ld"
 import { getArticleImage } from "@/data/article-images"
+import { getPhotographerAudienceForComparison, photographerAudiencePath } from "@/data/photographer-audiences"
 import { applyAuditedArticleCopyCorrections } from "@/data/article-copy-corrections"
 import { applyArticleQuotabilityCorrections } from "@/data/article-quotability-corrections"
 import { correctPublicMarketingArticle, getPublicArticleSearchCopy } from "@/data/public-marketing-copy-corrections"
@@ -110,6 +111,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   const presentation = getArticlePresentationProfile(article)
   const answerFirstIntroduction = getPublicArticleSearchCopy(article.slug)?.intro ?? buildAnswerFirstIntroduction(article)
   const primarySources = getArticlePrimarySources(article)
+  const audience = getPhotographerAudienceForComparison(article.slug)
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -148,6 +150,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           </div>
           <h1 className="mt-4 text-4xl font-semibold leading-tight md:text-6xl">{article.title}</h1>
           <p className="mt-5 text-xl leading-9 text-[#5f594f]">{answerFirstIntroduction}</p>
+          {audience && <p className="mt-4 leading-7 text-[#5f594f]">Exploring PhotoView specifically? <Link className="font-semibold underline underline-offset-4" href={photographerAudiencePath(audience.slug)}>{audience.title}</Link>.</p>}
           <p className="mt-4 text-sm leading-6 text-[#6f675d]">
             PhotoView articles may use AI assistance for research, outlining, or an early draft. Mitch Russo reviews and edits every published piece for practical relevance. <Link className="font-semibold underline underline-offset-4" href="/editorial-standards">Read our editorial standards.</Link>
           </p>

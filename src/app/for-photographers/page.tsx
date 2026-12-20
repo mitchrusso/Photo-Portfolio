@@ -43,7 +43,14 @@ const photographerTypes = [
     cta: "Compare presentation styles",
     href: "/photography-website-templates",
     icon: Mountain,
-    title: "Landscape and fine-art photographers",
+    title: "Landscape photographers",
+  },
+  {
+    body: "Present monochrome, panoramic, and other intentional series with context for curators and collectors.",
+    cta: "Explore fine-art photography websites",
+    href: "/photographers/fine-art",
+    icon: Images,
+    title: "Fine-art photographers",
   },
   {
     body: "Build bodies of work by species, habitat, season, or location, then update the selected photographs from Lightroom Classic.",
@@ -54,8 +61,8 @@ const photographerTypes = [
   },
   {
     body: "Combine finished portfolios with trip reports, maps, stories, and short video clips without turning the site into an endless feed.",
-    cta: "See photo and video portfolios",
-    href: "/solutions/photography-portfolio-with-video",
+    cta: "Explore travel photography websites",
+    href: "/photographers/travel",
     icon: Compass,
     title: "Travel photographers",
   },
