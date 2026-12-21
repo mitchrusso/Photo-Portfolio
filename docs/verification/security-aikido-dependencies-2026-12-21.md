@@ -34,4 +34,5 @@
 
 ## Remaining verification
 
-- A fresh Aikido scan has not yet confirmed closure of the `sanitize-html` and `launder` findings.
+- Aikido still shows the `sanitize-html` and `launder` findings because Photo-Portfolio's displayed last scan is two days old and predates the correction.
+- Manual **Start Scan** is paywalled on the current Free plan; Aikido states that automatic rescans run daily. Closure therefore remains pending the next automatic scan.
