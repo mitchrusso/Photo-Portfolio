@@ -18,9 +18,20 @@
 | Registry audit | No known production vulnerability | `npm audit --omit=dev` | Passed |
 | Lint | No errors; repository retains four unrelated pre-existing warnings | `npm run lint -- --max-warnings=0` | Separated, not caused by this change |
 
-## Suite results and publication gate
+## Suite results
 
 - Main test group: 805 passed, 0 failed, 0 skipped.
 - Rendering/analytics test group: 15 passed, 0 failed, 0 skipped.
 - Production build generated all 214 static pages and completed successfully.
-- Production commit, Vercel deployment ID and alias, live sanitizer use, and Aikido rescan status remain pending publication.
+
+## Production publication evidence
+
+- GitHub correction commit: `732c48f0f06185639e633bba043379ab39318751` on `main`.
+- Vercel deployment: `dpl_BnBmfPmQYEuHmWu9GhPTf3gvErjC`, `READY`, production.
+- Production aliases include `photoview.io`, `www.photoview.io`, `photoviewpro.com`, and the hosted affiliate/custom photography domains assigned to this project.
+- A live request to `https://photoview.io/articles/how-to-photograph-the-milky-way` returned HTTP 200 from the corrected deployment.
+- The rendered article response contained no `javascript:` URL, inline event-handler marker, iframe, or form marker.
+
+## Remaining verification
+
+- A fresh Aikido scan has not yet confirmed closure of the `sanitize-html` and `launder` findings.
