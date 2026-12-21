@@ -25,5 +25,5 @@ export function ignoreSupportMailboxMessage(input: SupportMailFilterInput) {
     || reactionOnlyNotification
     || commercialPitch
     || unsolicitedDraftListing
-    || /mailer-daemon|postmaster|delivery status notification|undeliverable|do-not-reply|donotreply|no-reply/.test(value)
+    || /mailer-daemon|postmaster|delivery status notification|undeliverable|do-not-reply|donotreply|no-reply|noreply/.test(value)
 }

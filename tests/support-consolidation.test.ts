@@ -26,6 +26,27 @@ test("bulk newsletters are ignored before a support case is created", () => {
   }), true)
 })
 
+test("automated no-reply security alerts are ignored without suppressing subscribers", () => {
+  assert.equal(ignoreSupportMailboxMessage({
+    body: "The password for admin support@profitstackingsecrets.com was reset.",
+    fromEmail: "google-workspace-alerts-noreply@google.com",
+    subject: "Alert: Admin password reset - support@profitstackingsecrets.com",
+  }), true)
+  assert.equal(ignoreSupportMailboxMessage({
+    body: "Where do I find the Lightroom plugin?",
+    fromEmail: "subscriber@example.com",
+    subject: "PhotoView plugin question",
+  }), false)
+  assert.equal(ignoreSupportMailboxMessage({
+    fromEmail: "no-reply@example.com",
+    subject: "Automated alert",
+  }), true)
+  assert.equal(ignoreSupportMailboxMessage({
+    fromEmail: "donotreply@example.com",
+    subject: "Automated alert",
+  }), true)
+})
+
 test("unsolicited directory sales pitches are ignored before an acknowledgment is queued", () => {
   assert.equal(ignoreSupportMailboxMessage({
     body: [
