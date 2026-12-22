@@ -1,9 +1,9 @@
 "use client"
 
-import { Calendar, Check, ChevronLeft, ChevronRight, Clock, Copy, Download, Grid2X2, House, Info, Loader2, Lock, Mail, MapPin, Maximize2, Play, Printer, QrCode, Share2, Star, StickyNote, X } from "lucide-react"
+import { ArrowLeft, Calendar, Check, ChevronLeft, ChevronRight, Clock, Copy, Download, Grid2X2, House, Info, Loader2, Lock, Mail, MapPin, Maximize2, Play, Printer, QrCode, Share2, Star, StickyNote, X } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
-import { FormEvent, type MouseEvent, useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { FormEvent, type MouseEvent, type TouchEvent, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { SafeImage } from "@/components/portfolio/safe-image"
 import { formatGalleryPosition } from "@/lib/portfolio-counts"
 import {
@@ -48,6 +48,52 @@ type PublicGalleryViewProps = {
   initiallyUnlocked?: boolean
   preventImageRightClick?: boolean
   websiteHomeHref?: string
+}
+
+type WebkitFullscreenDocument = Document & {
+  webkitExitFullscreen?: () => void
+  webkitFullscreenElement?: Element | null
+}
+
+type WebkitFullscreenElement = HTMLElement & {
+  webkitRequestFullscreen?: () => void
+}
+
+const compactLightboxQuery = "(pointer: coarse) and (max-width: 1024px), (max-height: 600px) and (orientation: landscape) and (max-width: 1200px)"
+
+function isCompactLightboxViewport() {
+  return typeof window !== "undefined" && window.matchMedia?.(compactLightboxQuery).matches === true
+}
+
+function requestMobileFullscreen() {
+  if (typeof document === "undefined" || typeof window === "undefined") return
+  if (!window.matchMedia?.("(pointer: coarse)").matches || !window.matchMedia?.("(max-width: 1024px)").matches) return
+
+  const root = document.documentElement as WebkitFullscreenElement
+  try {
+    if (root.requestFullscreen) {
+      void root.requestFullscreen({ navigationUI: "hide" }).catch(() => undefined)
+    } else {
+      root.webkitRequestFullscreen?.()
+    }
+  } catch {
+    // iPhone Safari versions without element fullscreen still receive the clean in-page viewer.
+  }
+}
+
+function exitMobileFullscreen() {
+  if (typeof document === "undefined") return
+
+  const fullscreenDocument = document as WebkitFullscreenDocument
+  try {
+    if (document.fullscreenElement && document.exitFullscreen) {
+      void document.exitFullscreen().catch(() => undefined)
+    } else if (fullscreenDocument.webkitFullscreenElement) {
+      fullscreenDocument.webkitExitFullscreen?.()
+    }
+  } catch {
+    // The browser may already have left fullscreen through its own system gesture.
+  }
 }
 
 function siteSettingsForGallery(gallery: PortfolioGallery, base: Partial<SiteSettings> = {}) {
@@ -102,6 +148,8 @@ export function PublicGalleryView({
   const lightboxDialogRef = useRef<HTMLDivElement>(null)
   const lightboxTriggerRef = useRef<HTMLButtonElement | null>(null)
   const lightboxCloseRef = useRef<HTMLButtonElement>(null)
+  const lightboxReturnRef = useRef<HTMLButtonElement>(null)
+  const touchGestureRef = useRef<"idle" | "pinch" | "swipe">("idle")
   const shareDialogRef = useRef<HTMLElement>(null)
   const shareDialogTriggerRef = useRef<HTMLButtonElement | null>(null)
   const shareDialogCloseRef = useRef<HTMLButtonElement>(null)
@@ -362,7 +410,13 @@ export function PublicGalleryView({
 
   const openLightbox = useCallback((event: MouseEvent<HTMLButtonElement>) => {
     lightboxTriggerRef.current = event.currentTarget
+    requestMobileFullscreen()
     setIsLightboxOpen(true)
+  }, [])
+
+  const closeLightbox = useCallback(() => {
+    setIsLightboxOpen(false)
+    exitMobileFullscreen()
   }, [])
 
   useEffect(() => {
@@ -370,10 +424,15 @@ export function PublicGalleryView({
 
     const previousBodyOverflow = document.body.style.overflow
     document.body.style.overflow = "hidden"
-    lightboxCloseRef.current?.focus()
+    if (isCompactLightboxViewport()) {
+      lightboxReturnRef.current?.focus()
+    } else {
+      lightboxCloseRef.current?.focus()
+    }
 
     return () => {
       document.body.style.overflow = previousBodyOverflow
+      exitMobileFullscreen()
       lightboxTriggerRef.current?.focus()
     }
   }, [isLightboxOpen])
@@ -434,7 +493,7 @@ export function PublicGalleryView({
 
       if (event.key === "Escape" && isLightboxOpen) {
         event.preventDefault()
-        setIsLightboxOpen(false)
+        closeLightbox()
         return
       }
 
@@ -471,7 +530,7 @@ export function PublicGalleryView({
 
     window.addEventListener("keydown", handleGalleryKeydown)
     return () => window.removeEventListener("keydown", handleGalleryKeydown)
-  }, [isLightboxOpen, isShareDialogOpen, isUnlocked, showNextPhoto, showPreviousPhoto])
+  }, [closeLightbox, isLightboxOpen, isShareDialogOpen, isUnlocked, showNextPhoto, showPreviousPhoto])
 
   async function unlockGallery(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -526,10 +585,29 @@ export function PublicGalleryView({
     setAccessStatus("idle")
   }
 
-  function handleViewerTouchEnd(endX: number) {
+  function handleViewerTouchStart(event: TouchEvent<HTMLElement>) {
+    if (event.touches.length !== 1) {
+      touchGestureRef.current = "pinch"
+      setTouchStartX(null)
+      return
+    }
+
+    touchGestureRef.current = "swipe"
+    setTouchStartX(event.touches[0]?.clientX ?? null)
+  }
+
+  function handleViewerTouchEnd(event: TouchEvent<HTMLElement>) {
+    if (touchGestureRef.current !== "swipe" || event.touches.length > 0) {
+      if (event.touches.length === 0) touchGestureRef.current = "idle"
+      setTouchStartX(null)
+      return
+    }
+
+    const endX = event.changedTouches[0]?.clientX ?? 0
     if (touchStartX === null) return
 
     const distance = endX - touchStartX
+    touchGestureRef.current = "idle"
     setTouchStartX(null)
 
     if (Math.abs(distance) < 45) return
@@ -910,9 +988,14 @@ export function PublicGalleryView({
         </section>
       ) : (
       <section
-        className={`relative flex min-h-[68vh] touch-pan-y items-center justify-center border-b px-4 py-5 ${sectionBorderClass}`}
-        onTouchEnd={(event) => handleViewerTouchEnd(event.changedTouches[0]?.clientX ?? 0)}
-        onTouchStart={(event) => setTouchStartX(event.changedTouches[0]?.clientX ?? null)}
+        className={`relative flex min-h-[68vh] items-center justify-center border-b px-4 py-5 ${sectionBorderClass}`}
+        onTouchCancel={() => {
+          touchGestureRef.current = "idle"
+          setTouchStartX(null)
+        }}
+        onTouchEnd={handleViewerTouchEnd}
+        onTouchStart={handleViewerTouchStart}
+        style={{ touchAction: "pan-x pan-y pinch-zoom" }}
       >
         {itemCount > 1 && !hidePhotoNavigationButtons && (
           <button
@@ -1047,14 +1130,32 @@ export function PublicGalleryView({
         <div
           aria-label={`${activeGallery.name} photo viewer`}
           aria-modal="true"
-          className="fixed inset-0 z-[80] flex touch-pan-y items-center justify-center bg-black"
-          onTouchEnd={(event) => handleViewerTouchEnd(event.changedTouches[0]?.clientX ?? 0)}
-          onTouchStart={(event) => setTouchStartX(event.changedTouches[0]?.clientX ?? null)}
+          className="fixed inset-0 z-[80] flex items-center justify-center overflow-hidden bg-black"
+          onTouchCancel={() => {
+            touchGestureRef.current = "idle"
+            setTouchStartX(null)
+          }}
+          onTouchEnd={handleViewerTouchEnd}
+          onTouchStart={handleViewerTouchStart}
           ref={lightboxDialogRef}
           role="dialog"
+          style={{ touchAction: "pan-x pan-y pinch-zoom" }}
         >
+          <button
+            aria-label="Return to portfolio"
+            className="public-gallery-mobile-lightbox-control absolute z-20 flex size-11 items-center justify-center rounded-full border border-white/15 bg-black/55 text-white md:hidden"
+            onClick={closeLightbox}
+            style={{
+              left: "max(0.75rem, env(safe-area-inset-left))",
+              top: "max(0.75rem, env(safe-area-inset-top))",
+            }}
+            ref={lightboxReturnRef}
+            type="button"
+          >
+            <ArrowLeft className="size-5" />
+          </button>
           <Link
-            className="absolute left-4 top-4 z-20 hidden h-11 items-center justify-center gap-2 rounded-full border border-white/15 bg-black/55 px-4 text-sm font-semibold text-white md:flex"
+            className="public-gallery-desktop-lightbox-control absolute left-4 top-4 z-20 hidden h-11 items-center justify-center gap-2 rounded-full border border-white/15 bg-black/55 px-4 text-sm font-semibold text-white md:flex"
             href={galleryGridHref}
           >
             <Grid2X2 className="size-4" />
@@ -1062,8 +1163,8 @@ export function PublicGalleryView({
           </Link>
           <button
             aria-label="Close lightbox"
-            className="absolute right-3 top-3 z-20 flex size-11 items-center justify-center rounded-full border border-white/15 bg-black/40 text-white md:right-4 md:top-4 md:bg-black/55"
-            onClick={() => setIsLightboxOpen(false)}
+            className="public-gallery-desktop-lightbox-control absolute right-3 top-3 z-20 hidden size-11 items-center justify-center rounded-full border border-white/15 bg-black/40 text-white md:right-4 md:top-4 md:flex md:bg-black/55"
+            onClick={closeLightbox}
             ref={lightboxCloseRef}
             type="button"
           >
@@ -1074,12 +1175,13 @@ export function PublicGalleryView({
               aria-label="Previous lightbox photo"
               className="absolute left-3 top-1/2 z-20 flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/45 text-white md:left-4 md:size-12 md:bg-black/55"
               onClick={showPreviousPhoto}
+              style={{ left: "max(0.75rem, env(safe-area-inset-left))" }}
               type="button"
             >
               <ChevronLeft className="size-6" />
             </button>
           )}
-          <div className="relative h-[100svh] w-screen md:h-[100dvh]">
+          <div className="relative h-screen w-screen" style={{ height: "100dvh", width: "100dvw" }}>
             {activeIsVideo ? (
               <video aria-label={activePhoto?.title ?? `${activeGallery.name} video`} className="size-full object-contain" controls playsInline poster={activePhoto?.thumbnailUrl ? getMeteredThumbnailUrl(activeGallery.id, activePhoto) : undefined} preload="metadata" src={activeImageSource} />
             ) : hasResponsiveDemoSource ? (
@@ -1103,6 +1205,7 @@ export function PublicGalleryView({
               aria-label="Next lightbox photo"
               className="absolute right-3 top-1/2 z-20 flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/45 text-white md:right-4 md:size-12 md:bg-black/55"
               onClick={showNextPhoto}
+              style={{ right: "max(0.75rem, env(safe-area-inset-right))" }}
               type="button"
             >
               <ChevronRight className="size-6" />

@@ -1,5 +1,16 @@
 @import "tailwindcss";
 
+@media (pointer: coarse) and (max-width: 1024px),
+  (max-height: 600px) and (orientation: landscape) and (max-width: 1200px) {
+  .public-gallery-mobile-lightbox-control {
+    display: flex !important;
+  }
+
+  .public-gallery-desktop-lightbox-control {
+    display: none !important;
+  }
+}
+
 .library-details-scrollbar {
   scrollbar-color: #9a8f7d transparent;
   scrollbar-width: thin;

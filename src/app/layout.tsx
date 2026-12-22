@@ -1,4 +1,4 @@
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
 import { Inter, JetBrains_Mono } from "next/font/google"
 import "./globals.css"
 import { PrivacyConsentManager } from "@/components/privacy/privacy-consent-manager"
@@ -41,6 +41,12 @@ export const metadata: Metadata = {
     images: ["/opengraph-image"],
     title: "PhotoView.io",
   },
+}
+
+export const viewport: Viewport = {
+  initialScale: 1,
+  viewportFit: "cover",
+  width: "device-width",
 }
 
 export default function RootLayout({

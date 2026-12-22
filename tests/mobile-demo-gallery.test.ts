@@ -57,6 +57,8 @@ function createMobileDemoViewer({ cachedInitial = false, demoMode = true } = {})
   const refs: { current: unknown }[] = []
   const effects: { cleanup?: () => void; dependencies?: unknown[] }[] = []
   const preloadedSources: string[] = []
+  let fullscreenRequests = 0
+  let fullscreenExits = 0
   let stateIndex = 0
   let refIndex = 0
   let effectIndex = 0
@@ -64,8 +66,26 @@ function createMobileDemoViewer({ cachedInitial = false, demoMode = true } = {})
   const Image = (props: Record<string, unknown>) => React.createElement("img", props)
   const Link = ({ children, href, ...props }: React.ComponentProps<"a">) => React.createElement("a", { ...props, href }, children)
   const exports = {} as { PublicGalleryView: typeof PublicGalleryView }
+  const documentElement = {
+    requestFullscreen: () => {
+      fullscreenRequests += 1
+      documentMock.fullscreenElement = documentElement
+      return Promise.resolve()
+    },
+  }
+  const documentMock = {
+    body: { style: { overflow: "" } },
+    documentElement,
+    exitFullscreen: () => {
+      fullscreenExits += 1
+      documentMock.fullscreenElement = null
+      return Promise.resolve()
+    },
+    fullscreenElement: null as null | typeof documentElement,
+  }
 
   runInNewContext(executable, {
+    document: documentMock,
     exports,
     queueMicrotask: (callback: () => void) => callback(),
     window: {
@@ -76,6 +96,7 @@ function createMobileDemoViewer({ cachedInitial = false, demoMode = true } = {})
       addEventListener: () => {},
       localStorage: { getItem: () => null, setItem: () => {} },
       location: { href: "https://photoview.io/demo/italy", search: "" },
+      matchMedia: () => ({ matches: true }),
       removeEventListener: () => {},
     },
     require: (name: string) => {
@@ -142,6 +163,11 @@ function createMobileDemoViewer({ cachedInitial = false, demoMode = true } = {})
     ;(button.props.onClick as () => void)()
     render()
   }
+  function lightbox() {
+    const dialog = elements(tree).find((element) => element.props.role === "dialog")
+    assert.ok(dialog, "the full-screen photo viewer must render")
+    return dialog
+  }
 
   render()
   render()
@@ -149,12 +175,46 @@ function createMobileDemoViewer({ cachedInitial = false, demoMode = true } = {})
   return {
     activeImage,
     clickNext,
+    closeLightbox() {
+      const button = elements(lightbox()).find((element) => element.props["aria-label"] === "Return to portfolio")
+      assert.ok(button, "mobile viewers need an upper-left return control")
+      ;(button.props.onClick as () => void)()
+      render()
+    },
+    fullscreenExits: () => fullscreenExits,
+    fullscreenRequests: () => fullscreenRequests,
     imageFrame,
+    lightbox,
     loadActive() {
       ;(activeImage().props.onLoad as () => void)()
       render()
     },
     preloadedSources,
+    openLightbox() {
+      const button = elements(tree).find((element) => element.props["aria-label"] === "Open lightbox")
+      assert.ok(button)
+      ;(button.props.onClick as (event: { currentTarget: object }) => void)({ currentTarget: { focus: () => {} } })
+      render()
+    },
+    pinchLightbox() {
+      let dialog = lightbox()
+      ;(dialog.props.onTouchStart as (event: unknown) => void)({
+        touches: [{ clientX: 360 }, { clientX: 620 }],
+      })
+      render()
+      dialog = lightbox()
+      ;(dialog.props.onTouchEnd as (event: unknown) => void)({
+        changedTouches: [{ clientX: 220 }],
+        touches: [{ clientX: 500 }],
+      })
+      render()
+      dialog = lightbox()
+      ;(dialog.props.onTouchEnd as (event: unknown) => void)({
+        changedTouches: [{ clientX: 500 }],
+        touches: [],
+      })
+      render()
+    },
     tree: () => tree,
   }
 }
@@ -209,4 +269,26 @@ test("mobile gallery actions use one horizontal row with 44px targets", () => {
   const controls = elements(actions).filter((element) => element.type === "button" || element.type === "a")
   assert.ok(controls.length >= 5)
   controls.forEach((control) => assert.match(String(control.props.className), /h-11/))
+})
+
+test("mobile landscape lightbox requests fullscreen, keeps clean controls, and preserves pinch zoom", () => {
+  const viewer = createMobileDemoViewer()
+
+  viewer.openLightbox()
+  assert.equal(viewer.fullscreenRequests(), 1)
+
+  const dialog = viewer.lightbox()
+  assert.equal((dialog.props.style as React.CSSProperties).touchAction, "pan-x pan-y pinch-zoom")
+  assert.ok(elements(dialog).some((element) => element.props["aria-label"] === "Return to portfolio"))
+  assert.ok(elements(dialog).some((element) => element.props["aria-label"] === "Previous lightbox photo"))
+  assert.ok(elements(dialog).some((element) => element.props["aria-label"] === "Next lightbox photo"))
+
+  const initialPhoto = elements(dialog).find((element) => element.type === "img")?.props.alt
+  viewer.pinchLightbox()
+  const photoAfterPinch = elements(viewer.lightbox()).find((element) => element.type === "img")?.props.alt
+  assert.equal(photoAfterPinch, initialPhoto, "two-finger zoom must not advance the portfolio")
+
+  viewer.closeLightbox()
+  assert.equal(viewer.fullscreenExits(), 1)
+  assert.ok(!elements(viewer.tree()).some((element) => element.props.role === "dialog"))
 })
