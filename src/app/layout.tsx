@@ -50,13 +50,6 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <head>
-        <script
-          async
-          id="builderify-connect"
-          src="https://app.builderify.com/bdf-connect.js?id=79644150-45b0-4df5-8a80-7ea26d118545"
-        />
-      </head>
       <body className={`${inter.variable} ${jetbrainsMono.variable} font-sans antialiased`} suppressHydrationWarning>
         {children}
         <PrivacyConsentManager />
