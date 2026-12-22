@@ -1012,10 +1012,11 @@ test("subscriber guided help is presented as Tours", () => {
 
 test("signed-in subscribers can send secure feedback with supporting files", () => {
   const feedbackSource = readFileSync(join(process.cwd(), "src/components/feedback/subscriber-feedback.tsx"), "utf8")
+  const shortcutSource = readFileSync(join(process.cwd(), "src/components/feedback/subscriber-shortcut-tray.tsx"), "utf8")
   const dashboardPageSource = readFileSync(join(process.cwd(), "src/app/dashboard/page.tsx"), "utf8")
   const feedbackRouteSource = readFileSync(join(process.cwd(), "src/app/api/feedback/route.ts"), "utf8")
 
-  assert.match(feedbackSource, /Bug\/Feature Request/)
+  assert.match(shortcutSource, /Bug\/Feature Request/)
   assert.match(feedbackSource, /<option value="bug">Bug<\/option>/)
   assert.match(feedbackSource, /<option value="improvement">Feature request<\/option>/)
   assert.match(feedbackSource, /<option value="question">Question<\/option>/)
@@ -1059,12 +1060,15 @@ test("PhotoView contact and support workflows use the support inbox", () => {
 
 test("subscriber shortcuts expose referrals and the compact website toolbar", () => {
   const feedbackSource = readFileSync(join(process.cwd(), "src/components/feedback/subscriber-feedback.tsx"), "utf8")
+  const shortcutSource = readFileSync(join(process.cwd(), "src/components/feedback/subscriber-shortcut-tray.tsx"), "utf8")
   const accountSource = readFileSync(join(process.cwd(), "src/components/account/overage-settings-form.tsx"), "utf8")
   const dashboardSource = readWebsiteBuilderImplementation()
   const toolbarSource = readFileSync(join(process.cwd(), "src/components/portfolio/website-builder/website-builder-toolbar.tsx"), "utf8")
 
-  assert.match(feedbackSource, />\s*Earn more storage\s*</)
-  assert.match(feedbackSource, /href="\/account#referrals"/)
+  assert.match(shortcutSource, />\s*Earn more storage\s*</)
+  assert.match(shortcutSource, /href="\/account#referrals"/)
+  assert.match(shortcutSource, /aria-label="Open PhotoView shortcuts"/)
+  assert.match(shortcutSource, /onMouseLeave=\{\(\) => onExpandedChange\(false\)\}/)
   assert.match(feedbackSource, /showFloatingShortcuts = pathname === "\/dashboard" \|\| pathname\.startsWith\("\/dashboard\/"\)/)
   assert.match(feedbackSource, /\{showFloatingShortcuts \? \(/)
   assert.match(accountSource, /id="referrals"/)
@@ -1084,7 +1088,8 @@ test("subscriber shortcuts expose referrals and the compact website toolbar", ()
   assert.match(toolbarSource, /Editing website/)
   assert.match(toolbarSource, /title=\{websiteName\}>\{websiteName\}/)
   assert.match(toolbarSource, /max-2xl:w-11 max-2xl:justify-center/)
-  assert.match(feedbackSource, /w-\[calc\(240px-2rem\)\]/)
+  assert.match(shortcutSource, /size-11/)
+  assert.doesNotMatch(shortcutSource, /w-\[calc\(240px-2rem\)\]/)
 })
 
 test("subscriber dashboard header keeps its title visible while tools scroll only on narrow screens", () => {
@@ -4278,13 +4283,16 @@ test("website-wide right-click protection covers every portfolio image", () => {
 
 test("feedback launcher stays available when dashboard controls occupy the lower-left corner", () => {
   const feedbackSource = readFileSync(join(process.cwd(), "src/components/feedback/subscriber-feedback.tsx"), "utf8")
+  const shortcutSource = readFileSync(join(process.cwd(), "src/components/feedback/subscriber-shortcut-tray.tsx"), "utf8")
   const globalStyles = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf8")
 
-  assert.match(feedbackSource, /subscriber-floating-shortcut--feedback/)
-  assert.match(feedbackSource, /subscriber-floating-shortcut--referral/)
-  assert.match(globalStyles, /data-dashboard-panel="website"[^}]*subscriber-floating-shortcut--feedback[^{]*\{[^}]*right: 1rem/)
-  assert.match(globalStyles, /data-portfolio-menu-open="true"[^}]*subscriber-floating-shortcut--feedback[^{]*\{[^}]*right: 1rem/)
-  assert.doesNotMatch(globalStyles, /data-dashboard-panel="website"[^}]*subscriber-floating-shortcut\s*\{[^}]*display: none/)
+  assert.match(feedbackSource, /<SubscriberShortcutTray/)
+  assert.match(shortcutSource, /subscriber-floating-shortcut--feedback/)
+  assert.match(shortcutSource, /subscriber-floating-shortcut--referral/)
+  assert.match(shortcutSource, /aria-label="Open PhotoView shortcuts"/)
+  assert.match(globalStyles, /data-dashboard-panel="website"[^}]*subscriber-floating-shortcut-tray[^{]*\{[^}]*right: 1rem/)
+  assert.match(globalStyles, /data-portfolio-menu-open="true"[^}]*subscriber-floating-shortcut-tray[^{]*\{[^}]*right: 1rem/)
+  assert.doesNotMatch(globalStyles, /subscriber-floating-shortcut[^}]*display: none/)
 })
 
 test("Lightroom guidance and plugin support beginner-friendly new and existing portfolio imports", () => {
@@ -5276,12 +5284,16 @@ test("testimonial links survive signed-out magic-link authentication", () => {
 test("floating subscriber shortcuts do not cover the website builder controls", () => {
   const dashboardSource = readWebsiteBuilderImplementation()
   const feedbackSource = readFileSync(join(process.cwd(), "src/components/feedback/subscriber-feedback.tsx"), "utf8")
+  const shortcutSource = readFileSync(join(process.cwd(), "src/components/feedback/subscriber-shortcut-tray.tsx"), "utf8")
   const globalStyles = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf8")
 
   assert.match(dashboardSource, /data-dashboard-panel=\{activePanel\}/)
-  assert.equal((feedbackSource.match(/subscriber-floating-shortcut\s/g) ?? []).length, 2)
+  assert.match(feedbackSource, /shortcutsExpanded/)
+  assert.equal((shortcutSource.match(/subscriber-floating-shortcut\s/g) ?? []).length, 2)
+  assert.match(shortcutSource, /size-11/)
+  assert.match(shortcutSource, /onMouseLeave=\{\(\) => onExpandedChange\(false\)\}/)
   assert.match(globalStyles, /data-dashboard-panel="website"/)
-  assert.match(globalStyles, /\.subscriber-floating-shortcut/)
+  assert.match(globalStyles, /\.subscriber-floating-shortcut-tray/)
 })
 
 test("accordion stories are universal, editable, responsive, and published", () => {

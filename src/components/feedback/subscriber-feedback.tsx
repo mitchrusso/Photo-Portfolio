@@ -3,8 +3,6 @@
 import {
   Camera,
   CheckCircle2,
-  ClipboardList,
-  Gift,
   Loader2,
   Paperclip,
   X,
@@ -13,6 +11,7 @@ import { usePathname } from "next/navigation"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 
+import { SubscriberShortcutTray } from "@/components/feedback/subscriber-shortcut-tray"
 import { settleWithin } from "@/lib/feedback-screenshot-timeout"
 
 type FeedbackType = "bug" | "improvement" | "question" | "feedback"
@@ -206,6 +205,7 @@ function suppressScreenshotPseudoElements() {
 export function SubscriberFeedback({ subscriberEmail = "", subscriberName = "" }: { subscriberEmail?: string; subscriberName?: string }) {
   const pathname = usePathname()
   const [isOpen, setIsOpen] = useState(false)
+  const [shortcutsExpanded, setShortcutsExpanded] = useState(false)
   const [type, setType] = useState<FeedbackType | "">("")
   const [message, setMessage] = useState("")
   const [email, setEmail] = useState("")
@@ -277,7 +277,10 @@ export function SubscriberFeedback({ subscriberEmail = "", subscriberName = "" }
   }, [isOpen])
 
   useEffect(() => {
-    if (!showFloatingShortcuts) setIsOpen(false)
+    if (!showFloatingShortcuts) {
+      setIsOpen(false)
+      setShortcutsExpanded(false)
+    }
   }, [showFloatingShortcuts])
 
   async function captureScreenshot() {
@@ -607,26 +610,15 @@ export function SubscriberFeedback({ subscriberEmail = "", subscriberName = "" }
   return (
     <>
       {showFloatingShortcuts ? (
-        <>
-          <a
-            className="subscriber-floating-shortcut subscriber-floating-shortcut--referral fixed bottom-[4.25rem] left-4 z-[70] flex h-11 w-[calc(240px-2rem)] max-w-[calc(100vw-2rem)] items-center gap-1.5 whitespace-nowrap rounded-md border border-white/15 bg-[#1f2a24] px-2 text-xs font-semibold text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-[#2b3931]"
-            data-feedback-capture-hide
-            href="/account#referrals"
-          >
-            <Gift className="size-4 text-[#f1c96d]" />
-            Earn more storage
-          </a>
-          <button
-            className="subscriber-floating-shortcut subscriber-floating-shortcut--feedback fixed bottom-4 left-4 z-[70] flex h-11 w-[calc(240px-2rem)] max-w-[calc(100vw-2rem)] items-center gap-1.5 whitespace-nowrap rounded-md border border-[#e7c874] bg-[#fff8e8] px-2 text-xs font-semibold text-[#64471f] shadow-lg transition hover:-translate-y-0.5 hover:bg-[#ffefc5]"
-            data-feedback-capture-hide
-            onClick={() => setIsOpen(true)}
-            ref={launcherButtonRef}
-            type="button"
-          >
-            <ClipboardList className="size-4" />
-            Bug/Feature Request
-          </button>
-        </>
+        <SubscriberShortcutTray
+          expanded={shortcutsExpanded}
+          launcherButtonRef={launcherButtonRef}
+          onExpandedChange={setShortcutsExpanded}
+          onOpenFeedback={() => {
+            setShortcutsExpanded(false)
+            setIsOpen(true)
+          }}
+        />
       ) : null}
       {typeof document === "undefined" ? null : createPortal(<>{dialog}{captureNotice}</>, document.body)}
     </>

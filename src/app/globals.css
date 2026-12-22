@@ -20,22 +20,14 @@
   background-clip: padding-box;
 }
 
-/* The website builder uses the full lower-left workspace for page controls. */
-body:has([data-dashboard-panel="website"]) .subscriber-floating-shortcut--referral {
-  display: none;
-}
-
-body:has([data-dashboard-panel="website"]) .subscriber-floating-shortcut--feedback {
+/* Keep the compact shortcut tray away from lower-left dashboard controls. */
+body:has([data-dashboard-panel="website"]) .subscriber-floating-shortcut-tray {
   left: auto;
   right: 1rem;
 }
 
-/* Keep subscriber shortcuts from covering an expanded portfolio menu. */
-body:has([data-portfolio-menu-open="true"]) .subscriber-floating-shortcut--referral {
-  display: none;
-}
-
-body:has([data-portfolio-menu-open="true"]) .subscriber-floating-shortcut--feedback {
+/* Keep the tray away from an expanded portfolio menu. */
+body:has([data-portfolio-menu-open="true"]) .subscriber-floating-shortcut-tray {
   left: auto;
   right: 1rem;
 }
