@@ -32,12 +32,12 @@
 
 | Scenario | Expected result | Local evidence | Production evidence | Status |
 | --- | --- | --- | --- | --- |
-| Normal eligible-account login | One confirmation creates the exchange and presents “Open PhotoView Galleries” | Focused auth tests, TypeScript, lint, and production build pass | Pending deployment | Local pass |
-| Rapid repeat tap | The confirmation control locks immediately and cannot submit twice in the same page | Component regression checks verify the synchronous ref lock and disabled state | Pending deployment | Local pass |
+| Normal eligible-account login | One confirmation creates the exchange and presents “Open PhotoView Galleries” | Focused auth tests, TypeScript, lint, and production build pass | Deployment is Ready; exact eligible-account exchange awaits real-device confirmation | Deployed, device check pending |
+| Rapid repeat tap | The confirmation control locks immediately and cannot submit twice in the same page | Component regression checks verify the synchronous ref lock and disabled state | Deployment is Ready | Deployed |
 | iOS does not open the app on the first attempt | The successful browser page remains available and its app-opening button can be tapped again | Handoff response test verifies a durable HTTP 200 page containing the callback | Pending real-device check | Local pass |
-| Authorization email reused after success | The email token remains single use and the original link cannot mint another exchange | Existing atomic-consumption regression checks pass | Pending deployment | Local pass |
+| Authorization email reused after success | The email token remains single use and the original link cannot mint another exchange | Existing atomic-consumption regression checks pass | Deployment is Ready | Deployed |
 | Malicious callback characters | Browser markup remains inert and the callback cannot inject HTML or script | Explicit attribute-escaping/XSS test passes | N/A | Pass |
-| Existing subscriber content and billing | No mutation outside mobile login/session records | Code-path review; full repository suite passes | Pending deployment | Local pass |
+| Existing subscriber content and billing | No mutation outside mobile login/session records | Code-path review; full repository suite passes | Deployment is Ready | Deployed |
 
 ## Verification results
 
@@ -48,7 +48,10 @@
 - Repository lint: no new errors; four pre-existing unrelated warnings remain.
 - Production-equivalent Next.js webpack build: passed; 220 static pages generated.
 - Turbopack build could not run in the restricted local environment because its helper process could not bind a local port; the webpack production build verified compilation, type checking, and route generation.
+- Code commit: `8dad21e` (`Fix iOS secure login handoff`) pushed to `origin/main`.
+- Production deployment: `dpl_7SrMVUkbDXyPd5ovAWANKPWHJWgm`, status `Ready`, aliased to `https://photoview.io`.
+- Live authorization route: returned HTTP 200 with `no-store`, the expected security headers, and deployment ID `dpl_7SrMVUkbDXyPd5ovAWANKPWHJWgm`.
 
 ## Completion classification
 
-The repair is locally verified. Production deployment and the exact TestFlight email-to-app handoff on a real iPhone remain pending and must pass before this incident is classified as complete.
+The repair is deployed and the live authorization surface is verified. The exact TestFlight email-to-app handoff on a real iPhone remains pending and must pass before this incident is classified as complete.
