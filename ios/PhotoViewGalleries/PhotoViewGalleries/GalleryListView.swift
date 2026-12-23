@@ -50,6 +50,16 @@ struct GalleryListView: View {
                         } label: {
                             Label("Manage PhotoView account", systemImage: "person.crop.circle")
                         }
+                        Button {
+                            if let url = URL(string: "https://photoview.io/privacy") { openURL(url) }
+                        } label: {
+                            Label("Privacy policy", systemImage: "hand.raised")
+                        }
+                        Button {
+                            if let url = URL(string: "https://photoview.io/contact") { openURL(url) }
+                        } label: {
+                            Label("PhotoView support", systemImage: "questionmark.circle")
+                        }
                         Button { Task { await model.refreshGalleries() } } label: {
                             Label("Refresh", systemImage: "arrow.clockwise")
                         }
