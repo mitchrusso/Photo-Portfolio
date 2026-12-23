@@ -120,6 +120,11 @@ test("the App Review demo exposes only curated PhotoView galleries and real publ
   assert.deepEqual(routePayload.galleries.map((candidate) => candidate.id), ["sloss-furnaces", "maine-and-ma", "tupper-lake"])
   assert.ok(routePayload.galleries.every((candidate) => candidate.allowDownloads === false))
   assert.ok(routePayload.galleries.every((candidate) => candidate.shareUrl === `https://photoview.io/demo/${candidate.id}`))
+  assert.deepEqual(routePayload.portfolioGroups, [{
+    id: "demo",
+    name: "PhotoView Demo",
+    portfolioIds: ["sloss-furnaces", "maine-and-ma", "tupper-lake"],
+  }])
   assert.deepEqual(routePayload.workspace, { name: "PhotoView Demo", slug: "demo" })
   assert.doesNotMatch(JSON.stringify(routePayload), /blobUrl|downloadUrl|sourceUrl|private-original/)
 
@@ -172,4 +177,27 @@ test("the iOS app is read-only for portfolio content and has no purchase surface
   assert.doesNotMatch(apiClient, /stripe|checkout|subscription|upload|deleteGallery/i)
   assert.match(rootView, /Manage PhotoView account/)
   assert.match(rootView, /Sign out/)
+})
+
+test("the iOS viewer preserves Gallery to Portfolio to full-screen photograph navigation", () => {
+  const projectRoot = join(process.cwd(), "ios/PhotoViewGalleries/PhotoViewGalleries")
+  const listView = readFileSync(join(projectRoot, "GalleryListView.swift"), "utf8")
+  const detailView = readFileSync(join(projectRoot, "GalleryDetailView.swift"), "utf8")
+  const mediaViewer = readFileSync(join(projectRoot, "MediaViewer.swift"), "utf8")
+  const mobileRoute = readFileSync(join(process.cwd(), "src/app/api/mobile/galleries/route.ts"), "utf8")
+
+  assert.match(mobileRoute, /portfolioGroups:/)
+  assert.match(mobileRoute, /portfolioIds:/)
+  assert.match(listView, /GalleryBrowseLayout\.vertical/)
+  assert.match(listView, /GalleryBrowseLayout\.horizontal/)
+  assert.match(listView, /show-gallery-labels/)
+  assert.doesNotMatch(listView, /LazyVGrid/)
+  assert.match(detailView, /selectedPhoto = firstPhoto/)
+  assert.match(detailView, /scaledToFit\(\)/)
+  assert.doesNotMatch(detailView, /LazyVGrid/)
+  assert.match(mediaViewer, /ViewerArrow\(systemName: "chevron.left"/)
+  assert.match(mediaViewer, /ViewerArrow\(systemName: "chevron.right"/)
+  assert.match(mediaViewer, /Back to portfolio/)
+  assert.match(mediaViewer, /tabViewStyle\(\.page\(indexDisplayMode: \.never\)\)/)
+  assert.match(mediaViewer, /show-photo-information/)
 })

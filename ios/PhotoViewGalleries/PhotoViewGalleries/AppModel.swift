@@ -5,6 +5,7 @@ final class AppModel: ObservableObject {
     @Published private(set) var phase: AppPhase = .checking
     @Published private(set) var user: PhotoViewUser?
     @Published private(set) var galleries: [MobileGallery] = []
+    @Published private(set) var portfolioGroups: [MobilePortfolioGroup] = []
     @Published private(set) var isRefreshing = false
     @Published private(set) var showingCachedData = false
     @Published var errorMessage: String?
@@ -29,7 +30,7 @@ final class AppModel: ObservableObject {
             return
         }
         if let cached = cache.load() {
-            galleries = cached.galleries
+            applyGalleryResponse(cached)
             showingCachedData = true
         }
         do {
@@ -95,7 +96,7 @@ final class AppModel: ObservableObject {
         defer { isRefreshing = false }
         do {
             let response = try await api.galleries(token: token)
-            galleries = response.galleries
+            applyGalleryResponse(response)
             showingCachedData = false
             cache.save(response)
             errorMessage = nil
@@ -112,6 +113,7 @@ final class AppModel: ObservableObject {
     func startDemo() async {
         guard !isRefreshing else { return }
         galleries = []
+        portfolioGroups = []
         user = nil
         showingCachedData = false
         errorMessage = nil
@@ -129,6 +131,7 @@ final class AppModel: ObservableObject {
 
     func exitDemo() {
         galleries = []
+        portfolioGroups = []
         showingCachedData = false
         errorMessage = nil
         phase = .signedOut
@@ -153,10 +156,11 @@ final class AppModel: ObservableObject {
         defer { isRefreshing = false }
         do {
             let response = try await api.demoGalleries()
-            galleries = response.galleries
+            applyGalleryResponse(response)
             errorMessage = nil
         } catch {
             galleries = []
+            portfolioGroups = []
             phase = .signedOut
             errorMessage = error.localizedDescription
         }
@@ -168,7 +172,18 @@ final class AppModel: ObservableObject {
         keychain.remove(stateKey)
         cache.clear()
         galleries = []
+        portfolioGroups = []
         user = nil
         showingCachedData = false
+    }
+
+    func portfolios(in group: MobilePortfolioGroup) -> [MobileGallery] {
+        let portfolioByID = Dictionary(uniqueKeysWithValues: galleries.map { ($0.id, $0) })
+        return group.portfolioIds.compactMap { portfolioByID[$0] }
+    }
+
+    private func applyGalleryResponse(_ response: MobileGalleryResponse) {
+        galleries = response.galleries
+        portfolioGroups = response.displayPortfolioGroups
     }
 }

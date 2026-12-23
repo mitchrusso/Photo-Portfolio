@@ -17,7 +17,11 @@ import {
 import { hashGalleryPassword } from "@/lib/gallery-access"
 import { findStoredCoverPhotoId, findStoredCoverPhotoIdByUrl } from "@/lib/portfolio-cover"
 import { getPortfolioGroupProtection } from "@/lib/portfolio-group-protection"
-import { assignPortfolioGroupIds, getWorkspacePortfolioGroups } from "@/lib/portfolio-groups"
+import {
+  assignPortfolioGroupIds,
+  getWorkspacePortfolioGroups,
+  type PortfolioGroupSummary,
+} from "@/lib/portfolio-groups"
 import { activationEventTypes, recordActivationEvent } from "@/lib/activation-analytics"
 import { normalizeWatermarkFont } from "@/lib/watermark-style"
 import { createSecureShareToken } from "@/lib/secure-share-links"
@@ -470,8 +474,13 @@ export async function getWorkspacePortfolioGalleries(workspaceId: string) {
   return assignPortfolioGroupIds(galleries.map(galleryFromDb), groups)
 }
 
-export async function getMobileSharedPortfolioGalleries(workspaceId: string, workspaceSlug: string) {
+export async function getMobileSharedPortfolioGalleries(
+  workspaceId: string,
+  workspaceSlug: string,
+  portfolioGroups?: PortfolioGroupSummary[],
+) {
   const prisma = getPrismaClient()
+  const resolvedPortfolioGroups = portfolioGroups ?? await getWorkspacePortfolioGroups(workspaceId)
   const galleries = await prisma.gallery.findMany({
     include: {
       client: true,
@@ -487,13 +496,15 @@ export async function getMobileSharedPortfolioGalleries(workspaceId: string, wor
     },
   })
 
-  return Promise.all(galleries.map(async (dbGallery) => {
+  const assignedGalleries = assignPortfolioGroupIds(galleries.map(galleryFromDb), resolvedPortfolioGroups)
+
+  return Promise.all(galleries.map(async (dbGallery, index) => {
     const shareToken = createSecureShareToken({
       gallerySlug: dbGallery.slug,
       type: "gallery",
       workspaceSlug,
     })
-    const gallery = publicGalleryWithVisiblePhotos(galleryFromDb(dbGallery), true, shareToken)
+    const gallery = publicGalleryWithVisiblePhotos(assignedGalleries[index], true, shareToken)
     const parentProtection = await getPortfolioGroupProtection(dbGallery.workspaceId, dbGallery.settings)
     return {
       gallery: parentProtection

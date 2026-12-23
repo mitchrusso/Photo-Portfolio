@@ -10,9 +10,16 @@ export function mobileDemoGalleryPayload(request: Request) {
     return gallery ? [gallery as PortfolioGallery] : []
   })
 
+  const galleryPayloads = galleries.map((gallery) => mobileDemoGalleryResponse({ gallery, request }))
+
   return {
-    galleries: galleries.map((gallery) => mobileDemoGalleryResponse({ gallery, request })),
+    galleries: galleryPayloads,
     generatedAt: new Date().toISOString(),
+    portfolioGroups: [{
+      id: "demo",
+      name: "PhotoView Demo",
+      portfolioIds: galleryPayloads.map((gallery) => gallery.id),
+    }],
     workspace: {
       name: "PhotoView Demo",
       slug: "demo",

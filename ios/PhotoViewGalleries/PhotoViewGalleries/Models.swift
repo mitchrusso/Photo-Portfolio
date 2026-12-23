@@ -20,7 +20,30 @@ struct MobileExchangeResponse: Codable {
 struct MobileGalleryResponse: Codable {
     let galleries: [MobileGallery]
     let generatedAt: String
+    let portfolioGroups: [MobilePortfolioGroup]?
     let workspace: MobileWorkspace
+
+    var displayPortfolioGroups: [MobilePortfolioGroup] {
+        guard let portfolioGroups, !portfolioGroups.isEmpty else {
+            return [MobilePortfolioGroup(
+                id: "legacy",
+                name: workspace.name,
+                portfolioIds: galleries.map(\.id)
+            )]
+        }
+        return portfolioGroups
+    }
+
+    func portfolios(in group: MobilePortfolioGroup) -> [MobileGallery] {
+        let portfolioByID = Dictionary(uniqueKeysWithValues: galleries.map { ($0.id, $0) })
+        return group.portfolioIds.compactMap { portfolioByID[$0] }
+    }
+}
+
+struct MobilePortfolioGroup: Codable, Identifiable, Hashable {
+    let id: String
+    let name: String
+    let portfolioIds: [String]
 }
 
 struct MobileWorkspace: Codable {

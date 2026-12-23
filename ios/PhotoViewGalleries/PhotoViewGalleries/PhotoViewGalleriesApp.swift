@@ -9,7 +9,15 @@ struct PhotoViewGalleriesApp: App {
             RootView()
                 .environmentObject(model)
                 .tint(Color("PhotoViewGold"))
-                .task { await model.bootstrap() }
+                .task {
+                    #if DEBUG
+                    if ProcessInfo.processInfo.arguments.contains("-PhotoViewDemo") {
+                        await model.startDemo()
+                        return
+                    }
+                    #endif
+                    await model.bootstrap()
+                }
                 .onOpenURL { url in
                     Task { await model.handleAuthorizationCallback(url) }
                 }
