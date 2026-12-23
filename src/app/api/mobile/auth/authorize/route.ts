@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 import { authorizeMobileLogin } from "@/lib/mobile-app-auth"
+import { mobileAppHandoffResponse } from "@/lib/mobile-app-handoff"
 import { isSameOriginRequest } from "@/lib/request-origin"
 
 const formSchema = z.object({ token: z.string().min(1).max(256) })
@@ -19,5 +20,5 @@ export async function POST(request: Request) {
   const callback = new URL("photoviewgalleries://auth")
   callback.searchParams.set("code", exchange.code)
   callback.searchParams.set("state", exchange.state)
-  return NextResponse.redirect(callback, 303)
+  return mobileAppHandoffResponse(callback.toString())
 }

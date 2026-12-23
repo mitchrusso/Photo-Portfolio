@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { getMobileLoginRequest } from "@/lib/mobile-app-auth"
+import { MobileAuthorizeForm } from "./mobile-authorize-form"
 
 type MobileAuthorizePageProps = {
   searchParams: Promise<{ error?: string; token?: string }>
@@ -22,12 +23,7 @@ export default async function MobileAuthorizePage({ searchParams }: MobileAuthor
             <p className="mt-4 text-sm leading-6 text-[#655f56]">
               Confirm access for <strong className="text-[#1d1d1b]">{loginRequest.email}</strong>. PhotoView will return you to the app, where your galleries can be viewed and shared.
             </p>
-            <form action="/api/mobile/auth/authorize" className="mt-7" method="post">
-              <input name="token" type="hidden" value={token} />
-              <button className="w-full rounded-lg bg-[#1f2a24] px-5 py-3 text-sm font-semibold text-white" type="submit">
-                Open PhotoView Galleries
-              </button>
-            </form>
+            <MobileAuthorizeForm token={token} />
             <p className="mt-5 text-xs leading-5 text-[#7a7267]">This one-time link expires shortly and connects only the device that requested it.</p>
           </>
         ) : (
