@@ -3,6 +3,7 @@ import SwiftUI
 struct GalleryListView: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.openURL) private var openURL
+    let demoMode: Bool
 
     private let columns = [GridItem(.adaptive(minimum: 160), spacing: 14)]
 
@@ -13,9 +14,11 @@ struct GalleryListView: View {
                     ProgressView("Loading galleries…")
                 } else if model.galleries.isEmpty {
                     ContentUnavailableView(
-                        "No shareable galleries",
+                        demoMode ? "Demo galleries unavailable" : "No shareable galleries",
                         systemImage: "photo.on.rectangle.angled",
-                        description: Text("Publish a gallery or set it to Private link or Password in PhotoView, then pull to refresh.")
+                        description: Text(demoMode
+                            ? "Check your connection and pull to refresh."
+                            : "Publish a gallery or set it to Private link or Password in PhotoView, then pull to refresh.")
                     )
                 } else {
                     ScrollView {
@@ -27,13 +30,20 @@ struct GalleryListView: View {
                         }
                         .padding()
                     }
-                    .refreshable { await model.refreshGalleries() }
+                    .refreshable { await model.refreshVisibleGalleries() }
                 }
             }
-            .navigationTitle(model.user?.workspaceName ?? "Galleries")
+            .navigationTitle(demoMode ? "PhotoView Demo" : model.user?.workspaceName ?? "Galleries")
             .navigationDestination(for: MobileGallery.self) { GalleryDetailView(gallery: $0) }
             .safeAreaInset(edge: .bottom) {
-                if model.showingCachedData {
+                if demoMode {
+                    Label("Demo galleries · Read only", systemImage: "eye")
+                        .font(.footnote.weight(.medium))
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 9)
+                        .background(.ultraThinMaterial, in: Capsule())
+                        .padding(.bottom, 8)
+                } else if model.showingCachedData {
                     Label("Showing your last saved gallery list", systemImage: "wifi.slash")
                         .font(.footnote.weight(.medium))
                         .padding(.horizontal, 14)
@@ -45,10 +55,19 @@ struct GalleryListView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
-                        Button {
-                            if let url = URL(string: "https://photoview.io/account") { openURL(url) }
-                        } label: {
-                            Label("Manage PhotoView account", systemImage: "person.crop.circle")
+                        if demoMode {
+                            Button { model.exitDemo() } label: {
+                                Label("Sign in to PhotoView", systemImage: "person.crop.circle.badge.checkmark")
+                            }
+                        } else {
+                            Button {
+                                if let url = URL(string: "https://photoview.io/account") { openURL(url) }
+                            } label: {
+                                Label("Manage PhotoView account", systemImage: "person.crop.circle")
+                            }
+                        }
+                        Button { Task { await model.refreshVisibleGalleries() } } label: {
+                            Label("Refresh", systemImage: "arrow.clockwise")
                         }
                         Button {
                             if let url = URL(string: "https://photoview.io/privacy") { openURL(url) }
@@ -60,11 +79,10 @@ struct GalleryListView: View {
                         } label: {
                             Label("PhotoView support", systemImage: "questionmark.circle")
                         }
-                        Button { Task { await model.refreshGalleries() } } label: {
-                            Label("Refresh", systemImage: "arrow.clockwise")
-                        }
-                        Button(role: .destructive) { Task { await model.signOut() } } label: {
-                            Label("Sign out", systemImage: "rectangle.portrait.and.arrow.right")
+                        if !demoMode {
+                            Button(role: .destructive) { Task { await model.signOut() } } label: {
+                                Label("Sign out", systemImage: "rectangle.portrait.and.arrow.right")
+                            }
                         }
                     } label: {
                         Image(systemName: "ellipsis.circle")

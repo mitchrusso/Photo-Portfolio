@@ -49,7 +49,9 @@ photography,portfolio,gallery,photo sharing,photographer,client gallery,video po
 
 This is a read-only companion app for existing PhotoView subscribers. It does not offer account creation, subscriptions, or purchases. Recipients of a gallery share do not need the app or an account because shares open in PhotoView's existing web viewer.
 
-The reviewer needs an existing PhotoView account containing at least one Public, Private link, or Password gallery. Supply a dedicated review email account in App Store Connect. When the reviewer requests access, the secure sign-in link is sent to that address. No password is used.
+The app includes a read-only review path that requires no account or email. On the first screen, tap **Explore demo galleries**. The reviewer can browse three PhotoView-owned galleries, open full-screen photographs, swipe and zoom, share a gallery URL, and display its QR code. Every shared demo link opens the same gallery on PhotoView.io.
+
+Subscriber authentication can also be reviewed with a dedicated PhotoView review account if requested. It uses a secure one-time email link rather than a password; provide mailbox access details separately in App Store Connect only if Apple requests this additional path.
 
 The app uses only Apple frameworks and standard HTTPS. It does not include third-party advertising, analytics, or tracking SDKs.
 

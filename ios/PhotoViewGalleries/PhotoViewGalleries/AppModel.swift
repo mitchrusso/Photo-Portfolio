@@ -109,6 +109,31 @@ final class AppModel: ObservableObject {
         }
     }
 
+    func startDemo() async {
+        guard !isRefreshing else { return }
+        galleries = []
+        user = nil
+        showingCachedData = false
+        errorMessage = nil
+        phase = .demo
+        await refreshDemoGalleries()
+    }
+
+    func refreshVisibleGalleries() async {
+        if phase == .demo {
+            await refreshDemoGalleries()
+        } else {
+            await refreshGalleries()
+        }
+    }
+
+    func exitDemo() {
+        galleries = []
+        showingCachedData = false
+        errorMessage = nil
+        phase = .signedOut
+    }
+
     func requestAnotherLink() {
         keychain.remove(verifierKey)
         keychain.remove(stateKey)
@@ -120,6 +145,21 @@ final class AppModel: ObservableObject {
         if let token = keychain.string(for: accessTokenKey) { await api.revoke(token: token) }
         clearLocalSession()
         phase = .signedOut
+    }
+
+    private func refreshDemoGalleries() async {
+        guard !isRefreshing else { return }
+        isRefreshing = true
+        defer { isRefreshing = false }
+        do {
+            let response = try await api.demoGalleries()
+            galleries = response.galleries
+            errorMessage = nil
+        } catch {
+            galleries = []
+            phase = .signedOut
+            errorMessage = error.localizedDescription
+        }
     }
 
     private func clearLocalSession() {

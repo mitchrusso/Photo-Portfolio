@@ -4,6 +4,7 @@ struct SignInView: View {
     @EnvironmentObject private var model: AppModel
     @State private var email = ""
     @State private var isSending = false
+    @State private var isOpeningDemo = false
 
     var body: some View {
         NavigationStack {
@@ -44,6 +45,30 @@ struct SignInView: View {
                         .background(Color("PhotoViewGreen"), in: RoundedRectangle(cornerRadius: 12))
                     }
                     .disabled(isSending)
+
+                    Button {
+                        guard !isOpeningDemo else { return }
+                        isOpeningDemo = true
+                        Task {
+                            await model.startDemo()
+                            isOpeningDemo = false
+                        }
+                    } label: {
+                        HStack {
+                            if isOpeningDemo { ProgressView() }
+                            Image(systemName: "photo.on.rectangle.angled")
+                            Text(isOpeningDemo ? "Opening demo…" : "Explore demo galleries")
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.large)
+                    .disabled(isSending || isOpeningDemo)
+
+                    Text("No account or email is required for the read-only demo.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .center)
 
                     Label("This companion app does not sell subscriptions or change gallery settings.", systemImage: "lock.shield")
                         .font(.footnote)

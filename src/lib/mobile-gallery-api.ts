@@ -31,15 +31,42 @@ export function mobileGalleryResponse(input: {
   shareToken: string
 }) {
   const baseUrl = getAppUrl(input.request)
-  return {
+  return mobileGalleryPayload({
     allowDownloads: input.gallery.allowDownloads ?? true,
-    coverUrl: absoluteUrl(input.gallery.cover, baseUrl),
+    baseUrl,
+    gallery: input.gallery,
+    shareUrl: `${baseUrl}${secureSharePath(input.shareToken)}`,
+  })
+}
+
+export function mobileDemoGalleryResponse(input: {
+  gallery: PortfolioGallery
+  request?: Request
+}) {
+  const baseUrl = getAppUrl(input.request)
+  return mobileGalleryPayload({
+    allowDownloads: false,
+    baseUrl,
+    gallery: input.gallery,
+    shareUrl: `${baseUrl}/demo/${encodeURIComponent(input.gallery.id)}`,
+  })
+}
+
+function mobileGalleryPayload(input: {
+  allowDownloads: boolean
+  baseUrl: string
+  gallery: PortfolioGallery
+  shareUrl: string
+}) {
+  return {
+    allowDownloads: input.allowDownloads,
+    coverUrl: absoluteUrl(input.gallery.cover, input.baseUrl),
     description: input.gallery.description,
     id: input.gallery.id,
     imageCount: input.gallery.images,
     name: input.gallery.name,
-    photos: (input.gallery.photos ?? []).map((photo) => mobilePhoto(photo, baseUrl)),
+    photos: (input.gallery.photos ?? []).map((photo) => mobilePhoto(photo, input.baseUrl)),
     privacy: input.gallery.privacy,
-    shareUrl: `${baseUrl}${secureSharePath(input.shareToken)}`,
+    shareUrl: input.shareUrl,
   }
 }

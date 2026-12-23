@@ -9,7 +9,8 @@ import {
   validMobileCodeVerifier,
   validMobileState,
 } from "../src/lib/mobile-app-security.ts"
-import { mobileGalleryResponse } from "../src/lib/mobile-gallery-api.ts"
+import { mobileDemoGalleryPayload } from "../src/lib/mobile-demo-gallery.ts"
+import { mobileDemoGalleryResponse, mobileGalleryResponse } from "../src/lib/mobile-gallery-api.ts"
 import type { PortfolioGallery } from "../src/lib/gallery-utils.ts"
 
 test("mobile PKCE matches the RFC 7636 verification vector", () => {
@@ -75,6 +76,58 @@ test("mobile gallery responses expose controlled delivery URLs and opaque share 
   assert.doesNotMatch(JSON.stringify(response), /private-storage\.example\.com/)
 })
 
+test("the App Review demo exposes only curated PhotoView galleries and real public demo links", () => {
+  const gallery: PortfolioGallery = {
+    allowDownloads: true,
+    client: "PhotoView",
+    cover: "https://cdn.example.com/demo-cover.webp",
+    description: "PhotoView-owned demo gallery",
+    favorites: 0,
+    id: "sloss-furnaces",
+    images: 1,
+    name: "Sloss Furnaces",
+    photos: [{
+      blobUrl: "https://cdn.example.com/private-original.jpg",
+      displayUrl: "https://cdn.example.com/display.webp",
+      downloadUrl: "https://cdn.example.com/private-original.jpg?download=1",
+      fileName: "sloss.jpg",
+      height: 800,
+      id: "photo-1",
+      kind: "Image",
+      bytes: 128000,
+      sourceUrl: "https://example.com/source",
+      thumbnailUrl: "https://cdn.example.com/thumb.webp",
+      title: "Sloss Furnaces",
+      width: 1200,
+    }],
+    privacy: "Public",
+    revenue: "$0",
+    status: "Delivered",
+  }
+  const response = mobileDemoGalleryResponse({
+    gallery,
+    request: new Request("https://photoview.io/api/mobile/demo"),
+  })
+  assert.equal(response.allowDownloads, false)
+  assert.equal(response.shareUrl, "https://photoview.io/demo/sloss-furnaces")
+  assert.doesNotMatch(JSON.stringify(response), /private-original/)
+
+  const demoRoute = readFileSync(join(process.cwd(), "src/app/api/mobile/demo/route.ts"), "utf8")
+  assert.match(demoRoute, /mobileDemoGalleryPayload/)
+  assert.doesNotMatch(demoRoute, /authorizeMobileAppRequest|workspaceId|subscriber/)
+
+  const routePayload = mobileDemoGalleryPayload(new Request("https://photoview.io/api/mobile/demo"))
+  assert.deepEqual(routePayload.galleries.map((candidate) => candidate.id), ["sloss-furnaces", "maine-and-ma", "tupper-lake"])
+  assert.ok(routePayload.galleries.every((candidate) => candidate.allowDownloads === false))
+  assert.ok(routePayload.galleries.every((candidate) => candidate.shareUrl === `https://photoview.io/demo/${candidate.id}`))
+  assert.deepEqual(routePayload.workspace, { name: "PhotoView Demo", slug: "demo" })
+  assert.doesNotMatch(JSON.stringify(routePayload), /blobUrl|downloadUrl|sourceUrl|private-original/)
+
+  const signInView = readFileSync(join(process.cwd(), "ios/PhotoViewGalleries/PhotoViewGalleries/SignInView.swift"), "utf8")
+  assert.match(signInView, /Explore demo galleries/)
+  assert.match(signInView, /No account or email is required/)
+})
+
 test("mobile app authorization keeps email scanners read-only and requires explicit confirmation", () => {
   const authorizePage = readFileSync(join(process.cwd(), "src/app/mobile/app/authorize/page.tsx"), "utf8")
   const authorizeRoute = readFileSync(join(process.cwd(), "src/app/api/mobile/auth/authorize/route.ts"), "utf8")
@@ -109,6 +162,7 @@ test("the iOS app is read-only for portfolio content and has no purchase surface
   const apiClient = readFileSync(join(projectRoot, "APIClient.swift"), "utf8")
   const rootView = readFileSync(join(projectRoot, "GalleryListView.swift"), "utf8")
   assert.match(apiClient, /\/api\/mobile\/galleries/)
+  assert.match(apiClient, /\/api\/mobile\/demo/)
   assert.doesNotMatch(apiClient, /stripe|checkout|subscription|upload|deleteGallery/i)
   assert.match(rootView, /Manage PhotoView account/)
   assert.match(rootView, /Sign out/)

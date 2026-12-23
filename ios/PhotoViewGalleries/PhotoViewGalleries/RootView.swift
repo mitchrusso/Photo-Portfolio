@@ -8,12 +8,14 @@ struct RootView: View {
             switch model.phase {
             case .checking:
                 ProgressView("Opening PhotoView…")
+            case .demo:
+                GalleryListView(demoMode: true)
             case .signedOut:
                 SignInView()
             case .waitingForEmail(let email):
                 WaitingForEmailView(email: email)
             case .signedIn:
-                GalleryListView()
+                GalleryListView(demoMode: false)
             }
         }
         .alert("PhotoView Galleries", isPresented: Binding(

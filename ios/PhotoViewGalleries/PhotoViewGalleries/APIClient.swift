@@ -39,6 +39,11 @@ struct APIClient {
         return try await perform(request)
     }
 
+    func demoGalleries() async throws -> MobileGalleryResponse {
+        let request = try makeRequest(path: "/api/mobile/demo")
+        return try await perform(request)
+    }
+
     func revoke(token: String) async {
         guard let request = try? makeRequest(path: "/api/mobile/auth/session", method: "DELETE", token: token) else { return }
         _ = try? await URLSession.shared.data(for: request)

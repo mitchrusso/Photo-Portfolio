@@ -68,6 +68,7 @@ struct APIErrorPayload: Codable {
 
 enum AppPhase: Equatable {
     case checking
+    case demo
     case signedOut
     case waitingForEmail(String)
     case signedIn
