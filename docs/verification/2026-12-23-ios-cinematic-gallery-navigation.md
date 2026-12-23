@@ -43,4 +43,7 @@ The PhotoView Galleries iOS app must present photographs rather than application
 ## Release state
 
 - App version: 1.0 (build 2).
-- TestFlight upload and production API deployment must be verified separately before calling the change live.
+- Production API deployment `dpl_4uTNtv2GGoZx7AHJfTSY9PV1nykp` reached READY and is aliased to `photoview.io`.
+- The signed App Store archive passed local validation and App Store Connect package/private-API analysis.
+- PhotoView Galleries 1.0 (build 2) uploaded successfully and entered TestFlight processing on 2026-12-23.
+- Real-device acceptance remains pending until Apple finishes processing and the tester installs build 2.
