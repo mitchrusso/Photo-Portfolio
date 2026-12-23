@@ -1,0 +1,115 @@
+import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
+import test from "node:test"
+import {
+  mobileBearerToken,
+  mobileCodeChallenge,
+  validMobileCodeChallenge,
+  validMobileCodeVerifier,
+  validMobileState,
+} from "../src/lib/mobile-app-security.ts"
+import { mobileGalleryResponse } from "../src/lib/mobile-gallery-api.ts"
+import type { PortfolioGallery } from "../src/lib/gallery-utils.ts"
+
+test("mobile PKCE matches the RFC 7636 verification vector", () => {
+  const verifier = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
+  assert.equal(mobileCodeChallenge(verifier), "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM")
+  assert.equal(validMobileCodeVerifier(verifier), true)
+  assert.equal(validMobileCodeChallenge(mobileCodeChallenge(verifier)), true)
+  assert.equal(validMobileState("0123456789abcdefghij_-"), true)
+  assert.equal(validMobileCodeVerifier("too-short"), false)
+  assert.equal(validMobileCodeChallenge("not+a+base64url+challenge+value+at+all++++"), false)
+})
+
+test("mobile bearer parsing accepts only the 48-byte URL-safe session token shape", () => {
+  const token = "a".repeat(64)
+  assert.equal(mobileBearerToken(new Request("https://photoview.io", {
+    headers: { authorization: `Bearer ${token}` },
+  })), token)
+  assert.equal(mobileBearerToken(new Request("https://photoview.io", {
+    headers: { authorization: `Basic ${token}` },
+  })), null)
+  assert.equal(mobileBearerToken(new Request("https://photoview.io", {
+    headers: { authorization: `Bearer ${token}+` },
+  })), null)
+})
+
+test("mobile gallery responses expose controlled delivery URLs and opaque share links", () => {
+  const gallery: PortfolioGallery = {
+    allowDownloads: true,
+    client: "Personal",
+    cover: "/api/media/database-gallery/asset/cover?share=opaque",
+    description: "Travel portfolio",
+    favorites: 0,
+    id: "travel",
+    images: 1,
+    name: "Travel",
+    photos: [{
+      blobUrl: "https://private-storage.example.com/original.jpg",
+      deliveryUrl: "/api/media/database-gallery/photo-1?share=opaque",
+      displayUrl: "/api/media/database-gallery/photo-1?share=opaque",
+      downloadUrl: "/api/media/database-gallery/photo-1?share=opaque&download=1",
+      fileName: "photo.jpg",
+      height: 800,
+      id: "photo-1",
+      kind: "Image",
+      bytes: 128000,
+      sourceUrl: "https://private-storage.example.com/original.jpg",
+      thumbnailUrl: "/api/media/database-gallery/photo-1?share=opaque&variant=thumbnail",
+      title: "Photo",
+      width: 1200,
+    }],
+    privacy: "Private link",
+    revenue: "$0",
+    status: "Draft",
+  }
+  const response = mobileGalleryResponse({
+    gallery,
+    request: new Request("https://photoview.io/api/mobile/galleries"),
+    shareToken: "pv1.opaque.token.value",
+  })
+  assert.equal(response.coverUrl, "https://photoview.io/api/media/database-gallery/asset/cover?share=opaque")
+  assert.equal(response.photos[0]?.displayUrl, "https://photoview.io/api/media/database-gallery/photo-1?share=opaque")
+  assert.equal(response.shareUrl, "https://photoview.io/s/pv1.opaque.token.value")
+  assert.doesNotMatch(JSON.stringify(response), /private-storage\.example\.com/)
+})
+
+test("mobile app authorization keeps email scanners read-only and requires explicit confirmation", () => {
+  const authorizePage = readFileSync(join(process.cwd(), "src/app/mobile/app/authorize/page.tsx"), "utf8")
+  const authorizeRoute = readFileSync(join(process.cwd(), "src/app/api/mobile/auth/authorize/route.ts"), "utf8")
+  const requestRoute = readFileSync(join(process.cwd(), "src/app/api/mobile/auth/request/route.ts"), "utf8")
+  const authService = readFileSync(join(process.cwd(), "src/lib/mobile-app-auth.ts"), "utf8")
+  assert.match(authorizePage, /method="post"/)
+  assert.match(authorizePage, /Open PhotoView Galleries/)
+  assert.doesNotMatch(authorizePage, /authorizeMobileLogin/)
+  assert.match(authorizeRoute, /isSameOriginRequest/)
+  assert.match(authorizeRoute, /authorizeMobileLogin/)
+  assert.match(authorizeRoute, /photoviewgalleries:\/\/auth/)
+  assert.match(requestRoute, /checkRequestRateLimit/)
+  assert.match(requestRoute, /If that email belongs to an eligible PhotoView account/)
+  assert.match(authService, /consumed\.count !== 1/)
+  assert.match(authService, /findSubscriberAccessByEmail\(session\.user\.email\)/)
+})
+
+test("the mobile API lists only non-archived galleries whose privacy already allows sharing", () => {
+  const persistence = readFileSync(join(process.cwd(), "src/lib/portfolio-persistence.ts"), "utf8")
+  const start = persistence.indexOf("export async function getMobileSharedPortfolioGalleries")
+  const end = persistence.indexOf("export async function", start + 1)
+  const mobileQuery = persistence.slice(start, end)
+  assert.ok(start >= 0 && end > start)
+  assert.match(mobileQuery, /privacy: \{ in: \["PUBLIC", "UNLISTED", "PASSWORD"\] \}/)
+  assert.match(mobileQuery, /status: \{ not: "ARCHIVED" \}/)
+  assert.match(mobileQuery, /createSecureShareToken/)
+  assert.doesNotMatch(mobileQuery, /update\(/)
+})
+
+test("the iOS app is read-only for portfolio content and has no purchase surface", () => {
+  const projectRoot = join(process.cwd(), "ios/PhotoViewGalleries/PhotoViewGalleries")
+  const apiClient = readFileSync(join(projectRoot, "APIClient.swift"), "utf8")
+  const rootView = readFileSync(join(projectRoot, "GalleryListView.swift"), "utf8")
+  assert.match(apiClient, /\/api\/mobile\/galleries/)
+  assert.doesNotMatch(apiClient, /stripe|checkout|subscription|upload|deleteGallery/i)
+  assert.match(rootView, /Manage PhotoView account/)
+  assert.match(rootView, /Sign out/)
+})

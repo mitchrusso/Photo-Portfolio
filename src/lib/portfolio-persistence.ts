@@ -20,6 +20,7 @@ import { getPortfolioGroupProtection } from "@/lib/portfolio-group-protection"
 import { assignPortfolioGroupIds, getWorkspacePortfolioGroups } from "@/lib/portfolio-groups"
 import { activationEventTypes, recordActivationEvent } from "@/lib/activation-analytics"
 import { normalizeWatermarkFont } from "@/lib/watermark-style"
+import { createSecureShareToken } from "@/lib/secure-share-links"
 
 type DbGallery = Awaited<ReturnType<typeof getWorkspaceGalleriesFromDb>>[number]
 
@@ -467,6 +468,47 @@ export async function getWorkspacePortfolioGalleries(workspaceId: string) {
     getWorkspacePortfolioGroups(workspaceId),
   ])
   return assignPortfolioGroupIds(galleries.map(galleryFromDb), groups)
+}
+
+export async function getMobileSharedPortfolioGalleries(workspaceId: string, workspaceSlug: string) {
+  const prisma = getPrismaClient()
+  const galleries = await prisma.gallery.findMany({
+    include: {
+      client: true,
+      coverPhoto: true,
+      photos: { orderBy: { sortOrder: "asc" } },
+      workspace: { select: { slug: true, websiteSubdomain: true } },
+    },
+    orderBy: { createdAt: "asc" },
+    where: {
+      privacy: { in: ["PUBLIC", "UNLISTED", "PASSWORD"] },
+      status: { not: "ARCHIVED" },
+      workspaceId,
+    },
+  })
+
+  return Promise.all(galleries.map(async (dbGallery) => {
+    const shareToken = createSecureShareToken({
+      gallerySlug: dbGallery.slug,
+      type: "gallery",
+      workspaceSlug,
+    })
+    const gallery = publicGalleryWithVisiblePhotos(galleryFromDb(dbGallery), true, shareToken)
+    const parentProtection = await getPortfolioGroupProtection(dbGallery.workspaceId, dbGallery.settings)
+    return {
+      gallery: parentProtection
+        ? {
+            ...gallery,
+            parentGalleryProtection: {
+              id: parentProtection.id,
+              name: parentProtection.name,
+              twoFactorEnabled: parentProtection.twoFactorEnabled,
+            },
+          }
+        : gallery,
+      shareToken,
+    }
+  }))
 }
 
 export async function getPublicWorkspacePortfolioGalleries(

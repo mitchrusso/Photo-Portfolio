@@ -145,6 +145,9 @@ model User {
   contactMessages        ContactMessage[]
   trialSignups           TrialSignup[]
   magicLoginTokens       MagicLoginToken[]
+  mobileLoginRequests    MobileLoginRequest[]
+  mobileLoginExchanges   MobileLoginExchange[]
+  mobileAppSessions      MobileAppSession[]
   adminAuditLogs         AdminAuditLog[]
   crmGoogleConnections   CrmGoogleConnection[]
   crmTasks               CrmTask[]
@@ -169,6 +172,55 @@ model MagicLoginToken {
 
   @@index([email])
   @@index([expiresAt])
+}
+
+model MobileLoginRequest {
+  id            String    @id @default(cuid())
+  email         String
+  tokenHash     String    @unique
+  codeChallenge String
+  state         String
+  expiresAt     DateTime
+  usedAt        DateTime?
+  createdAt     DateTime  @default(now())
+  userId        String
+  workspaceId   String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([email, createdAt])
+  @@index([expiresAt])
+  @@index([userId])
+}
+
+model MobileLoginExchange {
+  id            String    @id @default(cuid())
+  tokenHash     String    @unique
+  codeChallenge String
+  expiresAt     DateTime
+  usedAt        DateTime?
+  createdAt     DateTime  @default(now())
+  userId        String
+  workspaceId   String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+  @@index([userId])
+}
+
+model MobileAppSession {
+  id          String    @id @default(cuid())
+  tokenHash   String    @unique
+  expiresAt   DateTime
+  revokedAt   DateTime?
+  lastUsedAt  DateTime  @default(now())
+  createdAt   DateTime  @default(now())
+  userId      String
+  workspaceId String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+  @@index([userId, revokedAt])
+  @@index([workspaceId, revokedAt])
 }
 
 model RequestRateLimit {
