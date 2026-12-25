@@ -108,6 +108,25 @@ enum StorageDeletionStatus {
   FAILED
 }
 
+enum ArchiveAssetStatus {
+  UPLOADING
+  VERIFYING
+  AVAILABLE
+  FAILED
+}
+
+enum ArchiveProvisioningStatus {
+  REQUIRED
+  CHECKOUT_PENDING
+  ACTIVE
+  WAIVED
+}
+
+enum ArchiveProtectionTier {
+  STANDARD
+  PROTECT
+}
+
 enum WebsiteStatus {
   DRAFT
   ACTIVE
@@ -280,6 +299,8 @@ model Workspace {
   gearItems                      GearItem[]
   storageEvents                  StorageUsageEvent[]
   storageDeletionJobs            StorageDeletionJob[]
+  archiveAssets                  ArchiveAsset[]
+  archiveProvisioning            ArchiveProvisioning?
   contactMessages                ContactMessage[]
   socialShareEvents              SocialShareEvent[]
   trialSignups                   TrialSignup[]
@@ -927,6 +948,52 @@ model StorageUsageEvent {
   @@index([photoId])
 }
 
+model ArchiveAsset {
+  id                 String                @id @default(cuid())
+  workspaceId        String
+  fileName           String
+  relativePath       String?
+  extension          String
+  contentType        String
+  sizeBytes          BigInt
+  primaryReference   String                @unique
+  storageEtag        String?
+  checksumSha256     String
+  checksumVerifiedAt DateTime?
+  protectionTier     ArchiveProtectionTier @default(STANDARD)
+  status             ArchiveAssetStatus    @default(UPLOADING)
+  lastError          String?
+  deletedAt          DateTime?
+  purgeAfter         DateTime?
+  lastRestoredAt     DateTime?
+  restoreCount       Int                   @default(0)
+  createdAt          DateTime              @default(now())
+  updatedAt          DateTime              @updatedAt
+  workspace          Workspace             @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, createdAt])
+  @@index([workspaceId, deletedAt, purgeAfter])
+  @@index([status, updatedAt])
+}
+
+model ArchiveProvisioning {
+  id                      String                    @id @default(cuid())
+  workspaceId             String                    @unique
+  status                  ArchiveProvisioningStatus @default(REQUIRED)
+  feeCents                Int                       @default(1995)
+  checkoutAttempt         Int                       @default(0)
+  stripeCheckoutSessionId String?                   @unique
+  activatedAt             DateTime?
+  waivedAt                DateTime?
+  waivedByUserId          String?
+  waiverReason            String?
+  createdAt               DateTime                  @default(now())
+  updatedAt               DateTime                  @updatedAt
+  workspace               Workspace                 @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([status, updatedAt])
+}
+
 model StorageDeletionJob {
   id           String                @id @default(cuid())
   workspaceId  String
@@ -1194,22 +1261,23 @@ model AnalyticsEvent {
 }
 
 model CouponCode {
-  id              String        @id @default(cuid())
-  code            String        @unique
-  name            String
-  description     String?
-  planSlug        String
-  freeDays        Int
-  expiresAt       DateTime?
-  maxRedemptions  Int?
-  redemptionCount Int           @default(0)
-  isActive        Boolean       @default(true)
-  leadMagnetTitle String?
-  leadMagnetNote  String?
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
-  trialSignups    TrialSignup[]
-  leadCaptures    LeadCapture[]
+  id                          String        @id @default(cuid())
+  code                        String        @unique
+  name                        String
+  description                 String?
+  planSlug                    String
+  freeDays                    Int
+  expiresAt                   DateTime?
+  maxRedemptions              Int?
+  redemptionCount             Int           @default(0)
+  isActive                    Boolean       @default(true)
+  leadMagnetTitle             String?
+  leadMagnetNote              String?
+  waiveArchiveProvisioningFee Boolean       @default(false)
+  createdAt                   DateTime      @default(now())
+  updatedAt                   DateTime      @updatedAt
+  trialSignups                TrialSignup[]
+  leadCaptures                LeadCapture[]
 
   @@index([code])
   @@index([expiresAt])

@@ -39,6 +39,7 @@ import { hasValidSuperAdminMfa } from "@/lib/admin-mfa"
 import { adminAccessDeniedPath } from "@/lib/login-return-path"
 import { getAdminSubscribers, type AdminSubscriberRow } from "@/lib/admin-subscribers"
 import { accountFilePolicy } from "@/lib/account-policy"
+import { ArchiveProvisioningError, waiveArchiveProvisioningFee } from "@/lib/archive-provisioning"
 import { getPrismaClient } from "@/lib/db"
 import { cleanCouponCode } from "@/lib/coupons"
 import { generateOneTimeAccessCodes } from "@/lib/one-time-access-codes"
@@ -605,6 +606,7 @@ async function saveCouponCode(formData: FormData) {
   const maxRedemptionsValue = String(formData.get("maxRedemptions") ?? "").trim()
   const leadMagnetTitle = String(formData.get("leadMagnetTitle") ?? "").trim()
   const leadMagnetNote = String(formData.get("leadMagnetNote") ?? "").trim()
+  const waiveArchiveProvisioningFee = formData.get("waiveArchiveProvisioningFee") === "on"
 
   if (!code || !name) redirect("/admin?tab=coupons&error=missing")
 
@@ -620,6 +622,7 @@ async function saveCouponCode(formData: FormData) {
       maxRedemptions: maxRedemptionsValue ? Math.max(1, Number(maxRedemptionsValue)) : null,
       name,
       planSlug,
+      waiveArchiveProvisioningFee,
     },
     update: {
       description: description || null,
@@ -630,6 +633,7 @@ async function saveCouponCode(formData: FormData) {
       maxRedemptions: maxRedemptionsValue ? Math.max(1, Number(maxRedemptionsValue)) : null,
       name,
       planSlug,
+      waiveArchiveProvisioningFee,
     },
     where: {
       code,
@@ -642,6 +646,7 @@ async function saveCouponCode(formData: FormData) {
       code,
       freeDays,
       planSlug,
+      waiveArchiveProvisioningFee,
     },
     session,
     targetId: coupon.id,
@@ -650,6 +655,43 @@ async function saveCouponCode(formData: FormData) {
 
   revalidatePath("/admin")
   redirect("/admin?tab=coupons&saved=1")
+}
+
+async function waiveArchiveProvisioning(formData: FormData) {
+  "use server"
+
+  const session = await auth()
+  if (!hasAdminCapability(session, "coupons")) redirect("/account")
+  if (!(await hasValidSuperAdminMfa(session))) redirect("/admin/verify?next=%2Fadmin%3Ftab%3Dsubscribers")
+  const workspaceId = String(formData.get("workspaceId") ?? "").trim()
+  const reason = String(formData.get("reason") ?? "Promotional incentive waived by administrator.").trim().slice(0, 500)
+  if (!workspaceId) redirect("/admin?tab=subscribers")
+
+  const prisma = getPrismaClient()
+  const workspace = await prisma.workspace.findUnique({ select: { id: true }, where: { id: workspaceId } })
+  if (!workspace) redirect("/admin?tab=subscribers")
+  let waiver: Awaited<ReturnType<typeof waiveArchiveProvisioningFee>>
+  try {
+    waiver = await waiveArchiveProvisioningFee({
+      reason: reason || "Promotional incentive waived by administrator.",
+      waivedByUserId: session?.user?.id ?? null,
+      workspaceId,
+    })
+  } catch (error) {
+    if (error instanceof ArchiveProvisioningError) {
+      redirect(`/admin?tab=subscribers&archiveWaiver=${encodeURIComponent(error.code)}`)
+    }
+    throw error
+  }
+  await logAdminAuditEvent({
+    action: "ARCHIVE_PROVISIONING_FEE_WAIVED",
+    metadata: { previousStatus: waiver.previousStatus, reason, resultingStatus: waiver.status },
+    session,
+    targetId: workspaceId,
+    targetType: "Workspace",
+  })
+  revalidatePath("/admin")
+  redirect("/admin?tab=subscribers&archiveWaived=1")
 }
 
 async function generateOneTimeCodes(formData: FormData) {
@@ -1033,6 +1075,7 @@ function SubscribersTab({ rows }: { rows: AdminSubscriberRow[] }) {
               <th className="px-5 py-3">Portfolio</th>
               <th className="px-5 py-3">Onboarding</th>
               <th className="px-5 py-3">Trial/Billing</th>
+              <th className="px-5 py-3">Archive setup</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#eee7dc]">
@@ -1062,6 +1105,18 @@ function SubscribersTab({ rows }: { rows: AdminSubscriberRow[] }) {
                 <td className="px-5 py-4">
                   <p>{row.stripeConnected ? "Stripe connected" : "Stripe missing"}</p>
                   <p className="mt-1 text-xs text-[#6b6257]">Trial ends {formatDate(row.trialEndsAt)}</p>
+                </td>
+                <td className="px-5 py-4">
+                  <p className="font-semibold capitalize">{row.archiveProvisioningStatus.toLowerCase().replaceAll("_", " ")}</p>
+                  {!new Set(["ACTIVE", "WAIVED"]).has(row.archiveProvisioningStatus) ? (
+                    <form action={waiveArchiveProvisioning} className="mt-2">
+                      <input name="workspaceId" type="hidden" value={row.workspaceId} />
+                      <input name="reason" type="hidden" value="Promotional incentive waived by administrator." />
+                      <button className="rounded-md border border-[#d7cec0] bg-white px-3 py-2 text-xs font-semibold" type="submit">
+                        Enable Archive pilot
+                      </button>
+                    </form>
+                  ) : null}
                 </td>
               </tr>
             ))}
@@ -1619,6 +1674,10 @@ function CouponsTab({ coupons }: { coupons: CouponRow[] }) {
               <textarea className="min-h-20 rounded-md border border-[#d7cec0] bg-white p-3 text-sm outline-none focus:border-[#b58835]" name="leadMagnetNote" placeholder="What the prospect gets and why they should redeem it." />
             </div>
           </div>
+          <label className="flex items-start gap-3 rounded-md border border-[#e0bd69] bg-[#fff8e8] p-4 text-sm leading-6 text-[#5f574c]">
+            <input className="mt-1 size-4 accent-[#b58835]" name="waiveArchiveProvisioningFee" type="checkbox" />
+            <span><strong className="block text-[#1d1d1b]">Waive the future Archive activation fee</strong>Use this coupon as an extra incentive after Archive pricing is approved. The subscriber still uses the storage allowance included with the selected plan.</span>
+          </label>
           <button className="inline-flex h-11 items-center gap-2 rounded-md bg-[#1a211b] px-4 text-sm font-semibold text-white" type="submit">
             <Save className="size-4" />
             Save coupon
@@ -1644,11 +1703,12 @@ function CouponsTab({ coupons }: { coupons: CouponRow[] }) {
                   {coupon.isActive ? "Active" : "Inactive"}
                 </span>
               </div>
-              <div className="mt-4 grid gap-3 text-sm sm:grid-cols-4">
+              <div className="mt-4 grid gap-3 text-sm sm:grid-cols-5">
                 <div className="rounded-md bg-[#fbfaf7] p-3"><span className="block text-xs text-[#8a8072]">Plan</span>{coupon.planSlug}</div>
                 <div className="rounded-md bg-[#fbfaf7] p-3"><span className="block text-xs text-[#8a8072]">Free days</span>{coupon.freeDays}</div>
                 <div className="rounded-md bg-[#fbfaf7] p-3"><span className="block text-xs text-[#8a8072]">Redeemed</span>{coupon.redemptionCount}{coupon.maxRedemptions ? ` / ${coupon.maxRedemptions}` : ""}</div>
                 <div className="rounded-md bg-[#fbfaf7] p-3"><span className="block text-xs text-[#8a8072]">Expires</span>{formatDate(coupon.expiresAt?.toISOString() ?? null)}</div>
+                <div className="rounded-md bg-[#fbfaf7] p-3"><span className="block text-xs text-[#8a8072]">Archive setup</span>{coupon.waiveArchiveProvisioningFee ? "Future fee waived" : "Pricing pending"}</div>
               </div>
               <p className="mt-3 text-xs text-[#6b6257]">
                 Leads: {coupon._count.leadCaptures} · Trial signups: {coupon._count.trialSignups}

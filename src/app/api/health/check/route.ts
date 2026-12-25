@@ -192,7 +192,7 @@ export async function GET(request: Request) {
   }> = []
   const stripeKey = process.env.STRIPE_SECRET_KEY?.trim()
   if (stripeKey && websiteBillingWorkspaceIds.size > 0) {
-    const stripeClient = new Stripe(stripeKey, { apiVersion: "2026-08-26.dahlia" })
+    const stripeClient = new Stripe(stripeKey, { apiVersion: "2026-12-16.endive" })
     await mapWithConcurrency([...websiteBillingWorkspaceIds], STRIPE_READ_CONCURRENCY, async (workspaceId) => {
       const subscription = websiteSubscriptions.find((entry) => entry.workspaceId === workspaceId)
       const stripeSubscriptionId = subscription?.additionalWebsiteStripeSubscriptionId ?? subscription?.stripeSubscriptionId

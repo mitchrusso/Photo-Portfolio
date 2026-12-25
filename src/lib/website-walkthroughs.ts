@@ -1,7 +1,7 @@
 import type { WebsiteSectionOrderKey } from "./website-builder-rules"
 
 export type WebsiteControlTarget = "body" | "content" | "headline" | "media" | "section" | "visibility"
-export type SettingsWalkthroughTab = "setup" | "account" | "websites" | "design" | "sharing" | "scheduler" | "gallery" | "imports" | "mobile" | "storage"
+export type SettingsWalkthroughTab = "setup" | "account" | "websites" | "design" | "sharing" | "scheduler" | "gallery" | "imports" | "mobile" | "archive" | "storage"
 export type WebsiteWalkthroughGoal = "about-contact" | "accordion-story" | "custom-domain" | "embed" | "first-site" | "gear" | "homepage" | "lead-capture" | "library-details" | "portfolio" | "publish" | "settings-overview" | "social-campaign" | "start-here" | "whats-new"
 export type WebsiteWalkthroughDestination =
   | { control: WebsiteControlTarget; kind: "section"; sectionKey: WebsiteSectionOrderKey }
@@ -47,7 +47,7 @@ export const websiteWalkthroughGoalOptions: Array<{ goal: WebsiteWalkthroughGoal
 export const settingsWalkthroughGoalOptions: Array<{ goal: WebsiteWalkthroughGoal; label: string; note: string }> = [
   { goal: "start-here", label: "Start Here: Tour PhotoView.io", note: "The complete recommended path from first upload to sharing" },
   { goal: "whats-new", label: "Tour the newest features", note: "See every major addition in the current release" },
-  { goal: "settings-overview", label: "Tour every Settings page", note: "Ten short stops covering Social Settings through Storage" },
+  { goal: "settings-overview", label: "Tour every Settings page", note: "Eleven short stops covering Social Settings through Storage" },
   { goal: "embed", label: "Embed work on another website", note: "Choose public work, save embed tabs, and copy the code" },
 ]
 
@@ -285,6 +285,7 @@ const walkthroughs: Record<WebsiteWalkthroughGoal, WebsiteWalkthrough> = {
       { id: "settings-gallery", title: "Control Gallery and Portfolio access", description: "Protect the containing Gallery, the selected Portfolio, or both with passwords and optional emailed verification codes, then set downloads, covers, labels, and watermarks.", destination: { kind: "settings", tab: "gallery" } },
       { id: "settings-imports", title: "Choose an import system", description: "Across the top of Imports, open Lightroom, Adobe Bridge, Phone, Smart Folders, SmugMug Import, or Photo Upload. Each page explains setup, destination choices, and what happens after the photographs arrive.", destination: { kind: "settings", tab: "imports" } },
       { id: "settings-mobile", title: "Prepare a mobile companion", description: "Choose which portfolios appear, send the phone-friendly link, and install it on a home screen for fast access.", destination: { kind: "settings", tab: "mobile" } },
+      { id: "settings-archive", title: "Protect your master files", description: "Preserve private RAW, TIFF, and PSD masters apart from published work, verify file integrity, recover deletions for 30 days, and restore an original for download.", destination: { kind: "settings", tab: "archive" } },
       { id: "settings-storage", title: "Understand capacity", description: "Review usage, learn which generated and original files count, and see how PhotoView.io handles accounts approaching their plan limit.", destination: { kind: "settings", tab: "storage" } },
     ],
   },

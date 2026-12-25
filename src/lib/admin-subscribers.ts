@@ -5,6 +5,7 @@ import {
 } from "@/lib/onboarding-progress-rules"
 
 export type AdminSubscriberRow = {
+  archiveProvisioningStatus: string
   autoRolloverEnabled: boolean
   billingCycle: string
   cancelAtPeriodEnd: boolean
@@ -136,6 +137,7 @@ export async function getAdminSubscribers() {
           plan: true,
         },
       },
+      archiveProvisioning: true,
       trialSignups: {
         orderBy: { createdAt: "desc" },
         select: { storageRequested: true },
@@ -172,6 +174,7 @@ export async function getAdminSubscribers() {
       })
 
       return {
+        archiveProvisioningStatus: workspace.archiveProvisioning?.status ?? "REQUIRED",
         autoRolloverEnabled: subscription.autoRolloverEnabled,
         billingCycle: subscription.billingCycle ?? "NOT_SET",
         cancelAtPeriodEnd: subscription.cancelAtPeriodEnd,

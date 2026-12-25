@@ -83,12 +83,18 @@ export async function uploadPhotoObject(input: UploadPhotoObjectInput): Promise<
   }
 }
 
-export async function createDirectPhotoUpload(input: { contentType: string; pathname: string; expiresIn?: number }): Promise<DirectPhotoUpload> {
+export async function createDirectPhotoUpload(input: {
+  checksumSha256Base64?: string
+  contentType: string
+  pathname: string
+  expiresIn?: number
+}): Promise<DirectPhotoUpload> {
   const config = getR2Config()
   const pathname = addObjectSuffix(input.pathname)
   const command = new PutObjectCommand({
     Bucket: config.bucket,
     CacheControl: "private, max-age=60",
+    ChecksumSHA256: input.checksumSha256Base64,
     ContentType: input.contentType,
     Key: pathname,
   })
@@ -106,10 +112,16 @@ export async function createDirectPhotoUpload(input: { contentType: string; path
 export async function getPhotoObjectMetadata(reference: string) {
   const object = requireCurrentR2Object(reference)
   const config = getR2Config()
-  const result = await getR2Client(config).send(new HeadObjectCommand({ Bucket: object.bucket, Key: object.pathname }))
+  const result = await getR2Client(config).send(new HeadObjectCommand({
+    Bucket: object.bucket,
+    ChecksumMode: "ENABLED",
+    Key: object.pathname,
+  }))
   return {
+    checksumSha256Base64: result.ChecksumSHA256 ?? null,
     contentLength: result.ContentLength ?? 0,
     contentType: result.ContentType ?? "",
+    etag: result.ETag?.replace(/^"|"$/g, "") ?? null,
     pathname: object.pathname,
   }
 }

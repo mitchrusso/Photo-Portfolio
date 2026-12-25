@@ -1,5 +1,6 @@
 import {
   CopyObjectCommand,
+  DeleteObjectCommand,
   HeadBucketCommand,
   ListObjectsV2Command,
   S3Client,
@@ -30,6 +31,26 @@ const DEFAULT_COPY_LIMIT = 1000
 const MAX_COPY_LIMIT = 2000
 const COPY_CONCURRENCY = 12
 
+export function isMediaBackupConfigured() {
+  try {
+    getMediaBackupConfig()
+    return true
+  } catch {
+    return false
+  }
+}
+
+export async function deleteMediaBackupObject(key: string) {
+  if (key.startsWith("archive/")) return false
+  if (!isMediaBackupConfigured()) return false
+  const config = getMediaBackupConfig()
+  await createMediaBackupClient(config).send(new DeleteObjectCommand({
+    Bucket: config.backupBucket,
+    Key: key,
+  }))
+  return true
+}
+
 export function planMediaBackup(sourceObjects: MediaBackupObject[], backupObjects: MediaBackupObject[]): MediaBackupPlan {
   const backupByKey = new Map(
     backupObjects
@@ -42,6 +63,13 @@ export function planMediaBackup(sourceObjects: MediaBackupObject[], backupObject
 
   for (const sourceObject of sourceObjects) {
     if (!sourceObject.Key) continue
+    // Standard Archive is intentionally one logical cloud copy. R2 provides
+    // provider-level durability; an independently managed second copy is a
+    // future Archive Protect feature and must not be created by this job.
+    if (sourceObject.Key.startsWith("archive/")) {
+      skipped += 1
+      continue
+    }
     const sourceSize = sourceObject.Size ?? 0
     const backupObject = backupByKey.get(sourceObject.Key)
     if (!backupObject) {
@@ -61,14 +89,7 @@ export function planMediaBackup(sourceObjects: MediaBackupObject[], backupObject
 
 export async function syncMediaBackup(): Promise<MediaBackupResult> {
   const config = getMediaBackupConfig()
-  const client = new S3Client({
-    credentials: {
-      accessKeyId: config.accessKeyId,
-      secretAccessKey: config.secretAccessKey,
-    },
-    endpoint: config.endpoint,
-    region: "auto",
-  })
+  const client = createMediaBackupClient(config)
 
   await Promise.all([
     client.send(new HeadBucketCommand({ Bucket: config.sourceBucket })),
@@ -146,6 +167,17 @@ function boundedCopyLimit(value: string | undefined) {
 
 function encodeCopySource(bucket: string, key: string) {
   return `${encodeURIComponent(bucket)}/${key.split("/").map(encodeURIComponent).join("/")}`
+}
+
+function createMediaBackupClient(config: ReturnType<typeof getMediaBackupConfig>) {
+  return new S3Client({
+    credentials: {
+      accessKeyId: config.accessKeyId,
+      secretAccessKey: config.secretAccessKey,
+    },
+    endpoint: config.endpoint,
+    region: "auto",
+  })
 }
 
 function getMediaBackupConfig() {
