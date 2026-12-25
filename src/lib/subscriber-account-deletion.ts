@@ -18,7 +18,7 @@ export class SubscriberAccountDeletionError extends Error {
 function stripeClient() {
   const key = process.env.STRIPE_SECRET_KEY?.trim()
   if (!key) throw new SubscriberAccountDeletionError("billing_not_configured", "Stripe billing is not configured.", 503)
-  return new Stripe(key, { apiVersion: "2026-08-26.dahlia" })
+  return new Stripe(key, { apiVersion: "2026-12-16.endive" })
 }
 
 export async function cancelAndDeleteEmptySubscriberAccount({

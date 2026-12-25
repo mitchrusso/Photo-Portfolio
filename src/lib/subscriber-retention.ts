@@ -85,9 +85,13 @@ export async function scheduleSubscriberDeletion({
 
 async function queueWorkspaceStorage(workspaceId: string) {
   const prisma = getPrismaClient()
-  const [photos, galleries, existing] = await Promise.all([
+  const [photos, archiveAssets, galleries, existing] = await Promise.all([
     prisma.photo.findMany({
       select: { displayUrl: true, downloadUrl: true, originalUrl: true, sourceUrl: true, thumbnailUrl: true },
+      where: { workspaceId },
+    }),
+    prisma.archiveAsset.findMany({
+      select: { primaryReference: true },
       where: { workspaceId },
     }),
     prisma.gallery.findMany({
@@ -98,6 +102,7 @@ async function queueWorkspaceStorage(workspaceId: string) {
   ])
   const references = uniqueManagedPhotoReferences([
     ...photos.flatMap((photo) => [photo.originalUrl, photo.displayUrl, photo.thumbnailUrl, photo.downloadUrl, photo.sourceUrl]),
+    ...archiveAssets.map((asset) => asset.primaryReference),
     ...galleries.flatMap((gallery) => [gallery.coverImageUrl, gallery.watermarkImageUrl]),
   ])
   const queued = new Set(existing.map((job) => job.reference))

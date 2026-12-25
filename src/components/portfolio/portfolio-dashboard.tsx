@@ -62,6 +62,7 @@ import { useRouter } from "next/navigation"
 import { type CSSProperties, type FocusEvent as ReactFocusEvent, type FormEvent, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react"
 import { AskAiHelp } from "@/components/ai/ask-ai-help"
 import { LogoutButton } from "@/components/auth/logout-button"
+import { ArchiveStoragePanel } from "@/components/portfolio/archive-storage-panel"
 import { SafeImage } from "@/components/portfolio/safe-image"
 import { WatermarkSettingsPreview } from "@/components/portfolio/watermark-settings-preview"
 import {
@@ -7770,6 +7771,14 @@ export function PortfolioDashboard({
                             <Image alt={activeLibraryItem.photo.title} className="object-contain" fill sizes="360px" src={getThumbnailUrl(activeLibraryItem.photo)} />
                           )}
                         </div>
+                        <a
+                          className={`flex h-10 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold ${isDark ? "border-white/15 bg-white/10" : "border-[#d7d0c4] bg-white"}`}
+                          download={activeLibraryItem.photo.fileName}
+                          href={activeLibraryItem.photo.downloadUrl}
+                        >
+                          <Download className="size-4" />
+                          Download original
+                        </a>
                         <div className="grid gap-3">
                           <label className="grid gap-1 text-xs font-medium">
                             Caption
@@ -12428,6 +12437,8 @@ export function PortfolioDashboard({
                   </div>
                 </div>
                 )}
+
+                {settingsTab === "archive" && <ArchiveStoragePanel isDark={isDark} />}
 
                 {settingsTab === "storage" && (
                 <div className={`rounded-md border p-4 shadow-sm ${surfaceClass}`}>

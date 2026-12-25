@@ -2,6 +2,7 @@
 
 import { settingsTabs, type SettingsTab } from "@/components/portfolio/portfolio-dashboard-model"
 import {
+  ArchiveRestore,
   BadgeDollarSign,
   Brush,
   CalendarClock,
@@ -61,6 +62,11 @@ const settingsDetails: Record<SettingsTab, { icon: LucideIcon; eyebrow: string; 
     icon: Smartphone,
     eyebrow: "Keep your portfolio close at hand",
     highlights: ["Phone imports", "Mobile companion", "Install guidance"],
+  },
+  archive: {
+    icon: ArchiveRestore,
+    eyebrow: "Preserve masters beyond the published portfolio",
+    highlights: ["RAW, TIFF, and PSD originals", "SHA-256 integrity checks", "30-day deleted-file recovery"],
   },
   storage: {
     icon: HardDrive,

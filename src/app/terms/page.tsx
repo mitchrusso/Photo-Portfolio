@@ -41,7 +41,7 @@ const sections = [
   },
   {
     title: "Billing and subscriptions",
-    body: "Paid subscriptions, trials, upgrades, downgrades, cancellations, taxes, and payment methods are handled through our billing provider. Unless a plan or promotion says otherwise, subscriptions renew automatically until canceled.",
+    body: "Paid subscriptions, trials, upgrades, downgrades, cancellations, taxes, and payment methods are handled through our billing provider. Unless a plan or promotion says otherwise, subscriptions renew automatically until canceled. Optional archival storage uses one logical cloud copy with provider-managed redundancy unless an independently managed protection service is separately purchased. Any archive price or setup fee will be disclosed before activation. Archived files remain subject to the storage allowance and access status of the subscriber's plan.",
   },
   {
     title: "Referral storage bonuses",

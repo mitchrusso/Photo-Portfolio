@@ -36,6 +36,7 @@ export async function POST(request: Request) {
   return NextResponse.json({
     freeDays: coupon.freeDays,
     planName: plan.name,
+    waiveArchiveProvisioningFee: coupon.waiveArchiveProvisioningFee,
     planSlug: plan.slug,
     storage: formatPlanStorage(plan.storageLimitBytes),
   })

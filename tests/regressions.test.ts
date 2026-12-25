@@ -4089,7 +4089,7 @@ test("Settings help, tooltips, and the guided tour cover every Settings page", (
   const startHereTour = getWebsiteWalkthrough("start-here")
   const tourTabs = settingsTour.steps.flatMap((step) => step.destination.kind === "settings" ? [step.destination.tab] : [])
 
-  assert.equal(settingsTabs.length, 10)
+  assert.equal(settingsTabs.length, 11)
   assert.deepEqual(tourTabs, settingsTabs.map((tab) => tab.id))
   assert.ok(settingsTabs.every((tab) => tab.help.length >= 80))
   assert.ok(settingsTabs.every((tab) => tab.helpQuestion.endsWith("?")))

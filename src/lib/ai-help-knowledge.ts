@@ -832,6 +832,21 @@ export const aiHelpTopics: AiHelpTopic[] = [
     keywords: ["referral", "refer", "reward", "bonus", "capacity", "storage bonus", "free month", "affiliate link"],
   },
   {
+    title: "PhotoView Archive storage and restoration",
+    summary: "PhotoView Archive preserves private camera originals, finished masters, and sidecars separately from published portfolio work.",
+    details: [
+      "Open Settings, then Archive. Archive files stay private and are not added to a public portfolio automatically.",
+      "PhotoView accepts common camera RAW formats plus TIFF, PSD, HEIC, JPEG, and editing sidecars such as XMP. Each file can be up to 5 GB.",
+      "PhotoView calculates a SHA-256 fingerprint before upload and does not mark the file Available until the cloud object matches its size and fingerprint.",
+      "Choose Download to restore a master file. PhotoView checks integrity again before issuing the private download link and records each restoration.",
+      "Standard Archive uses one logical cloud copy with provider-managed redundancy. It is not an independently managed second backup.",
+      "Deleted archive files remain recoverable for 30 days before permanent removal.",
+      "Archive originals count once toward the subscriber's storage allowance. Activation and pricing remain limited to approved pilots while PhotoView completes its pricing review.",
+      "Existing portfolio originals can be downloaded from the selected photograph's Library details panel.",
+    ],
+    keywords: ["archive", "archival storage", "raw", "tiff", "psd", "xmp", "camera raw", "backup", "restore", "restoration", "download original", "private originals", "sha-256", "recently deleted"],
+  },
+  {
     title: "Storage usage",
     summary: "Storage is tied to subscriber plans and reflects the files kept for each portfolio.",
     details: [

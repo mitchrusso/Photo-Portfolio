@@ -12,6 +12,7 @@ export type AppliedCoupon = {
   oneTimeAccessCodeId: string | null
   planSlug: string
   startupSequenceEnabled: boolean
+  waiveArchiveProvisioningFee: boolean
 }
 
 function normalizeCouponCode(code: string) {
@@ -58,6 +59,7 @@ export async function validateCouponCode(
       oneTimeAccessCodeId: oneTimeCode.id,
       planSlug: plan.slug,
       startupSequenceEnabled: oneTimeCode.startupSequenceEnabled,
+      waiveArchiveProvisioningFee: false,
     }
   }
 
@@ -78,6 +80,7 @@ export async function validateCouponCode(
     oneTimeAccessCodeId: null,
     planSlug: plan.slug,
     startupSequenceEnabled: true,
+    waiveArchiveProvisioningFee: coupon.waiveArchiveProvisioningFee,
   }
 }
 

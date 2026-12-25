@@ -182,7 +182,13 @@ export async function persistTrialRegistration({
   const billingCycle = toBillingCycle(prospect.billingCycle)
 
   return prisma.$transaction(async (tx) => {
+    let waiveArchiveProvisioningFee = false
     if (prospect.couponCodeId) {
+      const coupon = await tx.couponCode.findUnique({
+        select: { waiveArchiveProvisioningFee: true },
+        where: { id: prospect.couponCodeId },
+      })
+      waiveArchiveProvisioningFee = coupon?.waiveArchiveProvisioningFee ?? false
       const now = new Date()
       const redeemed = await tx.$executeRaw`
         UPDATE "CouponCode"
@@ -313,6 +319,33 @@ export async function persistTrialRegistration({
       },
       where: { workspaceId: workspace.id },
     })
+
+    if (waiveArchiveProvisioningFee) {
+      const waivedAt = new Date()
+      await tx.archiveProvisioning.upsert({
+        create: {
+          feeCents: 1995,
+          status: "WAIVED",
+          waivedAt,
+          waiverReason: `Waived by registration coupon ${prospect.couponCode ?? prospect.couponCodeId}.`,
+          workspaceId: workspace.id,
+        },
+        update: {},
+        where: { workspaceId: workspace.id },
+      })
+      await tx.archiveProvisioning.updateMany({
+        data: {
+          status: "WAIVED",
+          stripeCheckoutSessionId: null,
+          waivedAt,
+          waiverReason: `Waived by registration coupon ${prospect.couponCode ?? prospect.couponCodeId}.`,
+        },
+        where: {
+          status: { in: ["REQUIRED", "CHECKOUT_PENDING"] },
+          workspaceId: workspace.id,
+        },
+      })
+    }
 
     const trialSignupData = {
         acceptableUseAcceptedAt,

@@ -11,6 +11,10 @@ import {
   getInvoiceSubscriptionStatus,
   isStripeSubscriptionCancellationScheduled,
 } from "@/lib/stripe-lifecycle-rules"
+import {
+  failArchiveProvisioningCheckout,
+  fulfillArchiveProvisioningCheckout,
+} from "@/lib/archive-provisioning"
 
 type JsonRecord = Record<string, unknown>
 
@@ -603,6 +607,12 @@ export async function fulfillStripeWebhookEvent(event: StripeWebhookEvent): Prom
   }
 
   const metadata = getMetadata(event.data.object)
+  if (["checkout.session.completed", "checkout.session.async_payment_succeeded"].includes(event.type) && metadata.purpose === "archive_provisioning") {
+    return fulfillArchiveProvisioningCheckout(event.data.object)
+  }
+  if (event.type === "checkout.session.async_payment_failed" && metadata.purpose === "archive_provisioning") {
+    return failArchiveProvisioningCheckout(event.data.object)
+  }
   if (["checkout.session.completed", "checkout.session.async_payment_succeeded"].includes(event.type) && metadata.purpose === "lifetime_additional_website") {
     return fulfillLifetimeWebsiteCheckout(event.data.object)
   }
