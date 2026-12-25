@@ -17,7 +17,7 @@ export class AdditionalWebsiteBillingError extends Error {
 function getStripeClient() {
   const key = process.env.STRIPE_SECRET_KEY
   if (!key) throw new AdditionalWebsiteBillingError("billing_not_configured", "Website billing is temporarily unavailable.", 503)
-  return new Stripe(key, { apiVersion: "2026-08-26.dahlia" })
+  return new Stripe(key, { apiVersion: "2026-12-16.endive" })
 }
 
 function getPriceId(billingCycle: "ANNUAL" | "MONTHLY" | null) {

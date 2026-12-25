@@ -13,7 +13,7 @@ function retentionCutoff(now: Date) {
 
 async function removeWorkspaceMedia(workspaceId: string) {
   const prisma = getPrismaClient()
-  const [photos, galleries, contentPosts, gearItems, testimonials] = await Promise.all([
+  const [photos, archiveAssets, galleries, contentPosts, gearItems, testimonials] = await Promise.all([
     prisma.photo.findMany({
       select: {
         bytes: true,
@@ -27,6 +27,10 @@ async function removeWorkspaceMedia(workspaceId: string) {
         thumbnailBytes: true,
         thumbnailUrl: true,
       },
+      where: { workspaceId },
+    }),
+    prisma.archiveAsset.findMany({
+      select: { id: true, primaryReference: true, sizeBytes: true },
       where: { workspaceId },
     }),
     prisma.gallery.findMany({
@@ -46,18 +50,20 @@ async function removeWorkspaceMedia(workspaceId: string) {
       photo.downloadUrl,
       photo.sourceUrl,
     ]),
+    ...archiveAssets.map((asset) => asset.primaryReference),
     ...galleries.flatMap((gallery) => [gallery.coverImageUrl, gallery.watermarkImageUrl]),
     ...contentPosts.map((post) => post.heroImageUrl),
     ...gearItems.map((item) => item.imageUrl),
     ...testimonials.map((testimonial) => testimonial.headshotUrl),
   ])
   const deletedBytes = photos.reduce((sum, photo) => sum + mediaBytes(photo), BigInt(0))
+    + archiveAssets.reduce((sum, asset) => sum + asset.sizeBytes, BigInt(0))
 
-  if (references.length === 0 && photos.length === 0 && testimonials.length === 0) {
-    return { bytes: BigInt(0), photos: 0, queued: 0, testimonials: 0 }
+  if (references.length === 0 && photos.length === 0 && archiveAssets.length === 0 && testimonials.length === 0) {
+    return { archives: 0, bytes: BigInt(0), photos: 0, queued: 0, testimonials: 0 }
   }
 
-  const [otherPhotos, otherGalleries, otherContent, otherGear, otherTestimonials, marketingArticles, socialDeliveries, existingJobs] = await Promise.all([
+  const [otherPhotos, otherArchives, otherGalleries, otherContent, otherGear, otherTestimonials, marketingArticles, socialDeliveries, existingJobs] = await Promise.all([
     prisma.photo.findMany({
       select: { displayUrl: true, downloadUrl: true, originalUrl: true, sourceUrl: true, thumbnailUrl: true },
       where: {
@@ -70,6 +76,10 @@ async function removeWorkspaceMedia(workspaceId: string) {
           { thumbnailUrl: { in: references } },
         ],
       },
+    }),
+    prisma.archiveAsset.findMany({
+      select: { primaryReference: true },
+      where: { primaryReference: { in: references }, workspaceId: { not: workspaceId } },
     }),
     prisma.gallery.findMany({
       select: { coverImageUrl: true, watermarkImageUrl: true },
@@ -106,6 +116,7 @@ async function removeWorkspaceMedia(workspaceId: string) {
       photo.downloadUrl,
       photo.sourceUrl,
     ]),
+    ...otherArchives.map((asset) => asset.primaryReference),
     ...otherGalleries.flatMap((gallery) => [gallery.coverImageUrl, gallery.watermarkImageUrl]),
     ...otherContent.map((post) => post.heroImageUrl),
     ...otherGear.map((item) => item.imageUrl),
@@ -124,6 +135,7 @@ async function removeWorkspaceMedia(workspaceId: string) {
     }
 
     await tx.photo.deleteMany({ where: { workspaceId } })
+    await tx.archiveAsset.deleteMany({ where: { workspaceId } })
     await tx.gallery.updateMany({
       data: { coverImageUrl: null, storageUsedBytes: BigInt(0), watermarkImageUrl: null },
       where: { workspaceId },
@@ -139,7 +151,7 @@ async function removeWorkspaceMedia(workspaceId: string) {
     }
   }, { isolationLevel: "Serializable", timeout: 120_000 })
 
-  return { bytes: deletedBytes, photos: photos.length, queued: queue.length, testimonials: testimonials.length }
+  return { archives: archiveAssets.length, bytes: deletedBytes, photos: photos.length, queued: queue.length, testimonials: testimonials.length }
 }
 
 export async function processExpiredSubscriberMediaDeletions({
@@ -149,7 +161,7 @@ export async function processExpiredSubscriberMediaDeletions({
   limit?: number
   now?: Date
 } = {}) {
-  if (!process.env.DATABASE_URL) return { bytes: 0, photos: 0, processed: 0, queued: 0, testimonials: 0 }
+  if (!process.env.DATABASE_URL) return { archives: 0, bytes: 0, photos: 0, processed: 0, queued: 0, testimonials: 0 }
 
   const prisma = getPrismaClient()
   const cutoff = retentionCutoff(now)
@@ -176,6 +188,7 @@ export async function processExpiredSubscriberMediaDeletions({
         {
           OR: [
             { content: { some: { heroImageUrl: { not: null } } } },
+            { archiveAssets: { some: {} } },
             { galleries: { some: { OR: [
               { coverImageUrl: { not: null } },
               { photos: { some: {} } },
@@ -190,6 +203,7 @@ export async function processExpiredSubscriberMediaDeletions({
   })
 
   let bytes = BigInt(0)
+  let archives = 0
   let photos = 0
   let processed = 0
   let queued = 0
@@ -198,6 +212,7 @@ export async function processExpiredSubscriberMediaDeletions({
   for (const workspace of candidates) {
     if (workspace.members.some(({ user }) => isInternalSubscriberEmail(user.email))) continue
     const result = await removeWorkspaceMedia(workspace.id)
+    archives += result.archives
     bytes += result.bytes
     photos += result.photos
     queued += result.queued
@@ -205,5 +220,5 @@ export async function processExpiredSubscriberMediaDeletions({
     processed += 1
   }
 
-  return { bytes: Number(bytes), photos, processed, queued, testimonials }
+  return { archives, bytes: Number(bytes), photos, processed, queued, testimonials }
 }

@@ -78,6 +78,7 @@ const includedFeatureGroups = [
       "Phone uploads and watched Smart Folders",
       "A central library shared across your websites",
       "Original files preserved securely",
+      "Optional private Archive with integrity checks and 30-day deleted-file recovery",
     ],
   },
   {

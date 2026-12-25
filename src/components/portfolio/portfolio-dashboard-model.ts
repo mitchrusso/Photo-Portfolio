@@ -3,7 +3,7 @@ import type { ShowcaseCategory } from "@/lib/showcase-utils"
 
 type Gallery = PortfolioGallery
 
-export type SettingsTab = "setup" | "account" | "websites" | "design" | "sharing" | "scheduler" | "gallery" | "imports" | "mobile" | "storage"
+export type SettingsTab = "setup" | "account" | "websites" | "design" | "sharing" | "scheduler" | "gallery" | "imports" | "mobile" | "archive" | "storage"
 export type LibraryFilter = "all" | "visible" | "hidden" | "untagged" | "uncaptioned"
 
 export const starterGallery: Gallery = {
@@ -49,6 +49,7 @@ export const settingsTabs: Array<{ id: SettingsTab; label: string; description: 
   { id: "gallery", label: "Portfolio", description: "Access, covers, downloads, and watermarking", help: "Control public access, privacy, downloads, cover behavior, photo labels, and text or custom-image watermarks for the active portfolio.", helpQuestion: "How do I control portfolio access, downloads, covers, and watermarks?" },
   { id: "imports", label: "Imports", description: "Lightroom, Adobe Bridge, Phone, Smart Folders, SmugMug, and direct upload", help: "Choose one focused import page across the top. Publish selected finished photographs from Lightroom or Adobe Bridge, or use Smart Folders to create up to 12 publishing lanes into separate portfolios.", helpQuestion: "How do I publish finished images from Lightroom, Adobe Bridge, or Smart Folders?" },
   { id: "mobile", label: "Mobile", description: "Companion link and install guide", help: "Create a phone-friendly link, choose the portfolios it includes, send it, and add the experience to a phone home screen.", helpQuestion: "How do I create, send, and install a mobile companion link?" },
+  { id: "archive", label: "Archive", description: "Private source-file storage and restoration", help: "PhotoView Archive keeps RAW files, TIFF and PSD masters, and sidecars separate from published work. Uploads receive a SHA-256 integrity check, retain folder names, and remain recoverable for 30 days after deletion. Pilot access is controlled while pricing is finalized.", helpQuestion: "How do I use PhotoView Archive and restore an original?" },
   { id: "storage", label: "Storage", description: "Usage, file counts, and plan capacity", help: "See how much capacity is used, understand which files count toward storage, and learn what happens as the account approaches its limit.", helpQuestion: "What counts toward storage and what happens when I approach my limit?" },
 ]
 

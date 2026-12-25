@@ -104,6 +104,16 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
       <section className="px-6 py-16 md:px-10">
         <div className="mx-auto max-w-7xl">
           <PricingPlanGrid billingCycle={billingCycle} plans={plans} />
+          <div className="mt-8 rounded-md border border-[#d8a84f] bg-[#fff8e8] p-6 shadow-sm md:flex md:items-center md:justify-between md:gap-8">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#8a6019]">Available with every paid plan</p>
+              <h2 className="mt-2 text-xl font-semibold text-[#1f211e]">Private archival storage and restoration</h2>
+              <p className="mt-2 max-w-3xl text-sm leading-6 text-[#5f594f]">Preserve private RAW camera files, TIFF and PSD masters, HEIC, JPEG originals, and editing sidecars. Standard Archive uses one logical cloud copy with provider-managed redundancy, SHA-256 integrity checks, and a 30-day deleted-file recovery period. Archived files use your plan&apos;s storage allowance. Activation and pricing will be announced after the pilot.</p>
+            </div>
+            <Link className="mt-4 inline-flex h-11 shrink-0 items-center justify-center rounded-md bg-[#1d2b22] px-5 text-sm font-semibold text-white md:mt-0" href="/register">
+              Choose a plan
+            </Link>
+          </div>
           <div className="mt-8 grid gap-4 rounded-md border border-[#ded8cc] bg-white p-6 text-sm leading-7 text-[#5f594f] shadow-sm md:grid-cols-3">
             <p><strong className="text-[#1f211e]">One complete product.</strong><br />Plans differ by storage, not by which website, portfolio, sharing, or import tools you can use.</p>
             <p><strong className="text-[#1f211e]">More than one website.</strong><br />Your first live website is included. Additional activated websites are $1.29 per month each; drafts are free.</p>

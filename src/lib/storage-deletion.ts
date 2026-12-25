@@ -1,5 +1,6 @@
 import { getPrismaClient } from "./db"
-import { deleteManagedPhotoObject } from "./photo-storage"
+import { deleteMediaBackupObject } from "./media-backup"
+import { deleteManagedPhotoObject, resolveR2ObjectReference } from "./photo-storage"
 import { recordOperationalEvent, resolveOperationalEventByFingerprint } from "./operational-monitoring"
 import { StorageDeletionStatus } from "../generated/prisma/enums"
 
@@ -53,7 +54,9 @@ export async function processStorageDeletionJobs({
     processed += 1
 
     try {
+      const r2Object = resolveR2ObjectReference(job.reference)
       await deleteManagedPhotoObject(job.reference)
+      if (r2Object) await deleteMediaBackupObject(r2Object.pathname)
       await prisma.storageDeletionJob.update({
         data: {
           completedAt: new Date(),
