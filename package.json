@@ -37,6 +37,7 @@
     "support:queue": "tsx scripts/queue-support-email.ts",
     "comeback:campaign": "tsx scripts/queue-comeback-trial-campaign.ts",
     "recovery:verify": "node --env-file-if-exists=.env.local scripts/verify-recovery-readiness.mjs",
+    "archive:agent": "node scripts/photoview-archive-agent.mjs",
     "photoviewpro:watch": "node scripts/photoviewpro-desktop-uploader.mjs"
   },
   "dependencies": {

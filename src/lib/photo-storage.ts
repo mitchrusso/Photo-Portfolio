@@ -88,6 +88,7 @@ export async function createDirectPhotoUpload(input: {
   contentType: string
   pathname: string
   expiresIn?: number
+  maxExpiresIn?: number
 }): Promise<DirectPhotoUpload> {
   const config = getR2Config()
   const pathname = addObjectSuffix(input.pathname)
@@ -99,7 +100,7 @@ export async function createDirectPhotoUpload(input: {
     Key: pathname,
   })
   const uploadUrl = await getSignedUrl(getR2Client(config), command, {
-    expiresIn: Math.max(60, Math.min(input.expiresIn ?? 10 * 60, 60 * 60)),
+    expiresIn: Math.max(60, Math.min(input.expiresIn ?? 10 * 60, Math.min(input.maxExpiresIn ?? 60 * 60, MAX_R2_SIGNED_URL_TTL_SECONDS))),
   })
 
   return {

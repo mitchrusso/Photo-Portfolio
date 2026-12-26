@@ -127,6 +127,56 @@ enum ArchiveProtectionTier {
   PROTECT
 }
 
+enum ArchiveSourceKind {
+  BROWSER
+  DESKTOP_FOLDER
+  DESKTOP_DRIVE
+  IOS_DEVICE
+}
+
+enum ArchiveSourceStatus {
+  ACTIVE
+  PAUSED
+  DISCONNECTED
+  REVOKED
+}
+
+enum ArchiveRestoreStatus {
+  PREPARING
+  READY
+  IN_PROGRESS
+  COMPLETED
+  PARTIAL
+  FAILED
+  CANCELED
+}
+
+enum ArchiveRestoreScope {
+  FILE
+  SELECTION
+  FOLDER
+  SOURCE
+  ALL
+}
+
+enum ArchiveRestoreDestination {
+  BROWSER_DOWNLOAD
+  ORIGINAL_LOCATION
+  NEW_LOCATION
+}
+
+enum ArchiveConflictPolicy {
+  KEEP_BOTH
+  SKIP_EXISTING
+  OVERWRITE
+}
+
+enum ArchiveIntegrityStatus {
+  PENDING
+  VERIFIED
+  FAILED
+}
+
 enum WebsiteStatus {
   DRAFT
   ACTIVE
@@ -268,28 +318,28 @@ model StripeWebhookEvent {
 }
 
 model Workspace {
-  id                             String               @id @default(cuid())
+  id                             String                  @id @default(cuid())
   name                           String
-  slug                           String               @unique
-  welcomeTourPending             Boolean              @default(false)
+  slug                           String                  @unique
+  welcomeTourPending             Boolean                 @default(false)
   ownerName                      String?
   publicBrandName                String?
   publicDomain                   String?
-  websiteSubdomain               String?              @unique
-  customDomain                   String?              @unique
+  websiteSubdomain               String?                 @unique
+  customDomain                   String?                 @unique
   customDomainVerifiedAt         DateTime?
   customDomainLastCheckedAt      DateTime?
   supportEmail                   String?
   defaultGalleryPasswordHash     String?
-  defaultGalleryTwoFactorEnabled Boolean              @default(false)
+  defaultGalleryTwoFactorEnabled Boolean                 @default(false)
   defaultGalleryPresentation     Json?
-  storageUsedBytes               BigInt               @default(0)
-  storageLimitBytes              BigInt               @default(2147483648)
+  storageUsedBytes               BigInt                  @default(0)
+  storageLimitBytes              BigInt                  @default(2147483648)
   accessDisabledAt               DateTime?
   deletionScheduledAt            DateTime?
   deletionReason                 String?
-  createdAt                      DateTime             @default(now())
-  updatedAt                      DateTime             @updatedAt
+  createdAt                      DateTime                @default(now())
+  updatedAt                      DateTime                @updatedAt
   members                        WorkspaceMember[]
   subscription                   Subscription?
   galleries                      Gallery[]
@@ -300,6 +350,10 @@ model Workspace {
   storageEvents                  StorageUsageEvent[]
   storageDeletionJobs            StorageDeletionJob[]
   archiveAssets                  ArchiveAsset[]
+  archiveSources                 ArchiveSource[]
+  archiveRestoreJobs             ArchiveRestoreJob[]
+  archiveIntegrityChecks         ArchiveIntegrityCheck[]
+  archiveAuditEvents             ArchiveAuditEvent[]
   archiveProvisioning            ArchiveProvisioning?
   contactMessages                ContactMessage[]
   socialShareEvents              SocialShareEvent[]
@@ -949,38 +1003,159 @@ model StorageUsageEvent {
 }
 
 model ArchiveAsset {
-  id                 String                @id @default(cuid())
+  id                 String                  @id @default(cuid())
   workspaceId        String
   fileName           String
   relativePath       String?
   extension          String
   contentType        String
   sizeBytes          BigInt
-  primaryReference   String                @unique
+  primaryReference   String                  @unique
   storageEtag        String?
   checksumSha256     String
   checksumVerifiedAt DateTime?
-  protectionTier     ArchiveProtectionTier @default(STANDARD)
-  status             ArchiveAssetStatus    @default(UPLOADING)
+  protectionTier     ArchiveProtectionTier   @default(STANDARD)
+  status             ArchiveAssetStatus      @default(UPLOADING)
   lastError          String?
   deletedAt          DateTime?
   purgeAfter         DateTime?
   lastRestoredAt     DateTime?
-  restoreCount       Int                   @default(0)
-  createdAt          DateTime              @default(now())
-  updatedAt          DateTime              @updatedAt
-  workspace          Workspace             @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  restoreCount       Int                     @default(0)
+  sourceId           String?
+  sourceModifiedAt   DateTime?
+  versionNumber      Int                     @default(1)
+  supersedesAssetId  String?
+  lastIntegrityAt    DateTime?
+  createdAt          DateTime                @default(now())
+  updatedAt          DateTime                @updatedAt
+  workspace          Workspace               @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  source             ArchiveSource?          @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+  supersedes         ArchiveAsset?           @relation("ArchiveVersionChain", fields: [supersedesAssetId], references: [id], onDelete: SetNull)
+  revisions          ArchiveAsset[]          @relation("ArchiveVersionChain")
+  restoreItems       ArchiveRestoreItem[]
+  integrityChecks    ArchiveIntegrityCheck[]
 
   @@index([workspaceId, createdAt])
   @@index([workspaceId, deletedAt, purgeAfter])
+  @@index([workspaceId, sourceId, createdAt])
+  @@index([workspaceId, supersedesAssetId])
   @@index([status, updatedAt])
+}
+
+model ArchiveSource {
+  id               String              @id @default(cuid())
+  workspaceId      String
+  kind             ArchiveSourceKind
+  status           ArchiveSourceStatus @default(ACTIVE)
+  label            String
+  deviceName       String?
+  deviceIdentifier String?
+  deviceTokenHash  String?
+  tokenLastFour    String?
+  tokenCreatedAt   DateTime?
+  revokedAt        DateTime?
+  rootPath         String?
+  agentVersion     String?
+  lastSeenAt       DateTime?
+  lastSuccessfulAt DateTime?
+  pausedReason     String?
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  workspace        Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  assets           ArchiveAsset[]
+  restoreJobs      ArchiveRestoreJob[]
+
+  @@unique([workspaceId, kind, label])
+  @@index([workspaceId, status, updatedAt])
+  @@index([deviceIdentifier])
+}
+
+model ArchiveRestoreJob {
+  id              String                    @id @default(cuid())
+  workspaceId     String
+  sourceId        String?
+  status          ArchiveRestoreStatus      @default(PREPARING)
+  scope           ArchiveRestoreScope
+  destination     ArchiveRestoreDestination @default(BROWSER_DOWNLOAD)
+  conflictPolicy  ArchiveConflictPolicy     @default(KEEP_BOTH)
+  destinationPath String?
+  requestedFiles  Int
+  requestedBytes  BigInt
+  completedFiles  Int                       @default(0)
+  completedBytes  BigInt                    @default(0)
+  failedFiles     Int                       @default(0)
+  manifest        Json?
+  lastError       String?
+  startedAt       DateTime?
+  completedAt     DateTime?
+  createdAt       DateTime                  @default(now())
+  updatedAt       DateTime                  @updatedAt
+  workspace       Workspace                 @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  source          ArchiveSource?            @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+  items           ArchiveRestoreItem[]
+
+  @@index([workspaceId, createdAt])
+  @@index([status, updatedAt])
+}
+
+model ArchiveRestoreItem {
+  id           String               @id @default(cuid())
+  restoreJobId String
+  assetId      String
+  relativePath String?
+  status       ArchiveRestoreStatus @default(PREPARING)
+  lastError    String?
+  completedAt  DateTime?
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+  restoreJob   ArchiveRestoreJob    @relation(fields: [restoreJobId], references: [id], onDelete: Cascade)
+  asset        ArchiveAsset         @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@unique([restoreJobId, assetId])
+  @@index([assetId])
+}
+
+model ArchiveIntegrityCheck {
+  id             String                 @id @default(cuid())
+  workspaceId    String
+  assetId        String
+  status         ArchiveIntegrityStatus @default(PENDING)
+  expectedBytes  BigInt
+  observedBytes  BigInt?
+  expectedSha256 String
+  observedSha256 String?
+  lastError      String?
+  checkedAt      DateTime?
+  createdAt      DateTime               @default(now())
+  updatedAt      DateTime               @updatedAt
+  workspace      Workspace              @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  asset          ArchiveAsset           @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, createdAt])
+  @@index([status, createdAt])
+  @@index([assetId, createdAt])
+}
+
+model ArchiveAuditEvent {
+  id          String    @id @default(cuid())
+  workspaceId String
+  actorUserId String?
+  action      String
+  subjectType String
+  subjectId   String?
+  metadata    Json?
+  createdAt   DateTime  @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, createdAt])
+  @@index([action, createdAt])
 }
 
 model ArchiveProvisioning {
   id                      String                    @id @default(cuid())
   workspaceId             String                    @unique
   status                  ArchiveProvisioningStatus @default(REQUIRED)
-  feeCents                Int                       @default(1995)
+  feeCents                Int                       @default(1997)
   checkoutAttempt         Int                       @default(0)
   stripeCheckoutSessionId String?                   @unique
   activatedAt             DateTime?

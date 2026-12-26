@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 
 import { queueExpiredArchiveDeletionCleanup, queueStaleArchiveUploadCleanup } from "@/lib/archive-cleanup"
+import { runScheduledArchiveIntegrityChecks } from "@/lib/archive-integrity"
 import { hasAuthorizedBearerSecret } from "@/lib/bearer-auth"
 import { processStorageDeletionJobs } from "@/lib/storage-deletion"
 import { processExpiredSubscriberMediaDeletions } from "@/lib/subscriber-media-retention"
@@ -19,11 +20,12 @@ export async function GET(request: Request) {
   try {
     const staleArchiveUploads = await queueStaleArchiveUploadCleanup({ limit: 100 })
     const expiredArchiveFiles = await queueExpiredArchiveDeletionCleanup({ limit: 100 })
+    const archiveIntegrity = await runScheduledArchiveIntegrityChecks({ limit: 10 })
     const expiredSubscriberMedia = await processExpiredSubscriberMediaDeletions({ limit: 10 })
     const subscriberRetention = await processScheduledSubscriberDeletions({ limit: 10 })
     const result = await processStorageDeletionJobs({ limit: 100 })
     await resolveOperationalEventByFingerprint("cron:storage-cleanup")
-    return NextResponse.json({ expiredArchiveFiles, expiredSubscriberMedia, ok: true, result, staleArchiveUploads, subscriberRetention })
+    return NextResponse.json({ archiveIntegrity, expiredArchiveFiles, expiredSubscriberMedia, ok: true, result, staleArchiveUploads, subscriberRetention })
   } catch (error) {
     await recordOperationalEvent({
       category: "STORAGE",

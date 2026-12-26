@@ -3,14 +3,15 @@ import Link from "next/link"
 import { ArrowRight, Check, ExternalLink } from "lucide-react"
 import { SiteFooter } from "@/components/site/site-footer"
 import { SiteHeader } from "@/components/site/site-header"
+import { ARCHIVE_PLAN_USAGE_SUMMARY, ARCHIVE_PRICING_SUMMARY } from "@/lib/archive-storage"
 
 const platforms = [
   {
     name: "PhotoView.io",
     bestFor: "Serious photographers who want to store, curate, display, and share their best work",
     pricing: "$3.99-$11.99/mo or $39.99-$119.99/yr",
-    storage: "5 GB to 150 GB, with custom plans for larger libraries",
-    strengths: ["Portfolio-first display", "Phone import", "Privacy controls", "Embeds", "Simple sharing"],
+    storage: "5 GB to 150 GB shared by published work and the optional private Archive, with custom plans for larger libraries",
+    strengths: ["Portfolio-first display", "Private source-file Archive", "Phone import", "Privacy controls", "Embeds", "Simple sharing"],
     tradeoff: "Intentionally not a full wedding, proofing, invoicing, or print-sales suite at launch.",
     source: "/pricing",
     sourceLabel: "PhotoView.io pricing",
@@ -64,6 +65,7 @@ const featureRows = [
   ["Contracts and invoicing", "Later", "Partial", "Studio tools", true, "Partial"],
   ["Direct phone import to portfolio", true, "Manual", "Manual", "Manual", "Manual"],
   ["Lightroom Plugin", true, "Check plan/tools", "Check integrations", "Check integrations", "Check integrations"],
+  ["Private source-file Archive", `${ARCHIVE_PRICING_SUMMARY} ${ARCHIVE_PLAN_USAGE_SUMMARY}`, "Check current plan", "Check current plan", "Check current plan", "Check current plan"],
   ["Embed gallery on existing website", true, "Partial", "Partial", "Partial", "Partial"],
 ] as const
 
