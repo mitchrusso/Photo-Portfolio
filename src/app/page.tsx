@@ -12,6 +12,7 @@ import { marketingFaqs, marketingFaqStructuredData } from "@/data/marketing-faqs
 import { TestimonialCarousel } from "@/components/testimonials/testimonial-carousel"
 import { getFeaturedPublicTestimonials } from "@/lib/public-testimonials"
 import { ARTICLE_AUTHOR, PHOTOVIEW_ORGANIZATION_SAME_AS } from "@/lib/article-audit"
+import { ARCHIVE_PLAN_USAGE_SUMMARY, ARCHIVE_PRICING_SUMMARY } from "@/lib/archive-storage"
 import { SELECTABLE_WEBSITE_TEMPLATE_IDS, type WebsiteTemplate } from "@/lib/website-builder-rules"
 import {
   Aperture,
@@ -259,10 +260,17 @@ const comparisonRows = [
   },
   {
     area: "Storage approach",
-    photoViewPro: "Sensible tiers from 5 to 150 GB for curated, portfolio ready photographs",
+    photoViewPro: "Sensible tiers from 5 to 150 GB shared by published work and the optional private Archive",
     smugMug: "Unlimited full-resolution JPEG storage; RAW storage is a paid add-on",
     zenfolio: "15 GB Basic, 150 GB Professional, unlimited JPEG on Advanced",
     photoShelter: "4 GB Basic, 100 GB Standard, and 500 GB Pro, with additional storage available",
+  },
+  {
+    area: "Private source-file Archive",
+    photoViewPro: `${ARCHIVE_PRICING_SUMMARY} ${ARCHIVE_PLAN_USAGE_SUMMARY}`,
+    smugMug: "RAW storage is offered separately; check current storage pricing, file support, and limits",
+    zenfolio: "Check the current plan for RAW or source-file support, storage pricing, and limits",
+    photoShelter: "Check the current plan for source-file support, storage pricing, and limits",
   },
   {
     area: "Portfolio presentation",
@@ -1141,7 +1149,7 @@ export default async function HomePage() {
             </div>
           </div>
           <p className="mt-5 text-base font-semibold text-[#1d2b22]">
-            All PhotoView.io features are available at every price tier. No hidden fees.
+            All PhotoView.io creative features are available at every price tier. PhotoView Archive has one disclosed $19.97 setup fee, no other Archive-specific fees, and uses the storage included with your plan.
           </p>
           <p className="mt-5 text-sm leading-6 text-[#6f685d]">
             SmugMug and Zenfolio details checked July 2026. PhotoShelter details checked August 2026. Promotional pricing and features may change.

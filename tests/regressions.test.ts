@@ -2524,7 +2524,7 @@ test("portfolio video upload preserves originals and uses protected direct stora
   assert.match(routeSource, /downloadUrl: originalReference/)
   assert.match(routeSource, /VIDEO_UPLOAD_URL_TTL_SECONDS = 60 \* 60/)
   assert.match(routeSource, /expiresIn: VIDEO_UPLOAD_URL_TTL_SECONDS/)
-  assert.match(storageSource, /Math\.min\(input\.expiresIn \?\? 10 \* 60, 60 \* 60\)/)
+  assert.match(storageSource, /input\.maxExpiresIn \?\? 60 \* 60/)
   assert.match(uploadSource, /prepareHeroVideoForUpload/)
   assert.match(uploadSource, /Uploading original video/)
   assert.match(publicViewerSource, /<video/)

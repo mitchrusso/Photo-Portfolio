@@ -21,7 +21,7 @@ export const SUBSCRIBER_LICENSE_SECTIONS = [
   },
   {
     title: "Plans, trials, billing, and termination",
-    body: "Your plan controls storage and available features. Optional archival storage may have separate pricing or a setup fee, which PhotoView.io will disclose before activation and may waive. Unless a promotion says otherwise, paid subscriptions renew automatically until canceled. Ending or suspending an account ends the license granted here and may affect portfolio availability and file retention as described in the Terms and Conditions. Provisions that by their nature should survive termination, including ownership, payment obligations, disclaimers, and liability limits, continue to apply.",
+    body: "Your plan controls storage and available features. Optional PhotoView Archive has a one-time $19.97 setup fee unless that fee is waived. There are no monthly Archive fees, per-file fees, restore fees, or separate Archive storage charges. Archived files use the storage already included with your PhotoView plan; you may choose to upgrade that plan if you need more capacity. Unless a promotion says otherwise, paid subscriptions renew automatically until canceled. Ending or suspending an account ends the license granted here and may affect portfolio availability and file retention as described in the Terms and Conditions. Provisions that by their nature should survive termination, including ownership, payment obligations, disclaimers, and liability limits, continue to apply.",
   },
   {
     title: "Service changes and availability",

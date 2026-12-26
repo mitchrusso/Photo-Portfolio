@@ -128,7 +128,7 @@ export async function createArchiveProvisioningCheckout({
       price_data: {
         currency: "usd",
         product_data: {
-          description: "One-time account preparation for PhotoView Archive. Storage remains governed by the PhotoView plan allowance.",
+          description: "One-time account preparation for PhotoView Archive. No monthly Archive, per-file, restore, or separate storage fees. Files use the PhotoView plan allowance.",
           name: "PhotoView archival storage provisioning",
         },
         unit_amount: attempt.feeCents,

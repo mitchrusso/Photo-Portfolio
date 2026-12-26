@@ -215,6 +215,31 @@ export function sendVisitorAccessCodeEmail(
   }, { essential: true, messageType: "visitor_access_code" })
 }
 
+export function sendArchiveDeletionCodeEmail(
+  to: string,
+  input: { code: string; fileCount: number; scope: "all" | "selected" },
+) {
+  const code = escapeHtml(input.code)
+  const description = input.scope === "all"
+    ? "permanently delete your complete PhotoView Archive"
+    : `permanently delete ${input.fileCount} selected Archive file${input.fileCount === 1 ? "" : "s"}`
+  return sendLifecycleEmail({
+    html: layout({
+      preview: "Confirm permanent PhotoView Archive deletion",
+      html: `
+        <h1 style="margin:18px 0 16px;font-size:28px;line-height:1.2;color:#1f211e;">Confirm permanent Archive deletion</h1>
+        <p>A request was made to ${escapeHtml(description)}.</p>
+        <p style="margin:24px 0;font-size:34px;letter-spacing:0.18em;font-weight:700;color:#1f211e;">${code}</p>
+        <p>This code expires in 10 minutes. Permanent deletion cannot be undone. If you did not request it, do not enter this code and contact PhotoView.io support.</p>
+      `,
+    }),
+    preview: "Confirm permanent PhotoView Archive deletion",
+    subject: "Confirm permanent PhotoView Archive deletion",
+    text: `A request was made to ${description}. Your verification code is ${input.code}. It expires in 10 minutes. Permanent deletion cannot be undone. If you did not request it, ignore this email and contact PhotoView.io support.`,
+    to,
+  }, { essential: true, messageType: "archive_deletion_code" })
+}
+
 export function sendOneTimeAccessInvitationEmail(
   to: string,
   input: OneTimeInvitationInput,

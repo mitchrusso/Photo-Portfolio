@@ -1,7 +1,7 @@
 # PhotoView Archival Storage — Review-First Build Plan
 
-**Status:** STANDARD ARCHIVE PILOT IMPLEMENTATION IN PROGRESS
-**Pricing status:** UNDECIDED — Stripe activation remains disabled and no Premier price change is authorized
+**Status:** STANDARD ARCHIVE PHASE 1, WEB CONTROL PLANE, AND PAIRED-DESKTOP REFERENCE AGENT IMPLEMENTED LOCALLY; SIGNED DESKTOP PACKAGING AND MOBILE CLIENT REMAIN PILOT GATES
+**Pricing status:** Standard Archive uses the subscriber's existing plan allowance with a one-time $19.97 setup fee; Premier waives that fee. Stripe activation remains disabled and no Premier price change is authorized.
 **Purpose:** Define the customer workflow, protection model, delivery phases, and economic guardrails for Standard Archive now and optional Archive Protect later.
 
 ## 1. Product outcome
@@ -28,7 +28,7 @@ A subscriber should be able to:
 - A destructive/overwrite recovery is available only after a preflight report and explicit confirmation.
 - Each subscriber gets an Archive Dashboard with file, source, device, health, usage, and recovery statistics.
 - The archive must support camera RAW files and TIFF masters. The final supported-file policy must also preserve the companion files needed to make a photographic archive useful.
-- A one-time provisioning fee may exist and may be waived as an incentive, but its amount and the recurring storage price are not approved yet.
+- Standard Archive has a one-time $19.97 provisioning fee, waived for Premier and eligible promotions. It has no separate recurring Archive, per-file, or restore fee; retained Archive bytes consume the subscriber's existing PhotoView plan allowance.
 - **Standard Archive uses one logical cloud copy with provider-managed redundancy, SHA-256 integrity verification, and 30-day deleted-file recovery.**
 - **Archive Protect is a future premium option** for an independently managed second copy and longer recovery. It is not part of Standard Archive or the pilot.
 
@@ -230,7 +230,7 @@ Recommended default for launch review:
 
 ## 11. Commercial and cost guardrails
 
-Pricing is intentionally unresolved. The archive must not launch against a price selected only from today's raw storage rate.
+The customer-facing structure is approved, but commercial launch remains gated on the buffered full-capacity margin model. Archive must not launch merely because today's raw storage rate looks affordable.
 
 ### Required pricing inputs
 
@@ -268,7 +268,7 @@ No Stripe products or new Premier prices should be created until one structure p
 
 ### Phase 0 — Approved foundation
 
-- Approve this product plan and unresolved decisions.
+- Approve the remaining client-delivery, overwrite-safety, and margin gates.
 - Audit the existing uncommitted archive prototype against this plan.
 - Decide which prototype pieces are salvageable and which must be replaced.
 - Define Archive Protect's independent secondary-storage boundary without making it a Standard Archive dependency.
@@ -376,34 +376,32 @@ The current worktree contains an uncommitted archive prototype. It is useful evi
 - Stripe activation is feature-gated off; administrator waivers support controlled pilots.
 - Cleanup of abandoned upload records and several focused tests.
 
-### Critical gaps relative to this plan
+### Remaining gaps relative to this plan
 
-- No source, drive, folder, device, snapshot, version, copy, integrity-job, or restore-job model.
-- No resumable desktop folder/drive agent.
-- No full Archive Dashboard or bulk recovery workflow.
-- No non-destructive/destructive recovery preflight.
-- No mobile Archive/Library destination choice.
-- No ransomware/mass-change protection.
-- No complete retention/version policy or buffered pricing approval.
-- The five-GB file limit may be inadequate for layered masters, catalogs, and video.
+- The web control plane now includes sources/devices, immutable replacement chains, recovery jobs/manifests, scheduled integrity records, inventory exports, search/filter/sort controls, and auditable device credentials.
+- No signed resumable macOS or Windows folder/drive agent has been distributed yet.
+- Recovery to an original or new filesystem location requires the desktop agent; the web dashboard currently prepares verified browser recovery links and machine-readable manifests.
+- No mobile Archive/Library destination choice has shipped in the iOS application.
+- Agent-side ransomware/mass-change protection and source snapshots remain required before automatic protection can launch.
+- The browser limit is 2 GB and the paired-device protocol limit is 5 GB. Video remains deliberately unsupported.
 
 **Disposition:** Continue the controlled Standard Archive pilot foundation. Do not migrate the schema, enable Stripe, or advertise general availability until validation and pricing review are complete.
 
 ## 15. Decisions required before coding resumes
 
-- [ ] Pricing structure: repriced Premier, lower capacity, separate add-on, or hybrid.
+- [x] Pricing structure: Archive uses the existing plan allowance; $19.97 one-time provisioning; Premier waives provisioning; no new Premier price.
 - [ ] Required buffered margin and vendor-cost reserve.
-- [ ] Whether and when Archive Protect is offered, including independent secondary provider/account and region.
+- [x] Archive Protect is deferred; Standard Archive is one logical object-store copy with provider-managed redundancy.
 - [ ] macOS/Windows delivery order.
-- [ ] Approved file types beyond RAW/TIFF/JPEG/HEIC/PNG/XMP.
-- [ ] Maximum individual file size.
-- [ ] Version count and version-retention window.
-- [ ] Local deletion and cloud tombstone behavior.
-- [ ] Seven-day versus extended retention after archive cancellation.
+- [x] Approved file types are recorded in `src/lib/archive-storage.ts`; video, compressed archives, documents, applications, and catalog files are excluded.
+- [x] Maximum individual size is 2 GB in the browser and 5 GB through a paired device.
+- [x] Replacement uploads create an immutable successor; the previous active copy enters 30-day recoverable deletion and continues consuming storage until removed.
+- [x] Local deletion never silently removes cloud data; a paired client must create a reviewable tombstone/notice.
+- [x] Canceled/expired/deleted accounts follow the seven-day private account-retention policy; normal Archive file deletion has a 30-day recovery window.
 - [ ] Whether archive storage can continue independently after website cancellation.
 - [ ] Overwrite-restore safety-copy policy.
-- [ ] Pilot cohort and success criteria.
-- [ ] One-time provisioning fee amount and waiver rules.
+- [x] Initial private pilot account: `mitchrusso@yahoo.com`; no public activation until provider and authenticated workflow verification passes.
+- [x] One-time provisioning fee is $19.97; Premier and explicit coupon/admin waivers are auditable.
 
 ## 16. Definition of ready to build
 

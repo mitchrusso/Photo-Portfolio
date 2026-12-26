@@ -6,6 +6,7 @@ import { SiteHeader } from "@/components/site/site-header"
 import { ThirdPartyValidationStrip } from "@/components/site/third-party-validation-strip"
 import { marketingFaqs, marketingFaqStructuredData } from "@/data/marketing-faqs"
 import { CUSTOM_STORAGE_THRESHOLD_GB, formatPlanStorage, subscriberPlans } from "@/lib/plans"
+import { ARCHIVE_PLAN_USAGE_SUMMARY, ARCHIVE_PRICING_SUMMARY } from "@/lib/archive-storage"
 import { SELECTABLE_WEBSITE_TEMPLATE_IDS } from "@/lib/website-builder-rules"
 
 export const dynamic = "force-dynamic"
@@ -108,7 +109,8 @@ export default async function PricingPage({ searchParams }: { searchParams: Prom
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#8a6019]">Available with every paid plan</p>
               <h2 className="mt-2 text-xl font-semibold text-[#1f211e]">Private archival storage and restoration</h2>
-              <p className="mt-2 max-w-3xl text-sm leading-6 text-[#5f594f]">Preserve private RAW camera files, TIFF and PSD masters, HEIC, JPEG originals, and editing sidecars. Standard Archive uses one logical cloud copy with provider-managed redundancy, SHA-256 integrity checks, and a 30-day deleted-file recovery period. Archived files use your plan&apos;s storage allowance. Activation and pricing will be announced after the pilot.</p>
+              <p className="mt-2 max-w-3xl text-sm leading-6 text-[#5f594f]">Preserve private RAW camera files, TIFF and PSD masters, HEIC, JPEG originals, and editing sidecars. Standard Archive uses one logical cloud copy with provider-managed redundancy, SHA-256 integrity checks, and a 30-day deleted-file recovery period.</p>
+              <p className="mt-2 max-w-3xl text-sm font-semibold leading-6 text-[#1d2b22]">{ARCHIVE_PRICING_SUMMARY} {ARCHIVE_PLAN_USAGE_SUMMARY}</p>
             </div>
             <Link className="mt-4 inline-flex h-11 shrink-0 items-center justify-center rounded-md bg-[#1d2b22] px-5 text-sm font-semibold text-white md:mt-0" href="/register">
               Choose a plan

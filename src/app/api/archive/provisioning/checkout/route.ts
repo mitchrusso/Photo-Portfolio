@@ -12,7 +12,7 @@ import { getSubscriptionWriteBlock } from "@/lib/subscription-api"
 export async function POST(request: Request) {
   if (!isSameOriginRequest(request)) return NextResponse.json({ error: "Cross-origin request blocked." }, { status: 403 })
   if (process.env.ARCHIVE_STRIPE_ACTIVATION_ENABLED !== "1") {
-    return NextResponse.json({ error: "Archive billing is paused while PhotoView finalizes pricing. Approved pilot accounts can be enabled by an administrator." }, { status: 503 })
+    return NextResponse.json({ error: "Archive self-service setup is not enabled yet. Approved accounts can be enabled by PhotoView without starting a charge." }, { status: 503 })
   }
   const session = await auth()
   if (!session?.user?.workspaceId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })

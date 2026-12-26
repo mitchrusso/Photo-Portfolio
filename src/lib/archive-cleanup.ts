@@ -76,17 +76,6 @@ export async function queueExpiredArchiveDeletionCleanup({
         await tx.storageDeletionJob.create({ data: { reference: asset.primaryReference, workspaceId: asset.workspaceId } })
         queued += 1
       }
-      const workspace = await tx.workspace.findUnique({ select: { storageUsedBytes: true }, where: { id: asset.workspaceId } })
-      if (workspace) {
-        await tx.workspace.update({
-          data: { storageUsedBytes: workspace.storageUsedBytes > asset.sizeBytes ? workspace.storageUsedBytes - asset.sizeBytes : BigInt(0) },
-          where: { id: asset.workspaceId },
-        })
-      }
-      await tx.storageUsageEvent.create({
-        data: { bytesDelta: -asset.sizeBytes, type: "FILE_DELETED", workspaceId: asset.workspaceId },
-      })
-      await tx.archiveAsset.delete({ where: { id: asset.id } })
       bytes += asset.sizeBytes
     })
   }

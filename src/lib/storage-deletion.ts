@@ -57,12 +57,28 @@ export async function processStorageDeletionJobs({
       const r2Object = resolveR2ObjectReference(job.reference)
       await deleteManagedPhotoObject(job.reference)
       if (r2Object) await deleteMediaBackupObject(r2Object.pathname)
-      await prisma.storageDeletionJob.update({
-        data: {
-          completedAt: new Date(),
-          status: StorageDeletionStatus.COMPLETED,
-        },
-        where: { id: job.id },
+      await prisma.$transaction(async (tx) => {
+        const archived = await tx.archiveAsset.findUnique({ where: { primaryReference: job.reference } })
+        if (archived?.deletedAt && archived.purgeAfter && archived.purgeAfter <= new Date()) {
+          const workspace = await tx.workspace.findUnique({ select: { storageUsedBytes: true }, where: { id: archived.workspaceId } })
+          if (workspace) {
+            await tx.workspace.update({
+              data: { storageUsedBytes: workspace.storageUsedBytes > archived.sizeBytes ? workspace.storageUsedBytes - archived.sizeBytes : BigInt(0) },
+              where: { id: archived.workspaceId },
+            })
+          }
+          await tx.storageUsageEvent.create({
+            data: { bytesDelta: -archived.sizeBytes, pathname: r2Object?.pathname, type: "FILE_DELETED", workspaceId: archived.workspaceId },
+          })
+          await tx.archiveAsset.delete({ where: { id: archived.id } })
+        }
+        await tx.storageDeletionJob.update({
+          data: {
+            completedAt: new Date(),
+            status: StorageDeletionStatus.COMPLETED,
+          },
+          where: { id: job.id },
+        })
       })
       await resolveOperationalEventByFingerprint(`storage-delete:${job.id}`)
       completed += 1

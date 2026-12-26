@@ -40,6 +40,7 @@ import { adminAccessDeniedPath } from "@/lib/login-return-path"
 import { getAdminSubscribers, type AdminSubscriberRow } from "@/lib/admin-subscribers"
 import { accountFilePolicy } from "@/lib/account-policy"
 import { ArchiveProvisioningError, waiveArchiveProvisioningFee } from "@/lib/archive-provisioning"
+import { ARCHIVE_PROVISIONING_FEE_LABEL } from "@/lib/archive-storage"
 import { getPrismaClient } from "@/lib/db"
 import { cleanCouponCode } from "@/lib/coupons"
 import { generateOneTimeAccessCodes } from "@/lib/one-time-access-codes"
@@ -1676,7 +1677,7 @@ function CouponsTab({ coupons }: { coupons: CouponRow[] }) {
           </div>
           <label className="flex items-start gap-3 rounded-md border border-[#e0bd69] bg-[#fff8e8] p-4 text-sm leading-6 text-[#5f574c]">
             <input className="mt-1 size-4 accent-[#b58835]" name="waiveArchiveProvisioningFee" type="checkbox" />
-            <span><strong className="block text-[#1d1d1b]">Waive the future Archive activation fee</strong>Use this coupon as an extra incentive after Archive pricing is approved. The subscriber still uses the storage allowance included with the selected plan.</span>
+            <span><strong className="block text-[#1d1d1b]">Waive the {ARCHIVE_PROVISIONING_FEE_LABEL} Archive setup fee</strong>Use this coupon as an extra incentive. Archive has no other fees and still uses the storage allowance included with the selected plan.</span>
           </label>
           <button className="inline-flex h-11 items-center gap-2 rounded-md bg-[#1a211b] px-4 text-sm font-semibold text-white" type="submit">
             <Save className="size-4" />
@@ -1708,7 +1709,7 @@ function CouponsTab({ coupons }: { coupons: CouponRow[] }) {
                 <div className="rounded-md bg-[#fbfaf7] p-3"><span className="block text-xs text-[#8a8072]">Free days</span>{coupon.freeDays}</div>
                 <div className="rounded-md bg-[#fbfaf7] p-3"><span className="block text-xs text-[#8a8072]">Redeemed</span>{coupon.redemptionCount}{coupon.maxRedemptions ? ` / ${coupon.maxRedemptions}` : ""}</div>
                 <div className="rounded-md bg-[#fbfaf7] p-3"><span className="block text-xs text-[#8a8072]">Expires</span>{formatDate(coupon.expiresAt?.toISOString() ?? null)}</div>
-                <div className="rounded-md bg-[#fbfaf7] p-3"><span className="block text-xs text-[#8a8072]">Archive setup</span>{coupon.waiveArchiveProvisioningFee ? "Future fee waived" : "Pricing pending"}</div>
+                <div className="rounded-md bg-[#fbfaf7] p-3"><span className="block text-xs text-[#8a8072]">Archive setup</span>{coupon.waiveArchiveProvisioningFee ? `${ARCHIVE_PROVISIONING_FEE_LABEL} fee waived` : `${ARCHIVE_PROVISIONING_FEE_LABEL} one time`}</div>
               </div>
               <p className="mt-3 text-xs text-[#6b6257]">
                 Leads: {coupon._count.leadCaptures} · Trial signups: {coupon._count.trialSignups}

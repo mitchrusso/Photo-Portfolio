@@ -1,11 +1,14 @@
 "use client"
 
 import { Hash } from "fast-sha256"
-import { CheckCircle2, CloudUpload, Download, FileImage, FolderUp, Loader2, RefreshCcw, ShieldCheck, Trash2 } from "lucide-react"
+import { AlertTriangle, CheckCircle2, CloudUpload, Download, FileDown, FileImage, FolderUp, Loader2, LockKeyhole, RefreshCcw, Search, ShieldCheck, Trash2, X } from "lucide-react"
+import Link from "next/link"
 import { useCallback, useEffect, useRef, useState, type InputHTMLAttributes } from "react"
 
 import { formatBytes } from "@/components/portfolio/account-controls"
-import { ARCHIVE_ACCEPT, ARCHIVE_FORMATS_LABEL } from "@/lib/archive-storage"
+import { ArchiveFileTypePolicy, ArchiveFolderSyncPreview, ArchiveInformationPanel, ArchiveStorageDials } from "@/components/portfolio/archive-overview"
+import { ARCHIVE_ACCEPT, ARCHIVE_FORMATS_LABEL, ARCHIVE_PLAN_USAGE_SUMMARY, ARCHIVE_PRICING_SUMMARY } from "@/lib/archive-storage"
+import { reviewArchiveSelection } from "@/lib/archive-upload-selection"
 import { safeStripeCheckoutUrl } from "@/lib/stripe-checkout-url"
 
 type ArchiveAsset = {
@@ -18,14 +21,21 @@ type ArchiveAsset = {
   fileName: string
   id: string
   lastError: string | null
+  lastIntegrityAt: string | null
   lastRestoredAt: string | null
   protectionTier: "STANDARD" | "PROTECT"
   purgeAfter: string | null
   relativePath: string | null
   restoreCount: number
+  source: { id: string; kind: string; label: string; lastSeenAt: string | null; status: string } | null
+  sourceModifiedAt: string | null
+  supersedesAssetId: string | null
   sizeBytes: number
   status: "UPLOADING" | "VERIFYING" | "AVAILABLE" | "FAILED"
+  versionNumber: number
 }
+
+type ArchiveSource = { id: string; kind: string; label: string; lastSeenAt: string | null; lastSuccessfulAt: string | null; status: string }
 
 type ArchiveResponse = {
   access: {
@@ -42,25 +52,83 @@ type ArchiveResponse = {
   assets: ArchiveAsset[]
   maxFileBytes: number
   retentionDays: number
+  sources: ArchiveSource[]
   summary: {
+    activeBytes: number
     bytes: number
     byType: Record<string, { bytes: number; files: number }>
+    byFolder: Record<string, { bytes: number; files: number }>
+    bySource: Record<string, { bytes: number; files: number; label: string }>
     files: number
+    pendingPurgeBytes: number
+    recoverableBytes: number
+    recoverableFiles: number
     verified: number
   }
 }
 
-type UploadState = { fileName: string; message: string } | null
+type UploadState = { current: number; fileName: string; message: string; percent: number; total: number } | null
 type ArchiveView = "active" | "trash"
+type DuplicateAction = "keep_both" | "replace" | "skip"
 type FolderFile = File & { webkitRelativePath?: string }
 
-async function sha256File(file: File) {
+type DestructiveConfirmation = {
+  assetIds: string[]
+  challenge: string
+  emailHint: string
+  fileCount: number
+  phrase: string
+  retainedBytes: number
+  scope: "all" | "selected"
+}
+
+type PreparedRestore = {
+  id: string
+  manifest: Array<{ checksumSha256: string; downloadPath: string; fileName: string; relativePath: string | null; sizeBytes: number; versionNumber: number }>
+  requestedBytes: number
+  requestedFiles: number
+}
+
+type RestoreDestination = "BROWSER_DOWNLOAD" | "ORIGINAL_LOCATION" | "NEW_LOCATION"
+type RestoreConflictPolicy = "KEEP_BOTH" | "SKIP_EXISTING"
+
+async function sha256File(file: File, onProgress: (percent: number) => void, signal: AbortSignal) {
   const hash = new Hash()
   const chunkBytes = 8 * 1024 * 1024
   for (let offset = 0; offset < file.size; offset += chunkBytes) {
+    if (signal.aborted) throw new DOMException("Upload canceled", "AbortError")
     hash.update(new Uint8Array(await file.slice(offset, offset + chunkBytes).arrayBuffer()))
+    onProgress(Math.min(100, Math.round(((offset + chunkBytes) / file.size) * 100)))
   }
   return Array.from(hash.digest()).map((byte) => byte.toString(16).padStart(2, "0")).join("")
+}
+
+function putArchiveFile(input: { checksumSha256Base64: string; contentType: string; file: File; onProgress: (percent: number) => void; signal: AbortSignal; uploadUrl: string }) {
+  return new Promise<void>((resolve, reject) => {
+    const request = new XMLHttpRequest()
+    const abort = () => request.abort()
+    request.open("PUT", input.uploadUrl)
+    request.setRequestHeader("Content-Type", input.contentType)
+    request.setRequestHeader("x-amz-checksum-sha256", input.checksumSha256Base64)
+    request.upload.onprogress = (event) => {
+      if (event.lengthComputable) input.onProgress(Math.min(100, Math.round((event.loaded / event.total) * 100)))
+    }
+    request.onload = () => {
+      input.signal.removeEventListener("abort", abort)
+      if (request.status >= 200 && request.status < 300) resolve()
+      else reject(new Error(`${input.file.name} did not finish uploading. Please try it again.`))
+    }
+    request.onerror = () => {
+      input.signal.removeEventListener("abort", abort)
+      reject(new Error(`${input.file.name} lost its connection before the upload finished.`))
+    }
+    request.onabort = () => {
+      input.signal.removeEventListener("abort", abort)
+      reject(new DOMException("Upload canceled", "AbortError"))
+    }
+    input.signal.addEventListener("abort", abort, { once: true })
+    request.send(input.file)
+  })
 }
 
 export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
@@ -69,19 +137,54 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
   const [loading, setLoading] = useState(true)
   const [activating, setActivating] = useState(false)
   const [upload, setUpload] = useState<UploadState>(null)
+  const [notice, setNotice] = useState("")
   const [view, setView] = useState<ArchiveView>("active")
+  const [selectedIds, setSelectedIds] = useState<string[]>([])
+  const [duplicateAction, setDuplicateAction] = useState<DuplicateAction>("keep_both")
+  const [query, setQuery] = useState("")
+  const [typeFilter, setTypeFilter] = useState("")
+  const [sourceFilter, setSourceFilter] = useState("")
+  const [sort, setSort] = useState<"date" | "name" | "size">("date")
+  const [direction, setDirection] = useState<"asc" | "desc">("desc")
+  const [destructiveConfirmation, setDestructiveConfirmation] = useState<DestructiveConfirmation | null>(null)
+  const [destructiveCode, setDestructiveCode] = useState("")
+  const [destructivePhrase, setDestructivePhrase] = useState("")
+  const [destructiveBusy, setDestructiveBusy] = useState(false)
+  const [restoreBusy, setRestoreBusy] = useState(false)
+  const [integrityBusy, setIntegrityBusy] = useState(false)
+  const [preparedRestore, setPreparedRestore] = useState<PreparedRestore | null>(null)
+  const [restoreDestination, setRestoreDestination] = useState<RestoreDestination>("BROWSER_DOWNLOAD")
+  const [restoreConflictPolicy, setRestoreConflictPolicy] = useState<RestoreConflictPolicy>("KEEP_BOTH")
+  const [restoreTargetSourceId, setRestoreTargetSourceId] = useState("")
+  const [restoreDestinationPath, setRestoreDestinationPath] = useState("")
+  const [pairingBusy, setPairingBusy] = useState(false)
+  const [pairingDeviceName, setPairingDeviceName] = useState("")
+  const [pairingLabel, setPairingLabel] = useState("")
+  const [pairedToken, setPairedToken] = useState("")
   const fileInputRef = useRef<HTMLInputElement>(null)
   const folderInputRef = useRef<HTMLInputElement>(null)
+  const uploadAbortRef = useRef<AbortController | null>(null)
 
   const surface = isDark ? "border-white/15 bg-white/5" : "border-[#e5ded2] bg-white"
   const muted = isDark ? "text-white/65" : "text-[#6f685d]"
+  const successText = isDark ? "text-emerald-300" : "text-emerald-700"
+  const warningText = isDark ? "text-amber-300" : "text-amber-700"
+  const dangerText = isDark ? "text-red-300" : "text-red-600"
 
   const refresh = useCallback(async (nextView: ArchiveView = view) => {
-    const response = await fetch(`/api/archive/assets${nextView === "trash" ? "?view=trash" : ""}`, { cache: "no-store" })
+    const params = new URLSearchParams()
+    if (nextView === "trash") params.set("view", "trash")
+    if (query.trim()) params.set("q", query.trim())
+    if (typeFilter) params.set("type", typeFilter)
+    if (sourceFilter) params.set("source", sourceFilter)
+    params.set("sort", sort)
+    params.set("direction", direction)
+    const response = await fetch(`/api/archive/assets?${params.toString()}`, { cache: "no-store" })
     const payload = await response.json().catch(() => ({}))
     if (!response.ok) throw new Error(payload.error || "PhotoView could not load archival storage.")
     setData(payload as ArchiveResponse)
-  }, [view])
+    setSelectedIds([])
+  }, [direction, query, sort, sourceFilter, typeFilter, view])
 
   useEffect(() => {
     void refresh().catch((loadError) => setError(loadError instanceof Error ? loadError.message : "PhotoView could not load archival storage."))
@@ -91,44 +194,73 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
   async function uploadFiles(files: FolderFile[]) {
     if (!data?.access.uploadEnabled || files.length === 0) return
     setError("")
+    setNotice("")
+    const review = reviewArchiveSelection(files.map((file) => ({ file, lastModified: file.lastModified, name: file.name, relativePath: file.webkitRelativePath, size: file.size })), data.maxFileBytes)
+    const accepted = review.accepted.map((entry) => entry.file)
+    const { selectedBytes } = review
+    const skipped = review.duplicateFiles + review.oversizedFiles + review.unsupportedFiles
+    if (accepted.length === 0) {
+      setError(`No supported files within the ${formatBytes(data.maxFileBytes)} browser limit were selected.`)
+      return
+    }
+    const availableBytes = Math.max(0, data.access.storageLimitBytes - data.access.storageUsedBytes)
+    if (selectedBytes > availableBytes) {
+      setError(`This selection needs ${formatBytes(selectedBytes)}, but the account has ${formatBytes(availableBytes)} available. Choose fewer files or use Review plan & storage to upgrade.`)
+      return
+    }
+    const abortController = new AbortController()
+    uploadAbortRef.current = abortController
+    let existingSkipped = 0
     try {
-      for (const file of files) {
-        setUpload({ fileName: file.name, message: "Calculating its integrity fingerprint…" })
-        const checksumSha256 = await sha256File(file)
-        setUpload({ fileName: file.name, message: "Reserving private archive space…" })
+      for (const [index, file] of accepted.entries()) {
+        const progress = (message: string, percent: number) => setUpload({ current: index + 1, fileName: file.name, message, percent, total: accepted.length })
+        progress("Calculating integrity fingerprint", 0)
+        const checksumSha256 = await sha256File(file, (percent) => progress("Calculating integrity fingerprint", percent), abortController.signal)
+        progress("Reserving private archive space", 100)
         const initiation = await fetch("/api/archive/assets", {
-          body: JSON.stringify({ checksumSha256, fileName: file.name, fileSize: file.size, fileType: file.type, relativePath: file.webkitRelativePath }),
+          body: JSON.stringify({ checksumSha256, duplicateAction, fileName: file.name, fileSize: file.size, fileType: file.type, relativePath: file.webkitRelativePath, sourceModifiedAt: file.lastModified }),
           headers: { "Content-Type": "application/json" },
           method: "POST",
+          signal: abortController.signal,
         })
         const slot = await initiation.json().catch(() => ({}))
         if (!initiation.ok) throw new Error(slot.error || `PhotoView could not prepare ${file.name}.`)
+        if (slot.skipped) {
+          existingSkipped += 1
+          continue
+        }
 
-        setUpload({ fileName: file.name, message: "Uploading the original…" })
-        const transfer = await fetch(slot.uploadUrl, {
-          body: file,
-          headers: {
-            "Content-Type": slot.contentType || file.type || "application/octet-stream",
-            "x-amz-checksum-sha256": slot.checksumSha256Base64,
-          },
-          method: "PUT",
+        progress("Uploading original", 0)
+        await putArchiveFile({
+          checksumSha256Base64: slot.checksumSha256Base64,
+          contentType: slot.contentType || file.type || "application/octet-stream",
+          file,
+          onProgress: (percent) => progress("Uploading original", percent),
+          signal: abortController.signal,
+          uploadUrl: slot.uploadUrl,
         })
-        if (!transfer.ok) throw new Error(`${file.name} did not finish uploading. Please try it again.`)
 
-        setUpload({ fileName: file.name, message: "Verifying SHA-256 integrity…" })
+        progress("Verifying SHA-256 integrity", 100)
         const completion = await fetch("/api/archive/assets", {
-          body: JSON.stringify({ assetId: slot.assetId }),
+          body: JSON.stringify({ assetId: slot.assetId, replaceAssetId: slot.replaceAssetId }),
           headers: { "Content-Type": "application/json" },
           method: "PUT",
+          signal: abortController.signal,
         })
         const completed = await completion.json().catch(() => ({}))
         if (!completion.ok && completion.status !== 202) throw new Error(completed.error || `${file.name} could not be verified.`)
         await refresh("active")
       }
+      const reasons = [review.unsupportedFiles ? `${review.unsupportedFiles} unsupported` : "", review.oversizedFiles ? `${review.oversizedFiles} oversized` : "", review.duplicateFiles ? `${review.duplicateFiles} duplicate` : ""].filter(Boolean).join(", ")
+      const added = accepted.length - existingSkipped
+      const existingNote = existingSkipped ? `${existingSkipped} existing file${existingSkipped === 1 ? " was" : "s were"} skipped by your version setting.` : ""
+      setNotice(`${added} file${added === 1 ? "" : "s"} added and integrity checked.${skipped ? ` Skipped: ${reasons}.` : ""}${existingNote ? ` ${existingNote}` : ""}`)
     } catch (uploadError) {
-      setError(uploadError instanceof Error ? uploadError.message : "The archive upload did not finish.")
+      if (uploadError instanceof DOMException && uploadError.name === "AbortError") setNotice("Upload canceled. Completed files remain safely archived. If the current file had already transferred, it may still finish verification; refresh Archive before selecting it again.")
+      else setError(uploadError instanceof Error ? uploadError.message : "The archive upload did not finish.")
       await refresh().catch(() => undefined)
     } finally {
+      uploadAbortRef.current = null
       setUpload(null)
       if (fileInputRef.current) fileInputRef.current.value = ""
       if (folderInputRef.current) folderInputRef.current.value = ""
@@ -137,13 +269,185 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
 
   async function changeAsset(assetId: string, method: "DELETE" | "PATCH") {
     setError("")
+    setNotice("")
     const response = await fetch(`/api/archive/assets/${assetId}`, { method })
     const payload = await response.json().catch(() => ({}))
     if (!response.ok) {
       setError(payload.error || "PhotoView could not update the archive file.")
       return
     }
+    setNotice(method === "DELETE" ? `Moved to Recently deleted. It remains recoverable for ${data?.retentionDays ?? 30} days.` : "File recovered to the active Archive.")
     await refresh(view)
+  }
+
+  async function updateSource(sourceId: string, action: "pause" | "resume" | "revoke") {
+    setError("")
+    setNotice("")
+    const response = await fetch(`/api/archive/sources/${sourceId}`, { body: JSON.stringify({ action }), headers: { "Content-Type": "application/json" }, method: "PATCH" })
+    const payload = await response.json().catch(() => ({}))
+    if (!response.ok) return setError(payload.error || "PhotoView could not update this Archive source.")
+    setNotice(action === "pause" ? "Automatic protection is paused for this source." : action === "resume" ? "This Archive source is active again." : "This device source was revoked. Its archived files remain protected.")
+    await refresh(view)
+  }
+
+  async function pairDesktopSource() {
+    if (!pairingDeviceName.trim() || !pairingLabel.trim()) return setError("Enter a computer name and protected folder label.")
+    setPairingBusy(true)
+    setError("")
+    setPairedToken("")
+    try {
+      const response = await fetch("/api/archive/sources", {
+        body: JSON.stringify({ deviceIdentifier: crypto.randomUUID(), deviceName: pairingDeviceName.trim(), kind: "DESKTOP_FOLDER", label: pairingLabel.trim() }),
+        headers: { "Content-Type": "application/json" },
+        method: "POST",
+      })
+      const payload = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(payload.error || "PhotoView could not pair this Archive source.")
+      setPairedToken(payload.token)
+      setNotice("The desktop credential is shown once. Copy it into the PhotoView Archive agent, then keep it out of notes, email, and screenshots.")
+      await refresh(view)
+    } catch (pairError) {
+      setError(pairError instanceof Error ? pairError.message : "PhotoView could not pair this Archive source.")
+    } finally {
+      setPairingBusy(false)
+    }
+  }
+
+  function toggleSelected(assetId: string) {
+    setSelectedIds((current) => current.includes(assetId) ? current.filter((id) => id !== assetId) : [...current, assetId])
+  }
+
+  async function changeSelected(method: "DELETE" | "PATCH") {
+    if (selectedIds.length === 0) return
+    setError("")
+    setNotice("")
+    const results = await Promise.all(selectedIds.map(async (assetId) => {
+      const response = await fetch(`/api/archive/assets/${assetId}`, { method })
+      return { ok: response.ok, payload: await response.json().catch(() => ({})) }
+    }))
+    const failed = results.filter((result) => !result.ok)
+    if (failed.length) setError(failed[0]?.payload?.error || `${failed.length} selected file${failed.length === 1 ? "" : "s"} could not be updated.`)
+    const changed = results.length - failed.length
+    if (changed) setNotice(method === "DELETE"
+      ? `${changed} file${changed === 1 ? "" : "s"} moved to Recently deleted. Storage remains counted during the ${data?.retentionDays ?? 30}-day recovery period.`
+      : `${changed} file${changed === 1 ? "" : "s"} recovered to the active Archive.`)
+    await refresh(view)
+  }
+
+  async function requestPermanentDeletion(scope: "all" | "selected") {
+    const assetIds = scope === "selected" ? selectedIds : []
+    if (scope === "selected" && assetIds.length === 0) return
+    setDestructiveBusy(true)
+    setError("")
+    setNotice("")
+    try {
+      const response = await fetch("/api/archive/destructive", {
+        body: JSON.stringify({ action: "request", assetIds, scope }),
+        headers: { "Content-Type": "application/json" },
+        method: "POST",
+      })
+      const payload = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(payload.error || "PhotoView could not send the Archive verification code.")
+      setDestructiveConfirmation({
+        assetIds,
+        challenge: payload.challenge,
+        emailHint: payload.emailHint,
+        fileCount: payload.fileCount,
+        phrase: payload.phrase,
+        retainedBytes: payload.retainedBytes,
+        scope,
+      })
+      setDestructiveCode("")
+      setDestructivePhrase("")
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : "PhotoView could not send the Archive verification code.")
+    } finally {
+      setDestructiveBusy(false)
+    }
+  }
+
+  async function prepareSelectedRestore() {
+    if (!selectedIds.length) return
+    setRestoreBusy(true)
+    setError("")
+    setNotice("")
+    setPreparedRestore(null)
+    try {
+      const response = await fetch("/api/archive/restores", {
+        body: JSON.stringify({
+          assetIds: selectedIds,
+          conflictPolicy: restoreConflictPolicy,
+          destination: restoreDestination,
+          destinationPath: restoreDestination === "BROWSER_DOWNLOAD" ? undefined : restoreDestinationPath.trim(),
+          scope: selectedIds.length === 1 ? "FILE" : "SELECTION",
+          targetSourceId: restoreDestination === "BROWSER_DOWNLOAD" ? undefined : restoreTargetSourceId,
+        }),
+        headers: { "Content-Type": "application/json" },
+        method: "POST",
+      })
+      const payload = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(payload.error || "PhotoView could not prepare this recovery.")
+      setPreparedRestore(payload.job as PreparedRestore)
+      setNotice(restoreDestination === "BROWSER_DOWNLOAD"
+        ? `Recovery prepared for ${payload.job.requestedFiles} file${payload.job.requestedFiles === 1 ? "" : "s"}. Each file is verified again before its download begins.`
+        : `Recovery queued for ${payload.job.requestedFiles} file${payload.job.requestedFiles === 1 ? "" : "s"}. The paired desktop will verify and place each file when it next checks in.`)
+    } catch (restoreError) {
+      setError(restoreError instanceof Error ? restoreError.message : "PhotoView could not prepare this recovery.")
+    } finally {
+      setRestoreBusy(false)
+    }
+  }
+
+  async function checkSelectedIntegrity() {
+    if (!selectedIds.length) return
+    setIntegrityBusy(true)
+    setError("")
+    setNotice("")
+    try {
+      const response = await fetch("/api/archive/integrity", { body: JSON.stringify({ assetIds: selectedIds.slice(0, 100) }), headers: { "Content-Type": "application/json" }, method: "POST" })
+      const payload = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(payload.error || "PhotoView could not verify the selected files.")
+      setNotice(payload.failed ? `${payload.checked} files checked; ${payload.failed} failed and PhotoView operations was alerted.` : `${payload.checked} selected file${payload.checked === 1 ? "" : "s"} passed a fresh storage integrity check.`)
+      await refresh(view)
+    } catch (integrityError) {
+      setError(integrityError instanceof Error ? integrityError.message : "PhotoView could not verify the selected files.")
+    } finally {
+      setIntegrityBusy(false)
+    }
+  }
+
+  async function executePermanentDeletion() {
+    if (!destructiveConfirmation) return
+    setDestructiveBusy(true)
+    setError("")
+    try {
+      const assetIds = destructiveConfirmation.assetIds
+      const response = await fetch("/api/archive/destructive", {
+        body: JSON.stringify({
+          action: "execute",
+          assetIds,
+          challenge: destructiveConfirmation.challenge,
+          code: destructiveCode,
+          phrase: destructivePhrase,
+          scope: destructiveConfirmation.scope,
+        }),
+        headers: { "Content-Type": "application/json" },
+        method: "POST",
+      })
+      const payload = await response.json().catch(() => ({}))
+      if (!response.ok && response.status !== 202) throw new Error(payload.error || "PhotoView could not permanently delete the Archive files.")
+      setNotice(payload.pending
+        ? `${payload.completed} file${payload.completed === 1 ? "" : "s"} permanently deleted. ${payload.pending} more queued for secure removal.`
+        : `${payload.fileCount} file${payload.fileCount === 1 ? "" : "s"} permanently deleted. ${formatBytes(payload.releasedBytes)} released from storage.`)
+      setDestructiveConfirmation(null)
+      setDestructiveCode("")
+      setDestructivePhrase("")
+      await refresh(view)
+    } catch (deleteError) {
+      setError(deleteError instanceof Error ? deleteError.message : "PhotoView could not permanently delete the Archive files.")
+    } finally {
+      setDestructiveBusy(false)
+    }
   }
 
   async function activateArchive() {
@@ -166,8 +470,8 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
   if (loading) return <div className={`flex min-h-52 items-center justify-center rounded-md border ${surface}`}><Loader2 className="size-6 animate-spin text-[#b17a1a]" /></div>
   if (!data) return <div className={`rounded-md border p-5 ${surface}`}><p className="text-sm text-red-600">{error}</p></div>
 
-  const usagePercent = data.access.storageLimitBytes > 0 ? Math.min(100, Math.round((data.access.storageUsedBytes / data.access.storageLimitBytes) * 100)) : 0
   const needsProvisioning = !new Set(["ACTIVE", "WAIVED"]).has(data.access.provisioningStatus)
+  const desktopSources = data.sources.filter((source) => source.kind === "DESKTOP_FOLDER" || source.kind === "DESKTOP_DRIVE").filter((source) => source.status === "ACTIVE")
 
   return (
     <div className="space-y-4">
@@ -177,13 +481,13 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#b17a1a]">Private source-file storage</p>
             <h2 className="mt-2 text-2xl font-semibold">PhotoView Archive</h2>
             <p className={`mt-3 text-sm leading-6 ${muted}`}>Keep camera originals, finished masters, and sidecars apart from published work. PhotoView accepts {ARCHIVE_FORMATS_LABEL}, verifies every upload with SHA-256, and preserves folder names when you upload a folder.</p>
-            <p className={`mt-2 text-xs leading-5 ${muted}`}>Standard Archive stores one logical cloud copy with provider-managed redundancy. It is not an independently managed second backup. Pricing is still under review, so new activation is limited to approved pilots.</p>
+            <p className={`mt-2 text-xs leading-5 ${muted}`}>Standard Archive stores one logical cloud copy with provider-managed redundancy. It is not an independently managed second backup.</p>
+            <p className={`mt-2 text-xs font-semibold leading-5 ${muted}`}>{ARCHIVE_PRICING_SUMMARY} {ARCHIVE_PLAN_USAGE_SUMMARY}</p>
           </div>
-          <div className={`min-w-64 rounded-md border p-4 ${surface}`}>
-            <div className="flex items-center justify-between gap-3 text-sm font-semibold"><span>Account storage</span><span>{usagePercent}%</span></div>
-            <div className="mt-3 h-2 overflow-hidden rounded-full bg-black/10"><div className="h-full rounded-full bg-[#d8a84f]" style={{ width: `${usagePercent}%` }} /></div>
-            <p className={`mt-2 text-xs ${muted}`}>{formatBytes(data.access.storageUsedBytes)} of {formatBytes(data.access.storageLimitBytes)} used</p>
-            <p className={`mt-1 text-xs ${muted}`}>{formatBytes(data.summary.bytes)} across {data.summary.files} active archive file{data.summary.files === 1 ? "" : "s"}.</p>
+          <div className={`min-w-72 rounded-md border p-4 ${surface}`}>
+            <ArchiveStorageDials archiveBytes={data.summary.bytes} limitBytes={data.access.storageLimitBytes} usedBytes={data.access.storageUsedBytes} />
+            <p className={`mt-3 text-center text-xs ${muted}`}>{formatBytes(data.access.storageLimitBytes)} plan capacity · {data.summary.files} active · {data.summary.recoverableFiles} recently deleted{data.summary.pendingPurgeBytes ? ` · ${formatBytes(data.summary.pendingPurgeBytes)} pending permanent removal` : ""}</p>
+            <Link className={`mt-3 flex h-10 items-center justify-center rounded-md border px-3 text-xs font-semibold ${surface}`} href="/account">Review plan &amp; storage</Link>
           </div>
         </div>
 
@@ -200,39 +504,109 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
 
         {!data.access.uploadEnabled ? (
           <div className={`mt-5 rounded-md border p-4 ${isDark ? "border-[#d8a84f]/40 bg-[#d8a84f]/10" : "border-[#e1c27f] bg-[#fff8e8]"}`}>
-            <p className="text-sm font-semibold">{!data.access.storageConfigured ? "Archive storage is not configured." : needsProvisioning ? "Archive pricing is being finalized. Approved pilot accounts can be enabled without checkout." : "Archive upload is unavailable while this account is read-only."}</p>
+            <p className="text-sm font-semibold">{!data.access.storageConfigured ? "Archive storage is not configured." : needsProvisioning ? "Archive setup is not enabled for this account yet. Approved accounts can be enabled by PhotoView while self-service activation is being prepared." : "Archive upload is unavailable while this account is read-only."}</p>
             {needsProvisioning && data.access.activationAvailable && data.access.writeEnabled ? <button className="mt-3 inline-flex h-10 items-center gap-2 rounded-md bg-[#1d2b22] px-4 text-sm font-semibold text-white disabled:cursor-wait disabled:opacity-70" disabled={activating} onClick={() => void activateArchive()} type="button">{activating ? <Loader2 className="size-4 animate-spin" /> : <ShieldCheck className="size-4" />}Activate Archive</button> : null}
           </div>
         ) : (
           <div className="mt-5 flex flex-wrap gap-3">
             <input accept={ARCHIVE_ACCEPT} className="sr-only" disabled={Boolean(upload)} multiple onChange={(event) => void uploadFiles(Array.from(event.target.files ?? []))} ref={fileInputRef} type="file" />
             <input accept={ARCHIVE_ACCEPT} className="sr-only" disabled={Boolean(upload)} multiple onChange={(event) => void uploadFiles(Array.from(event.target.files ?? []))} ref={folderInputRef} type="file" {...({ webkitdirectory: "" } as InputHTMLAttributes<HTMLInputElement>)} />
-            <button className="inline-flex h-11 items-center gap-2 rounded-md bg-[#1d2b22] px-4 text-sm font-semibold text-white disabled:cursor-wait disabled:opacity-70" disabled={Boolean(upload)} onClick={() => fileInputRef.current?.click()} type="button">{upload ? <Loader2 className="size-4 animate-spin" /> : <CloudUpload className="size-4" />}{upload ? `${upload.fileName}: ${upload.message}` : "Choose files"}</button>
+            <button className="inline-flex h-11 items-center gap-2 rounded-md bg-[#1d2b22] px-4 text-sm font-semibold text-white disabled:cursor-wait disabled:opacity-70" disabled={Boolean(upload)} onClick={() => fileInputRef.current?.click()} type="button">{upload ? <Loader2 className="size-4 animate-spin" /> : <CloudUpload className="size-4" />}{upload ? `Processing ${upload.current} of ${upload.total}` : "Choose files"}</button>
             <button className={`inline-flex h-11 items-center gap-2 rounded-md border px-4 text-sm font-semibold ${surface}`} disabled={Boolean(upload)} onClick={() => folderInputRef.current?.click()} type="button"><FolderUp className="size-4" />Choose a folder</button>
-            <p className={`w-full text-xs ${muted}`}>Up to {formatBytes(data.maxFileBytes)} per file. Files count once toward your plan allowance.</p>
+            {upload ? <button className={`inline-flex h-11 items-center gap-2 rounded-md border px-4 text-sm font-semibold ${surface}`} onClick={() => uploadAbortRef.current?.abort()} type="button"><X className="size-4" />Cancel</button> : null}
+            <label className={`flex min-h-11 items-center gap-2 rounded-md border px-3 text-xs font-semibold ${surface}`}>
+              When a file name and folder already exist
+              <select className={`rounded border px-2 py-1.5 text-xs ${surface}`} disabled={Boolean(upload)} onChange={(event) => setDuplicateAction(event.target.value as DuplicateAction)} value={duplicateAction}>
+                <option value="keep_both">Keep both</option>
+                <option value="replace">Replace active copy</option>
+                <option value="skip">Skip existing file</option>
+              </select>
+            </label>
+            <p className={`w-full text-xs ${muted}`}>Browser uploads accept up to {formatBytes(data.maxFileBytes)} per file. Files count once toward your plan allowance.</p>
+            <p className={`w-full text-xs ${muted}`}>Replace active copy moves the previous version into Recently deleted for {data.retentionDays} days, so both versions count toward storage until the older one is permanently removed.</p>
+            {upload ? <div aria-live="polite" className="w-full" role="status"><div className="flex items-center justify-between gap-3 text-xs font-semibold"><span className="min-w-0 truncate">File {upload.current} of {upload.total}: {upload.fileName} · {upload.message}</span><span className="shrink-0">{upload.percent}%</span></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-black/10"><div className="h-full rounded-full bg-[#d8a84f] transition-[width]" style={{ width: `${upload.percent}%` }} /></div><p className={`mt-2 text-xs ${muted}`}>Keep this tab open until PhotoView finishes the integrity check.</p></div> : null}
           </div>
         )}
         {error && <p className="mt-4 rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+        {notice && <p className="mt-4 rounded-md border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-800" role="status">{notice}</p>}
+      </section>
+
+      <ArchiveFileTypePolicy isDark={isDark} />
+      <ArchiveFolderSyncPreview isDark={isDark} />
+
+      <section className={`rounded-md border p-5 shadow-sm ${surface}`}>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#b17a1a]">Archive inventory</p><h3 className="mt-1 text-lg font-semibold">Where your protected files came from</h3><p className={`mt-1 text-sm ${muted}`}>Counts include active and recoverable files that still use plan storage.</p></div>
+          <div className="flex gap-2"><a className={`inline-flex h-9 items-center gap-2 rounded-md border px-3 text-xs font-semibold ${surface}`} href="/api/archive/export?format=csv"><FileDown className="size-3.5" />CSV inventory</a><a className={`inline-flex h-9 items-center gap-2 rounded-md border px-3 text-xs font-semibold ${surface}`} href="/api/archive/export?format=json"><FileDown className="size-3.5" />JSON inventory</a></div>
+        </div>
+        <div className="mt-4 grid gap-4 lg:grid-cols-2">
+          <div className={`rounded-md border p-4 ${surface}`}><p className="text-sm font-semibold">By source or device</p><div className="mt-3 space-y-2">{Object.entries(data.summary.bySource).length ? Object.entries(data.summary.bySource).sort((a, b) => b[1].bytes - a[1].bytes).slice(0, 8).map(([id, item]) => <div className="flex items-center justify-between gap-4 text-xs" key={id}><span className="min-w-0 truncate">{item.label}</span><span className={`shrink-0 ${muted}`}>{item.files} files · {formatBytes(item.bytes)}</span></div>) : <p className={`text-xs ${muted}`}>Source attribution will appear after the first verified upload.</p>}</div></div>
+          <div className={`rounded-md border p-4 ${surface}`}><p className="text-sm font-semibold">By top-level folder</p><div className="mt-3 space-y-2">{Object.entries(data.summary.byFolder).length ? Object.entries(data.summary.byFolder).sort((a, b) => b[1].bytes - a[1].bytes).slice(0, 8).map(([label, item]) => <div className="flex items-center justify-between gap-4 text-xs" key={label}><span className="min-w-0 truncate">{label}</span><span className={`shrink-0 ${muted}`}>{item.files} files · {formatBytes(item.bytes)}</span></div>) : <p className={`text-xs ${muted}`}>Folder totals appear when files are uploaded with their folder structure.</p>}</div></div>
+        </div>
+        {data.sources.length ? <div className={`mt-4 rounded-md border p-4 ${surface}`}><p className="text-sm font-semibold">Connected sources</p><div className="mt-3 divide-y divide-current/10">{data.sources.map((source) => <div className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between" key={source.id}><div><p className="text-sm font-semibold">{source.label}</p><p className={`mt-1 text-xs ${muted}`}>{source.kind.replaceAll("_", " ").toLowerCase()} · {source.status.toLowerCase()}{source.lastSuccessfulAt ? ` · Last protected ${new Date(source.lastSuccessfulAt).toLocaleString()}` : source.lastSeenAt ? ` · Last seen ${new Date(source.lastSeenAt).toLocaleString()}` : ""}</p></div>{source.kind !== "BROWSER" && source.status !== "REVOKED" ? <div className="flex gap-2">{source.status === "PAUSED" ? <button className={`h-9 rounded-md border px-3 text-xs font-semibold ${surface}`} onClick={() => void updateSource(source.id, "resume")} type="button">Resume</button> : <button className={`h-9 rounded-md border px-3 text-xs font-semibold ${surface}`} onClick={() => void updateSource(source.id, "pause")} type="button">Pause</button>}<button className="h-9 rounded-md border border-red-300 px-3 text-xs font-semibold text-red-600" onClick={() => void updateSource(source.id, "revoke")} type="button">Revoke device</button></div> : null}</div>)}</div></div> : null}
+        <div className={`mt-4 rounded-md border p-4 ${surface}`}>
+          <p className="text-sm font-semibold">Pair a desktop folder or drive</p>
+          <p className={`mt-1 text-xs leading-5 ${muted}`}>Pairing creates a revocable, source-specific credential. The desktop agent can upload from this source and can only retrieve files assigned to a recovery job for this device.</p>
+          <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
+            <input className={`h-10 rounded-md border px-3 text-sm ${surface}`} onChange={(event) => setPairingDeviceName(event.target.value)} placeholder="Computer name, e.g. Studio Mac" value={pairingDeviceName} />
+            <input className={`h-10 rounded-md border px-3 text-sm ${surface}`} onChange={(event) => setPairingLabel(event.target.value)} placeholder="Folder label, e.g. Photo Archive" value={pairingLabel} />
+            <button className="h-10 rounded-md bg-[#1d2b22] px-4 text-sm font-semibold text-white disabled:opacity-60" disabled={pairingBusy} onClick={() => void pairDesktopSource()} type="button">{pairingBusy ? "Pairing…" : "Create pairing"}</button>
+          </div>
+          {pairedToken ? <div className={`mt-3 rounded-md border p-3 ${surface}`}><p className="text-xs font-semibold">One-time desktop credential</p><code className="mt-2 block break-all rounded bg-black/5 p-2 text-xs select-all">{pairedToken}</code><p className={`mt-2 text-xs ${muted}`}>This credential will not be shown again. Rotating it immediately disables the previous credential.</p></div> : null}
+        </div>
       </section>
 
       <section className={`rounded-md border p-5 shadow-sm ${surface}`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div><h3 className="text-lg font-semibold">{view === "active" ? "Archived files" : "Recently deleted"}</h3><p className={`mt-1 text-sm ${muted}`}>{data.assets.length} file{data.assets.length === 1 ? "" : "s"}</p></div>
-          <div className="flex gap-2"><button className={`rounded-md border px-3 py-2 text-xs font-semibold ${view === "active" ? "bg-[#1d2b22] text-white" : surface}`} onClick={() => setView("active")} type="button">Archive</button><button className={`rounded-md border px-3 py-2 text-xs font-semibold ${view === "trash" ? "bg-[#1d2b22] text-white" : surface}`} onClick={() => setView("trash")} type="button">Recently deleted</button></div>
+          <div><h3 className="text-lg font-semibold">{view === "active" ? "Archived files" : "Recently deleted"}</h3><p className={`mt-1 text-sm ${muted}`}>{data.assets.length} file{data.assets.length === 1 ? "" : "s"}{view === "trash" && data.summary.recoverableBytes ? ` · ${formatBytes(data.summary.recoverableBytes)} still counts toward storage until permanent removal` : ""}</p>{view === "active" ? <p className={`mt-1 text-xs ${muted}`}>Restore a copy downloads a verified file. The archived original remains safely stored and unchanged.</p> : <p className={`mt-1 text-xs ${muted}`}>Recover during the 30-day window, or permanently delete selected files after secure email verification to release space now.</p>}</div>
+          <div aria-label="Archive file view" className="flex flex-wrap items-center gap-2" role="group"><span className={`text-xs font-semibold ${muted}`}>View:</span><button aria-pressed={view === "active"} className={`rounded-md border px-3 py-2 text-xs font-semibold ${view === "active" ? "bg-[#1d2b22] text-white" : surface}`} onClick={() => setView("active")} type="button">Active files ({data.summary.files})</button><button aria-pressed={view === "trash"} className={`rounded-md border px-3 py-2 text-xs font-semibold ${view === "trash" ? "bg-[#1d2b22] text-white" : surface}`} onClick={() => setView("trash")} type="button">Recently deleted ({data.summary.recoverableFiles})</button></div>
         </div>
+        <div className={`mt-4 grid gap-2 rounded-md border p-3 md:grid-cols-[minmax(12rem,1fr)_auto_auto_auto_auto] ${surface}`}>
+          <label className="relative"><span className="sr-only">Search archived files</span><Search className={`pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 ${muted}`} /><input className={`h-10 w-full rounded-md border pl-9 pr-3 text-sm ${surface}`} onChange={(event) => setQuery(event.target.value)} placeholder="Search file or folder" type="search" value={query} /></label>
+          <select aria-label="Filter by file type" className={`h-10 rounded-md border px-3 text-sm ${surface}`} onChange={(event) => setTypeFilter(event.target.value)} value={typeFilter}><option value="">All file types</option>{Object.keys(data.summary.byType).sort().map((type) => <option key={type} value={type.toLowerCase()}>{type}</option>)}</select>
+          <select aria-label="Filter by source" className={`h-10 rounded-md border px-3 text-sm ${surface}`} onChange={(event) => setSourceFilter(event.target.value)} value={sourceFilter}><option value="">All sources</option>{data.sources.map((source) => <option key={source.id} value={source.id}>{source.label}</option>)}</select>
+          <select aria-label="Sort archived files" className={`h-10 rounded-md border px-3 text-sm ${surface}`} onChange={(event) => setSort(event.target.value as typeof sort)} value={sort}><option value="date">Date</option><option value="name">Name</option><option value="size">Size</option></select>
+          <button className={`h-10 rounded-md border px-3 text-sm font-semibold ${surface}`} onClick={() => setDirection((current) => current === "desc" ? "asc" : "desc")} type="button">{direction === "desc" ? "Newest / largest" : "Oldest / smallest"}</button>
+        </div>
+        {data.assets.length ? <><div className={`mt-4 grid gap-2 rounded-md border p-3 md:grid-cols-[auto_auto_minmax(12rem,1fr)_minmax(12rem,1fr)] ${surface}`}>
+          <select aria-label="Recovery destination" className={`h-10 rounded-md border px-3 text-sm ${surface}`} onChange={(event) => setRestoreDestination(event.target.value as RestoreDestination)} value={restoreDestination}><option value="BROWSER_DOWNLOAD">Download in browser</option><option value="ORIGINAL_LOCATION">Restore to original source</option><option value="NEW_LOCATION">Restore to a new folder</option></select>
+          <select aria-label="Recovery conflict policy" className={`h-10 rounded-md border px-3 text-sm ${surface}`} onChange={(event) => setRestoreConflictPolicy(event.target.value as RestoreConflictPolicy)} value={restoreConflictPolicy}><option value="KEEP_BOTH">Keep both if a file exists</option><option value="SKIP_EXISTING">Skip files that already exist</option></select>
+          {restoreDestination !== "BROWSER_DOWNLOAD" ? <select aria-label="Recovery desktop" className={`h-10 rounded-md border px-3 text-sm ${surface}`} onChange={(event) => setRestoreTargetSourceId(event.target.value)} value={restoreTargetSourceId}><option value="">Choose connected desktop</option>{desktopSources.map((source) => <option key={source.id} value={source.id}>{source.label}</option>)}</select> : <span className={`flex items-center text-xs ${muted}`}>Each download is reverified before release.</span>}
+          {restoreDestination === "NEW_LOCATION" ? <input className={`h-10 rounded-md border px-3 text-sm ${surface}`} onChange={(event) => setRestoreDestinationPath(event.target.value)} placeholder="Destination path on that computer" value={restoreDestinationPath} /> : restoreDestination === "ORIGINAL_LOCATION" ? <span className={`flex items-center text-xs ${muted}`}>The paired agent restores beneath its protected source root.</span> : <span className={`flex items-center text-xs ${muted}`}>The Archive copy remains stored after recovery.</span>}
+        </div><div className={`mt-3 flex flex-wrap items-center gap-2 rounded-md border p-3 ${surface}`}>
+          <label className="inline-flex items-center gap-2 text-xs font-semibold"><input checked={Boolean(data.assets.filter((asset) => asset.status === "AVAILABLE").length) && selectedIds.length === data.assets.filter((asset) => asset.status === "AVAILABLE").length} className="size-4 accent-[#b17a1a]" onChange={(event) => setSelectedIds(event.target.checked ? data.assets.filter((asset) => asset.status === "AVAILABLE").map((asset) => asset.id) : [])} type="checkbox" />Select all available</label>
+          <span className={`text-xs ${muted}`}>{selectedIds.length} selected</span>
+          {view === "active" ? <><button className={`ml-auto inline-flex h-9 items-center gap-2 rounded-md border px-3 text-xs font-semibold disabled:opacity-50 ${surface}`} disabled={!selectedIds.length || restoreBusy || (restoreDestination !== "BROWSER_DOWNLOAD" && !restoreTargetSourceId) || (restoreDestination === "NEW_LOCATION" && !restoreDestinationPath.trim())} onClick={() => void prepareSelectedRestore()} type="button">{restoreBusy ? <Loader2 className="size-3.5 animate-spin" /> : <Download className="size-3.5" />}Prepare selected recovery</button><button className={`inline-flex h-9 items-center gap-2 rounded-md border px-3 text-xs font-semibold disabled:opacity-50 ${surface}`} disabled={!selectedIds.length || integrityBusy || selectedIds.length > 100} onClick={() => void checkSelectedIntegrity()} title={selectedIds.length > 100 ? "Check up to 100 files at a time" : undefined} type="button">{integrityBusy ? <Loader2 className="size-3.5 animate-spin" /> : <ShieldCheck className="size-3.5" />}Verify selected</button><button className={`inline-flex h-9 items-center gap-2 rounded-md border px-3 text-xs font-semibold disabled:opacity-50 ${surface}`} disabled={!selectedIds.length} onClick={() => void changeSelected("DELETE")} type="button"><Trash2 className="size-3.5" />Move selected to Recently deleted</button></> : <>
+            <button className={`ml-auto inline-flex h-9 items-center gap-2 rounded-md border px-3 text-xs font-semibold disabled:opacity-50 ${surface}`} disabled={!selectedIds.length} onClick={() => void changeSelected("PATCH")} type="button"><RefreshCcw className="size-3.5" />Recover selected</button>
+            <button className="inline-flex h-9 items-center gap-2 rounded-md border border-red-300 bg-red-50 px-3 text-xs font-semibold text-red-700 disabled:opacity-50" disabled={!selectedIds.length || destructiveBusy} onClick={() => void requestPermanentDeletion("selected")} type="button"><LockKeyhole className="size-3.5" />Permanently delete selected</button>
+          </>}
+        </div></> : null}
+        {preparedRestore ? <div className={`mt-4 rounded-md border p-4 ${surface}`}><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-sm font-semibold">Verified recovery manifest</p><p className={`mt-1 text-xs ${muted}`}>{preparedRestore.requestedFiles} file{preparedRestore.requestedFiles === 1 ? "" : "s"} · {formatBytes(preparedRestore.requestedBytes)} · {restoreConflictPolicy === "KEEP_BOTH" ? "Keep-both" : "Skip-existing"} recovery</p></div><a className={`inline-flex h-9 items-center gap-2 rounded-md border px-3 text-xs font-semibold ${surface}`} href={`/api/archive/restores/${preparedRestore.id}?download=1`}><FileDown className="size-3.5" />Download manifest</a></div>{restoreDestination === "BROWSER_DOWNLOAD" ? <div className="mt-3 grid gap-2 sm:grid-cols-2">{preparedRestore.manifest.slice(0, 20).map((item) => <a className={`flex min-w-0 items-center justify-between gap-3 rounded-md border px-3 py-2 text-xs ${surface}`} href={item.downloadPath} key={`${item.downloadPath}-${item.versionNumber}`}><span className="min-w-0 truncate font-semibold">{item.fileName}</span><span className={`shrink-0 ${muted}`}>Restore</span></a>)}</div> : <p className={`mt-3 text-xs ${muted}`}>Queued for the selected paired desktop. Progress will update after the agent checks in.</p>}{preparedRestore.manifest.length > 20 ? <p className={`mt-3 text-xs ${muted}`}>The downloadable manifest contains all {preparedRestore.manifest.length} files. The first 20 are shown here.</p> : null}</div> : null}
         {data.assets.length === 0 ? <div className={`mt-4 rounded-md border border-dashed p-8 text-center ${surface}`}><FileImage className="mx-auto size-7 text-[#b17a1a]" /><p className="mt-3 text-sm font-semibold">{view === "active" ? "No archived files yet" : "Nothing is waiting for deletion"}</p></div> : (
           <div className="mt-4 divide-y divide-current/10">{data.assets.map((asset) => <div className="grid gap-3 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center" key={asset.id}>
-            <div className="min-w-0"><div className="flex items-center gap-2">{asset.status === "AVAILABLE" ? <CheckCircle2 className="size-4 shrink-0 text-emerald-600" /> : <Loader2 className={`size-4 shrink-0 ${asset.status === "VERIFYING" ? "animate-spin text-[#b17a1a]" : "text-red-600"}`} />}<p className="truncate text-sm font-semibold">{asset.fileName}</p></div>
-              <p className={`mt-1 text-xs ${muted}`}>{formatBytes(asset.sizeBytes)} · {asset.extension.toUpperCase()} · {asset.checksumVerifiedAt ? "SHA-256 verified" : asset.status.toLowerCase()}</p>
+            <div className="flex min-w-0 items-start gap-3"><input aria-label={`Select ${asset.fileName}`} checked={selectedIds.includes(asset.id)} className="mt-0.5 size-4 shrink-0 accent-[#b17a1a] disabled:opacity-40" disabled={asset.status !== "AVAILABLE"} onChange={() => toggleSelected(asset.id)} type="checkbox" /><div className="min-w-0"><div className="flex items-center gap-2">{asset.status === "AVAILABLE" ? <CheckCircle2 className={`size-4 shrink-0 ${successText}`} /> : <Loader2 className={`size-4 shrink-0 ${asset.status === "VERIFYING" ? "animate-spin text-[#d8a84f]" : dangerText}`} />}<p className="truncate text-sm font-semibold">{asset.fileName}</p></div>
+              <p className={`mt-1 text-xs ${muted}`}>{formatBytes(asset.sizeBytes)} · {asset.extension.toUpperCase()} · Version {asset.versionNumber} · {asset.checksumVerifiedAt ? "SHA-256 verified" : asset.status.toLowerCase()}</p>
+              {asset.lastIntegrityAt && <p className={`mt-1 text-xs ${successText}`}>Storage rechecked {new Date(asset.lastIntegrityAt).toLocaleString()}</p>}
+              {asset.source && <p className={`mt-1 text-xs ${muted}`}>Source: {asset.source.label}{asset.sourceModifiedAt ? ` · Modified ${new Date(asset.sourceModifiedAt).toLocaleString()}` : ""}</p>}
               {asset.relativePath && <p className={`mt-1 truncate text-xs ${muted}`}>{asset.relativePath}</p>}
-              {asset.lastRestoredAt && <p className="mt-1 text-xs text-emerald-700">Last downloaded {new Date(asset.lastRestoredAt).toLocaleString()} · {asset.restoreCount} restoration{asset.restoreCount === 1 ? "" : "s"}</p>}
-              {asset.purgeAfter && <p className="mt-1 text-xs text-amber-700">Recoverable until {new Date(asset.purgeAfter).toLocaleString()}</p>}
-              {asset.lastError && <p className="mt-1 text-xs text-red-600">{asset.lastError}</p>}
-            </div>
-            <div className="flex flex-wrap gap-2">{view === "active" && asset.status === "AVAILABLE" ? <><a className={`inline-flex h-10 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold ${surface}`} href={`/api/archive/assets/${asset.id}/download`}><Download className="size-4" />Download</a><button aria-label={`Delete ${asset.fileName}`} className={`inline-flex size-10 items-center justify-center rounded-md border ${surface}`} onClick={() => void changeAsset(asset.id, "DELETE")} type="button"><Trash2 className="size-4" /></button></> : null}{view === "trash" ? <button className={`inline-flex h-10 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold ${surface}`} onClick={() => void changeAsset(asset.id, "PATCH")} type="button"><RefreshCcw className="size-4" />Recover</button> : null}</div>
+              {asset.lastRestoredAt && <p className={`mt-1 text-xs ${successText}`}>Last restoration prepared {new Date(asset.lastRestoredAt).toLocaleString()} · {asset.restoreCount} verified link{asset.restoreCount === 1 ? "" : "s"} issued</p>}
+              {asset.purgeAfter && <p className={`mt-1 text-xs ${warningText}`}>Recoverable until {new Date(asset.purgeAfter).toLocaleString()}</p>}
+              {asset.lastError && <p className={`mt-1 text-xs ${dangerText}`}>{asset.lastError}</p>}
+            </div></div>
+            <div className="flex flex-wrap gap-2">{view === "active" && asset.status === "AVAILABLE" ? <><a className={`inline-flex h-10 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold ${surface}`} href={`/api/archive/assets/${asset.id}/download`}><Download className="size-4" />Restore a copy</a><button aria-label={`Move ${asset.fileName} to Recently deleted`} className={`inline-flex size-10 items-center justify-center rounded-md border ${surface}`} onClick={() => void changeAsset(asset.id, "DELETE")} title="Move to Recently deleted" type="button"><Trash2 className="size-4" /></button></> : null}{view === "trash" ? <button className={`inline-flex h-10 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold ${surface}`} onClick={() => void changeAsset(asset.id, "PATCH")} type="button"><RefreshCcw className="size-4" />Recover</button> : null}</div>
           </div>)}</div>
         )}
+        {destructiveConfirmation ? <div aria-live="polite" className="mt-5 rounded-md border border-red-300 bg-red-50 p-4 text-red-950" role="region">
+          <div className="flex items-start gap-3"><AlertTriangle className="mt-0.5 size-5 shrink-0 text-red-700" /><div><h4 className="font-semibold">Permanent deletion cannot be undone</h4><p className="mt-1 text-sm leading-6">A six-digit code was sent to {destructiveConfirmation.emailHint}. This will permanently delete {destructiveConfirmation.fileCount} file{destructiveConfirmation.fileCount === 1 ? "" : "s"} and release approximately {formatBytes(destructiveConfirmation.retainedBytes)} after provider deletion succeeds.</p></div></div>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <label className="text-xs font-semibold">Email verification code<input autoComplete="one-time-code" className="mt-1 h-11 w-full rounded-md border border-red-200 bg-white px-3 text-base tracking-[0.2em] text-[#1f211e]" inputMode="numeric" maxLength={6} onChange={(event) => setDestructiveCode(event.target.value.replace(/\D/g, "").slice(0, 6))} value={destructiveCode} /></label>
+            <label className="text-xs font-semibold">Type <span className="font-mono">{destructiveConfirmation.phrase}</span><input className="mt-1 h-11 w-full rounded-md border border-red-200 bg-white px-3 text-sm text-[#1f211e]" onChange={(event) => setDestructivePhrase(event.target.value)} value={destructivePhrase} /></label>
+          </div>
+          <div className="mt-4 flex flex-wrap gap-2"><button className="inline-flex h-10 items-center gap-2 rounded-md bg-red-700 px-4 text-sm font-semibold text-white disabled:opacity-50" disabled={destructiveBusy || destructiveCode.length !== 6 || destructivePhrase !== destructiveConfirmation.phrase} onClick={() => void executePermanentDeletion()} type="button">{destructiveBusy ? <Loader2 className="size-4 animate-spin" /> : <LockKeyhole className="size-4" />}Permanently delete</button><button className="h-10 rounded-md border border-red-200 bg-white px-4 text-sm font-semibold text-red-800" disabled={destructiveBusy} onClick={() => setDestructiveConfirmation(null)} type="button">Cancel</button></div>
+        </div> : null}
+        {data.summary.bytes > 0 ? <div className={`mt-5 flex flex-col gap-3 border-t pt-5 sm:flex-row sm:items-center sm:justify-between ${isDark ? "border-white/15" : "border-[#e5ded2]"}`}><div><p className="text-sm font-semibold">Delete the complete Archive</p><p className={`mt-1 text-xs leading-5 ${muted}`}>Deletes active and recently deleted Archive files. A fresh email code and the phrase DELETE MY ARCHIVE are required.</p></div><button className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-md border border-red-300 px-4 text-sm font-semibold text-red-600 disabled:opacity-50" disabled={destructiveBusy} onClick={() => void requestPermanentDeletion("all")} type="button"><LockKeyhole className="size-4" />Delete entire Archive</button></div> : null}
       </section>
+      <ArchiveInformationPanel isDark={isDark} retentionDays={data.retentionDays} />
     </div>
   )
 }

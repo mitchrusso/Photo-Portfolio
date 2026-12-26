@@ -41,7 +41,7 @@ const sections = [
   },
   {
     title: "Billing and subscriptions",
-    body: "Paid subscriptions, trials, upgrades, downgrades, cancellations, taxes, and payment methods are handled through our billing provider. Unless a plan or promotion says otherwise, subscriptions renew automatically until canceled. Optional archival storage uses one logical cloud copy with provider-managed redundancy unless an independently managed protection service is separately purchased. Any archive price or setup fee will be disclosed before activation. Archived files remain subject to the storage allowance and access status of the subscriber's plan.",
+    body: "Paid subscriptions, trials, upgrades, downgrades, cancellations, taxes, and payment methods are handled through our billing provider. Unless a plan or promotion says otherwise, subscriptions renew automatically until canceled. Optional PhotoView Archive uses one logical cloud copy with provider-managed redundancy and has a one-time $19.97 setup fee unless that fee is waived. There are no monthly Archive fees, per-file fees, restore fees, or separate Archive storage charges. Archived files use the storage allowance and remain subject to the access status of the subscriber's PhotoView plan. A subscriber who needs more capacity may choose to upgrade the existing PhotoView plan at its published price.",
   },
   {
     title: "Referral storage bonuses",
@@ -67,7 +67,7 @@ export default function TermsPage() {
     "@type": "WebPage",
     name: "Terms and Conditions",
     description: metadata.description,
-    dateModified: "2026-07-20",
+    dateModified: "2026-12-25",
     publisher: { "@type": "Organization", name: "PhotoView.io", url: "https://photoview.io/" },
     url: "https://photoview.io/terms",
   }
@@ -79,7 +79,7 @@ export default function TermsPage() {
         <p className="text-sm uppercase tracking-[0.2em] text-[#d8a84f]">Legal</p>
         <h1 className="mt-3 text-4xl font-semibold md:text-5xl">Terms and Conditions</h1>
         <p className="mt-4 text-base leading-8 text-[#5f594f]">
-          Last updated July 20, 2026. These terms explain the basic rules for using PhotoView.io as a subscriber, visitor, or account administrator.
+          Last updated December 25, 2026. These terms explain the basic rules for using PhotoView.io as a subscriber, visitor, or account administrator.
         </p>
         <div className="mt-10 grid gap-5">
           {sections.map((section) => (

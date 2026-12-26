@@ -1,0 +1,128 @@
+"use client"
+
+import { CheckCircle2, CloudUpload, Download, FileImage, FolderUp, LockKeyhole, RefreshCcw, ShieldCheck, Trash2 } from "lucide-react"
+import { useRef, useState, type InputHTMLAttributes, type ReactNode } from "react"
+
+import { formatBytes } from "@/components/portfolio/account-controls"
+import { ArchiveFileTypePolicy, ArchiveFolderSyncPreview, ArchiveInformationPanel, ArchiveStorageDials } from "@/components/portfolio/archive-overview"
+import { ARCHIVE_ACCEPT, ARCHIVE_MAX_FILE_BYTES, isArchiveFileName } from "@/lib/archive-storage"
+
+type PreviewFile = {
+  deletedAt: string | null
+  extension: string
+  fileName: string
+  id: string
+  relativePath: string | null
+  restored: number
+  sizeBytes: number
+  verifiedAt: string
+}
+
+const initialFiles: PreviewFile[] = [
+  { deletedAt: null, extension: "CR3", fileName: "Monument-Valley-001.CR3", id: "raw-1", relativePath: "Photo Archive/2026/Utah/RAW", restored: 0, sizeBytes: 52_428_800, verifiedAt: "2026-12-25T15:42:00.000Z" },
+  { deletedAt: null, extension: "TIFF", fileName: "Ponte-Vecchio-master.TIFF", id: "tiff-1", relativePath: "Photo Archive/Italy/Finished Masters", restored: 2, sizeBytes: 184_549_376, verifiedAt: "2026-12-24T19:18:00.000Z" },
+  { deletedAt: null, extension: "XMP", fileName: "Ponte-Vecchio-master.xmp", id: "xmp-1", relativePath: "Photo Archive/Italy/Finished Masters", restored: 0, sizeBytes: 81_920, verifiedAt: "2026-12-24T19:18:00.000Z" },
+  { deletedAt: "2026-12-25T18:00:00.000Z", extension: "PSD", fileName: "Boston-Harbor-working.psd", id: "psd-1", relativePath: "Photo Archive/Boston/Working Files", restored: 0, sizeBytes: 624_951_296, verifiedAt: "2026-12-20T13:05:00.000Z" },
+]
+
+export function ArchivePreviewClient() {
+  const [files, setFiles] = useState(initialFiles)
+  const [view, setView] = useState<"active" | "trash">("active")
+  const [notice, setNotice] = useState("")
+  const [selectedIds, setSelectedIds] = useState<string[]>([])
+  const fileInput = useRef<HTMLInputElement>(null)
+  const folderInput = useRef<HTMLInputElement>(null)
+  const visibleFiles = files.filter((file) => view === "trash" ? file.deletedAt : !file.deletedAt)
+  const activeFiles = files.filter((file) => !file.deletedAt)
+  const archiveBytes = activeFiles.reduce((total, file) => total + file.sizeBytes, 0)
+  const byType = Object.entries(activeFiles.reduce<Record<string, number>>((counts, file) => {
+    counts[file.extension] = (counts[file.extension] ?? 0) + 1
+    return counts
+  }, {}))
+
+  function addFiles(selected: FileList | null) {
+    const chosen = Array.from(selected ?? [])
+    const rejected = chosen.filter((file) => !isArchiveFileName(file.name) || file.size > ARCHIVE_MAX_FILE_BYTES)
+    const additions = chosen.filter((file) => isArchiveFileName(file.name) && file.size <= ARCHIVE_MAX_FILE_BYTES).map((file, index) => ({
+      deletedAt: null,
+      extension: file.name.split(".").pop()?.toUpperCase() || "FILE",
+      fileName: file.name,
+      id: `preview-${Date.now()}-${index}`,
+      relativePath: (file as File & { webkitRelativePath?: string }).webkitRelativePath?.split("/").slice(0, -1).join("/") || "Manual upload",
+      restored: 0,
+      sizeBytes: file.size,
+      verifiedAt: new Date().toISOString(),
+    }))
+    setFiles((current) => [...additions, ...current])
+    setNotice(`${additions.length} accepted file${additions.length === 1 ? "" : "s"} added to this private demonstration.${rejected.length ? ` ${rejected.length} unsupported or oversized file${rejected.length === 1 ? " was" : "s were"} skipped.` : ""} No file left your computer.`)
+  }
+
+  function removeFile(id: string) {
+    setFiles((current) => current.map((file) => file.id === id ? { ...file, deletedAt: new Date().toISOString() } : file))
+    setNotice("Moved to Recently deleted. It remains recoverable for 30 days.")
+  }
+
+  function recoverFile(id: string) {
+    setFiles((current) => current.map((file) => file.id === id ? { ...file, deletedAt: null } : file))
+    setNotice("File recovered to the active Archive.")
+  }
+
+  function previewDownload(id: string) {
+    setFiles((current) => current.map((file) => file.id === id ? { ...file, restored: file.restored + 1 } : file))
+    setNotice("SHA-256 integrity verified. In the live product, a private restoration link would be prepared now.")
+  }
+
+  return (
+    <main className="min-h-screen bg-[#f5f2eb] px-5 py-8 text-[#1f211e] md:px-10">
+      <div className="mx-auto max-w-6xl">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+          <div><p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#9a6815]">Private development preview</p><h1 className="mt-2 text-3xl font-semibold">PhotoView Archive</h1><p className="mt-2 text-sm text-[#6f685d]">Testing as mitchrusso@yahoo.com · Nothing here is public or uploaded</p></div>
+          <span className="rounded-full border border-[#d9c28f] bg-[#fff8e8] px-3 py-1.5 text-xs font-semibold text-[#755016]">Pilot access enabled</span>
+        </div>
+
+        <section className="rounded-lg border border-[#ded6c9] bg-white p-6 shadow-sm">
+          <div className="grid gap-6 lg:grid-cols-[1fr_280px]">
+            <div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#b17a1a]">Private source-file storage</p><h2 className="mt-2 text-2xl font-semibold">Archive originals separately from finished work</h2><p className="mt-3 max-w-3xl text-sm leading-6 text-[#6f685d]">Choose individual camera files or entire folders. PhotoView preserves folder names, verifies every file with SHA-256, and keeps Archive files out of your Library, portfolios, websites, and public galleries.</p></div>
+            <div className="rounded-md border border-[#e5ded2] bg-[#fbfaf7] p-4"><ArchiveStorageDials archiveBytes={archiveBytes} limitBytes={150 * 1024 ** 3} usedBytes={5_476_000_000} /><p className="mt-3 text-center text-xs text-[#6f685d]">150 GB plan capacity</p></div>
+          </div>
+
+          <div className="mt-5 grid gap-3 md:grid-cols-3">
+            <Feature icon={ShieldCheck} title="Integrity checked" text="Every upload is fingerprinted and rechecked before download." />
+            <Feature icon={RefreshCcw} title="30-day recovery" text="Deleted files remain recoverable before permanent removal." />
+            <Feature icon={FileImage} title="Never published" text="Archive files stay separate from Library and portfolio publishing." />
+          </div>
+
+          <div className="mt-5 flex flex-wrap gap-3">
+            <input accept={ARCHIVE_ACCEPT} className="sr-only" multiple onChange={(event) => addFiles(event.target.files)} ref={fileInput} type="file" />
+            <input accept={ARCHIVE_ACCEPT} className="sr-only" multiple onChange={(event) => addFiles(event.target.files)} ref={folderInput} type="file" {...({ webkitdirectory: "" } as InputHTMLAttributes<HTMLInputElement>)} />
+            <button className="inline-flex h-11 items-center gap-2 rounded-md bg-[#1d2b22] px-4 text-sm font-semibold text-white" onClick={() => fileInput.current?.click()} type="button"><CloudUpload className="size-4" />Choose files</button>
+            <button className="inline-flex h-11 items-center gap-2 rounded-md border border-[#d7cec0] bg-white px-4 text-sm font-semibold" onClick={() => folderInput.current?.click()} type="button"><FolderUp className="size-4" />Choose a folder</button>
+            <label className="flex min-h-11 items-center gap-2 rounded-md border border-[#d7cec0] bg-white px-3 text-xs font-semibold">When a name and folder match<select className="rounded border border-[#d7cec0] px-2 py-1.5 text-xs" defaultValue="keep_both"><option value="keep_both">Keep both</option><option value="replace">Replace active copy</option><option value="skip">Skip existing file</option></select></label>
+          </div>
+          {notice ? <p className="mt-4 rounded-md border border-[#b9d6c2] bg-[#eff8f1] p-3 text-sm text-[#245734]" role="status">{notice}</p> : null}
+        </section>
+
+        <div className="mt-4 space-y-4">
+          <ArchiveFileTypePolicy />
+          <ArchiveFolderSyncPreview />
+        </div>
+
+        <section className="mt-4 rounded-lg border border-[#ded6c9] bg-white p-6 shadow-sm">
+          <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-xl font-semibold">{view === "active" ? "Archived files" : "Recently deleted"}</h2><p className="mt-1 text-sm text-[#6f685d]">{view === "active" ? `${activeFiles.length} verified files · ${byType.map(([type, count]) => `${count} ${type}`).join(" · ")}` : "Recover files before their 30-day deadline · deleted storage still counts"}</p><p className="mt-1 text-xs text-[#6f685d]">{view === "active" ? "Restore a copy downloads a verified file while the archived original remains stored." : "Select files to recover them or securely delete them now."}</p></div><div aria-label="Archive file view" className="flex flex-wrap items-center gap-2" role="group"><span className="text-xs font-semibold text-[#6f685d]">View:</span><ViewButton active={view === "active"} onClick={() => { setView("active"); setSelectedIds([]) }}>Active files ({activeFiles.length})</ViewButton><ViewButton active={view === "trash"} onClick={() => { setView("trash"); setSelectedIds([]) }}>Recently deleted ({files.length - activeFiles.length})</ViewButton></div></div>
+          <div className="mt-4 flex flex-wrap items-center gap-2 rounded-md border border-[#e5ded2] bg-[#fbfaf7] p-3"><label className="inline-flex items-center gap-2 text-xs font-semibold"><input checked={visibleFiles.length > 0 && selectedIds.length === visibleFiles.length} className="size-4 accent-[#b17a1a]" onChange={(event) => setSelectedIds(event.target.checked ? visibleFiles.map((file) => file.id) : [])} type="checkbox" />Select all shown</label><span className="text-xs text-[#6f685d]">{selectedIds.length} selected</span>{view === "trash" ? <><button className="ml-auto inline-flex h-9 items-center gap-2 rounded-md border border-[#d7cec0] px-3 text-xs font-semibold" type="button"><RefreshCcw className="size-3.5" />Recover selected</button><button className="inline-flex h-9 items-center gap-2 rounded-md border border-red-300 bg-red-50 px-3 text-xs font-semibold text-red-700" onClick={() => setNotice("The live product now emails a six-digit verification code and requires the phrase PERMANENTLY DELETE.")} type="button"><LockKeyhole className="size-3.5" />Permanently delete selected</button></> : <button className="ml-auto inline-flex h-9 items-center gap-2 rounded-md border border-[#d7cec0] px-3 text-xs font-semibold" type="button"><Trash2 className="size-3.5" />Move selected to Recently deleted</button>}</div>
+          <div className="mt-4 divide-y divide-[#eee7dc]">{visibleFiles.map((file) => <div className="grid gap-3 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center" key={file.id}><div className="flex min-w-0 items-start gap-3"><input aria-label={`Select ${file.fileName}`} checked={selectedIds.includes(file.id)} className="mt-0.5 size-4 accent-[#b17a1a]" onChange={() => setSelectedIds((current) => current.includes(file.id) ? current.filter((id) => id !== file.id) : [...current, file.id])} type="checkbox" /><div className="min-w-0"><div className="flex items-center gap-2"><CheckCircle2 className="size-4 shrink-0 text-emerald-600" /><p className="truncate text-sm font-semibold">{file.fileName}</p></div><p className="mt-1 text-xs text-[#6f685d]">{formatBytes(file.sizeBytes)} · {file.extension} · SHA-256 verified</p><p className="mt-1 truncate text-xs text-[#8a8072]">{file.relativePath}</p>{file.deletedAt ? <p className="mt-1 text-xs text-amber-700">Recoverable for 30 days from {new Date(file.deletedAt).toLocaleDateString()}</p> : null}{file.restored ? <p className="mt-1 text-xs text-emerald-700">{file.restored} verified restoration link{file.restored === 1 ? "" : "s"} prepared</p> : null}</div></div><div className="flex gap-2">{view === "active" ? <><button className="inline-flex h-10 items-center gap-2 rounded-md border border-[#d7cec0] px-3 text-sm font-semibold" onClick={() => previewDownload(file.id)} type="button"><Download className="size-4" />Restore a copy</button><button aria-label={`Delete ${file.fileName}`} className="inline-flex size-10 items-center justify-center rounded-md border border-[#d7cec0]" onClick={() => removeFile(file.id)} type="button"><Trash2 className="size-4" /></button></> : <button className="inline-flex h-10 items-center gap-2 rounded-md border border-[#d7cec0] px-3 text-sm font-semibold" onClick={() => recoverFile(file.id)} type="button"><RefreshCcw className="size-4" />Recover</button>}</div></div>)}</div>
+          <div className="mt-5 flex flex-col gap-3 border-t border-[#e5ded2] pt-5 sm:flex-row sm:items-center sm:justify-between"><div><p className="text-sm font-semibold">Delete the complete Archive</p><p className="mt-1 text-xs text-[#6f685d]">Requires a fresh email code and the phrase DELETE MY ARCHIVE.</p></div><button className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-red-300 px-4 text-sm font-semibold text-red-600" onClick={() => setNotice("The live product now emails a six-digit verification code and requires the phrase DELETE MY ARCHIVE.")} type="button"><LockKeyhole className="size-4" />Delete entire Archive</button></div>
+        </section>
+        <div className="mt-4"><ArchiveInformationPanel /></div>
+      </div>
+    </main>
+  )
+}
+
+function Feature({ icon: Icon, text, title }: { icon: typeof ShieldCheck; text: string; title: string }) {
+  return <div className="rounded-md border border-[#e5ded2] p-4"><Icon className="size-5 text-[#b17a1a]" /><p className="mt-2 text-sm font-semibold">{title}</p><p className="mt-1 text-xs leading-5 text-[#6f685d]">{text}</p></div>
+}
+
+function ViewButton({ active, children, onClick }: { active: boolean; children: ReactNode; onClick: () => void }) {
+  return <button aria-pressed={active} className={`rounded-md border px-3 py-2 text-xs font-semibold ${active ? "border-[#1d2b22] bg-[#1d2b22] text-white" : "border-[#d7cec0] bg-white"}`} onClick={onClick} type="button">{children}</button>
+}
