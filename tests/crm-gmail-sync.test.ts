@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { extractMailboxes, isPartnershipMessage, normalizedHost, prospectIdentity, slugifyProspect, syncQuery } from "../src/lib/partnership-crm/gmail-sync-rules.ts"
+import { canSkipGmailItem, extractMailboxes, isPartnershipMessage, normalizedHost, prospectIdentity, shouldRetryGmailRead, slugifyProspect, syncQuery } from "../src/lib/partnership-crm/gmail-sync-rules.ts"
 
 test("CRM Gmail synchronization parses display names and de-duplicates recipients", () => {
   assert.deepEqual(extractMailboxes('"Mitch Russo" <mitch@photoview.io>, Topaz Labs <help@topazlabs.com>, help@topazlabs.com'), [
@@ -29,4 +29,14 @@ test("CRM Gmail synchronization applies conservative partnership classification"
   assert.equal(isPartnershipMessage("Your receipt", "Thanks for your purchase"), false)
   assert.equal(normalizedHost("https://www.captureone.com/products"), "captureone.com")
   assert.equal(slugifyProspect("F-Stop Collaborate & Listen"), "f-stop-collaborate-listen")
+})
+
+test("CRM Gmail synchronization retries transient reads and isolates stale provider items", () => {
+  for (const status of [400, 408, 429, 500, 503]) assert.equal(shouldRetryGmailRead(status, 0), true)
+  for (const status of [400, 408, 429, 500, 503]) assert.equal(shouldRetryGmailRead(status, 1), false)
+  for (const status of [401, 403, 404]) assert.equal(shouldRetryGmailRead(status, 0), false)
+  assert.equal(canSkipGmailItem(400), true)
+  assert.equal(canSkipGmailItem(404), true)
+  assert.equal(canSkipGmailItem(401), false)
+  assert.equal(canSkipGmailItem(500), false)
 })

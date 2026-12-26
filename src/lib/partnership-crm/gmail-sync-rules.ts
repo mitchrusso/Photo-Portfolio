@@ -66,3 +66,11 @@ export function syncQuery(lastSyncAt: Date | null, full: boolean) {
   const overlap = new Date(lastSyncAt.getTime() - 7 * 24 * 60 * 60 * 1000)
   return `after:${overlap.toISOString().slice(0, 10).replaceAll("-", "/")} {from:me to:me}`
 }
+
+export function shouldRetryGmailRead(status: number, attempt: number) {
+  return attempt === 0 && (status === 400 || status === 408 || status === 429 || status >= 500)
+}
+
+export function canSkipGmailItem(status: number) {
+  return status === 400 || status === 404
+}
