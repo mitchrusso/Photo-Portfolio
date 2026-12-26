@@ -15,7 +15,7 @@ async function access(request: Request, { params }: RouteProps) {
   const writeBlock = await getSubscriptionWriteBlock(session.user.workspaceId)
   if (writeBlock) return { response: writeBlock }
   const { assetId } = await params
-  return { assetId, workspaceId: session.user.workspaceId }
+  return { assetId, userId: session.user.id, workspaceId: session.user.workspaceId }
 }
 
 export async function DELETE(request: Request, props: RouteProps) {
@@ -32,6 +32,7 @@ export async function DELETE(request: Request, props: RouteProps) {
     },
   })
   if (updated.count !== 1) return NextResponse.json({ error: "Archive file not found or already deleted." }, { status: 404 })
+  await getPrismaClient().archiveAuditEvent.create({ data: { action: "ASSET_MOVED_TO_RECENTLY_DELETED", actorUserId: result.userId, subjectId: result.assetId, subjectType: "ArchiveAsset", workspaceId: result.workspaceId } })
   return NextResponse.json({ ok: true, purgeAfter: archivePurgeAfter(deletedAt).toISOString() })
 }
 
@@ -49,5 +50,6 @@ export async function PATCH(request: Request, props: RouteProps) {
     },
   })
   if (restored.count !== 1) return NextResponse.json({ error: "This archive file is no longer available for recovery." }, { status: 410 })
+  await getPrismaClient().archiveAuditEvent.create({ data: { action: "ASSET_RECOVERED", actorUserId: result.userId, subjectId: result.assetId, subjectType: "ArchiveAsset", workspaceId: result.workspaceId } })
   return NextResponse.json({ ok: true })
 }

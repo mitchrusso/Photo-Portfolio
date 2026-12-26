@@ -54,6 +54,11 @@ export function PricingPlanGrid({ billingCycle, plans }: { billingCycle: "annual
               {recommended ? (
                 <p className="mt-4 rounded-md bg-[#fff7df] p-3 text-sm leading-6 text-[#59400f]">The complete portfolio and website experience, for less than the cost of one lens filter a month.</p>
               ) : null}
+              {plan.slug === "premier" ? (
+                <p className="mt-4 rounded-md border border-[#d8a84f] bg-[#fff8e8] p-3 text-sm font-semibold leading-6 text-[#59400f]">
+                  Premier benefit: the one-time $19.97 PhotoView Archive setup fee is waived.
+                </p>
+              ) : null}
               <ul className="mt-5 flex-1 space-y-3 text-sm leading-6 text-[#4f4a42]">
                 {includedFeatures.map((feature) => (
                   <li className="flex gap-2" key={feature}><Check className="mt-1 size-4 shrink-0 text-[#b37a1a]" />{feature}</li>

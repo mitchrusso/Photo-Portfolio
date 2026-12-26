@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto"
+import { ARCHIVE_PROVISIONING_FEE_CENTS } from "@/lib/archive-storage"
 import { getPrismaClient } from "@/lib/db"
 import { getPlanPriceId, type SubscriberPlan } from "@/lib/plans"
 
@@ -320,14 +321,17 @@ export async function persistTrialRegistration({
       where: { workspaceId: workspace.id },
     })
 
-    if (waiveArchiveProvisioningFee) {
+    if (waiveArchiveProvisioningFee || plan.slug === "premier") {
       const waivedAt = new Date()
+      const archiveWaiverReason = plan.slug === "premier"
+        ? "Archive setup fee included with the Premier plan."
+        : `Waived by registration coupon ${prospect.couponCode ?? prospect.couponCodeId}.`
       await tx.archiveProvisioning.upsert({
         create: {
-          feeCents: 1995,
+          feeCents: ARCHIVE_PROVISIONING_FEE_CENTS,
           status: "WAIVED",
           waivedAt,
-          waiverReason: `Waived by registration coupon ${prospect.couponCode ?? prospect.couponCodeId}.`,
+          waiverReason: archiveWaiverReason,
           workspaceId: workspace.id,
         },
         update: {},
@@ -338,7 +342,7 @@ export async function persistTrialRegistration({
           status: "WAIVED",
           stripeCheckoutSessionId: null,
           waivedAt,
-          waiverReason: `Waived by registration coupon ${prospect.couponCode ?? prospect.couponCodeId}.`,
+          waiverReason: archiveWaiverReason,
         },
         where: {
           status: { in: ["REQUIRED", "CHECKOUT_PENDING"] },

@@ -3,8 +3,13 @@ import test from "node:test"
 
 import {
   ARCHIVE_MAX_FILE_BYTES,
+  ARCHIVE_PLAN_USAGE_SUMMARY,
+  ARCHIVE_PRICING_SUMMARY,
+  ARCHIVE_SYNC_MAX_FILE_BYTES,
   ARCHIVE_PROVISIONING_FEE_CENTS,
+  ARCHIVE_PROVISIONING_FEE_LABEL,
   archiveContentType,
+  archiveFolderLabel,
   archiveObjectPath,
   archivePurgeAfter,
   archiveProvisioningIsActive,
@@ -12,13 +17,17 @@ import {
   isArchiveFileName,
   safeArchiveFileName,
   safeArchiveRelativePath,
+  summarizeArchiveAssets,
 } from "../src/lib/archive-storage.ts"
 import { planMediaBackup } from "../src/lib/media-backup.ts"
+import { reviewArchiveSelection } from "../src/lib/archive-upload-selection.ts"
+import { createArchiveStepUpChallenge, verifyArchiveStepUpChallenge } from "../src/lib/archive-step-up.ts"
+import { createArchiveDeviceToken } from "../src/lib/archive-device-token.ts"
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 
 test("archival storage accepts common RAW, master, and sidecar formats", () => {
-  for (const name of ["frame.CR3", "portrait.NEF", "trip.ARW", "master.TIFF", "negative.dng", "scan.tif", "layered.psd", "edit.xmp"]) {
+  for (const name of ["frame.CR3", "portrait.NEF", "trip.ARW", "master.TIFF", "negative.dng", "scan.tif", "layered.psd", "large-master.psb", "scan.jxl", "print.png", "proof.avif", "web.webp", "hasselblad.3fr", "hasselblad.fff", "kodak.kdc", "mamiya.mef", "pentax.ptx", "profile.icc", "edit.xmp"]) {
     assert.equal(isArchiveFileName(name), true, name)
   }
   assert.equal(isArchiveFileName("installer.exe"), false)
@@ -31,7 +40,45 @@ test("archive access follows paid or waived provisioning instead of plan tier", 
   assert.equal(archiveProvisioningIsActive("WAIVED"), true)
   assert.equal(archiveProvisioningIsActive("REQUIRED"), false)
   assert.equal(archiveProvisioningIsActive("CHECKOUT_PENDING"), false)
-  assert.equal(ARCHIVE_PROVISIONING_FEE_CENTS, 1995)
+  assert.equal(ARCHIVE_PROVISIONING_FEE_CENTS, 1997)
+  assert.equal(ARCHIVE_PROVISIONING_FEE_LABEL, "$19.97")
+  assert.match(ARCHIVE_PRICING_SUMMARY, /no monthly Archive fees, per-file fees, restore fees, or separate Archive storage charges/i)
+  assert.match(ARCHIVE_PLAN_USAGE_SUMMARY, /storage already included with your PhotoView plan/i)
+  assert.match(ARCHIVE_PLAN_USAGE_SUMMARY, /Upgrade your existing plan only if you need more capacity/i)
+})
+
+test("mixed folder review keeps valid files and explains unsupported, oversized, and duplicate entries", () => {
+  const raw = { lastModified: 1, name: "frame.CR3", relativePath: "Trip/RAW/frame.CR3", size: 100 }
+  const review = reviewArchiveSelection([
+    raw,
+    { ...raw },
+    { lastModified: 1, name: "notes.pdf", relativePath: "Trip/notes.pdf", size: 20 },
+    { lastModified: 1, name: "large.PSB", relativePath: "Trip/large.PSB", size: 2_001 },
+    { lastModified: 1, name: "master.TIFF", relativePath: "Trip/master.TIFF", size: 500 },
+  ], 2_000)
+
+  assert.deepEqual(review.accepted.map((file) => file.name), ["frame.CR3", "master.TIFF"])
+  assert.equal(review.selectedBytes, 600)
+  assert.equal(review.duplicateFiles, 1)
+  assert.equal(review.oversizedFiles, 1)
+  assert.equal(review.unsupportedFiles, 1)
+})
+
+test("archive storage totals include recoverable and pending-purge bytes without calling them active files", () => {
+  const now = new Date("2027-01-15T00:00:00.000Z")
+  const summary = summarizeArchiveAssets([
+    { checksumVerifiedAt: now, deletedAt: null, extension: "cr3", purgeAfter: null, sizeBytes: 100 },
+    { checksumVerifiedAt: now, deletedAt: new Date("2027-01-10T00:00:00.000Z"), extension: "tiff", purgeAfter: new Date("2027-02-10T00:00:00.000Z"), sizeBytes: 200 },
+    { checksumVerifiedAt: now, deletedAt: new Date("2026-12-01T00:00:00.000Z"), extension: "psb", purgeAfter: new Date("2027-01-14T00:00:00.000Z"), sizeBytes: 300 },
+  ], now)
+
+  assert.equal(summary.bytes, 600)
+  assert.equal(summary.activeBytes, 100)
+  assert.equal(summary.recoverableBytes, 200)
+  assert.equal(summary.pendingPurgeBytes, 300)
+  assert.equal(summary.files, 1)
+  assert.equal(summary.recoverableFiles, 1)
+  assert.deepEqual(summary.byType, { CR3: { bytes: 100, files: 1 } })
 })
 
 test("archive object names remain inside the workspace namespace", () => {
@@ -40,12 +87,23 @@ test("archive object names remain inside the workspace namespace", () => {
     archiveObjectPath("workspace-1", "asset-1", "Mitch's master 01.TIFF"),
     "archive/workspace-1/asset-1/Mitch-s-master-01.TIFF",
   )
-  assert.equal(ARCHIVE_MAX_FILE_BYTES, 5 * 1024 ** 3)
+  assert.equal(ARCHIVE_MAX_FILE_BYTES, 2 * 1024 ** 3)
+  assert.equal(ARCHIVE_SYNC_MAX_FILE_BYTES, 5 * 1024 ** 3)
   assert.equal(safeArchiveRelativePath("Pictures/2027/Italy/frame.CR3"), "Pictures/2027/Italy")
   assert.equal(safeArchiveRelativePath("../frame.CR3"), null)
   assert.equal(isArchiveSha256("a".repeat(64)), true)
   assert.equal(isArchiveSha256("not-a-checksum"), false)
   assert.equal(archivePurgeAfter(new Date("2027-01-01T00:00:00.000Z")).toISOString(), "2027-01-31T00:00:00.000Z")
+})
+
+test("archive inventory attributes top-level folders and issues one-time device credentials", () => {
+  assert.equal(archiveFolderLabel("Pictures/2027/Italy"), "Pictures")
+  assert.equal(archiveFolderLabel(null), "Root / individual files")
+  const credential = createArchiveDeviceToken("source-1")
+  assert.match(credential.token, /^pva_source-1\.[A-Za-z0-9_-]+$/)
+  assert.equal(credential.hash.length, 64)
+  assert.equal(credential.lastFour.length, 4)
+  assert.doesNotMatch(credential.hash, new RegExp(credential.lastFour))
 })
 
 test("the hourly storage worker removes abandoned archive staging objects", () => {
@@ -58,6 +116,23 @@ test("the hourly storage worker removes abandoned archive staging objects", () =
   assert.match(cleanupWorker, /ArchiveAssetStatus\.UPLOADING/)
   assert.match(cleanupWorker, /storageDeletionJob\.create/)
   assert.match(cleanupWorker, /purgeAfter: \{ lte: now \}/)
+})
+
+test("expired Archive storage is released only after the provider object is deleted", () => {
+  const cleanupWorker = readFileSync(join(process.cwd(), "src/lib/archive-cleanup.ts"), "utf8")
+  const deletionWorker = readFileSync(join(process.cwd(), "src/lib/storage-deletion.ts"), "utf8")
+
+  assert.doesNotMatch(cleanupWorker, /storageUsedBytes:/)
+  assert.doesNotMatch(cleanupWorker, /archiveAsset\.delete\(/)
+  assert.match(deletionWorker, /await deleteManagedPhotoObject\(job\.reference\)/)
+  assert.match(deletionWorker, /archiveAsset\.findUnique/)
+  assert.match(deletionWorker, /storageUsedBytes:/)
+  assert.match(deletionWorker, /type: "FILE_DELETED"/)
+  assert.match(deletionWorker, /archiveAsset\.delete/)
+  assert.ok(
+    deletionWorker.indexOf("await deleteManagedPhotoObject(job.reference)") < deletionWorker.indexOf("archiveAsset.findUnique"),
+    "the provider object must be deleted before Archive accounting is released",
+  )
 })
 
 test("standard Archive is excluded from the independently managed media backup", () => {
@@ -85,6 +160,7 @@ test("archive provisioning uses one-time Checkout and webhook fulfillment", () =
   const checkoutRoute = readFileSync(join(process.cwd(), "src/app/api/archive/provisioning/checkout/route.ts"), "utf8")
 
   assert.match(provisioning, /mode: "payment"/)
+  assert.match(provisioning, /unit_amount: attempt\.feeCents/)
   assert.match(provisioning, /paymentStatus !== "paid"/)
   assert.match(provisioning, /amountTotal !== expectedFee/)
   assert.match(provisioning, /idempotencyKey: `archive-provisioning:/)
@@ -94,6 +170,60 @@ test("archive provisioning uses one-time Checkout and webhook fulfillment", () =
   assert.match(webhook, /checkout\.session\.async_payment_succeeded/)
   assert.match(checkoutRoute, /isSameOriginRequest/)
   assert.match(checkoutRoute, /ARCHIVE_STRIPE_ACTIVATION_ENABLED/)
+})
+
+test("Archive pricing is consistent across subscriber and public comparison surfaces", () => {
+  const panel = readFileSync(join(process.cwd(), "src/components/portfolio/archive-storage-panel.tsx"), "utf8")
+  const overview = readFileSync(join(process.cwd(), "src/components/portfolio/archive-overview.tsx"), "utf8")
+  const pricing = readFileSync(join(process.cwd(), "src/app/pricing/page.tsx"), "utf8")
+  const home = readFileSync(join(process.cwd(), "src/app/page.tsx"), "utf8")
+  const comparison = readFileSync(join(process.cwd(), "src/app/portfolio-comparison/page.tsx"), "utf8")
+  const terms = readFileSync(join(process.cwd(), "src/app/terms/page.tsx"), "utf8")
+  const grid = readFileSync(join(process.cwd(), "src/components/site/pricing-plan-grid.tsx"), "utf8")
+
+  for (const source of [panel, overview, pricing, home, comparison]) {
+    assert.match(source, /ARCHIVE_PRICING_SUMMARY/)
+    assert.match(source, /ARCHIVE_PLAN_USAGE_SUMMARY/)
+  }
+  assert.match(home, /Private source-file Archive/)
+  assert.match(comparison, /Private source-file Archive/)
+  assert.match(terms, /one-time \$19\.97 setup fee/)
+  assert.match(terms, /no monthly Archive fees, per-file fees, restore fees, or separate Archive storage charges/i)
+  assert.match(grid, /Premier benefit: the one-time \$19\.97 PhotoView Archive setup fee is waived/)
+})
+
+test("Archive control plane includes source credentials, recovery manifests, exports, and scheduled integrity checks", () => {
+  const schema = readFileSync(join(process.cwd(), "prisma/schema.prisma"), "utf8")
+  const sourceRoute = readFileSync(join(process.cwd(), "src/app/api/archive/sources/route.ts"), "utf8")
+  const restoreRoute = readFileSync(join(process.cwd(), "src/app/api/archive/restores/route.ts"), "utf8")
+  const exportRoute = readFileSync(join(process.cwd(), "src/app/api/archive/export/route.ts"), "utf8")
+  const cleanupRoute = readFileSync(join(process.cwd(), "src/app/api/storage/cleanup/route.ts"), "utf8")
+
+  for (const model of ["ArchiveSource", "ArchiveRestoreJob", "ArchiveRestoreItem", "ArchiveIntegrityCheck", "ArchiveAuditEvent"]) assert.match(schema, new RegExp(`model ${model}`))
+  assert.match(sourceRoute, /createArchiveDeviceToken/)
+  assert.match(sourceRoute, /shown once/)
+  assert.match(restoreRoute, /conflictPolicy/)
+  assert.match(restoreRoute, /KEEP_BOTH/)
+  assert.match(exportRoute, /Content-Disposition/)
+  assert.match(cleanupRoute, /runScheduledArchiveIntegrityChecks/)
+})
+
+test("paired Archive desktops can upload, claim assigned recovery jobs, verify downloads, and report progress", () => {
+  const agent = readFileSync(join(process.cwd(), "scripts/photoview-archive-agent.mjs"), "utf8")
+  const assetsRoute = readFileSync(join(process.cwd(), "src/app/api/archive/assets/route.ts"), "utf8")
+  const downloadRoute = readFileSync(join(process.cwd(), "src/app/api/archive/assets/[assetId]/download/route.ts"), "utf8")
+  const jobsRoute = readFileSync(join(process.cwd(), "src/app/api/archive/restores/route.ts"), "utf8")
+  const jobRoute = readFileSync(join(process.cwd(), "src/app/api/archive/restores/[jobId]/route.ts"), "utf8")
+
+  assert.match(agent, /Local deletions were not propagated/)
+  assert.match(agent, /KEEP_BOTH/)
+  assert.match(agent, /Downloaded bytes failed the recovery checksum/)
+  assert.match(agent, /\.photoview-partial/)
+  assert.match(assetsRoute, /authenticateArchiveDevice/)
+  assert.match(downloadRoute, /active recovery for this device/)
+  assert.match(jobsRoute, /targetSourceId/)
+  assert.match(jobRoute, /RESTORE_FINISHED/)
+  assert.match(jobRoute, /completedBytes/)
 })
 
 test("archive fee waivers are auditable and never replace a paid activation", () => {
@@ -107,4 +237,42 @@ test("archive fee waivers are auditable and never replace a paid activation", ()
   assert.match(provisioning, /checkout\.payment_status === "paid"/)
   assert.match(onboarding, /waiveArchiveProvisioningFee/)
   assert.match(onboarding, /status: \{ in: \["REQUIRED", "CHECKOUT_PENDING"\] \}/)
+})
+
+test("Archive permanent-deletion verification is bound to workspace, scope, targets, email, and expiry", () => {
+  const now = Date.parse("2027-01-01T12:00:00.000Z")
+  const issued = createArchiveStepUpChallenge({ assetIds: ["asset-b", "asset-a"], email: "Mitch@example.com", scope: "selected", workspaceId: "workspace-1" }, now)
+  const expected = { assetIds: ["asset-a", "asset-b"], challenge: issued.challenge, code: issued.code, email: "mitch@example.com", scope: "selected" as const, workspaceId: "workspace-1" }
+
+  assert.equal(verifyArchiveStepUpChallenge(expected, now + 60_000), true)
+  assert.equal(verifyArchiveStepUpChallenge({ ...expected, assetIds: ["asset-a"] }, now + 60_000), false)
+  assert.equal(verifyArchiveStepUpChallenge({ ...expected, workspaceId: "workspace-2" }, now + 60_000), false)
+  assert.equal(verifyArchiveStepUpChallenge({ ...expected, code: "000000" }, now + 60_000), false)
+  assert.equal(verifyArchiveStepUpChallenge(expected, now + 11 * 60_000), false)
+
+  const completeArchive = createArchiveStepUpChallenge({ assetIds: ["asset-a", "asset-b"], email: "mitch@example.com", scope: "all", workspaceId: "workspace-1" }, now)
+  const completeExpected = { assetIds: ["asset-a", "asset-b"], challenge: completeArchive.challenge, code: completeArchive.code, email: "mitch@example.com", scope: "all" as const, workspaceId: "workspace-1" }
+  assert.equal(verifyArchiveStepUpChallenge(completeExpected, now + 60_000), true)
+  assert.equal(verifyArchiveStepUpChallenge({ ...completeExpected, assetIds: ["asset-a", "asset-b", "new-after-code"] }, now + 60_000), false)
+})
+
+test("Archive controls explain restoration, retained deletion storage, versions, and verified permanent deletion", () => {
+  const panel = readFileSync(join(process.cwd(), "src/components/portfolio/archive-storage-panel.tsx"), "utf8")
+  const overview = readFileSync(join(process.cwd(), "src/components/portfolio/archive-overview.tsx"), "utf8")
+  const destructiveRoute = readFileSync(join(process.cwd(), "src/app/api/archive/destructive/route.ts"), "utf8")
+  const assetRoute = readFileSync(join(process.cwd(), "src/app/api/archive/assets/route.ts"), "utf8")
+
+  assert.match(panel, /Restore a copy/)
+  assert.match(panel, /Permanently delete selected/)
+  assert.match(panel, /Delete entire Archive/)
+  assert.match(panel, /Replace active copy/)
+  assert.match(panel, /href="\/account">Review plan &amp; storage/)
+  assert.match(overview, /The archived original remains stored and unchanged/)
+  assert.match(overview, /counted toward storage/)
+  assert.match(destructiveRoute, /DELETE MY ARCHIVE/)
+  assert.match(destructiveRoute, /PERMANENTLY DELETE/)
+  assert.match(destructiveRoute, /sendArchiveDeletionCodeEmail/)
+  assert.match(destructiveRoute, /processStorageDeletionJobs/)
+  assert.match(assetRoute, /duplicateAction/)
+  assert.match(assetRoute, /replaceAssetId/)
 })
