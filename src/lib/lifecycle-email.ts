@@ -1,4 +1,6 @@
 import { createCancellationSurveyToken } from "@/lib/cancellation-survey-token"
+import { getPrismaClient } from "@/lib/db"
+import { emailRecipientHash, usesEssentialGmailFallback } from "@/lib/email-suppression"
 import { createEmailUnsubscribeToken } from "@/lib/email-unsubscribe-token"
 import type { FeatureAcademyKey } from "@/lib/feature-academy"
 import type { IncompleteCheckoutReminderKey } from "@/lib/incomplete-checkout-reminders"
@@ -358,21 +360,53 @@ export async function sendMagicLoginEmail(to: string, input: MagicLoginInput, id
     to,
   }
 
+  const normalizedRecipient = to.trim().toLowerCase()
+  const gmailFallback = normalizedRecipient.endsWith("@yahoo.com")
+    || await usesEssentialGmailFallback(normalizedRecipient)
+
   // Yahoo has intermittently accepted Resend submissions without placing the
-  // message in Inbox or Spam. The connected support Gmail mailbox has verified
-  // delivery to Yahoo, so use it first for these time-sensitive login links.
-  if (to.trim().toLowerCase().endsWith("@yahoo.com")) {
+  // message in Inbox or Spam. Addresses explicitly restored by support also
+  // use the verified support mailbox when Resend cannot remove its suppression.
+  if (gmailFallback) {
     try {
+      const deliveryKey = idempotencyKey || `magic-login:${normalizedRecipient}:${input.requestCode}`
       const gmail = await sendSupportGmail({
         body: payload.text,
-        deliveryKey: idempotencyKey || `magic-login:${to.trim().toLowerCase()}:${input.requestCode}`,
+        deliveryKey,
         html: payload.html,
         subject: payload.subject,
         to,
       })
-      if (gmail.state === "sent") return "sent"
+      if (gmail.state === "sent") {
+        if (process.env.DATABASE_URL) {
+          await getPrismaClient().emailDeliveryAttempt.upsert({
+            create: {
+              attempt: 1,
+              deliveryStatus: "DELIVERED",
+              deliveryUpdatedAt: new Date(),
+              durationMs: null,
+              messageType: "magic_login",
+              provider: "gmail",
+              providerMessageId: gmail.messageId,
+              recipientDomain: normalizedRecipient.split("@").at(-1) ?? null,
+              recipientHash: emailRecipientHash(normalizedRecipient),
+              requestId: deliveryKey,
+              status: "SENT",
+            },
+            update: {
+              deliveryStatus: "DELIVERED",
+              deliveryUpdatedAt: new Date(),
+              provider: "gmail",
+              providerMessageId: gmail.messageId,
+              status: "SENT",
+            },
+            where: { requestId_attempt: { attempt: 1, requestId: deliveryKey } },
+          })
+        }
+        return "sent"
+      }
     } catch (error) {
-      console.error("Yahoo magic login Gmail delivery failed; falling back to Resend", error)
+      console.error("Magic login Gmail delivery failed; falling back to Resend", error)
     }
   }
 

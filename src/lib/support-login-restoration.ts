@@ -1,5 +1,10 @@
 import { getPrismaClient } from "@/lib/db"
-import { emailRecipientHash, normalizedEmail } from "@/lib/email-suppression"
+import {
+  emailRecipientHash,
+  ESSENTIAL_GMAIL_FALLBACK_REASON,
+  ESSENTIAL_GMAIL_FALLBACK_SOURCE,
+  normalizedEmail,
+} from "@/lib/email-suppression"
 import { requestMagicLogin } from "@/lib/magic-login"
 import { recordOperationalEvent, resolveOperationalEventByFingerprint } from "@/lib/operational-monitoring"
 import { queueSupportEmail } from "@/lib/support-email-outbox"
@@ -10,6 +15,7 @@ import {
 } from "@/lib/support-login-restoration-rules"
 
 const TERMINAL_DELIVERY_STATES = new Set(["BOUNCED", "COMPLAINED", "FAILED", "SUPPRESSED"])
+const TERMINAL_DELIVERY_STATE_LIST = [...TERMINAL_DELIVERY_STATES]
 
 function pendingAttemptId(note: string | null) {
   if (!note?.startsWith(LOGIN_EMAIL_RESTORATION_DELIVERY_PENDING_PREFIX)) return null
@@ -56,6 +62,10 @@ async function startRestoration(report: {
       messageType: "magic_login",
       recipientHash: emailRecipientHash(email),
       status: "SENT",
+      OR: [
+        { deliveryStatus: null },
+        { deliveryStatus: { notIn: TERMINAL_DELIVERY_STATE_LIST } },
+      ],
     },
   })
   if (alreadyAccepted) {
@@ -72,8 +82,31 @@ async function startRestoration(report: {
   }
 
   const startedAt = new Date()
-  await removeResendSuppression(email)
-  await prisma.emailSuppression.deleteMany({ where: { recipientHash: emailRecipientHash(email) } })
+  try {
+    await removeResendSuppression(email)
+    await prisma.emailSuppression.deleteMany({ where: { recipientHash: emailRecipientHash(email) } })
+  } catch (error) {
+    // The production Resend key is intentionally send-only. When Resend cannot
+    // remove its provider-level suppression, explicit subscriber consent lets
+    // PhotoView use the authenticated support Gmail path for login links only.
+    await prisma.emailSuppression.upsert({
+      create: {
+        reason: ESSENTIAL_GMAIL_FALLBACK_REASON,
+        recipientHash: emailRecipientHash(email),
+        source: ESSENTIAL_GMAIL_FALLBACK_SOURCE,
+      },
+      update: {
+        reason: ESSENTIAL_GMAIL_FALLBACK_REASON,
+        source: ESSENTIAL_GMAIL_FALLBACK_SOURCE,
+      },
+      where: { recipientHash: emailRecipientHash(email) },
+    })
+    console.warn("Resend suppression removal unavailable; enabled consented Gmail login fallback", {
+      emailHash: emailRecipientHash(email),
+      error: error instanceof Error ? error.message : String(error),
+      reportId: report.id,
+    })
+  }
   const login = await requestMagicLogin(email, { forceResend: true })
   if (!login.sent) {
     const reason = `A fresh login email could not be accepted after suppression removal (${login.status}).`
@@ -99,6 +132,10 @@ async function startRestoration(report: {
       messageType: "magic_login",
       recipientHash: emailRecipientHash(email),
       status: "SENT",
+      OR: [
+        { deliveryStatus: null },
+        { deliveryStatus: { notIn: TERMINAL_DELIVERY_STATE_LIST } },
+      ],
     },
   })
   if (!attempt) throw new Error("The accepted login email attempt could not be identified.")
@@ -132,14 +169,24 @@ async function finishRestoration(report: {
   const deliveryStatus = attempt.deliveryStatus?.toUpperCase() ?? null
 
   if (deliveryStatus === "DELIVERED") {
-    const resolutionNote = `Removed the consented email suppression from PhotoView and Resend, then verified delivery of fresh login attempt ${attemptId}. The removal persists unless the recipient reports a future PhotoView message as spam.`
+    const gmailFallback = await prisma.emailDeliveryAttempt.findUnique({
+      select: { provider: true },
+      where: { id: attemptId },
+    })
+    const resolutionNote = gmailFallback?.provider === "gmail"
+      ? `Enabled the consented permanent Gmail fallback for PhotoView login links and verified delivery of fresh login attempt ${attemptId}. Other suppressed mail remains blocked.`
+      : `Removed the consented email suppression from PhotoView and Resend, then verified delivery of fresh login attempt ${attemptId}. The removal persists unless the recipient reports a future PhotoView message as spam.`
     const queued = await queueSupportEmail({
       body: [
         `Hi ${report.reporterName || "there"},`,
         "",
-        "Your PhotoView login email block has been removed from both PhotoView and our email provider. We also sent a fresh login link and verified that it was delivered to this address.",
+        gmailFallback?.provider === "gmail"
+          ? "Your PhotoView login emails now use our verified support mailbox instead of the provider path that was blocking them. We also sent a fresh login link and verified that it was delivered to this address."
+          : "Your PhotoView login email block has been removed from both PhotoView and our email provider. We also sent a fresh login link and verified that it was delivered to this address.",
         "",
-        "This is a permanent fix for the current suppression. It would only be applied again if your mailbox reports a future PhotoView message as spam. To help prevent that, please mark PhotoView messages as Not Spam and add the PhotoView sender to your Xfinity contacts.",
+        gmailFallback?.provider === "gmail"
+          ? "This login-delivery fix remains in place for future PhotoView login requests. To help with placement, please add support@photoview.io to your Xfinity contacts."
+          : "This is a permanent fix for the current suppression. It would only be applied again if your mailbox reports a future PhotoView message as spam. To help prevent that, please mark PhotoView messages as Not Spam and add the PhotoView sender to your Xfinity contacts.",
         "",
         "Best,",
         "PhotoView.io Support",
