@@ -101,6 +101,9 @@ export async function createDirectPhotoUpload(input: {
   })
   const uploadUrl = await getSignedUrl(getR2Client(config), command, {
     expiresIn: Math.max(60, Math.min(input.expiresIn ?? 10 * 60, Math.min(input.maxExpiresIn ?? 60 * 60, MAX_R2_SIGNED_URL_TTL_SECONDS))),
+    // Archive clients send this checksum as a request header. Keep it out of the
+    // presigned query so R2 both validates and persists the SHA-256 metadata.
+    unhoistableHeaders: input.checksumSha256Base64 ? new Set(["x-amz-checksum-sha256"]) : undefined,
   })
 
   return {
