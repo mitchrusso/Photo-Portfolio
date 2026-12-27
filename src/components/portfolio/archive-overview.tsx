@@ -57,7 +57,7 @@ export function ArchiveFileTypePolicy({ isDark = false }: { isDark?: boolean }) 
   const accepted = isDark ? "text-emerald-300" : "text-emerald-700"
   const rejected = isDark ? "text-red-300" : "text-red-700"
   return (
-    <details className={`group rounded-md border ${panel}`}>
+    <details className={`group rounded-md border ${panel}`} open>
       <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 marker:content-none">
         <div className="min-w-0"><p className="text-sm font-semibold">Supported file types and upload limits</p><p className={`mt-1 text-xs leading-5 ${muted}`}>Check accepted RAW, master, and sidecar formats before selecting files.</p></div>
         <ChevronDown aria-hidden="true" className="size-5 shrink-0 text-[#b17a1a] transition-transform group-open:rotate-180" />
@@ -109,7 +109,7 @@ export function ArchiveInformationPanel({ isDark = false, retentionDays = 30 }: 
   const panel = isDark ? "border-white/15 bg-white/5" : "border-[#e5ded2] bg-[#fbfaf7]"
   const muted = isDark ? "text-white/65" : "text-[#6f685d]"
   return (
-    <details className={`group rounded-md border ${panel}`}>
+    <details className={`group rounded-md border ${panel}`} open>
       <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 marker:content-none">
         <div className="flex min-w-0 items-start gap-3"><Info className="mt-0.5 size-5 shrink-0 text-[#b17a1a]" /><div><p className="text-sm font-semibold">Before you upload: how Archive works</p><p className={`mt-1 text-xs leading-5 ${muted}`}>Private copies, restoration, version handling, and secure deletion explained.</p></div></div>
         <ChevronDown aria-hidden="true" className="size-5 shrink-0 text-[#b17a1a] transition-transform group-open:rotate-180" />

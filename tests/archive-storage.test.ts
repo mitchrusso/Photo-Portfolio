@@ -421,6 +421,7 @@ test("Archive controls explain restoration, retained deletion storage, versions,
   assert.match(overview, /Desktop Folder Sync/)
   assert.match(overview, /Before you upload: how Archive works/)
   assert.match(overview, /Supported file types and upload limits/)
+  assert.equal((overview.match(/<details className=\{`group rounded-md border \$\{panel\}`\} open>/g) ?? []).length, 3)
   assert.match(destructiveRoute, /DELETE MY ARCHIVE/)
   assert.match(destructiveRoute, /PERMANENTLY DELETE/)
   assert.match(destructiveRoute, /sendArchiveDeletionCodeEmail/)
