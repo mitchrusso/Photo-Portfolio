@@ -15,6 +15,7 @@ import {
   archiveProvisioningIsActive,
   isArchiveSha256,
   isArchiveFileName,
+  safeArchiveObjectPrefix,
   safeArchiveFileName,
   safeArchiveRelativePath,
   summarizeArchiveAssets,
@@ -91,6 +92,11 @@ test("archive object names remain inside the workspace namespace", () => {
   assert.equal(
     archiveObjectPath("workspace-1", "asset-1", "Mitch's master 01.TIFF"),
     "archive/workspace-1/asset-1/Mitch-s-master-01.TIFF",
+  )
+  assert.equal(safeArchiveObjectPrefix("archive-pilot/../2026"), "archive-pilot/2026")
+  assert.equal(
+    archiveObjectPath("workspace-1", "asset-1", "frame.CR3", "archive-pilot-2026-12-26"),
+    "archive-pilot-2026-12-26/workspace-1/asset-1/frame.CR3",
   )
   assert.equal(ARCHIVE_MAX_FILE_BYTES, 2 * 1024 ** 3)
   assert.equal(ARCHIVE_SYNC_MAX_FILE_BYTES, 5 * 1024 ** 3)
