@@ -201,6 +201,7 @@ export async function sendTransactionalEmail(
       const responseBody = await response.json().catch(() => null) as {
         code?: unknown
         id?: unknown
+        message?: unknown
         name?: unknown
       } | null
       const retryable = isRetryableEmailStatus(response.status)
@@ -231,7 +232,11 @@ export async function sendTransactionalEmail(
         return "sent"
       }
 
-      const errorCode = safeCode(responseBody?.name) ?? safeCode(responseBody?.code) ?? `http_${response.status}`
+      const providerCode = safeCode(responseBody?.name) ?? safeCode(responseBody?.code) ?? `http_${response.status}`
+      const providerMessage = safeCode(responseBody?.message)
+      const errorCode = providerMessage
+        ? `${providerCode}:${providerMessage}`.slice(0, 190)
+        : providerCode
       await persistAttempt({
         attempt,
         durationMs: Date.now() - startedAt,
