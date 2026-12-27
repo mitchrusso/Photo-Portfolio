@@ -7,6 +7,10 @@ import { rankAiHelpRecipes } from "../src/lib/ai-help-recipes.ts"
 import { getSupportBrand } from "../src/lib/support-brands.ts"
 import { classifySupportDeliveryNotice } from "../src/lib/support-delivery-notice.ts"
 import { ignoreSupportMailboxMessage } from "../src/lib/support-mail-filter.ts"
+import {
+  isExplicitLoginEmailRestorationConsent,
+  loginEmailRestorationConsentRequired,
+} from "../src/lib/support-login-restoration-rules.ts"
 
 function read(path: string) {
   return readFileSync(join(process.cwd(), path), "utf8")
@@ -408,4 +412,26 @@ test("watchdogs are internal and independently scheduled with privacy-safe healt
   assert.match(alerts, /support-watchdog:support:escalations-open/)
   assert.match(alerts, /lifecycleState: "ESCALATED"/)
   assert.match(alerts, /supportOwnerWatchdogMessage/)
+})
+
+test("login email restoration requires an exact case marker and explicit unquoted consent", () => {
+  const source = read("src/lib/support-login-restoration.ts")
+  const watchdog = read("src/lib/support-watchdog.ts")
+  const workflow = read(".github/workflows/support-engine-watchdog.yml")
+
+  assert.equal(
+    loginEmailRestorationConsentRequired(" User@Example.com "),
+    "LOGIN_EMAIL_RESTORATION_CONSENT_REQUIRED|user@example.com",
+  )
+  assert.equal(isExplicitLoginEmailRestorationConsent("Yes, please restore login emails."), true)
+  assert.equal(isExplicitLoginEmailRestorationConsent("Please restore email delivery.\n\n> old message"), true)
+  assert.equal(isExplicitLoginEmailRestorationConsent("No, do not restore emails."), false)
+  assert.equal(isExplicitLoginEmailRestorationConsent("Thanks for checking."), false)
+  assert.equal(isExplicitLoginEmailRestorationConsent("> Yes, please restore login emails."), false)
+  assert.match(source, /api\.resend\.com\/suppressions/)
+  assert.match(source, /emailSuppression\.deleteMany/)
+  assert.match(source, /deliveryStatus === "DELIVERED"/)
+  assert.match(source, /targetReportStatus: "ANSWERED"/)
+  assert.match(watchdog, /processSupportLoginRestorations/)
+  assert.match(workflow, /workflow_dispatch:/)
 })

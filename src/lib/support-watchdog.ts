@@ -5,6 +5,7 @@ import { getSupportBrand } from "@/lib/support-brands"
 import { deliverSupportEmailOutbox } from "@/lib/support-email-outbox"
 import { processSupportCaseQueue, recoverVerifiedEscalatedQuestions, SUPPORT_BACKFILL_START, syncSupportMailbox } from "@/lib/support-engine"
 import { isSupportEngineAllClear, isSupportEngineOperational } from "@/lib/support-health"
+import { processSupportLoginRestorations } from "@/lib/support-login-restoration"
 
 const WORKER_NAME = "photoview-support-engine"
 export const EXTERNAL_WORKER_NAME = "photoview-external-support-watchdog"
@@ -151,6 +152,7 @@ export async function runSupportEngineCycle(now = new Date()) {
   })
   try {
     const mailbox = await syncSupportMailbox({ limit: 5_000 })
+    const loginRestorations = await processSupportLoginRestorations({ limit: 20 })
     // A mailbox sync can surface more cases than one queue batch. Drain a
     // bounded backlog before checking health so the watchdog does not report a
     // false outage merely because case 21 had to wait for another cycle.
@@ -172,7 +174,7 @@ export async function runSupportEngineCycle(now = new Date()) {
     })
     await resolveOperationalEventByFingerprint("support:cycle-failed")
     const watchdog = await runSupportWatchdog(completedAt)
-    return { alerts, cases, mailbox, recoveredQuestions, responses, watchdog }
+    return { alerts, cases, loginRestorations, mailbox, recoveredQuestions, responses, watchdog }
   } catch (error) {
     const message = error instanceof Error ? error.message.slice(0, 500) : "Support engine cycle failed."
     await prisma.supportWorkerHeartbeat.update({ data: { lastError: message }, where: { name: WORKER_NAME } })
