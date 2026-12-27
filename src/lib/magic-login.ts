@@ -26,7 +26,7 @@ function safeEquals(a: string, b: string) {
 
 export async function requestMagicLogin(
   email: string,
-  options: { forceResend?: boolean; returnPath?: string; testimonial?: boolean } = {},
+  options: { forceResend?: boolean; request?: Request; returnPath?: string; testimonial?: boolean } = {},
 ) {
   const normalizedEmail = email.trim().toLowerCase()
   if (isBlockedIdentity(normalizedEmail)) {
@@ -70,7 +70,7 @@ export async function requestMagicLogin(
   const requestCode = tokenHash.slice(0, 6).toUpperCase()
   const expiresAt = new Date(Date.now() + MAGIC_LOGIN_TTL_MINUTES * 60 * 1000)
   const returnPath = resolveLoginReturnPath(options.returnPath)
-  const loginUrl = `${getAppUrl()}/api/auth/magic?token=${encodeURIComponent(token)}&next=${encodeURIComponent(returnPath)}${options.testimonial ? "&testimonial=1" : ""}`
+  const loginUrl = `${getAppUrl(options.request)}/api/auth/magic?token=${encodeURIComponent(token)}&next=${encodeURIComponent(returnPath)}${options.testimonial ? "&testimonial=1" : ""}`
 
   const loginToken = await prisma.magicLoginToken.create({
     data: {

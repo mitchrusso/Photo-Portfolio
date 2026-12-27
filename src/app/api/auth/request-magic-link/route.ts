@@ -29,6 +29,7 @@ export async function POST(request: Request) {
 
   const result = await requestMagicLogin(parsed.data.email, {
     forceResend: parsed.data.resend === true,
+    request,
     returnPath: resolveLoginReturnPath(parsed.data.next),
     testimonial: parsed.data.testimonial === true,
   })

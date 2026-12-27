@@ -2837,6 +2837,36 @@ test("production app URLs do not trust an arbitrary request host", () => {
   }
 })
 
+test("private Archive preview login links remain on the approved preview host", () => {
+  const previousAppUrl = process.env.NEXT_PUBLIC_APP_URL
+  const previousBranchUrl = process.env.VERCEL_BRANCH_URL
+  const previousVercelEnv = process.env.VERCEL_ENV
+  const previousVercelUrl = process.env.VERCEL_URL
+  process.env.NEXT_PUBLIC_APP_URL = "https://photoview.io"
+  process.env.VERCEL_ENV = "preview"
+  process.env.VERCEL_BRANCH_URL = "photo-portfolio-git-agent-arch-e412e7-mitchrusso-8229s-projects.vercel.app"
+  process.env.VERCEL_URL = "photo-portfolio-preview-example.vercel.app"
+  try {
+    assert.equal(
+      getAppUrl(new Request("https://photoview-archive-preview.vercel.app/api/auth/request-magic-link"), "production"),
+      "https://photoview-archive-preview.vercel.app",
+    )
+    assert.equal(
+      getAppUrl(new Request("https://attacker.example/api/auth/request-magic-link"), "production"),
+      "https://photoview.io",
+    )
+  } finally {
+    if (previousAppUrl === undefined) delete process.env.NEXT_PUBLIC_APP_URL
+    else process.env.NEXT_PUBLIC_APP_URL = previousAppUrl
+    if (previousBranchUrl === undefined) delete process.env.VERCEL_BRANCH_URL
+    else process.env.VERCEL_BRANCH_URL = previousBranchUrl
+    if (previousVercelEnv === undefined) delete process.env.VERCEL_ENV
+    else process.env.VERCEL_ENV = previousVercelEnv
+    if (previousVercelUrl === undefined) delete process.env.VERCEL_URL
+    else process.env.VERCEL_URL = previousVercelUrl
+  }
+})
+
 test("Stripe replacement-card sessions use the secure payment method update flow", async () => {
   const previousFetch = globalThis.fetch
   const previousSecret = process.env.STRIPE_SECRET_KEY
