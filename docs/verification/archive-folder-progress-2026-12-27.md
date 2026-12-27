@@ -25,8 +25,9 @@
 - Full production build: pass; `/archive-preview`, `/dashboard`, and Archive APIs are present.
 - Full repository ESLint with `--max-warnings=0`: blocked by four unrelated pre-existing warnings in feedback reconciliation, logout navigation, attributed trial navigation, and website draft preview navigation.
 - Commit: `886c01b` (`Show Archive folder and upload progress`) pushed to `origin/agent/archive-pilot-preview`.
-- Vercel deployment: `dpl_3DrCJe7es9zYUj37szMAG5cQFsWk`, target `preview`, status READY.
-- Stable alias: `https://photoview-archive-preview.vercel.app` points to the deployment.
+- Browser-verified Vercel deployment: `dpl_3DrCJe7es9zYUj37szMAG5cQFsWk`, target `preview`, status READY.
+- Final branch deployment after adding this evidence: `dpl_HGdkQ23cCXEswxwqbx7EqLR1zjB3`, target `preview`, status READY. It contains the same executable Archive correction.
+- Stable alias: `https://photoview-archive-preview.vercel.app` points to the final branch deployment.
 - Authenticated browser verification: the deployed preview and the signed-in Dashboard Archive screen both displayed the 100% determinate review result. The signed-in screen successfully repeated the same selection after clearing it. The test selection was cleared afterward; no upload request was made and the Archive inventory remained at zero.
 
 ## Completion classification
