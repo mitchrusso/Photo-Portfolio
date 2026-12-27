@@ -1,4 +1,4 @@
-import { Check, Download, FolderSync, Info, LockKeyhole, X } from "lucide-react"
+import { Check, ChevronDown, Download, FolderSync, Info, LockKeyhole, UploadCloud, X } from "lucide-react"
 
 import { formatBytes } from "@/components/portfolio/account-controls"
 import {
@@ -57,12 +57,14 @@ export function ArchiveFileTypePolicy({ isDark = false }: { isDark?: boolean }) 
   const accepted = isDark ? "text-emerald-300" : "text-emerald-700"
   const rejected = isDark ? "text-red-300" : "text-red-700"
   return (
-    <section className={`rounded-md border p-5 ${panel}`}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#b17a1a]">File-type policy</p><h3 className="mt-1 text-lg font-semibold">What PhotoView Archive stores</h3></div>
+    <details className={`group rounded-md border ${panel}`}>
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 marker:content-none">
+        <div className="min-w-0"><p className="text-sm font-semibold">Supported file types and upload limits</p><p className={`mt-1 text-xs leading-5 ${muted}`}>Check accepted RAW, master, and sidecar formats before selecting files.</p></div>
+        <ChevronDown aria-hidden="true" className="size-5 shrink-0 text-[#b17a1a] transition-transform group-open:rotate-180" />
+      </summary>
+      <div className={`border-t px-5 pb-5 pt-4 ${isDark ? "border-white/15" : "border-[#e5ded2]"}`}>
         <p className={`text-xs ${muted}`}>Browser: {formatBytes(ARCHIVE_MAX_FILE_BYTES)} per file · Desktop sync: {formatBytes(ARCHIVE_SYNC_MAX_FILE_BYTES)} per file</p>
-      </div>
-      <div className="mt-4 grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+        <div className="mt-4 grid gap-4 lg:grid-cols-[1.6fr_1fr]">
         <div className={`rounded-md border p-4 ${panel}`}>
           <p className={`flex items-center gap-2 text-sm font-semibold ${accepted}`}><Check className="size-4" />Accepted</p>
           <div className="mt-3 space-y-3">{ARCHIVE_FILE_TYPE_GROUPS.map((group) => <div key={group.label}><p className={`text-xs font-semibold ${muted}`}>{group.label}</p><div className="mt-1.5 flex flex-wrap gap-1.5">{group.extensions.map((extension) => <span className={`rounded border px-2 py-1 text-[11px] font-semibold ${panel}`} key={extension}>{extension}</span>)}</div></div>)}</div>
@@ -73,7 +75,8 @@ export function ArchiveFileTypePolicy({ isDark = false }: { isDark?: boolean }) 
           <p className={`mt-4 text-xs leading-5 ${muted}`}>This separation prevents Archive from becoming general-purpose file storage. Lightroom XMP sidecars are accepted; Lightroom catalogs are not.</p>
         </div>
       </div>
-    </section>
+      </div>
+    </details>
   )
 }
 
@@ -81,17 +84,24 @@ export function ArchiveFolderSyncPreview({ isDark = false }: { isDark?: boolean 
   const panel = isDark ? "border-white/15 bg-white/5" : "border-[#e5ded2] bg-white"
   const muted = isDark ? "text-white/65" : "text-[#6f685d]"
   return (
-    <section className={`rounded-md border p-5 ${panel}`}>
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-        <div className="max-w-3xl">
-          <div className="flex items-center gap-2"><FolderSync className="size-5 text-[#b17a1a]" /><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#b17a1a]">Desktop folder sync</p><span className="rounded-full bg-[#fff1cf] px-2 py-1 text-[10px] font-semibold uppercase text-[#76500b]">In development</span></div>
-          <h3 className="mt-2 text-lg font-semibold">Choose folders once. PhotoView keeps the Archive current.</h3>
-          <p className={`mt-2 text-sm leading-6 ${muted}`}>The desktop application will make a one-way archival copy of new and changed files while preserving drive, folder, and device information. It will not delete, rename, or overwrite source files.</p>
-          <div className="mt-4 grid gap-2 text-xs sm:grid-cols-2"><p>✓ Pause and resume large transfers</p><p>✓ Exclude folders and file types</p><p>✓ Restore to the original or a new location</p><p>✓ Files up to {formatBytes(ARCHIVE_SYNC_MAX_FILE_BYTES)}</p></div>
+    <details className={`group rounded-md border ${panel}`} open>
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 marker:content-none">
+        <div className="flex min-w-0 items-start gap-3"><FolderSync className="mt-0.5 size-5 shrink-0 text-[#b17a1a]" /><div><p className="text-sm font-semibold">Choose how files enter your Archive</p><p className={`mt-1 text-xs leading-5 ${muted}`}>Upload in this browser now, or use smart Desktop Folder Sync when the desktop app is released.</p></div></div>
+        <ChevronDown aria-hidden="true" className="size-5 shrink-0 text-[#b17a1a] transition-transform group-open:rotate-180" />
+      </summary>
+      <div className={`grid gap-3 border-t px-5 pb-5 pt-4 md:grid-cols-2 ${isDark ? "border-white/15" : "border-[#e5ded2]"}`}>
+        <div className={`rounded-md border p-4 ${panel}`}>
+          <div className="flex items-center gap-2"><UploadCloud className="size-5 text-[#b17a1a]" /><h3 className="text-sm font-semibold">Browser upload — available now</h3></div>
+          <p className={`mt-2 text-xs leading-5 ${muted}`}>Select files or folders, review the selection, then keep this tab open while PhotoView copies and verifies every file. Your originals stay on your computer.</p>
         </div>
-        <button className="inline-flex h-10 shrink-0 cursor-not-allowed items-center justify-center gap-2 rounded-md border border-[#d7cec0] px-4 text-sm font-semibold opacity-55" disabled type="button"><Download className="size-4" />Desktop app coming soon</button>
+        <div className={`rounded-md border p-4 ${panel}`}>
+          <div className="flex flex-wrap items-center gap-2"><FolderSync className="size-5 text-[#b17a1a]" /><h3 className="text-sm font-semibold">Desktop Folder Sync</h3><span className="rounded-full bg-[#fff1cf] px-2 py-1 text-[10px] font-semibold uppercase text-[#76500b]">In development</span></div>
+          <p className={`mt-2 text-xs leading-5 ${muted}`}>With your permission, the desktop app will watch only the folders you approve and copy new or changed files to Archive. It will never move, rename, or delete the originals.</p>
+          <div className="mt-3 grid gap-2 text-xs sm:grid-cols-2"><p>✓ Pause or resume transfers</p><p>✓ Exclude folders or file types</p><p>✓ Preserve folder and device details</p><p>✓ Files up to {formatBytes(ARCHIVE_SYNC_MAX_FILE_BYTES)}</p></div>
+          <button className="mt-4 inline-flex h-10 cursor-not-allowed items-center justify-center gap-2 rounded-md border border-[#d7cec0] px-4 text-sm font-semibold opacity-55" disabled type="button"><Download className="size-4" />Desktop app coming soon</button>
+        </div>
       </div>
-    </section>
+    </details>
   )
 }
 
@@ -99,9 +109,13 @@ export function ArchiveInformationPanel({ isDark = false, retentionDays = 30 }: 
   const panel = isDark ? "border-white/15 bg-white/5" : "border-[#e5ded2] bg-[#fbfaf7]"
   const muted = isDark ? "text-white/65" : "text-[#6f685d]"
   return (
-    <section className={`rounded-md border p-5 ${panel}`}>
-      <div className="flex items-start gap-3"><Info className="mt-0.5 size-5 shrink-0 text-[#b17a1a]" /><div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#b17a1a]">How Archive works</p><h3 className="mt-1 text-lg font-semibold">Storage, restoration, versions, and deletion</h3></div></div>
-      <div className="mt-4 grid gap-4 md:grid-cols-2">
+    <details className={`group rounded-md border ${panel}`}>
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 marker:content-none">
+        <div className="flex min-w-0 items-start gap-3"><Info className="mt-0.5 size-5 shrink-0 text-[#b17a1a]" /><div><p className="text-sm font-semibold">Before you upload: how Archive works</p><p className={`mt-1 text-xs leading-5 ${muted}`}>Private copies, restoration, version handling, and secure deletion explained.</p></div></div>
+        <ChevronDown aria-hidden="true" className="size-5 shrink-0 text-[#b17a1a] transition-transform group-open:rotate-180" />
+      </summary>
+      <div className={`border-t px-5 pb-5 pt-4 ${isDark ? "border-white/15" : "border-[#e5ded2]"}`}>
+      <div className="grid gap-4 md:grid-cols-2">
         <div className={`rounded-md border p-4 ${panel}`}><h4 className="text-sm font-semibold">Archive is separate from your Library</h4><p className={`mt-2 text-xs leading-5 ${muted}`}>Archive stores private source files and masters. Restoring or archiving a file does not add it to a portfolio. Upload finished display work separately through the Library.</p></div>
         <div className={`rounded-md border p-4 ${panel}`}><h4 className="flex items-center gap-2 text-sm font-semibold"><Download className="size-4 text-[#b17a1a]" />Restore a copy</h4><p className={`mt-2 text-xs leading-5 ${muted}`}>PhotoView verifies the stored file, then your browser downloads a copy to its normal download location or asks where to save it. The archived original remains stored and unchanged.</p></div>
         <div className={`rounded-md border p-4 ${panel}`}><h4 className="text-sm font-semibold">Changes are not uploaded automatically yet</h4><p className={`mt-2 text-xs leading-5 ${muted}`}>Editing a restored file on your computer does not alter the Archive. Upload the changed file again and choose Keep both, Replace active copy, or Skip existing file. The future desktop application will provide one-way folder synchronization.</p></div>
@@ -109,6 +123,7 @@ export function ArchiveInformationPanel({ isDark = false, retentionDays = 30 }: 
       </div>
       <p className={`mt-4 text-xs font-semibold leading-5 ${muted}`}>{ARCHIVE_PRICING_SUMMARY} {ARCHIVE_PLAN_USAGE_SUMMARY}</p>
       <p className={`mt-2 text-xs leading-5 ${muted}`}>Review plan &amp; storage from the Archive usage panel when more capacity is needed. A secure email code confirms control of the signed-in account; never approve a deletion code you did not request.</p>
-    </section>
+      </div>
+    </details>
   )
 }

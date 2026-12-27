@@ -35,7 +35,6 @@
 No actionable P0, P1, or P2 findings remain.
 
 final result: passed
-
 ---
 
 # Ask AI concise how-to answers — Design QA — 2026-10-18
@@ -75,7 +74,6 @@ The supplied screenshot showed a long, unrelated website-builder explanation ove
 3. Post-fix browser evidence: the exact question returns three direct steps with no unrelated content. No actionable P0, P1, or P2 findings remain.
 
 final result: passed
-
 # Library Details scrolling and Save action — Design QA — 2026-11-03
 
 **Evidence**
@@ -1150,5 +1148,56 @@ final result: passed
 - Intentional difference: the production implementation retains the existing “serious photographers” banner and the multiple-website answer near the CTA because the user requested that the original homepage components be preserved.
 
 No actionable P0, P1, or P2 findings remain.
+
+final result: passed
+
+---
+
+## Archive upload workflow design QA
+
+- Source visual truth: `/var/folders/pt/w_f45rcx7nddwvv62qq35cww0000gn/T/TemporaryItems/NSIRD_screencaptureui_5FRBQA/Screenshot 2026-12-27 at 4.24.12 PM.png` plus the user-authored three-step workflow specification from December 27, 2026.
+- Source dimensions: 1590 × 429 px. The source is a cropped desktop state rather than a complete screen, so comparison focused on upload hierarchy, feedback, and terminology rather than whole-page geometry.
+- Implementation URL: `http://127.0.0.1:3012/archive-preview`
+- Implementation screenshots: `/tmp/photoview-archive-workflow-desktop.png` and `/tmp/photoview-archive-workflow-mobile.png`
+- Implementation dimensions: desktop 1440 × 1100 px; mobile 390 × 844 px. Browser CSS viewport and screenshot dimensions were 1:1 at device scale factor 1 in the interactive browser check. The separate headless mobile artifact has a known narrow-crop limitation and was not used to judge horizontal fit; the 390 × 844 interactive browser capture was used for that check.
+- State: no selection / before upload, with Desktop Folder Sync expanded and the two supporting explanations collapsed.
+
+## Full-view comparison evidence
+
+The revised screen moves upload-method guidance, Archive behavior, and file-type rules above the upload task. The primary workflow is a vertical progression with persistent labels: “Step One: Select Files to Archive,” “Step Two: Begin Upload,” and “Step Three: Upload Complete.” Desktop and 390 px mobile captures preserve that order and do not hide controls. The visual language remains consistent with the existing PhotoView cream, white, dark green, and gold system.
+
+## Focused region comparison evidence
+
+The upload region was checked separately because the source crop only showed the ready-to-upload state. The implementation now differentiates file selection from transfer, retains the upload-and-verification progress area in Step Two, and reserves Step Three for a completion summary plus a bounded scrolling list of the files from that upload. The Desktop Folder Sync disclosure explicitly says “In development,” and describes the future one-way, permission-based behavior without presenting it as currently available.
+
+## Required fidelity surfaces
+
+- Fonts and typography: existing application font stack, weights, uppercase eyebrow treatment, and compact helper copy are preserved; step titles remain readable at 390 px.
+- Spacing and layout rhythm: compact two-line disclosure rows precede the task; vertical step cards replace an ambiguous mixed state; controls wrap without hiding actions on mobile.
+- Colors and visual tokens: existing PhotoView neutral surfaces, gold accent, dark-green primary action, green completion, and red destructive states are reused.
+- Image quality and asset fidelity: no new imagery or substitute assets were introduced; existing icon components and storage dials are preserved.
+- Copy and content: terminology matches the user’s requested workflow. Browser upload is available now; Desktop Folder Sync is accurately marked as forthcoming. Completion copy explicitly states that files were copied and originals were not moved or deleted.
+
+## Primary interactions tested
+
+- Expanded and collapsed all three guidance disclosures.
+- Verified the Browser Upload and Desktop Folder Sync descriptions remain distinct.
+- Verified desktop and 390 px mobile rendering.
+- Verified the three workflow step labels and controls are present in order.
+- Checked browser console errors: none.
+
+## Comparison history
+
+1. Initial state: supporting explanations were below the uploader; step labels disappeared after completion; the completion state did not provide a dedicated list for the just-finished upload.
+2. Fixes: moved guidance above upload, converted long explanations to disclosures, added persistent step labels, added upload-specific asset tracking, and added a bounded completion list.
+3. Post-fix evidence: desktop and mobile captures listed above; no actionable P0, P1, or P2 issue remained in the checked states.
+
+## Findings
+
+No actionable P0, P1, or P2 findings remain.
+
+## Follow-up polish
+
+- P3: Once the desktop application exists, replace the disabled “coming soon” control with the signed download and pairing flow.
 
 final result: passed
