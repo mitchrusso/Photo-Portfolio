@@ -157,9 +157,11 @@ test("standard Archive is excluded from the independently managed media backup",
 
 test("archive upload and download require SHA-256 verification", () => {
   const route = readFileSync(join(process.cwd(), "src/app/api/archive/assets/route.ts"), "utf8")
+  const panel = readFileSync(join(process.cwd(), "src/components/portfolio/archive-storage-panel.tsx"), "utf8")
   const download = readFileSync(join(process.cwd(), "src/app/api/archive/assets/[assetId]/download/route.ts"), "utf8")
   assert.match(route, /checksumSha256/)
   assert.match(route, /ChecksumSHA256|checksumSha256Base64/)
+  assert.doesNotMatch(panel, /setRequestHeader\("x-amz-checksum-sha256"/)
   assert.doesNotMatch(route, /backupMediaObject/)
   assert.match(download, /X-PhotoView-Archive-Integrity/)
   assert.doesNotMatch(download, /restoreMediaObject/)
