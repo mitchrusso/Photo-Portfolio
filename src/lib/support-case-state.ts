@@ -1,6 +1,12 @@
 export const resolvedSupportStatuses = ["ANSWERED", "FIXED", "CLOSED"] as const
 
+const MAGIC_LOGIN_REPLY_SUBJECT = /^re:\s*Your PhotoView\.io login link \[[A-F0-9]{6}\]\s*$/i
+
 export type SupportMessageType = "bug" | "feedback" | "improvement" | "question"
+
+export function isMagicLoginReplySubject(subject: string) {
+  return MAGIC_LOGIN_REPLY_SUBJECT.test(subject.trim())
+}
 
 function cleanSupportText(value: string, max: number) {
   return value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim().slice(0, max)

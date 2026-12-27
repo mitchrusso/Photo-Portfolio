@@ -1,8 +1,9 @@
 import { createHash, randomUUID } from "node:crypto"
 
 import { rankAiHelpRecipes } from "@/lib/ai-help-recipes"
-import { classifySupportMessage, isBenignClosingReply, isDirectSupportQuestion, isResolvedSupportStatus, newestSupportReplyText, supportIntakeType, supportReplyTransition } from "@/lib/support-case-state"
+import { classifySupportMessage, isBenignClosingReply, isDirectSupportQuestion, isMagicLoginReplySubject, isResolvedSupportStatus, newestSupportReplyText, supportIntakeType, supportReplyTransition } from "@/lib/support-case-state"
 import { getPrismaClient } from "@/lib/db"
+import { emailRecipientHash } from "@/lib/email-suppression"
 import { dispatchAutomatedBugRepair, feedbackInitialStatus, type FeedbackReportType } from "@/lib/feedback-workflow"
 import { getSupportBrand, type SupportBrandKey } from "@/lib/support-brands"
 import { classifySupportDeliveryNotice } from "@/lib/support-delivery-notice"
@@ -23,6 +24,8 @@ export const SUPPORT_BACKFILL_START = new Date(
 export const SUPPORT_SELF_ROUTING_START = new Date(
   process.env.SUPPORT_SELF_ROUTING_START?.trim() || "2026-11-09T18:45:00.000Z",
 )
+
+const MAGIC_LOGIN_CASE_LOOKBACK_MS = 7 * 24 * 60 * 60 * 1000
 
 type SupportAttachmentInput = {
   contentType: string
@@ -50,6 +53,39 @@ export type CreateSupportCaseInput = {
   userId?: string | null
   workspaceId?: string | null
   workspaceLabel?: string | null
+}
+
+async function relatedMagicLoginSupportCase(
+  message: Awaited<ReturnType<typeof getSupportInboundMessage>>,
+) {
+  if (!isMagicLoginReplySubject(message.subject)) return null
+  const prisma = getPrismaClient()
+  const attempt = await prisma.emailDeliveryAttempt.findFirst({
+    select: { createdAt: true },
+    where: {
+      messageType: "magic_login",
+      provider: "gmail",
+      providerMessageId: message.threadId,
+      recipientHash: emailRecipientHash(message.fromEmail),
+      status: "SENT",
+    },
+  })
+  if (!attempt || message.receivedAt < attempt.createdAt) return null
+
+  const recovery = await prisma.supportEmailOutbox.findFirst({
+    orderBy: { createdAt: "desc" },
+    select: { reportId: true },
+    where: {
+      createdAt: {
+        gte: new Date(attempt.createdAt.getTime() - MAGIC_LOGIN_CASE_LOOKBACK_MS),
+        lte: message.receivedAt,
+      },
+      reportId: { not: null },
+      source: { startsWith: "support_auth_" },
+      toEmail: message.fromEmail.trim().toLowerCase(),
+    },
+  })
+  return recovery?.reportId ?? null
 }
 
 function clean(value: string, max: number) {
@@ -587,6 +623,7 @@ export async function syncSupportMailbox(options: { after?: Date; limit?: number
       orderBy: { createdAt: "desc" },
       where: { gmailThreadId: message.threadId },
     })
+    const relatedLoginCaseId = threadCase ? null : await relatedMagicLoginSupportCase(message)
     const deliveryNotice = classifySupportDeliveryNotice({ body: message.body, fromEmail: message.fromEmail, subject: message.subject })
     if (threadCase && deliveryNotice !== "NOT_DELIVERY_NOTICE") {
       if (deliveryNotice === "DELIVERY_DELAYED" || threadCase.status === "CLOSED") {
@@ -623,6 +660,11 @@ export async function syncSupportMailbox(options: { after?: Date; limit?: number
     if (threadCase) {
       const result = await appendMailboxReply(message, threadCase.id)
       if (result === "appended" || result === "answered") replies += 1
+      continue
+    }
+    if (relatedLoginCaseId) {
+      const result = await appendMailboxReply(message, relatedLoginCaseId)
+      if (result === "appended" || result === "answered" || result === "recorded_closure") replies += 1
       continue
     }
     const result = await createSupportCase({

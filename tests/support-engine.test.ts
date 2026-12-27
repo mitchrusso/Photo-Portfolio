@@ -11,6 +11,7 @@ import {
   isExplicitLoginEmailRestorationConsent,
   loginEmailRestorationConsentRequired,
 } from "../src/lib/support-login-restoration-rules.ts"
+import { isMagicLoginReplySubject } from "../src/lib/support-case-state.ts"
 
 function read(path: string) {
   return readFileSync(join(process.cwd(), path), "utf8")
@@ -434,4 +435,17 @@ test("login email restoration requires an exact case marker and explicit unquote
   assert.match(source, /targetReportStatus: "ANSWERED"/)
   assert.match(watchdog, /processSupportLoginRestorations/)
   assert.match(workflow, /workflow_dispatch:/)
+})
+
+test("replies to delivered magic-login emails retain support-case continuity", () => {
+  const source = read("src/lib/support-engine.ts")
+
+  assert.equal(isMagicLoginReplySubject("RE: Your PhotoView.io login link [E93D00]"), true)
+  assert.equal(isMagicLoginReplySubject("Re: Your PhotoView.io login link [54DBBC]"), true)
+  assert.equal(isMagicLoginReplySubject("Re: An unrelated login question"), false)
+  assert.match(source, /providerMessageId: message\.threadId/)
+  assert.match(source, /recipientHash: emailRecipientHash\(message\.fromEmail\)/)
+  assert.match(source, /source: \{ startsWith: "support_auth_" \}/)
+  assert.match(source, /appendMailboxReply\(message, relatedLoginCaseId\)/)
+  assert.match(source, /result === "recorded_closure"/)
 })
