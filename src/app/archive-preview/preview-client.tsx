@@ -5,7 +5,8 @@ import { useRef, useState, type InputHTMLAttributes, type ReactNode } from "reac
 
 import { formatBytes } from "@/components/portfolio/account-controls"
 import { ArchiveFileTypePolicy, ArchiveFolderSyncPreview, ArchiveInformationPanel, ArchiveStorageDials } from "@/components/portfolio/archive-overview"
-import { ARCHIVE_ACCEPT, ARCHIVE_MAX_FILE_BYTES, isArchiveFileName } from "@/lib/archive-storage"
+import { ARCHIVE_ACCEPT, ARCHIVE_MAX_FILE_BYTES } from "@/lib/archive-storage"
+import { reviewArchiveSelection } from "@/lib/archive-upload-selection"
 
 type PreviewFile = {
   deletedAt: string | null
@@ -29,6 +30,7 @@ export function ArchivePreviewClient() {
   const [files, setFiles] = useState(initialFiles)
   const [view, setView] = useState<"active" | "trash">("active")
   const [notice, setNotice] = useState("")
+  const [skippedFiles, setSkippedFiles] = useState<Array<{ name: string; reason: "duplicate" | "oversized" | "unsupported"; size: number }>>([])
   const [selectedIds, setSelectedIds] = useState<string[]>([])
   const fileInput = useRef<HTMLInputElement>(null)
   const folderInput = useRef<HTMLInputElement>(null)
@@ -42,8 +44,14 @@ export function ArchivePreviewClient() {
 
   function addFiles(selected: FileList | null) {
     const chosen = Array.from(selected ?? [])
-    const rejected = chosen.filter((file) => !isArchiveFileName(file.name) || file.size > ARCHIVE_MAX_FILE_BYTES)
-    const additions = chosen.filter((file) => isArchiveFileName(file.name) && file.size <= ARCHIVE_MAX_FILE_BYTES).map((file, index) => ({
+    const review = reviewArchiveSelection(chosen.map((file) => ({
+      file,
+      lastModified: file.lastModified,
+      name: file.name,
+      relativePath: (file as File & { webkitRelativePath?: string }).webkitRelativePath,
+      size: file.size,
+    })), ARCHIVE_MAX_FILE_BYTES)
+    const additions = review.accepted.map(({ file }, index) => ({
       deletedAt: null,
       extension: file.name.split(".").pop()?.toUpperCase() || "FILE",
       fileName: file.name,
@@ -53,8 +61,9 @@ export function ArchivePreviewClient() {
       sizeBytes: file.size,
       verifiedAt: new Date().toISOString(),
     }))
+    setSkippedFiles(review.skipped.map(({ file, reason }) => ({ name: file.name, reason, size: file.size })))
     setFiles((current) => [...additions, ...current])
-    setNotice(`${additions.length} accepted file${additions.length === 1 ? "" : "s"} added to this private demonstration.${rejected.length ? ` ${rejected.length} unsupported or oversized file${rejected.length === 1 ? " was" : "s were"} skipped.` : ""} No file left your computer.`)
+    setNotice(`${additions.length} supported file${additions.length === 1 ? "" : "s"} shown temporarily in this demonstration.${review.skipped.length ? ` ${review.skipped.length} file${review.skipped.length === 1 ? " was" : "s were"} skipped; expand the report below for filenames and reasons.` : ""} No file was uploaded or moved. PhotoView analyzed this selection locally, and every original remains on your computer.`)
   }
 
   function removeFile(id: string) {
@@ -100,6 +109,7 @@ export function ArchivePreviewClient() {
             <label className="flex min-h-11 items-center gap-2 rounded-md border border-[#d7cec0] bg-white px-3 text-xs font-semibold">When a name and folder match<select className="rounded border border-[#d7cec0] px-2 py-1.5 text-xs" defaultValue="keep_both"><option value="keep_both">Keep both</option><option value="replace">Replace active copy</option><option value="skip">Skip existing file</option></select></label>
           </div>
           {notice ? <p className="mt-4 rounded-md border border-[#b9d6c2] bg-[#eff8f1] p-3 text-sm text-[#245734]" role="status">{notice}</p> : null}
+          {skippedFiles.length ? <details className="mt-3 rounded-md border border-[#e6c98e] bg-[#fff8e8] p-3"><summary className="cursor-pointer text-sm font-semibold text-[#755016]">Show {skippedFiles.length} skipped file{skippedFiles.length === 1 ? "" : "s"}</summary><div className="mt-3 max-h-72 overflow-auto rounded border border-[#eadbb9] bg-white"><table className="w-full text-left text-xs"><thead className="sticky top-0 bg-[#f8f1df]"><tr><th className="px-3 py-2">File</th><th className="px-3 py-2">Size</th><th className="px-3 py-2">Reason</th></tr></thead><tbody>{skippedFiles.map((file, index) => <tr className="border-t border-[#eee5d2]" key={`${file.name}-${index}`}><td className="break-all px-3 py-2 font-medium">{file.name}</td><td className="whitespace-nowrap px-3 py-2">{formatBytes(file.size)}</td><td className="px-3 py-2">{file.reason === "unsupported" ? "Unsupported file type" : file.reason === "oversized" ? `Exceeds ${formatBytes(ARCHIVE_MAX_FILE_BYTES)} browser limit` : "Duplicate in this selection"}</td></tr>)}</tbody></table></div></details> : null}
         </section>
 
         <div className="mt-4 space-y-4">

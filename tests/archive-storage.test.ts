@@ -62,6 +62,11 @@ test("mixed folder review keeps valid files and explains unsupported, oversized,
   assert.equal(review.duplicateFiles, 1)
   assert.equal(review.oversizedFiles, 1)
   assert.equal(review.unsupportedFiles, 1)
+  assert.deepEqual(review.skipped.map(({ file, reason }) => [file.name, reason]), [
+    ["frame.CR3", "duplicate"],
+    ["notes.pdf", "unsupported"],
+    ["large.PSB", "oversized"],
+  ])
 })
 
 test("archive storage totals include recoverable and pending-purge bytes without calling them active files", () => {
@@ -266,6 +271,9 @@ test("Archive controls explain restoration, retained deletion storage, versions,
   assert.match(panel, /Permanently delete selected/)
   assert.match(panel, /Delete entire Archive/)
   assert.match(panel, /Replace active copy/)
+  assert.match(panel, /uploaded as private Archive/)
+  assert.match(panel, /The originals remain on your computer/)
+  assert.match(panel, /Show \{skippedFiles\.length\} skipped file/)
   assert.match(panel, /href="\/account">Review plan &amp; storage/)
   assert.match(overview, /The archived original remains stored and unchanged/)
   assert.match(overview, /counted toward storage/)
