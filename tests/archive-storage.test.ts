@@ -266,6 +266,9 @@ test("archive upload preserves SHA-256 identity while R2 verifies full-object CR
   assert.match(download, /checksumCrc64Nvme/)
   assert.doesNotMatch(route, /backupMediaObject/)
   assert.match(download, /X-PhotoView-Archive-Integrity/)
+  assert.match(download, /transport.*stream/)
+  assert.match(download, /getPhotoObjectStream/)
+  assert.match(panel, /download\?transport=stream/)
   assert.doesNotMatch(download, /restoreMediaObject/)
 })
 
