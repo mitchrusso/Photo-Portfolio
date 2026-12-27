@@ -1,5 +1,3 @@
-import { Buffer } from "node:buffer"
-
 import { getPrismaClient } from "@/lib/db"
 import { recordOperationalEvent } from "@/lib/operational-monitoring"
 import { getPhotoObjectMetadata } from "@/lib/photo-storage"
@@ -11,15 +9,15 @@ export async function verifyArchiveAssetIntegrity(input: { assetId: string; work
   })
   if (!asset) return { checked: false, reason: "unavailable" as const }
   const check = await prisma.archiveIntegrityCheck.create({
-    data: { assetId: asset.id, expectedBytes: asset.sizeBytes, expectedSha256: asset.checksumSha256, workspaceId: input.workspaceId },
+    data: { assetId: asset.id, expectedBytes: asset.sizeBytes, expectedCrc64Nvme: asset.checksumCrc64Nvme, expectedSha256: asset.checksumSha256, workspaceId: input.workspaceId },
   })
   const checkedAt = new Date()
   try {
     const metadata = await getPhotoObjectMetadata(asset.primaryReference)
-    const observedSha256 = metadata.checksumSha256Base64 ? Buffer.from(metadata.checksumSha256Base64, "base64").toString("hex") : null
-    if (metadata.contentLength !== Number(asset.sizeBytes) || observedSha256 !== asset.checksumSha256) throw new Error("Stored size or SHA-256 fingerprint did not match the verified Archive record.")
+    const observedCrc64Nvme = metadata.checksumCrc64NvmeBase64
+    if (metadata.contentLength !== Number(asset.sizeBytes) || !asset.checksumCrc64Nvme || observedCrc64Nvme !== asset.checksumCrc64Nvme) throw new Error("Stored size or R2-verified CRC64 fingerprint did not match the Archive record.")
     await prisma.$transaction([
-      prisma.archiveIntegrityCheck.update({ data: { checkedAt, observedBytes: BigInt(metadata.contentLength), observedSha256, status: "VERIFIED" }, where: { id: check.id } }),
+      prisma.archiveIntegrityCheck.update({ data: { checkedAt, observedBytes: BigInt(metadata.contentLength), observedCrc64Nvme, status: "VERIFIED" }, where: { id: check.id } }),
       prisma.archiveAsset.update({ data: { lastError: null, lastIntegrityAt: checkedAt }, where: { id: asset.id } }),
     ])
     return { checked: true, ok: true as const }

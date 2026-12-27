@@ -1,4 +1,3 @@
-import { Buffer } from "node:buffer"
 import { randomUUID } from "node:crypto"
 import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
@@ -39,6 +38,7 @@ export const dynamic = "force-dynamic"
 export const maxDuration = 300
 
 const initiateSchema = z.object({
+  checksumCrc64NvmeBase64: z.string().regex(/^[A-Za-z0-9+/]{11}=$/),
   checksumSha256: z.string().regex(/^[a-f0-9]{64}$/i),
   duplicateAction: z.enum(["keep_both", "replace", "skip"]).default("keep_both"),
   fileName: z.string().trim().min(1).max(255),
@@ -241,7 +241,7 @@ export async function POST(request: Request) {
   }
   const parsed = initiateSchema.safeParse(await request.json().catch(() => ({})))
   if (!parsed.success) return NextResponse.json({ error: "Choose a supported archive file within the allowed size and try again." }, { status: 400 })
-  const { checksumSha256, duplicateAction, fileName, fileSize, relativePath, sourceModifiedAt } = parsed.data
+  const { checksumCrc64NvmeBase64, checksumSha256, duplicateAction, fileName, fileSize, relativePath, sourceModifiedAt } = parsed.data
   if (context.authType === "device" && duplicateAction === "replace") {
     const replacementLimit = await checkRequestRateLimit(`archive-device-replacements:${context.sourceId}`, 100, 10 * 60 * 1000)
     if (!replacementLimit.allowed) {
@@ -284,9 +284,8 @@ export async function POST(request: Request) {
 
   const id = randomUUID()
   const contentType = archiveContentType(fileName) ?? "application/octet-stream"
-  const checksumSha256Base64 = Buffer.from(checksumSha256, "hex").toString("base64")
   const slot = await createDirectPhotoUpload({
-    checksumSha256Base64,
+    checksumCrc64NvmeBase64,
     contentType,
     expiresIn: 3 * 60 * 60,
     maxExpiresIn: 3 * 60 * 60,
@@ -295,6 +294,7 @@ export async function POST(request: Request) {
   await getPrismaClient().archiveAsset.create({
     data: {
       checksumSha256: checksumSha256.toLowerCase(),
+      checksumCrc64Nvme: checksumCrc64NvmeBase64,
       contentType,
       extension: archiveExtension(fileName),
       fileName: normalizedFileName,
@@ -311,7 +311,6 @@ export async function POST(request: Request) {
   })
   return NextResponse.json({
     assetId: id,
-    checksumSha256Base64,
     contentType,
     replaceAssetId: existing && duplicateAction === "replace" ? existing.id : undefined,
     uploadUrl: slot.uploadUrl,
@@ -344,8 +343,7 @@ export async function PUT(request: Request) {
     const expectedSize = Number(asset.sizeBytes)
     if (metadata.contentLength !== expectedSize) throw new Error("The uploaded file was incomplete and was not added to the archive.")
     if (metadata.contentType !== asset.contentType) throw new Error("The uploaded file type did not match the archive request.")
-    const uploadedChecksum = metadata.checksumSha256Base64 ? Buffer.from(metadata.checksumSha256Base64, "base64").toString("hex") : null
-    if (uploadedChecksum !== asset.checksumSha256) throw new Error("The uploaded file failed its SHA-256 integrity check.")
+    if (!asset.checksumCrc64Nvme || metadata.checksumCrc64NvmeBase64 !== asset.checksumCrc64Nvme) throw new Error("The uploaded file failed its R2-verified CRC64 integrity check.")
     const object = resolveR2ObjectReference(asset.primaryReference)
     if (!object) throw new Error("The archive storage reference is invalid.")
     const completedAt = new Date()

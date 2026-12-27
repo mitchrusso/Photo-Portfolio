@@ -1013,6 +1013,7 @@ model ArchiveAsset {
   primaryReference   String                  @unique
   storageEtag        String?
   checksumSha256     String
+  checksumCrc64Nvme  String?
   checksumVerifiedAt DateTime?
   protectionTier     ArchiveProtectionTier   @default(STANDARD)
   status             ArchiveAssetStatus      @default(UPLOADING)
@@ -1116,20 +1117,22 @@ model ArchiveRestoreItem {
 }
 
 model ArchiveIntegrityCheck {
-  id             String                 @id @default(cuid())
-  workspaceId    String
-  assetId        String
-  status         ArchiveIntegrityStatus @default(PENDING)
-  expectedBytes  BigInt
-  observedBytes  BigInt?
-  expectedSha256 String
-  observedSha256 String?
-  lastError      String?
-  checkedAt      DateTime?
-  createdAt      DateTime               @default(now())
-  updatedAt      DateTime               @updatedAt
-  workspace      Workspace              @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  asset          ArchiveAsset           @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  id                String                 @id @default(cuid())
+  workspaceId       String
+  assetId           String
+  status            ArchiveIntegrityStatus @default(PENDING)
+  expectedBytes     BigInt
+  observedBytes     BigInt?
+  expectedSha256    String
+  observedSha256    String?
+  expectedCrc64Nvme String?
+  observedCrc64Nvme String?
+  lastError         String?
+  checkedAt         DateTime?
+  createdAt         DateTime               @default(now())
+  updatedAt         DateTime               @updatedAt
+  workspace         Workspace              @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  asset             ArchiveAsset           @relation(fields: [assetId], references: [id], onDelete: Cascade)
 
   @@index([workspaceId, createdAt])
   @@index([status, createdAt])

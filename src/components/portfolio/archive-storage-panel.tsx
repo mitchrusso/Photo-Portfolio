@@ -1,5 +1,6 @@
 "use client"
 
+import { Crc64NvmeJs } from "@aws-sdk/checksums/crc"
 import { Hash } from "fast-sha256"
 import { AlertTriangle, CheckCircle2, CloudUpload, Download, FileDown, FileImage, FolderUp, Loader2, LockKeyhole, RefreshCcw, Search, ShieldCheck, Trash2, X } from "lucide-react"
 import Link from "next/link"
@@ -93,15 +94,20 @@ type PreparedRestore = {
 type RestoreDestination = "BROWSER_DOWNLOAD" | "ORIGINAL_LOCATION" | "NEW_LOCATION"
 type RestoreConflictPolicy = "KEEP_BOTH" | "SKIP_EXISTING"
 
-async function sha256File(file: File, onProgress: (percent: number) => void, signal: AbortSignal) {
-  const hash = new Hash()
+async function archiveChecksums(file: File, onProgress: (percent: number) => void, signal: AbortSignal) {
+  const sha256 = new Hash()
+  const crc64Nvme = new Crc64NvmeJs()
   const chunkBytes = 8 * 1024 * 1024
   for (let offset = 0; offset < file.size; offset += chunkBytes) {
     if (signal.aborted) throw new DOMException("Upload canceled", "AbortError")
-    hash.update(new Uint8Array(await file.slice(offset, offset + chunkBytes).arrayBuffer()))
+    const chunk = new Uint8Array(await file.slice(offset, offset + chunkBytes).arrayBuffer())
+    sha256.update(chunk)
+    crc64Nvme.update(chunk)
     onProgress(Math.min(100, Math.round(((offset + chunkBytes) / file.size) * 100)))
   }
-  return Array.from(hash.digest()).map((byte) => byte.toString(16).padStart(2, "0")).join("")
+  const checksumSha256 = Array.from(sha256.digest()).map((byte) => byte.toString(16).padStart(2, "0")).join("")
+  const checksumCrc64NvmeBase64 = btoa(String.fromCharCode(...await crc64Nvme.digest()))
+  return { checksumCrc64NvmeBase64, checksumSha256 }
 }
 
 function putArchiveFile(input: { contentType: string; file: File; onProgress: (percent: number) => void; signal: AbortSignal; uploadUrl: string }) {
@@ -217,10 +223,10 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
       for (const [index, file] of accepted.entries()) {
         const progress = (message: string, percent: number) => setUpload({ current: index + 1, fileName: file.name, message, percent, total: accepted.length })
         progress("Calculating integrity fingerprint", 0)
-        const checksumSha256 = await sha256File(file, (percent) => progress("Calculating integrity fingerprint", percent), abortController.signal)
+        const { checksumCrc64NvmeBase64, checksumSha256 } = await archiveChecksums(file, (percent) => progress("Calculating integrity fingerprint", percent), abortController.signal)
         progress("Reserving private archive space", 100)
         const initiation = await fetch("/api/archive/assets", {
-          body: JSON.stringify({ checksumSha256, duplicateAction, fileName: file.name, fileSize: file.size, fileType: file.type, relativePath: file.webkitRelativePath, sourceModifiedAt: file.lastModified }),
+          body: JSON.stringify({ checksumCrc64NvmeBase64, checksumSha256, duplicateAction, fileName: file.name, fileSize: file.size, fileType: file.type, relativePath: file.webkitRelativePath, sourceModifiedAt: file.lastModified }),
           headers: { "Content-Type": "application/json" },
           method: "POST",
           signal: abortController.signal,
