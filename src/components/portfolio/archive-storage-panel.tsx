@@ -70,6 +70,13 @@ type ArchiveResponse = {
 
 type UploadState = { current: number; fileName: string; message: string; percent: number; total: number } | null
 type SkippedArchiveFile = { name: string; reason: "duplicate" | "oversized" | "unsupported"; size: number }
+type PendingArchiveSelection = {
+  acceptedFiles: FolderFile[]
+  canUpload: boolean
+  selectedBytes: number
+  skippedCount: number
+  totalChosen: number
+}
 type ArchiveView = "active" | "trash"
 type DuplicateAction = "keep_both" | "replace" | "skip"
 type FolderFile = File & { webkitRelativePath?: string }
@@ -145,6 +152,7 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
   const [upload, setUpload] = useState<UploadState>(null)
   const [notice, setNotice] = useState("")
   const [skippedFiles, setSkippedFiles] = useState<SkippedArchiveFile[]>([])
+  const [pendingSelection, setPendingSelection] = useState<PendingArchiveSelection | null>(null)
   const [view, setView] = useState<ArchiveView>("active")
   const [selectedIds, setSelectedIds] = useState<string[]>([])
   const [duplicateAction, setDuplicateAction] = useState<DuplicateAction>("keep_both")
@@ -198,15 +206,50 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
       .finally(() => setLoading(false))
   }, [refresh])
 
+  function reviewFilesLocally(files: FolderFile[]) {
+    setError("")
+    setNotice("")
+    const review = reviewArchiveSelection(files.map((file) => ({ file, lastModified: file.lastModified, name: file.name, relativePath: file.webkitRelativePath, size: file.size })), data?.maxFileBytes ?? 0)
+    const acceptedFiles = review.accepted.map((entry) => entry.file)
+    const skippedCount = review.duplicateFiles + review.oversizedFiles + review.unsupportedFiles
+    setSkippedFiles(review.skipped.map(({ file, reason }) => ({ name: file.name, reason, size: file.size })))
+
+    if (!data || acceptedFiles.length === 0) {
+      setPendingSelection(null)
+      setError(`Local review found no supported files within the ${formatBytes(data?.maxFileBytes ?? 0)} browser limit. Nothing was uploaded.`)
+      return
+    }
+
+    const availableBytes = Math.max(0, data.access.storageLimitBytes - data.access.storageUsedBytes)
+    setPendingSelection({
+      acceptedFiles,
+      canUpload: review.selectedBytes <= availableBytes,
+      selectedBytes: review.selectedBytes,
+      skippedCount,
+      totalChosen: files.length,
+    })
+    if (review.selectedBytes > availableBytes) {
+      setError(`Local review complete, but this selection needs ${formatBytes(review.selectedBytes)} and the account has ${formatBytes(availableBytes)} available. Nothing was uploaded. Choose fewer files or use Review plan & storage to upgrade.`)
+    }
+  }
+
+  function clearPendingSelection() {
+    setPendingSelection(null)
+    setSkippedFiles([])
+    setError("")
+    setNotice("")
+    if (fileInputRef.current) fileInputRef.current.value = ""
+    if (folderInputRef.current) folderInputRef.current.value = ""
+  }
+
   async function uploadFiles(files: FolderFile[]) {
     if (!data?.access.uploadEnabled || files.length === 0) return
     setError("")
     setNotice("")
     const review = reviewArchiveSelection(files.map((file) => ({ file, lastModified: file.lastModified, name: file.name, relativePath: file.webkitRelativePath, size: file.size })), data.maxFileBytes)
-    setSkippedFiles(review.skipped.map(({ file, reason }) => ({ name: file.name, reason, size: file.size })))
     const accepted = review.accepted.map((entry) => entry.file)
     const { selectedBytes } = review
-    const skipped = review.duplicateFiles + review.oversizedFiles + review.unsupportedFiles
+    const skipped = skippedFiles.length
     if (accepted.length === 0) {
       setError(`No supported files within the ${formatBytes(data.maxFileBytes)} browser limit were selected.`)
       return
@@ -258,10 +301,14 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
         if (!completion.ok && completion.status !== 202) throw new Error(completed.error || `${file.name} could not be verified.`)
         await refresh("active")
       }
-      const reasons = [review.unsupportedFiles ? `${review.unsupportedFiles} unsupported` : "", review.oversizedFiles ? `${review.oversizedFiles} oversized` : "", review.duplicateFiles ? `${review.duplicateFiles} duplicate` : ""].filter(Boolean).join(", ")
+      const unsupportedFiles = skippedFiles.filter((file) => file.reason === "unsupported").length
+      const oversizedFiles = skippedFiles.filter((file) => file.reason === "oversized").length
+      const duplicateFiles = skippedFiles.filter((file) => file.reason === "duplicate").length
+      const reasons = [unsupportedFiles ? `${unsupportedFiles} unsupported` : "", oversizedFiles ? `${oversizedFiles} oversized` : "", duplicateFiles ? `${duplicateFiles} duplicate` : ""].filter(Boolean).join(", ")
       const added = accepted.length - existingSkipped
       const existingNote = existingSkipped ? `${existingSkipped} existing file${existingSkipped === 1 ? " was" : "s were"} skipped by your version setting.` : ""
-      setNotice(`${added} file${added === 1 ? "" : "s"} uploaded as private Archive ${added === 1 ? "copy" : "copies"} and integrity checked. The originals remain on your computer.${skipped ? ` Skipped: ${reasons}. Expand the skipped-file report below for filenames and reasons.` : ""}${existingNote ? ` ${existingNote}` : ""}`)
+      setNotice(`Archived: ${added} private ${added === 1 ? "copy was" : "copies were"} uploaded and integrity checked. The originals remain on your computer.${skipped ? ` Skipped: ${reasons}. Expand the skipped-file report below for filenames and reasons.` : ""}${existingNote ? ` ${existingNote}` : ""}`)
+      setPendingSelection(null)
     } catch (uploadError) {
       if (uploadError instanceof DOMException && uploadError.name === "AbortError") setNotice("Upload canceled. Completed files remain safely archived. If the current file had already transferred, it may still finish verification; refresh Archive before selecting it again.")
       else setError(uploadError instanceof Error ? uploadError.message : "The archive upload did not finish.")
@@ -515,13 +562,47 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
             {needsProvisioning && data.access.activationAvailable && data.access.writeEnabled ? <button className="mt-3 inline-flex h-10 items-center gap-2 rounded-md bg-[#1d2b22] px-4 text-sm font-semibold text-white disabled:cursor-wait disabled:opacity-70" disabled={activating} onClick={() => void activateArchive()} type="button">{activating ? <Loader2 className="size-4 animate-spin" /> : <ShieldCheck className="size-4" />}Activate Archive</button> : null}
           </div>
         ) : (
-          <div className="mt-5 flex flex-wrap gap-3">
-            <input accept={ARCHIVE_ACCEPT} className="sr-only" disabled={Boolean(upload)} multiple onChange={(event) => void uploadFiles(Array.from(event.target.files ?? []))} ref={fileInputRef} type="file" />
-            <input accept={ARCHIVE_ACCEPT} className="sr-only" disabled={Boolean(upload)} multiple onChange={(event) => void uploadFiles(Array.from(event.target.files ?? []))} ref={folderInputRef} type="file" {...({ webkitdirectory: "" } as InputHTMLAttributes<HTMLInputElement>)} />
-            <button className="inline-flex h-11 items-center gap-2 rounded-md bg-[#1d2b22] px-4 text-sm font-semibold text-white disabled:cursor-wait disabled:opacity-70" disabled={Boolean(upload)} onClick={() => fileInputRef.current?.click()} type="button">{upload ? <Loader2 className="size-4 animate-spin" /> : <CloudUpload className="size-4" />}{upload ? `Processing ${upload.current} of ${upload.total}` : "Choose files"}</button>
-            <button className={`inline-flex h-11 items-center gap-2 rounded-md border px-4 text-sm font-semibold ${surface}`} disabled={Boolean(upload)} onClick={() => folderInputRef.current?.click()} type="button"><FolderUp className="size-4" />Choose a folder</button>
-            {upload ? <button className={`inline-flex h-11 items-center gap-2 rounded-md border px-4 text-sm font-semibold ${surface}`} onClick={() => uploadAbortRef.current?.abort()} type="button"><X className="size-4" />Cancel</button> : null}
-            <label className={`flex min-h-11 items-center gap-2 rounded-md border px-3 text-xs font-semibold ${surface}`}>
+          <div className="mt-5 space-y-3">
+            <div className={`rounded-md border p-4 ${surface}`}>
+              <div className="flex items-start gap-3">
+                <span className={`flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${pendingSelection ? "bg-emerald-100 text-emerald-700" : "bg-[#f5e7c8] text-[#755016]"}`}>{pendingSelection ? <CheckCircle2 className="size-4" /> : "1"}</span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold">Review files locally</p>
+                  <p className={`mt-1 text-xs leading-5 ${muted}`}>PhotoView checks file types, sizes, duplicates, and available plan storage in this browser. <strong>Nothing is uploaded during this review.</strong></p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <input accept={ARCHIVE_ACCEPT} className="sr-only" disabled={Boolean(upload)} multiple onChange={(event) => reviewFilesLocally(Array.from(event.target.files ?? []))} ref={fileInputRef} type="file" />
+                    <input accept={ARCHIVE_ACCEPT} className="sr-only" disabled={Boolean(upload)} multiple onChange={(event) => reviewFilesLocally(Array.from(event.target.files ?? []))} ref={folderInputRef} type="file" {...({ webkitdirectory: "" } as InputHTMLAttributes<HTMLInputElement>)} />
+                    <button className="inline-flex h-10 items-center gap-2 rounded-md bg-[#1d2b22] px-4 text-sm font-semibold text-white disabled:cursor-wait disabled:opacity-70" disabled={Boolean(upload)} onClick={() => fileInputRef.current?.click()} type="button"><FileImage className="size-4" />Review files locally</button>
+                    <button className={`inline-flex h-10 items-center gap-2 rounded-md border px-4 text-sm font-semibold ${surface}`} disabled={Boolean(upload)} onClick={() => folderInputRef.current?.click()} type="button"><FolderUp className="size-4" />Review a folder locally</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className={`rounded-md border p-4 ${surface}`}>
+              <div className="flex items-start gap-3">
+                <span className={`flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${upload ? "bg-[#f5e7c8] text-[#755016]" : "bg-black/5 text-current"}`}>2</span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold">Upload to Archive</p>
+                  {!pendingSelection ? <p className={`mt-1 text-xs leading-5 ${muted}`}>Complete the local review first. No files are queued for upload.</p> : <>
+                    <p className={`mt-1 text-xs leading-5 ${muted}`}><strong>{pendingSelection.acceptedFiles.length.toLocaleString()} supported file{pendingSelection.acceptedFiles.length === 1 ? "" : "s"}</strong> · {formatBytes(pendingSelection.selectedBytes)} ready to upload{pendingSelection.skippedCount ? ` · ${pendingSelection.skippedCount.toLocaleString()} skipped` : ""}. Nothing has been uploaded yet; every original remains on your computer.</p>
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      <button className="inline-flex h-10 items-center gap-2 rounded-md bg-[#1d2b22] px-4 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50" disabled={Boolean(upload) || !pendingSelection.canUpload} onClick={() => void uploadFiles(pendingSelection.acceptedFiles)} type="button">{upload ? <Loader2 className="size-4 animate-spin" /> : <CloudUpload className="size-4" />}{upload ? `Uploading ${upload.current} of ${upload.total}` : `Upload ${pendingSelection.acceptedFiles.length.toLocaleString()} file${pendingSelection.acceptedFiles.length === 1 ? "" : "s"} to Archive`}</button>
+                      {!upload ? <button className={`h-10 rounded-md border px-3 text-xs font-semibold ${surface}`} onClick={clearPendingSelection} type="button">Clear reviewed selection</button> : <button className={`inline-flex h-10 items-center gap-2 rounded-md border px-3 text-xs font-semibold ${surface}`} onClick={() => uploadAbortRef.current?.abort()} type="button"><X className="size-4" />Cancel upload</button>}
+                    </div>
+                  </>}
+                </div>
+              </div>
+            </div>
+
+            <div className={`rounded-md border p-4 ${surface}`}>
+              <div className="flex items-start gap-3">
+                <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-black/5 text-xs font-bold">3</span>
+                <div><p className="text-sm font-semibold">Verify and mark Archived</p><p className={`mt-1 text-xs leading-5 ${muted}`}>PhotoView shows files in Archived files only after the upload completes and the stored copy passes its integrity check.</p></div>
+              </div>
+            </div>
+
+            <label className={`flex min-h-11 w-fit items-center gap-2 rounded-md border px-3 text-xs font-semibold ${surface}`}>
               When a file name and folder already exist
               <select className={`rounded border px-2 py-1.5 text-xs ${surface}`} disabled={Boolean(upload)} onChange={(event) => setDuplicateAction(event.target.value as DuplicateAction)} value={duplicateAction}>
                 <option value="keep_both">Keep both</option>
@@ -529,8 +610,8 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
                 <option value="skip">Skip existing file</option>
               </select>
             </label>
-            <p className={`w-full text-xs ${muted}`}>Browser uploads accept up to {formatBytes(data.maxFileBytes)} per file. Files count once toward your plan allowance.</p>
-            <p className={`w-full text-xs ${muted}`}>Replace active copy moves the previous version into Recently deleted for {data.retentionDays} days, so both versions count toward storage until the older one is permanently removed.</p>
+            <p className={`text-xs ${muted}`}>Browser uploads accept up to {formatBytes(data.maxFileBytes)} per file. Files count once toward your plan allowance.</p>
+            <p className={`text-xs ${muted}`}>Replace active copy moves the previous version into Recently deleted for {data.retentionDays} days, so both versions count toward storage until the older one is permanently removed.</p>
             {upload ? <div aria-live="polite" className="w-full" role="status"><div className="flex items-center justify-between gap-3 text-xs font-semibold"><span className="min-w-0 truncate">File {upload.current} of {upload.total}: {upload.fileName} · {upload.message}</span><span className="shrink-0">{upload.percent}%</span></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-black/10"><div className="h-full rounded-full bg-[#d8a84f] transition-[width]" style={{ width: `${upload.percent}%` }} /></div><p className={`mt-2 text-xs ${muted}`}>Keep this tab open until PhotoView finishes the integrity check.</p></div> : null}
           </div>
         )}
