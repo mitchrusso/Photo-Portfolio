@@ -273,3 +273,43 @@ body:has([data-portfolio-menu-open="true"]) .subscriber-floating-shortcut-tray {
     animation: none;
   }
 }
+
+@keyframes photoview-archive-restore-flight {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+    transform: scale(0.72);
+  }
+  12%,
+  82% {
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+.archive-restore-flight {
+  animation: photoview-archive-restore-flight 1.65s linear infinite;
+  offset-path: path("M 0 54 Q 58 -28 116 54");
+  offset-rotate: auto;
+  will-change: offset-distance, opacity, transform;
+}
+
+@media (min-width: 640px) {
+  .archive-restore-flight {
+    offset-path: path("M 0 58 Q 130 -34 260 58");
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .archive-restore-flight {
+    animation: none;
+    left: 50%;
+    opacity: 0.85;
+    top: 0.75rem;
+    transform: translateX(-50%);
+  }
+}

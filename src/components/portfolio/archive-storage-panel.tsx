@@ -2,12 +2,13 @@
 
 import { Crc64NvmeJs } from "@aws-sdk/checksums/crc"
 import { Hash } from "fast-sha256"
-import { AlertTriangle, CheckCircle2, CloudUpload, Download, FileDown, FileImage, FolderUp, Loader2, LockKeyhole, RefreshCcw, Search, ShieldCheck, Trash2, X } from "lucide-react"
+import { AlertTriangle, ArrowRight, CheckCircle2, Cloud, CloudUpload, Download, FileDown, FileImage, Folder, FolderUp, HardDrive, Loader2, LockKeyhole, RefreshCcw, Search, ShieldCheck, Trash2, X } from "lucide-react"
 import Link from "next/link"
 import { useCallback, useEffect, useRef, useState, type InputHTMLAttributes } from "react"
 
 import { formatBytes } from "@/components/portfolio/account-controls"
 import { ArchiveFileTypePolicy, ArchiveFolderSyncPreview, ArchiveInformationPanel, ArchiveStorageDials } from "@/components/portfolio/archive-overview"
+import { archiveRestoreDestinationLabel, startArchiveBrowserRestore, type ArchiveRestoreTransferPhase } from "@/lib/archive-restore-transfer"
 import { ARCHIVE_ACCEPT, ARCHIVE_FORMATS_LABEL, ARCHIVE_PLAN_USAGE_SUMMARY, ARCHIVE_PRICING_SUMMARY } from "@/lib/archive-storage"
 import { reviewArchiveSelection, reviewArchiveSelectionWithProgress } from "@/lib/archive-upload-selection"
 import { safeStripeCheckoutUrl } from "@/lib/stripe-checkout-url"
@@ -108,6 +109,28 @@ type PreparedRestore = {
 
 type RestoreDestination = "BROWSER_DOWNLOAD" | "ORIGINAL_LOCATION" | "NEW_LOCATION"
 type RestoreConflictPolicy = "KEEP_BOTH" | "SKIP_EXISTING"
+type RestoreDialogPhase = "ready" | "failed" | "canceled" | ArchiveRestoreTransferPhase
+type RestoreDialogState = {
+  assetId: string
+  error: string
+  fileName: string
+  loadedBytes: number
+  percent: number
+  phase: RestoreDialogPhase
+  totalBytes: number
+}
+
+function saveRestoredBlob(blob: Blob, fileName: string) {
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement("a")
+  link.href = url
+  link.download = fileName
+  link.style.display = "none"
+  document.body.append(link)
+  link.click()
+  link.remove()
+  window.setTimeout(() => URL.revokeObjectURL(url), 30_000)
+}
 
 async function archiveChecksums(file: File, onProgress: (percent: number) => void, signal: AbortSignal) {
   const sha256 = new Hash()
@@ -178,6 +201,7 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
   const [restoreBusy, setRestoreBusy] = useState(false)
   const [integrityBusy, setIntegrityBusy] = useState(false)
   const [preparedRestore, setPreparedRestore] = useState<PreparedRestore | null>(null)
+  const [restoreDialog, setRestoreDialog] = useState<RestoreDialogState | null>(null)
   const [restoreDestination, setRestoreDestination] = useState<RestoreDestination>("BROWSER_DOWNLOAD")
   const [restoreConflictPolicy, setRestoreConflictPolicy] = useState<RestoreConflictPolicy>("KEEP_BOTH")
   const [restoreTargetSourceId, setRestoreTargetSourceId] = useState("")
@@ -189,6 +213,7 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const folderInputRef = useRef<HTMLInputElement>(null)
   const uploadAbortRef = useRef<AbortController | null>(null)
+  const restoreAbortRef = useRef<(() => void) | null>(null)
   const archiveInventoryRef = useRef<HTMLElement>(null)
 
   const surface = isDark ? "border-white/15 bg-white/5" : "border-[#e5ded2] bg-white"
@@ -500,6 +525,47 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
     }
   }
 
+  function openRestoreDialog(asset: ArchiveAsset) {
+    setError("")
+    setRestoreDialog({
+      assetId: asset.id,
+      error: "",
+      fileName: asset.fileName,
+      loadedBytes: 0,
+      percent: 0,
+      phase: "ready",
+      totalBytes: asset.sizeBytes,
+    })
+  }
+
+  async function beginSingleRestore() {
+    if (!restoreDialog || restoreAbortRef.current) return
+    const target = restoreDialog
+    setRestoreDialog({ ...target, error: "", loadedBytes: 0, percent: 4, phase: "verifying" })
+    const transfer = startArchiveBrowserRestore({
+      expectedBytes: target.totalBytes,
+      fileName: target.fileName,
+      onProgress: (progress) => setRestoreDialog((current) => current?.assetId === target.assetId
+        ? { ...current, ...progress, error: "" }
+        : current),
+      saveBlob: saveRestoredBlob,
+      url: `/api/archive/assets/${target.assetId}/download`,
+    })
+    restoreAbortRef.current = transfer.abort
+    try {
+      await transfer.promise
+      setNotice(`Restored a verified copy of ${target.fileName} to your Downloads folder. The archived original remains safely stored and unchanged.`)
+      await refresh("active")
+    } catch (restoreError) {
+      const message = restoreError instanceof Error ? restoreError.message : "The archived copy could not be restored."
+      setRestoreDialog((current) => current?.assetId === target.assetId
+        ? { ...current, error: message, phase: message.startsWith("Recovery canceled") ? "canceled" : "failed" }
+        : current)
+    } finally {
+      restoreAbortRef.current = null
+    }
+  }
+
   async function checkSelectedIntegrity() {
     if (!selectedIds.length) return
     setIntegrityBusy(true)
@@ -576,6 +642,14 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
   const desktopSources = data.sources.filter((source) => source.kind === "DESKTOP_FOLDER" || source.kind === "DESKTOP_DRIVE").filter((source) => source.status === "ACTIVE")
   const lastUploadedAssets = uploadReceipt ? uploadReceipt.assetIds.map((assetId) => data.assets.find((asset) => asset.id === assetId)).filter((asset): asset is ArchiveAsset => Boolean(asset)) : []
   const uploadStatus = uploadReceipt ? "Upload complete" : upload ? "Uploading" : pendingSelection ? "Ready to upload" : selectionReview ? "Checking selection" : "Waiting for selection"
+  const restoreIsBusy = Boolean(restoreDialog && ["verifying", "transferring", "saving"].includes(restoreDialog.phase))
+  const restorePhaseLabel = restoreDialog?.phase === "ready" ? "Ready to restore"
+    : restoreDialog?.phase === "verifying" ? "Verifying archived original"
+      : restoreDialog?.phase === "transferring" ? "Copying from PhotoView cloud"
+        : restoreDialog?.phase === "saving" ? "Saving verified copy"
+          : restoreDialog?.phase === "complete" ? "Recovery complete"
+            : restoreDialog?.phase === "canceled" ? "Recovery canceled"
+              : "Recovery needs attention"
 
   return (
     <div className="space-y-4">
@@ -719,9 +793,55 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
               {asset.purgeAfter && <p className={`mt-1 text-xs ${warningText}`}>Recoverable until {new Date(asset.purgeAfter).toLocaleString()}</p>}
               {asset.lastError && <p className={`mt-1 text-xs ${dangerText}`}>{asset.lastError}</p>}
             </div></div>
-            <div className="flex flex-wrap gap-2">{view === "active" && asset.status === "AVAILABLE" ? <><a className={`inline-flex h-10 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold ${surface}`} href={`/api/archive/assets/${asset.id}/download`}><Download className="size-4" />Restore a copy</a><button aria-label={`Move ${asset.fileName} to Recently deleted`} className={`inline-flex size-10 items-center justify-center rounded-md border ${surface}`} onClick={() => void changeAsset(asset.id, "DELETE")} title="Move to Recently deleted" type="button"><Trash2 className="size-4" /></button></> : null}{view === "trash" ? <button className={`inline-flex h-10 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold ${surface}`} onClick={() => void changeAsset(asset.id, "PATCH")} type="button"><RefreshCcw className="size-4" />Recover</button> : null}</div>
+            <div className="flex flex-wrap gap-2">{view === "active" && asset.status === "AVAILABLE" ? <><button className={`inline-flex h-10 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold ${surface}`} onClick={() => openRestoreDialog(asset)} type="button"><Download className="size-4" />Restore a copy</button><button aria-label={`Move ${asset.fileName} to Recently deleted`} className={`inline-flex size-10 items-center justify-center rounded-md border ${surface}`} onClick={() => void changeAsset(asset.id, "DELETE")} title="Move to Recently deleted" type="button"><Trash2 className="size-4" /></button></> : null}{view === "trash" ? <button className={`inline-flex h-10 items-center justify-center gap-2 rounded-md border px-3 text-sm font-semibold ${surface}`} onClick={() => void changeAsset(asset.id, "PATCH")} type="button"><RefreshCcw className="size-4" />Recover</button> : null}</div>
           </div>)}</div>
         )}
+        {restoreDialog ? <div aria-labelledby="archive-restore-title" aria-modal="true" className="fixed inset-0 z-[100] flex items-center justify-center bg-black/65 p-3 backdrop-blur-sm sm:p-6" role="dialog">
+          <div className={`max-h-[calc(100vh-1.5rem)] w-full max-w-3xl overflow-y-auto rounded-xl border shadow-2xl sm:max-h-[calc(100vh-3rem)] ${isDark ? "border-white/20 bg-[#171b17] text-white" : "border-[#d9cbaa] bg-[#fbfaf7] text-[#1f211e]"}`}>
+            <div className={`flex items-start justify-between gap-4 border-b px-5 py-4 sm:px-7 ${isDark ? "border-white/15" : "border-[#e5ded2]"}`}>
+              <div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#b17a1a]">Archive recovery</p><h3 className="mt-1 text-xl font-semibold" id="archive-restore-title">Restore a verified copy</h3><p className={`mt-1 break-all text-sm ${muted}`}>{restoreDialog.fileName}</p></div>
+              <button aria-label="Close recovery window" className={`inline-flex size-10 shrink-0 items-center justify-center rounded-md border disabled:cursor-not-allowed disabled:opacity-40 ${surface}`} disabled={restoreIsBusy} onClick={() => setRestoreDialog(null)} type="button"><X className="size-4" /></button>
+            </div>
+
+            <div className="space-y-5 px-5 py-5 sm:px-7 sm:py-6">
+              <div className={`rounded-lg border p-4 sm:p-5 ${isDark ? "border-[#d8a84f]/35 bg-[#d8a84f]/8" : "border-[#e2c98f] bg-[#fff8e8]"}`}>
+                <div className="mx-auto flex max-w-xl items-end justify-between gap-3">
+                  <div className="flex w-24 shrink-0 flex-col items-center text-center"><span className="flex size-16 items-center justify-center rounded-full bg-[#1d2b22] text-[#f0bd54] shadow-lg"><Cloud className="size-8" /></span><span className="mt-2 text-xs font-semibold">PhotoView cloud</span></div>
+                  <div className="relative mb-11 h-16 min-w-24 flex-1" aria-hidden="true">
+                    <div className={`absolute inset-x-0 bottom-0 h-16 rounded-[50%] border-t-2 ${isDark ? "border-[#d8a84f]/35" : "border-[#b17a1a]/35"}`} />
+                    {Array.from({ length: 3 }, (_, index) => <span className="archive-restore-flight absolute left-0 top-0 flex size-7 items-center justify-center rounded-full bg-[#d8a84f] text-[#1d2b22] shadow-md" key={index} style={{ animationDelay: `${index * -0.55}s` }}><ArrowRight className="size-4" /></span>)}
+                  </div>
+                  <div className="flex w-32 shrink-0 flex-col items-center text-center"><span className="relative flex size-16 items-center justify-center rounded-lg bg-[#1d2b22] text-[#f0bd54] shadow-lg"><HardDrive className="size-8" /><Folder className="absolute -bottom-1 -right-1 size-7 rounded bg-[#f0bd54] p-1 text-[#1d2b22]" /></span><span className="mt-2 text-xs font-semibold">This computer</span><span className={`mt-0.5 max-w-full truncate text-[11px] ${muted}`}>Downloads</span></div>
+                </div>
+                <div className={`mx-auto mt-4 flex max-w-xl items-center gap-3 rounded-md border px-3 py-2 ${surface}`}><Folder className="size-4 shrink-0 text-[#b17a1a]" /><div className="min-w-0"><p className={`text-[10px] font-semibold uppercase tracking-[0.14em] ${muted}`}>Destination folder</p><p className="truncate text-sm font-semibold">{archiveRestoreDestinationLabel(restoreDialog.fileName)}</p></div></div>
+              </div>
+
+              <div aria-live="polite" className={`grid gap-4 rounded-lg border p-4 sm:grid-cols-[12rem_minmax(0,1fr)] sm:p-5 ${surface}`} role="status">
+                <div className="rounded-md bg-[#162019] p-4 text-center text-[#f0bd54] shadow-inner">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#f0bd54]/70">Recovery meter</p>
+                  <p className="mt-2 font-mono text-4xl font-bold tabular-nums tracking-[0.08em]" data-testid="archive-restore-meter">{String(restoreDialog.percent).padStart(3, "0")}%</p>
+                  <p className="mt-2 font-mono text-[11px] tabular-nums text-[#f5deb0]">{formatBytes(restoreDialog.loadedBytes)} / {formatBytes(restoreDialog.totalBytes)}</p>
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-start justify-between gap-3"><div><p className="text-sm font-semibold">{restorePhaseLabel}</p><p className={`mt-1 text-xs leading-5 ${muted}`}>{restoreDialog.phase === "ready" ? "PhotoView will verify the archived original before transferring a copy." : restoreDialog.phase === "complete" ? "The restored copy is in Downloads. The archived original is still protected in PhotoView." : restoreDialog.phase === "failed" || restoreDialog.phase === "canceled" ? restoreDialog.error : "Keep this window open while PhotoView verifies and transfers the file."}</p></div>{restoreDialog.phase === "complete" ? <CheckCircle2 className="size-6 shrink-0 text-emerald-600" /> : restoreIsBusy ? <Loader2 className="size-5 shrink-0 animate-spin text-[#b17a1a]" /> : null}</div>
+                  <div aria-label="Archive recovery progress" aria-valuemax={100} aria-valuemin={0} aria-valuenow={restoreDialog.percent} className="mt-4 h-4 overflow-hidden rounded-full bg-black/10" role="progressbar"><div className={`h-full rounded-full transition-[width] duration-300 ${restoreDialog.phase === "failed" ? "bg-red-500" : restoreDialog.phase === "complete" ? "bg-emerald-600" : "bg-[#d8a84f]"}`} style={{ width: `${restoreDialog.percent}%` }} /></div>
+                  <div className="mt-4 grid grid-cols-4 gap-1 text-center text-[10px] font-semibold"><span className={restoreDialog.percent >= 4 ? successText : muted}>Verify</span><span className={restoreDialog.percent >= 12 ? successText : muted}>Transfer</span><span className={restoreDialog.percent >= 98 ? successText : muted}>Save</span><span className={restoreDialog.percent === 100 ? successText : muted}>Complete</span></div>
+                </div>
+              </div>
+
+              {restoreDialog.error && restoreDialog.phase !== "canceled" ? <p className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-700">{restoreDialog.error}</p> : null}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className={`max-w-xl text-xs leading-5 ${muted}`}>This recovery creates a local copy. It does not remove, move, or change the file stored in PhotoView Archive.</p>
+                <div className="flex flex-wrap gap-2">
+                  {restoreDialog.phase === "ready" || restoreDialog.phase === "failed" || restoreDialog.phase === "canceled" ? <button className="inline-flex h-11 items-center gap-2 rounded-md bg-[#1d2b22] px-5 text-sm font-semibold text-white" onClick={() => void beginSingleRestore()} type="button"><Download className="size-4" />{restoreDialog.phase === "ready" ? "Begin recovery" : "Try again"}</button> : null}
+                  {restoreIsBusy ? <button className={`inline-flex h-11 items-center gap-2 rounded-md border px-4 text-sm font-semibold ${surface}`} onClick={() => restoreAbortRef.current?.()} type="button"><X className="size-4" />Cancel</button> : null}
+                  {restoreDialog.phase === "complete" ? <button className="inline-flex h-11 items-center gap-2 rounded-md bg-[#1d2b22] px-5 text-sm font-semibold text-white" onClick={() => setRestoreDialog(null)} type="button"><CheckCircle2 className="size-4" />Done</button> : null}
+                  {restoreDialog.phase === "failed" ? <a className={`inline-flex h-11 items-center gap-2 rounded-md border px-4 text-sm font-semibold ${surface}`} href={`/api/archive/assets/${restoreDialog.assetId}/download`}><FileDown className="size-4" />Standard browser download</a> : null}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div> : null}
         {destructiveConfirmation ? <div aria-live="polite" className="mt-5 rounded-md border border-red-300 bg-red-50 p-4 text-red-950" role="region">
           <div className="flex items-start gap-3"><AlertTriangle className="mt-0.5 size-5 shrink-0 text-red-700" /><div><h4 className="font-semibold">Permanent deletion cannot be undone</h4><p className="mt-1 text-sm leading-6">A six-digit code was sent to {destructiveConfirmation.emailHint}. This will permanently delete {destructiveConfirmation.fileCount} file{destructiveConfirmation.fileCount === 1 ? "" : "s"} and release approximately {formatBytes(destructiveConfirmation.retainedBytes)} after provider deletion succeeds.</p></div></div>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
