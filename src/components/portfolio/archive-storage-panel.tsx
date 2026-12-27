@@ -104,13 +104,12 @@ async function sha256File(file: File, onProgress: (percent: number) => void, sig
   return Array.from(hash.digest()).map((byte) => byte.toString(16).padStart(2, "0")).join("")
 }
 
-function putArchiveFile(input: { checksumSha256Base64: string; contentType: string; file: File; onProgress: (percent: number) => void; signal: AbortSignal; uploadUrl: string }) {
+function putArchiveFile(input: { contentType: string; file: File; onProgress: (percent: number) => void; signal: AbortSignal; uploadUrl: string }) {
   return new Promise<void>((resolve, reject) => {
     const request = new XMLHttpRequest()
     const abort = () => request.abort()
     request.open("PUT", input.uploadUrl)
     request.setRequestHeader("Content-Type", input.contentType)
-    request.setRequestHeader("x-amz-checksum-sha256", input.checksumSha256Base64)
     request.upload.onprogress = (event) => {
       if (event.lengthComputable) input.onProgress(Math.min(100, Math.round((event.loaded / event.total) * 100)))
     }
@@ -235,7 +234,6 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
 
         progress("Uploading original", 0)
         await putArchiveFile({
-          checksumSha256Base64: slot.checksumSha256Base64,
           contentType: slot.contentType || file.type || "application/octet-stream",
           file,
           onProgress: (percent) => progress("Uploading original", percent),
