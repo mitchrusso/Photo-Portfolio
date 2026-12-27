@@ -1,4 +1,7 @@
+"use client"
+
 import { Check, ChevronDown, Download, FolderSync, Info, LockKeyhole, UploadCloud, X } from "lucide-react"
+import { useId, useState, type ReactNode } from "react"
 
 import { formatBytes } from "@/components/portfolio/account-controls"
 import {
@@ -12,6 +15,23 @@ import {
 
 function percent(part: number, whole: number) {
   return whole > 0 ? Math.min(100, Math.max(0, (part / whole) * 100)) : 0
+}
+
+function ArchiveDisclosure({ children, description, icon, isDark, title }: { children: ReactNode; description: string; icon: ReactNode; isDark: boolean; title: string }) {
+  const [isOpen, setIsOpen] = useState(true)
+  const contentId = useId()
+  const panel = isDark ? "border-white/15 bg-white/5" : "border-[#e5ded2] bg-[#fbfaf7]"
+  const muted = isDark ? "text-white/65" : "text-[#6f685d]"
+
+  return (
+    <section className={`rounded-md border ${panel}`}>
+      <button aria-controls={contentId} aria-expanded={isOpen} className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left" onClick={() => setIsOpen((current) => !current)} type="button">
+        <span className="flex min-w-0 items-start gap-3">{icon}<span><span className="block text-sm font-semibold">{title}</span><span className={`mt-1 block text-xs leading-5 ${muted}`}>{description}</span></span></span>
+        <span className="flex shrink-0 items-center gap-2 text-xs font-semibold text-[#9a6a19]"><span>{isOpen ? "Hide details" : "Show details"}</span><ChevronDown aria-hidden="true" className={`size-5 transition-transform ${isOpen ? "rotate-180" : ""}`} /></span>
+      </button>
+      <div className={isOpen ? "block" : "hidden"} id={contentId}>{children}</div>
+    </section>
+  )
 }
 
 function StorageDial({ label, percentValue, value }: { label: string; percentValue: number; value: string }) {
@@ -57,11 +77,7 @@ export function ArchiveFileTypePolicy({ isDark = false }: { isDark?: boolean }) 
   const accepted = isDark ? "text-emerald-300" : "text-emerald-700"
   const rejected = isDark ? "text-red-300" : "text-red-700"
   return (
-    <details className={`group rounded-md border ${panel}`} open>
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 marker:content-none">
-        <div className="min-w-0"><p className="text-sm font-semibold">Supported file types and upload limits</p><p className={`mt-1 text-xs leading-5 ${muted}`}>Check accepted RAW, master, and sidecar formats before selecting files.</p></div>
-        <ChevronDown aria-hidden="true" className="size-5 shrink-0 text-[#b17a1a] transition-transform group-open:rotate-180" />
-      </summary>
+    <ArchiveDisclosure description="Check accepted RAW, master, and sidecar formats before selecting files." icon={<Info className="mt-0.5 size-5 shrink-0 text-[#b17a1a]" />} isDark={isDark} title="Supported file types and upload limits">
       <div className={`border-t px-5 pb-5 pt-4 ${isDark ? "border-white/15" : "border-[#e5ded2]"}`}>
         <p className={`text-xs ${muted}`}>Browser: {formatBytes(ARCHIVE_MAX_FILE_BYTES)} per file · Desktop sync: {formatBytes(ARCHIVE_SYNC_MAX_FILE_BYTES)} per file</p>
         <div className="mt-4 grid gap-4 lg:grid-cols-[1.6fr_1fr]">
@@ -76,7 +92,7 @@ export function ArchiveFileTypePolicy({ isDark = false }: { isDark?: boolean }) 
         </div>
       </div>
       </div>
-    </details>
+    </ArchiveDisclosure>
   )
 }
 
@@ -84,11 +100,7 @@ export function ArchiveFolderSyncPreview({ isDark = false }: { isDark?: boolean 
   const panel = isDark ? "border-white/15 bg-white/5" : "border-[#e5ded2] bg-white"
   const muted = isDark ? "text-white/65" : "text-[#6f685d]"
   return (
-    <details className={`group rounded-md border ${panel}`} open>
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 marker:content-none">
-        <div className="flex min-w-0 items-start gap-3"><FolderSync className="mt-0.5 size-5 shrink-0 text-[#b17a1a]" /><div><p className="text-sm font-semibold">Choose how files enter your Archive</p><p className={`mt-1 text-xs leading-5 ${muted}`}>Upload in this browser now, or use smart Desktop Folder Sync when the desktop app is released.</p></div></div>
-        <ChevronDown aria-hidden="true" className="size-5 shrink-0 text-[#b17a1a] transition-transform group-open:rotate-180" />
-      </summary>
+    <ArchiveDisclosure description="Upload in this browser now, or use smart Desktop Folder Sync when the desktop app is released." icon={<FolderSync className="mt-0.5 size-5 shrink-0 text-[#b17a1a]" />} isDark={isDark} title="Choose how files enter your Archive">
       <div className={`grid gap-3 border-t px-5 pb-5 pt-4 md:grid-cols-2 ${isDark ? "border-white/15" : "border-[#e5ded2]"}`}>
         <div className={`rounded-md border p-4 ${panel}`}>
           <div className="flex items-center gap-2"><UploadCloud className="size-5 text-[#b17a1a]" /><h3 className="text-sm font-semibold">Browser upload — available now</h3></div>
@@ -101,7 +113,7 @@ export function ArchiveFolderSyncPreview({ isDark = false }: { isDark?: boolean 
           <button className="mt-4 inline-flex h-10 cursor-not-allowed items-center justify-center gap-2 rounded-md border border-[#d7cec0] px-4 text-sm font-semibold opacity-55" disabled type="button"><Download className="size-4" />Desktop app coming soon</button>
         </div>
       </div>
-    </details>
+    </ArchiveDisclosure>
   )
 }
 
@@ -109,11 +121,7 @@ export function ArchiveInformationPanel({ isDark = false, retentionDays = 30 }: 
   const panel = isDark ? "border-white/15 bg-white/5" : "border-[#e5ded2] bg-[#fbfaf7]"
   const muted = isDark ? "text-white/65" : "text-[#6f685d]"
   return (
-    <details className={`group rounded-md border ${panel}`} open>
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 marker:content-none">
-        <div className="flex min-w-0 items-start gap-3"><Info className="mt-0.5 size-5 shrink-0 text-[#b17a1a]" /><div><p className="text-sm font-semibold">Before you upload: how Archive works</p><p className={`mt-1 text-xs leading-5 ${muted}`}>Private copies, restoration, version handling, and secure deletion explained.</p></div></div>
-        <ChevronDown aria-hidden="true" className="size-5 shrink-0 text-[#b17a1a] transition-transform group-open:rotate-180" />
-      </summary>
+    <ArchiveDisclosure description="Private copies, restoration, version handling, and secure deletion explained." icon={<Info className="mt-0.5 size-5 shrink-0 text-[#b17a1a]" />} isDark={isDark} title="Before you upload: how Archive works">
       <div className={`border-t px-5 pb-5 pt-4 ${isDark ? "border-white/15" : "border-[#e5ded2]"}`}>
       <div className="grid gap-4 md:grid-cols-2">
         <div className={`rounded-md border p-4 ${panel}`}><h4 className="text-sm font-semibold">Archive is separate from your Library</h4><p className={`mt-2 text-xs leading-5 ${muted}`}>Archive stores private source files and masters. Restoring or archiving a file does not add it to a portfolio. Upload finished display work separately through the Library.</p></div>
@@ -124,6 +132,6 @@ export function ArchiveInformationPanel({ isDark = false, retentionDays = 30 }: 
       <p className={`mt-4 text-xs font-semibold leading-5 ${muted}`}>{ARCHIVE_PRICING_SUMMARY} {ARCHIVE_PLAN_USAGE_SUMMARY}</p>
       <p className={`mt-2 text-xs leading-5 ${muted}`}>Review plan &amp; storage from the Archive usage panel when more capacity is needed. A secure email code confirms control of the signed-in account; never approve a deletion code you did not request.</p>
       </div>
-    </details>
+    </ArchiveDisclosure>
   )
 }
