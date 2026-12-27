@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
+import { Crc64NvmeJs } from "@aws-sdk/checksums/crc"
 
 import {
   ARCHIVE_MAX_FILE_BYTES,
@@ -155,13 +156,18 @@ test("standard Archive is excluded from the independently managed media backup",
   assert.equal(plan.skipped, 1)
 })
 
-test("archive upload and download require SHA-256 verification", () => {
+test("archive upload preserves SHA-256 identity while R2 verifies full-object CRC64", async () => {
   const route = readFileSync(join(process.cwd(), "src/app/api/archive/assets/route.ts"), "utf8")
   const panel = readFileSync(join(process.cwd(), "src/components/portfolio/archive-storage-panel.tsx"), "utf8")
   const download = readFileSync(join(process.cwd(), "src/app/api/archive/assets/[assetId]/download/route.ts"), "utf8")
+  const checksum = new Crc64NvmeJs()
+  checksum.update(new TextEncoder().encode("123456789"))
+  assert.equal(Buffer.from(await checksum.digest()).toString("base64"), "rosUhgp5mIg=")
   assert.match(route, /checksumSha256/)
-  assert.match(route, /ChecksumSHA256|checksumSha256Base64/)
+  assert.match(route, /checksumCrc64NvmeBase64/)
+  assert.match(panel, /Crc64NvmeJs/)
   assert.doesNotMatch(panel, /setRequestHeader\("x-amz-checksum-sha256"/)
+  assert.match(download, /checksumCrc64Nvme/)
   assert.doesNotMatch(route, /backupMediaObject/)
   assert.match(download, /X-PhotoView-Archive-Integrity/)
   assert.doesNotMatch(download, /restoreMediaObject/)
@@ -231,6 +237,8 @@ test("paired Archive desktops can upload, claim assigned recovery jobs, verify d
   assert.match(agent, /Local deletions were not propagated/)
   assert.match(agent, /KEEP_BOTH/)
   assert.match(agent, /Downloaded bytes failed the recovery checksum/)
+  assert.match(agent, /Crc64NvmeJs/)
+  assert.doesNotMatch(agent, /"x-amz-checksum-sha256"/)
   assert.match(agent, /\.photoview-partial/)
   assert.match(assetsRoute, /authenticateArchiveDevice/)
   assert.match(downloadRoute, /active recovery for this device/)

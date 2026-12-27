@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import { createHash } from "node:crypto"
+import { Crc64NvmeJs } from "@aws-sdk/checksums/crc"
 import { createReadStream, createWriteStream } from "node:fs"
 import { lstat, mkdir, readFile, readdir, rename, stat, unlink, writeFile } from "node:fs/promises"
 import { homedir } from "node:os"
@@ -95,10 +96,14 @@ async function walk(root) {
   return files.sort((a, b) => a.relativePath.localeCompare(b.relativePath))
 }
 
-async function sha256(path) {
-  const hash = createHash("sha256")
-  for await (const chunk of createReadStream(path)) hash.update(chunk)
-  return hash.digest("hex")
+async function archiveChecksums(path) {
+  const sha256 = createHash("sha256")
+  const crc64Nvme = new Crc64NvmeJs()
+  for await (const chunk of createReadStream(path)) {
+    sha256.update(chunk)
+    crc64Nvme.update(chunk)
+  }
+  return { checksumCrc64NvmeBase64: Buffer.from(await crc64Nvme.digest()).toString("base64"), checksumSha256: sha256.digest("hex") }
 }
 
 async function api(config, pathname, init = {}) {
@@ -113,15 +118,15 @@ async function api(config, pathname, init = {}) {
 async function uploadFile(config, file, state) {
   const previous = state.files[file.relativePath]
   if (previous?.size === file.info.size && Math.round(previous.mtimeMs) === Math.round(file.info.mtimeMs)) return false
-  const checksumSha256 = await sha256(file.absolute)
+  const { checksumCrc64NvmeBase64, checksumSha256 } = await archiveChecksums(file.absolute)
   if (previous?.checksumSha256 === checksumSha256) {
     state.files[file.relativePath] = { checksumSha256, mtimeMs: file.info.mtimeMs, size: file.info.size }
     return false
   }
-  const response = await api(config, "/api/archive/assets", { body: JSON.stringify({ checksumSha256, duplicateAction: previous ? "replace" : "keep_both", fileName: basename(file.absolute), fileSize: file.info.size, relativePath: file.relativePath, sourceModifiedAt: Math.trunc(file.info.mtimeMs) }), method: "POST" })
+  const response = await api(config, "/api/archive/assets", { body: JSON.stringify({ checksumCrc64NvmeBase64, checksumSha256, duplicateAction: previous ? "replace" : "keep_both", fileName: basename(file.absolute), fileSize: file.info.size, relativePath: file.relativePath, sourceModifiedAt: Math.trunc(file.info.mtimeMs) }), method: "POST" })
   const slot = await response.json()
   if (!slot.skipped) {
-    const upload = await fetch(slot.uploadUrl, { body: createReadStream(file.absolute), duplex: "half", headers: { "Content-Type": slot.contentType, "x-amz-checksum-sha256": slot.checksumSha256Base64 }, method: "PUT" })
+    const upload = await fetch(slot.uploadUrl, { body: createReadStream(file.absolute), duplex: "half", headers: { "Content-Type": slot.contentType }, method: "PUT" })
     if (!upload.ok) throw new Error(`${file.relativePath} failed during storage transfer (HTTP ${upload.status}).`)
     await api(config, "/api/archive/assets", { body: JSON.stringify({ assetId: slot.assetId, replaceAssetId: slot.replaceAssetId }), method: "PUT" })
   }

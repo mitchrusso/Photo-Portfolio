@@ -84,6 +84,7 @@ export async function uploadPhotoObject(input: UploadPhotoObjectInput): Promise<
 }
 
 export async function createDirectPhotoUpload(input: {
+  checksumCrc64NvmeBase64?: string
   checksumSha256Base64?: string
   contentType: string
   pathname: string
@@ -95,6 +96,7 @@ export async function createDirectPhotoUpload(input: {
   const command = new PutObjectCommand({
     Bucket: config.bucket,
     CacheControl: "private, max-age=60",
+    ChecksumCRC64NVME: input.checksumCrc64NvmeBase64,
     ChecksumSHA256: input.checksumSha256Base64,
     ContentType: input.contentType,
     Key: pathname,
@@ -119,6 +121,7 @@ export async function getPhotoObjectMetadata(reference: string) {
     Key: object.pathname,
   }))
   return {
+    checksumCrc64NvmeBase64: result.ChecksumCRC64NVME ?? null,
     checksumSha256Base64: result.ChecksumSHA256 ?? null,
     contentLength: result.ContentLength ?? 0,
     contentType: result.ContentType ?? "",

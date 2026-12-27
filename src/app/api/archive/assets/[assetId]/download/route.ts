@@ -1,4 +1,3 @@
-import { Buffer } from "node:buffer"
 import { NextRequest, NextResponse } from "next/server"
 
 import { auth } from "@/auth"
@@ -32,10 +31,7 @@ export async function GET(request: NextRequest, { params }: RouteProps) {
 
   try {
     const metadata = await getPhotoObjectMetadata(asset.primaryReference)
-    const checksum = metadata.checksumSha256Base64
-      ? Buffer.from(metadata.checksumSha256Base64, "base64").toString("hex")
-      : null
-    if (metadata.contentLength !== Number(asset.sizeBytes) || checksum !== asset.checksumSha256) {
+    if (metadata.contentLength !== Number(asset.sizeBytes) || !asset.checksumCrc64Nvme || metadata.checksumCrc64NvmeBase64 !== asset.checksumCrc64Nvme) {
       throw new Error("The archive file did not pass its integrity check and was not released for download.")
     }
   } catch (error) {
