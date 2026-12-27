@@ -68,6 +68,7 @@ type ArchiveResponse = {
 }
 
 type UploadState = { current: number; fileName: string; message: string; percent: number; total: number } | null
+type SkippedArchiveFile = { name: string; reason: "duplicate" | "oversized" | "unsupported"; size: number }
 type ArchiveView = "active" | "trash"
 type DuplicateAction = "keep_both" | "replace" | "skip"
 type FolderFile = File & { webkitRelativePath?: string }
@@ -138,6 +139,7 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
   const [activating, setActivating] = useState(false)
   const [upload, setUpload] = useState<UploadState>(null)
   const [notice, setNotice] = useState("")
+  const [skippedFiles, setSkippedFiles] = useState<SkippedArchiveFile[]>([])
   const [view, setView] = useState<ArchiveView>("active")
   const [selectedIds, setSelectedIds] = useState<string[]>([])
   const [duplicateAction, setDuplicateAction] = useState<DuplicateAction>("keep_both")
@@ -196,6 +198,7 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
     setError("")
     setNotice("")
     const review = reviewArchiveSelection(files.map((file) => ({ file, lastModified: file.lastModified, name: file.name, relativePath: file.webkitRelativePath, size: file.size })), data.maxFileBytes)
+    setSkippedFiles(review.skipped.map(({ file, reason }) => ({ name: file.name, reason, size: file.size })))
     const accepted = review.accepted.map((entry) => entry.file)
     const { selectedBytes } = review
     const skipped = review.duplicateFiles + review.oversizedFiles + review.unsupportedFiles
@@ -254,7 +257,7 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
       const reasons = [review.unsupportedFiles ? `${review.unsupportedFiles} unsupported` : "", review.oversizedFiles ? `${review.oversizedFiles} oversized` : "", review.duplicateFiles ? `${review.duplicateFiles} duplicate` : ""].filter(Boolean).join(", ")
       const added = accepted.length - existingSkipped
       const existingNote = existingSkipped ? `${existingSkipped} existing file${existingSkipped === 1 ? " was" : "s were"} skipped by your version setting.` : ""
-      setNotice(`${added} file${added === 1 ? "" : "s"} added and integrity checked.${skipped ? ` Skipped: ${reasons}.` : ""}${existingNote ? ` ${existingNote}` : ""}`)
+      setNotice(`${added} file${added === 1 ? "" : "s"} uploaded as private Archive ${added === 1 ? "copy" : "copies"} and integrity checked. The originals remain on your computer.${skipped ? ` Skipped: ${reasons}. Expand the skipped-file report below for filenames and reasons.` : ""}${existingNote ? ` ${existingNote}` : ""}`)
     } catch (uploadError) {
       if (uploadError instanceof DOMException && uploadError.name === "AbortError") setNotice("Upload canceled. Completed files remain safely archived. If the current file had already transferred, it may still finish verification; refresh Archive before selecting it again.")
       else setError(uploadError instanceof Error ? uploadError.message : "The archive upload did not finish.")
@@ -529,6 +532,7 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
         )}
         {error && <p className="mt-4 rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
         {notice && <p className="mt-4 rounded-md border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-800" role="status">{notice}</p>}
+        {skippedFiles.length ? <details className={`mt-3 rounded-md border p-3 ${isDark ? "border-amber-300/40 bg-amber-300/10" : "border-[#e6c98e] bg-[#fff8e8]"}`}><summary className={`cursor-pointer text-sm font-semibold ${warningText}`}>Show {skippedFiles.length} skipped file{skippedFiles.length === 1 ? "" : "s"}</summary><div className={`mt-3 max-h-72 overflow-auto rounded border ${surface}`}><table className="w-full text-left text-xs"><thead className={isDark ? "sticky top-0 bg-[#242821]" : "sticky top-0 bg-[#f8f1df]"}><tr><th className="px-3 py-2">File</th><th className="px-3 py-2">Size</th><th className="px-3 py-2">Reason</th></tr></thead><tbody>{skippedFiles.map((file, index) => <tr className={isDark ? "border-t border-white/10" : "border-t border-[#eee5d2]"} key={`${file.name}-${index}`}><td className="break-all px-3 py-2 font-medium">{file.name}</td><td className="whitespace-nowrap px-3 py-2">{formatBytes(file.size)}</td><td className="px-3 py-2">{file.reason === "unsupported" ? "Unsupported file type" : file.reason === "oversized" ? `Exceeds ${formatBytes(data.maxFileBytes)} browser limit` : "Duplicate in this selection"}</td></tr>)}</tbody></table></div></details> : null}
       </section>
 
       <ArchiveFileTypePolicy isDark={isDark} />
