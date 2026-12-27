@@ -549,7 +549,7 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
         ? { ...current, ...progress, error: "" }
         : current),
       saveBlob: saveRestoredBlob,
-      url: `/api/archive/assets/${target.assetId}/download`,
+      url: `/api/archive/assets/${target.assetId}/download?transport=stream`,
     })
     restoreAbortRef.current = transfer.abort
     try {

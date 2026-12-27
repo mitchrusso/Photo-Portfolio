@@ -130,6 +130,21 @@ export async function getPhotoObjectMetadata(reference: string) {
   }
 }
 
+export async function getPhotoObjectStream(reference: string) {
+  const object = requireCurrentR2Object(reference)
+  const config = getR2Config()
+  const result = await getR2Client(config).send(new GetObjectCommand({
+    Bucket: object.bucket,
+    Key: object.pathname,
+  }))
+  if (!result.Body) throw new Error("The archived file could not be read from storage.")
+  return {
+    body: result.Body.transformToWebStream(),
+    contentLength: result.ContentLength ?? 0,
+    contentType: result.ContentType || "application/octet-stream",
+  }
+}
+
 export async function getPhotoObjectRange(reference: string, start: number, end: number) {
   const object = requireCurrentR2Object(reference)
   const config = getR2Config()
