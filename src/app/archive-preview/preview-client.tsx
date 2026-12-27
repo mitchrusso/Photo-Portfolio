@@ -30,6 +30,7 @@ export function ArchivePreviewClient() {
   const [files, setFiles] = useState(initialFiles)
   const [view, setView] = useState<"active" | "trash">("active")
   const [notice, setNotice] = useState("")
+  const [localReview, setLocalReview] = useState<{ acceptedFiles: number; selectedBytes: number; skippedFiles: number; totalChosen: number } | null>(null)
   const [skippedFiles, setSkippedFiles] = useState<Array<{ name: string; reason: "duplicate" | "oversized" | "unsupported"; size: number }>>([])
   const [selectedIds, setSelectedIds] = useState<string[]>([])
   const fileInput = useRef<HTMLInputElement>(null)
@@ -51,19 +52,9 @@ export function ArchivePreviewClient() {
       relativePath: (file as File & { webkitRelativePath?: string }).webkitRelativePath,
       size: file.size,
     })), ARCHIVE_MAX_FILE_BYTES)
-    const additions = review.accepted.map(({ file }, index) => ({
-      deletedAt: null,
-      extension: file.name.split(".").pop()?.toUpperCase() || "FILE",
-      fileName: file.name,
-      id: `preview-${Date.now()}-${index}`,
-      relativePath: (file as File & { webkitRelativePath?: string }).webkitRelativePath?.split("/").slice(0, -1).join("/") || "Manual upload",
-      restored: 0,
-      sizeBytes: file.size,
-      verifiedAt: new Date().toISOString(),
-    }))
     setSkippedFiles(review.skipped.map(({ file, reason }) => ({ name: file.name, reason, size: file.size })))
-    setFiles((current) => [...additions, ...current])
-    setNotice(`${additions.length} supported file${additions.length === 1 ? "" : "s"} shown temporarily in this demonstration.${review.skipped.length ? ` ${review.skipped.length} file${review.skipped.length === 1 ? " was" : "s were"} skipped; expand the report below for filenames and reasons.` : ""} No file was uploaded or moved. PhotoView analyzed this selection locally, and every original remains on your computer.`)
+    setLocalReview({ acceptedFiles: review.accepted.length, selectedBytes: review.selectedBytes, skippedFiles: review.skipped.length, totalChosen: chosen.length })
+    setNotice(`Local review complete. ${review.accepted.length} supported file${review.accepted.length === 1 ? " is" : "s are"} ready for upload${review.skipped.length ? ` and ${review.skipped.length} ${review.skipped.length === 1 ? "was" : "were"} skipped` : ""}. Nothing was uploaded or moved; every original remains on your computer.`)
   }
 
   function removeFile(id: string) {
@@ -101,13 +92,23 @@ export function ArchivePreviewClient() {
             <Feature icon={FileImage} title="Never published" text="Archive files stay separate from Library and portfolio publishing." />
           </div>
 
-          <div className="mt-5 flex flex-wrap gap-3">
-            <input accept={ARCHIVE_ACCEPT} className="sr-only" multiple onChange={(event) => addFiles(event.target.files)} ref={fileInput} type="file" />
-            <input accept={ARCHIVE_ACCEPT} className="sr-only" multiple onChange={(event) => addFiles(event.target.files)} ref={folderInput} type="file" {...({ webkitdirectory: "" } as InputHTMLAttributes<HTMLInputElement>)} />
-            <button className="inline-flex h-11 items-center gap-2 rounded-md bg-[#1d2b22] px-4 text-sm font-semibold text-white" onClick={() => fileInput.current?.click()} type="button"><CloudUpload className="size-4" />Choose files</button>
-            <button className="inline-flex h-11 items-center gap-2 rounded-md border border-[#d7cec0] bg-white px-4 text-sm font-semibold" onClick={() => folderInput.current?.click()} type="button"><FolderUp className="size-4" />Choose a folder</button>
-            <label className="flex min-h-11 items-center gap-2 rounded-md border border-[#d7cec0] bg-white px-3 text-xs font-semibold">When a name and folder match<select className="rounded border border-[#d7cec0] px-2 py-1.5 text-xs" defaultValue="keep_both"><option value="keep_both">Keep both</option><option value="replace">Replace active copy</option><option value="skip">Skip existing file</option></select></label>
+          <div className="mt-5 grid gap-3 lg:grid-cols-3">
+            <div className="rounded-md border border-[#d7cec0] bg-[#fbfaf7] p-4">
+              <div className="flex items-start gap-3"><span className={`flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${localReview ? "bg-emerald-100 text-emerald-700" : "bg-[#f5e7c8] text-[#755016]"}`}>{localReview ? <CheckCircle2 className="size-4" /> : "1"}</span><div><p className="text-sm font-semibold">Review files locally</p><p className="mt-1 text-xs leading-5 text-[#6f685d]">Check formats, sizes, and duplicates. Nothing leaves your computer.</p></div></div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <input accept={ARCHIVE_ACCEPT} className="sr-only" multiple onChange={(event) => addFiles(event.target.files)} ref={fileInput} type="file" />
+                <input accept={ARCHIVE_ACCEPT} className="sr-only" multiple onChange={(event) => addFiles(event.target.files)} ref={folderInput} type="file" {...({ webkitdirectory: "" } as InputHTMLAttributes<HTMLInputElement>)} />
+                <button className="inline-flex h-10 items-center gap-2 rounded-md bg-[#1d2b22] px-3 text-xs font-semibold text-white" onClick={() => fileInput.current?.click()} type="button"><FileImage className="size-4" />Review files</button>
+                <button className="inline-flex h-10 items-center gap-2 rounded-md border border-[#d7cec0] bg-white px-3 text-xs font-semibold" onClick={() => folderInput.current?.click()} type="button"><FolderUp className="size-4" />Review folder</button>
+              </div>
+            </div>
+            <div className="rounded-md border border-[#d7cec0] bg-[#fbfaf7] p-4">
+              <div className="flex items-start gap-3"><span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-black/5 text-xs font-bold">2</span><div><p className="text-sm font-semibold">Upload to Archive</p>{localReview ? <p className="mt-1 text-xs leading-5 text-[#6f685d]"><strong>{localReview.acceptedFiles} supported file{localReview.acceptedFiles === 1 ? "" : "s"}</strong> · {formatBytes(localReview.selectedBytes)} reviewed. Nothing has been uploaded yet.</p> : <p className="mt-1 text-xs leading-5 text-[#6f685d]">Complete local review before starting an upload.</p>}</div></div>
+              <a className={`mt-3 inline-flex h-10 items-center gap-2 rounded-md bg-[#1d2b22] px-3 text-xs font-semibold text-white ${localReview?.acceptedFiles ? "" : "pointer-events-none opacity-50"}`} href="/dashboard?panel=settings&settings=archive"><CloudUpload className="size-4" />Open signed-in upload</a>
+            </div>
+            <div className="rounded-md border border-[#d7cec0] bg-[#fbfaf7] p-4"><div className="flex items-start gap-3"><span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-black/5 text-xs font-bold">3</span><div><p className="text-sm font-semibold">Verify and mark Archived</p><p className="mt-1 text-xs leading-5 text-[#6f685d]">A file appears in Archived files only after transfer and integrity verification succeed.</p></div></div></div>
           </div>
+          <label className="mt-3 flex min-h-11 w-fit items-center gap-2 rounded-md border border-[#d7cec0] bg-white px-3 text-xs font-semibold">When a name and folder match<select className="rounded border border-[#d7cec0] px-2 py-1.5 text-xs" defaultValue="keep_both"><option value="keep_both">Keep both</option><option value="replace">Replace active copy</option><option value="skip">Skip existing file</option></select></label>
           {notice ? <p className="mt-4 rounded-md border border-[#b9d6c2] bg-[#eff8f1] p-3 text-sm text-[#245734]" role="status">{notice}</p> : null}
           {skippedFiles.length ? <details className="mt-3 rounded-md border border-[#e6c98e] bg-[#fff8e8] p-3"><summary className="cursor-pointer text-sm font-semibold text-[#755016]">Show {skippedFiles.length} skipped file{skippedFiles.length === 1 ? "" : "s"}</summary><div className="mt-3 max-h-72 overflow-auto rounded border border-[#eadbb9] bg-white"><table className="w-full text-left text-xs"><thead className="sticky top-0 bg-[#f8f1df]"><tr><th className="px-3 py-2">File</th><th className="px-3 py-2">Size</th><th className="px-3 py-2">Reason</th></tr></thead><tbody>{skippedFiles.map((file, index) => <tr className="border-t border-[#eee5d2]" key={`${file.name}-${index}`}><td className="break-all px-3 py-2 font-medium">{file.name}</td><td className="whitespace-nowrap px-3 py-2">{formatBytes(file.size)}</td><td className="px-3 py-2">{file.reason === "unsupported" ? "Unsupported file type" : file.reason === "oversized" ? `Exceeds ${formatBytes(ARCHIVE_MAX_FILE_BYTES)} browser limit` : "Duplicate in this selection"}</td></tr>)}</tbody></table></div></details> : null}
         </section>
