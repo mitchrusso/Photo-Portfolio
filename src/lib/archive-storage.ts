@@ -127,9 +127,19 @@ export function archivePurgeAfter(deletedAt: Date) {
   return new Date(deletedAt.getTime() + ARCHIVE_DELETED_RETENTION_DAYS * 24 * 60 * 60 * 1000)
 }
 
-export function archiveObjectPath(workspaceId: string, assetId: string, fileName: string) {
+export function safeArchiveObjectPrefix(value: string | null | undefined) {
+  const segments = (value || "archive")
+    .normalize("NFKC")
+    .replace(/\\/g, "/")
+    .split("/")
+    .map((segment) => segment.trim().replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^\.+$/, ""))
+    .filter(Boolean)
+  return segments.join("/").slice(0, 240) || "archive"
+}
+
+export function archiveObjectPath(workspaceId: string, assetId: string, fileName: string, prefix = process.env.PHOTOVIEW_ARCHIVE_OBJECT_PREFIX) {
   const safeName = safeArchiveFileName(fileName).replace(/[^a-zA-Z0-9._-]+/g, "-")
-  return `archive/${workspaceId}/${assetId}/${safeName}`
+  return `${safeArchiveObjectPrefix(prefix)}/${workspaceId}/${assetId}/${safeName}`
 }
 
 export function summarizeArchiveAssets(assets: Array<{
