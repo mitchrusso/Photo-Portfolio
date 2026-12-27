@@ -22,7 +22,7 @@ import {
   summarizeArchiveAssets,
 } from "../src/lib/archive-storage.ts"
 import { planMediaBackup } from "../src/lib/media-backup.ts"
-import { reviewArchiveSelection } from "../src/lib/archive-upload-selection.ts"
+import { reviewArchiveSelection, reviewArchiveSelectionWithProgress } from "../src/lib/archive-upload-selection.ts"
 import { createArchiveStepUpChallenge, verifyArchiveStepUpChallenge } from "../src/lib/archive-step-up.ts"
 import { createArchiveDeviceToken } from "../src/lib/archive-device-token.ts"
 import { readFileSync } from "node:fs"
@@ -69,6 +69,28 @@ test("mixed folder review keeps valid files and explains unsupported, oversized,
     ["notes.pdf", "unsupported"],
     ["large.PSB", "oversized"],
   ])
+})
+
+test("large Archive folder review yields to the screen and reports determinate batch progress", async () => {
+  const progress: Array<[number, number]> = []
+  let yields = 0
+  const files = Array.from({ length: 5 }, (_, index) => ({
+    lastModified: index,
+    name: `frame-${index}.CR3`,
+    relativePath: `Trip/RAW/frame-${index}.CR3`,
+    size: 100 + index,
+  }))
+
+  const review = await reviewArchiveSelectionWithProgress(files, 2_000, {
+    batchSize: 2,
+    onProgress: ({ processed, total }) => progress.push([processed, total]),
+    yieldControl: async () => { yields += 1 },
+  })
+
+  assert.deepEqual(progress, [[0, 5], [2, 5], [4, 5], [5, 5]])
+  assert.equal(yields, 2)
+  assert.equal(review.accepted.length, 5)
+  assert.equal(review.selectedBytes, 510)
 })
 
 test("archive storage totals include recoverable and pending-purge bytes without calling them active files", () => {
@@ -294,7 +316,10 @@ test("Archive controls explain restoration, retained deletion storage, versions,
   assert.match(panel, /Upload \$\{pendingSelection\.acceptedFiles\.length\.toLocaleString\(\)\} file/)
   assert.match(panel, /Nothing has been uploaded yet/)
   assert.match(panel, /only after the upload completes and the stored copy passes its integrity check/)
-  assert.match(panel, /onChange=\{\(event\) => reviewFilesLocally/)
+  assert.match(panel, /onChange=\{\(event\) => void reviewFilesLocally/)
+  assert.match(panel, /Overall Archive upload progress/)
+  assert.match(panel, /Large folders can take a moment for the browser to enumerate/)
+  assert.match(panel, /folderInputRef\.current\.value = ""/)
   assert.doesNotMatch(panel, /onChange=\{\(event\) => void uploadFiles\(Array\.from\(event\.target\.files/)
   assert.match(panel, /Show \{skippedFiles\.length\} skipped file/)
   assert.match(panel, /href="\/account">Review plan &amp; storage/)
@@ -319,5 +344,8 @@ test("the visual Archive preview is available only in development and Vercel pre
   assert.match(previewClient, /Review files locally/)
   assert.match(previewClient, /Nothing has been uploaded yet/)
   assert.match(previewClient, /Open signed-in upload/)
+  assert.match(previewClient, /Folder review progress/)
+  assert.match(previewClient, /Large folders can take a moment for the browser to enumerate/)
+  assert.match(previewClient, /folderInput\.current\.value = ""/)
   assert.doesNotMatch(previewClient, /setFiles\(\(current\) => \[\.\.\.additions/)
 })

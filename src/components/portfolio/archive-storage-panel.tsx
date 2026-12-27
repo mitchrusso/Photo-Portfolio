@@ -9,7 +9,7 @@ import { useCallback, useEffect, useRef, useState, type InputHTMLAttributes } fr
 import { formatBytes } from "@/components/portfolio/account-controls"
 import { ArchiveFileTypePolicy, ArchiveFolderSyncPreview, ArchiveInformationPanel, ArchiveStorageDials } from "@/components/portfolio/archive-overview"
 import { ARCHIVE_ACCEPT, ARCHIVE_FORMATS_LABEL, ARCHIVE_PLAN_USAGE_SUMMARY, ARCHIVE_PRICING_SUMMARY } from "@/lib/archive-storage"
-import { reviewArchiveSelection } from "@/lib/archive-upload-selection"
+import { reviewArchiveSelection, reviewArchiveSelectionWithProgress } from "@/lib/archive-upload-selection"
 import { safeStripeCheckoutUrl } from "@/lib/stripe-checkout-url"
 
 type ArchiveAsset = {
@@ -68,7 +68,8 @@ type ArchiveResponse = {
   }
 }
 
-type UploadState = { current: number; fileName: string; message: string; percent: number; total: number } | null
+type UploadState = { current: number; fileName: string; message: string; overallPercent: number; percent: number; total: number; totalBytes: number; transferredBytes: number } | null
+type SelectionReviewState = { message: string; percent: number; processed: number; status: "waiting" | "reviewing" | "complete"; total: number } | null
 type SkippedArchiveFile = { name: string; reason: "duplicate" | "oversized" | "unsupported"; size: number }
 type PendingArchiveSelection = {
   acceptedFiles: FolderFile[]
@@ -150,6 +151,7 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
   const [loading, setLoading] = useState(true)
   const [activating, setActivating] = useState(false)
   const [upload, setUpload] = useState<UploadState>(null)
+  const [selectionReview, setSelectionReview] = useState<SelectionReviewState>(null)
   const [notice, setNotice] = useState("")
   const [skippedFiles, setSkippedFiles] = useState<SkippedArchiveFile[]>([])
   const [pendingSelection, setPendingSelection] = useState<PendingArchiveSelection | null>(null)
@@ -206,16 +208,28 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
       .finally(() => setLoading(false))
   }, [refresh])
 
-  function reviewFilesLocally(files: FolderFile[]) {
+  async function reviewFilesLocally(files: FolderFile[]) {
     setError("")
     setNotice("")
-    const review = reviewArchiveSelection(files.map((file) => ({ file, lastModified: file.lastModified, name: file.name, relativePath: file.webkitRelativePath, size: file.size })), data?.maxFileBytes ?? 0)
+    setPendingSelection(null)
+    const reviewFiles = files.map((file) => ({ file, lastModified: file.lastModified, name: file.name, relativePath: file.webkitRelativePath, size: file.size }))
+    setSelectionReview({ message: `Reading ${files.length.toLocaleString()} selected file${files.length === 1 ? "" : "s"}`, percent: 0, processed: 0, status: "reviewing", total: files.length })
+    const review = await reviewArchiveSelectionWithProgress(reviewFiles, data?.maxFileBytes ?? 0, {
+      onProgress: ({ processed, total }) => setSelectionReview({
+        message: processed === total ? "Local folder review complete" : "Checking formats, sizes, duplicates, and folder paths",
+        percent: total ? Math.round((processed / total) * 100) : 100,
+        processed,
+        status: processed === total ? "complete" : "reviewing",
+        total,
+      }),
+    })
     const acceptedFiles = review.accepted.map((entry) => entry.file)
     const skippedCount = review.duplicateFiles + review.oversizedFiles + review.unsupportedFiles
     setSkippedFiles(review.skipped.map(({ file, reason }) => ({ name: file.name, reason, size: file.size })))
 
     if (!data || acceptedFiles.length === 0) {
       setPendingSelection(null)
+      setSelectionReview({ message: "Review complete — no supported files are ready to upload", percent: 100, processed: files.length, status: "complete", total: files.length })
       setError(`Local review found no supported files within the ${formatBytes(data?.maxFileBytes ?? 0)} browser limit. Nothing was uploaded.`)
       return
     }
@@ -228,6 +242,7 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
       skippedCount,
       totalChosen: files.length,
     })
+    setSelectionReview({ message: `Review complete — ${acceptedFiles.length.toLocaleString()} supported file${acceptedFiles.length === 1 ? " is" : "s are"} ready`, percent: 100, processed: files.length, status: "complete", total: files.length })
     if (review.selectedBytes > availableBytes) {
       setError(`Local review complete, but this selection needs ${formatBytes(review.selectedBytes)} and the account has ${formatBytes(availableBytes)} available. Nothing was uploaded. Choose fewer files or use Review plan & storage to upgrade.`)
     }
@@ -238,6 +253,7 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
     setSkippedFiles([])
     setError("")
     setNotice("")
+    setSelectionReview(null)
     if (fileInputRef.current) fileInputRef.current.value = ""
     if (folderInputRef.current) folderInputRef.current.value = ""
   }
@@ -262,12 +278,22 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
     const abortController = new AbortController()
     uploadAbortRef.current = abortController
     let existingSkipped = 0
+    let completedBytes = 0
     try {
       for (const [index, file] of accepted.entries()) {
-        const progress = (message: string, percent: number) => setUpload({ current: index + 1, fileName: file.name, message, percent, total: accepted.length })
-        progress("Calculating integrity fingerprint", 0)
-        const { checksumCrc64NvmeBase64, checksumSha256 } = await archiveChecksums(file, (percent) => progress("Calculating integrity fingerprint", percent), abortController.signal)
-        progress("Reserving private archive space", 100)
+        const progress = (message: string, percent: number, fileFraction: number) => setUpload({
+          current: index + 1,
+          fileName: file.name,
+          message,
+          overallPercent: selectedBytes ? Math.min(100, Math.round(((completedBytes + file.size * fileFraction) / selectedBytes) * 100)) : 100,
+          percent,
+          total: accepted.length,
+          totalBytes: selectedBytes,
+          transferredBytes: Math.min(selectedBytes, Math.round(completedBytes + file.size * fileFraction)),
+        })
+        progress("Calculating integrity fingerprint", 0, 0)
+        const { checksumCrc64NvmeBase64, checksumSha256 } = await archiveChecksums(file, (percent) => progress("Calculating integrity fingerprint", percent, (percent / 100) * 0.15), abortController.signal)
+        progress("Reserving private archive space", 100, 0.15)
         const initiation = await fetch("/api/archive/assets", {
           body: JSON.stringify({ checksumCrc64NvmeBase64, checksumSha256, duplicateAction, fileName: file.name, fileSize: file.size, fileType: file.type, relativePath: file.webkitRelativePath, sourceModifiedAt: file.lastModified }),
           headers: { "Content-Type": "application/json" },
@@ -278,19 +304,20 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
         if (!initiation.ok) throw new Error(slot.error || `PhotoView could not prepare ${file.name}.`)
         if (slot.skipped) {
           existingSkipped += 1
+          completedBytes += file.size
           continue
         }
 
-        progress("Uploading original", 0)
+        progress("Uploading original", 0, 0.15)
         await putArchiveFile({
           contentType: slot.contentType || file.type || "application/octet-stream",
           file,
-          onProgress: (percent) => progress("Uploading original", percent),
+          onProgress: (percent) => progress("Uploading original", percent, 0.15 + (percent / 100) * 0.75),
           signal: abortController.signal,
           uploadUrl: slot.uploadUrl,
         })
 
-        progress("Verifying SHA-256 integrity", 100)
+        progress("Verifying stored copy", 100, 0.95)
         const completion = await fetch("/api/archive/assets", {
           body: JSON.stringify({ assetId: slot.assetId, replaceAssetId: slot.replaceAssetId }),
           headers: { "Content-Type": "application/json" },
@@ -299,6 +326,8 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
         })
         const completed = await completion.json().catch(() => ({}))
         if (!completion.ok && completion.status !== 202) throw new Error(completed.error || `${file.name} could not be verified.`)
+        completedBytes += file.size
+        progress("Stored copy verified", 100, 1)
         await refresh("active")
       }
       const unsupportedFiles = skippedFiles.filter((file) => file.reason === "unsupported").length
@@ -570,11 +599,12 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
                   <p className="text-sm font-semibold">Review files locally</p>
                   <p className={`mt-1 text-xs leading-5 ${muted}`}>PhotoView checks file types, sizes, duplicates, and available plan storage in this browser. <strong>Nothing is uploaded during this review.</strong></p>
                   <div className="mt-3 flex flex-wrap gap-2">
-                    <input accept={ARCHIVE_ACCEPT} className="sr-only" disabled={Boolean(upload)} multiple onChange={(event) => reviewFilesLocally(Array.from(event.target.files ?? []))} ref={fileInputRef} type="file" />
-                    <input accept={ARCHIVE_ACCEPT} className="sr-only" disabled={Boolean(upload)} multiple onChange={(event) => reviewFilesLocally(Array.from(event.target.files ?? []))} ref={folderInputRef} type="file" {...({ webkitdirectory: "" } as InputHTMLAttributes<HTMLInputElement>)} />
-                    <button className="inline-flex h-10 items-center gap-2 rounded-md bg-[#1d2b22] px-4 text-sm font-semibold text-white disabled:cursor-wait disabled:opacity-70" disabled={Boolean(upload)} onClick={() => fileInputRef.current?.click()} type="button"><FileImage className="size-4" />Review files locally</button>
-                    <button className={`inline-flex h-10 items-center gap-2 rounded-md border px-4 text-sm font-semibold ${surface}`} disabled={Boolean(upload)} onClick={() => folderInputRef.current?.click()} type="button"><FolderUp className="size-4" />Review a folder locally</button>
+                    <input accept={ARCHIVE_ACCEPT} className="sr-only" disabled={Boolean(upload)} multiple onChange={(event) => void reviewFilesLocally(Array.from(event.target.files ?? []))} ref={fileInputRef} type="file" />
+                    <input accept={ARCHIVE_ACCEPT} className="sr-only" disabled={Boolean(upload)} multiple onChange={(event) => void reviewFilesLocally(Array.from(event.target.files ?? []))} ref={folderInputRef} type="file" {...({ webkitdirectory: "" } as InputHTMLAttributes<HTMLInputElement>)} />
+                    <button className="inline-flex h-10 items-center gap-2 rounded-md bg-[#1d2b22] px-4 text-sm font-semibold text-white disabled:cursor-wait disabled:opacity-70" disabled={Boolean(upload)} onClick={() => { setSelectionReview({ message: "Waiting for file selection", percent: 0, processed: 0, status: "waiting", total: 0 }); if (fileInputRef.current) { fileInputRef.current.value = ""; fileInputRef.current.click() } }} type="button"><FileImage className="size-4" />Review files locally</button>
+                    <button className={`inline-flex h-10 items-center gap-2 rounded-md border px-4 text-sm font-semibold ${surface}`} disabled={Boolean(upload)} onClick={() => { setSelectionReview({ message: "Waiting for the selected folder to be read", percent: 0, processed: 0, status: "waiting", total: 0 }); if (folderInputRef.current) { folderInputRef.current.value = ""; folderInputRef.current.click() } }} type="button"><FolderUp className="size-4" />Review a folder locally</button>
                   </div>
+                  {selectionReview ? <div aria-live="polite" className="mt-4" role="status"><div className="flex items-center justify-between gap-3 text-xs font-semibold"><span>{selectionReview.message}</span><span className="shrink-0">{selectionReview.status === "waiting" ? "Preparing…" : `${selectionReview.percent}%`}</span></div><div aria-label="Folder review progress" aria-valuemax={100} aria-valuemin={0} aria-valuenow={selectionReview.status === "waiting" ? undefined : selectionReview.percent} className="mt-2 h-3 overflow-hidden rounded-full bg-black/10" role="progressbar"><div className={`h-full rounded-full bg-[#d8a84f] transition-[width] ${selectionReview.status === "waiting" ? "animate-pulse" : ""}`} style={{ width: selectionReview.status === "waiting" ? "18%" : `${selectionReview.percent}%` }} /></div>{selectionReview.total > 0 ? <p className={`mt-2 text-xs ${muted}`}>{selectionReview.processed.toLocaleString()} of {selectionReview.total.toLocaleString()} files reviewed</p> : <p className={`mt-2 text-xs ${muted}`}>Large folders can take a moment for the browser to enumerate. Nothing has been uploaded yet.</p>}</div> : null}
                 </div>
               </div>
             </div>
@@ -612,7 +642,7 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
             </label>
             <p className={`text-xs ${muted}`}>Browser uploads accept up to {formatBytes(data.maxFileBytes)} per file. Files count once toward your plan allowance.</p>
             <p className={`text-xs ${muted}`}>Replace active copy moves the previous version into Recently deleted for {data.retentionDays} days, so both versions count toward storage until the older one is permanently removed.</p>
-            {upload ? <div aria-live="polite" className="w-full" role="status"><div className="flex items-center justify-between gap-3 text-xs font-semibold"><span className="min-w-0 truncate">File {upload.current} of {upload.total}: {upload.fileName} · {upload.message}</span><span className="shrink-0">{upload.percent}%</span></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-black/10"><div className="h-full rounded-full bg-[#d8a84f] transition-[width]" style={{ width: `${upload.percent}%` }} /></div><p className={`mt-2 text-xs ${muted}`}>Keep this tab open until PhotoView finishes the integrity check.</p></div> : null}
+            {upload ? <div aria-live="polite" className={`w-full rounded-md border p-4 ${surface}`} role="status"><div className="flex items-center justify-between gap-3 text-sm font-semibold"><span>Archive transfer</span><span className="shrink-0">{upload.overallPercent}% overall</span></div><div aria-label="Overall Archive upload progress" aria-valuemax={100} aria-valuemin={0} aria-valuenow={upload.overallPercent} className="mt-2 h-4 overflow-hidden rounded-full bg-black/10" role="progressbar"><div className="h-full rounded-full bg-[#d8a84f] transition-[width]" style={{ width: `${upload.overallPercent}%` }} /></div><div className="mt-3 flex items-center justify-between gap-3 text-xs font-semibold"><span className="min-w-0 truncate">File {upload.current} of {upload.total}: {upload.fileName} · {upload.message}</span><span className="shrink-0">{upload.percent}% this step</span></div><p className={`mt-2 text-xs ${muted}`}>{formatBytes(upload.transferredBytes)} of {formatBytes(upload.totalBytes)} processed. Keep this tab open until PhotoView finishes the integrity check.</p></div> : null}
           </div>
         )}
         {error && <p className="mt-4 rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-700">{error}</p>}

@@ -6,7 +6,7 @@ import { useRef, useState, type InputHTMLAttributes, type ReactNode } from "reac
 import { formatBytes } from "@/components/portfolio/account-controls"
 import { ArchiveFileTypePolicy, ArchiveFolderSyncPreview, ArchiveInformationPanel, ArchiveStorageDials } from "@/components/portfolio/archive-overview"
 import { ARCHIVE_ACCEPT, ARCHIVE_MAX_FILE_BYTES } from "@/lib/archive-storage"
-import { reviewArchiveSelection } from "@/lib/archive-upload-selection"
+import { reviewArchiveSelectionWithProgress } from "@/lib/archive-upload-selection"
 
 type PreviewFile = {
   deletedAt: string | null
@@ -31,6 +31,7 @@ export function ArchivePreviewClient() {
   const [view, setView] = useState<"active" | "trash">("active")
   const [notice, setNotice] = useState("")
   const [localReview, setLocalReview] = useState<{ acceptedFiles: number; selectedBytes: number; skippedFiles: number; totalChosen: number } | null>(null)
+  const [reviewProgress, setReviewProgress] = useState<{ message: string; percent: number; processed: number; status: "waiting" | "reviewing" | "complete"; total: number } | null>(null)
   const [skippedFiles, setSkippedFiles] = useState<Array<{ name: string; reason: "duplicate" | "oversized" | "unsupported"; size: number }>>([])
   const [selectedIds, setSelectedIds] = useState<string[]>([])
   const fileInput = useRef<HTMLInputElement>(null)
@@ -43,17 +44,29 @@ export function ArchivePreviewClient() {
     return counts
   }, {}))
 
-  function addFiles(selected: FileList | null) {
+  async function addFiles(selected: FileList | null) {
     const chosen = Array.from(selected ?? [])
-    const review = reviewArchiveSelection(chosen.map((file) => ({
+    setNotice("")
+    setLocalReview(null)
+    setReviewProgress({ message: `Reading ${chosen.length.toLocaleString()} selected file${chosen.length === 1 ? "" : "s"}`, percent: 0, processed: 0, status: "reviewing", total: chosen.length })
+    const review = await reviewArchiveSelectionWithProgress(chosen.map((file) => ({
       file,
       lastModified: file.lastModified,
       name: file.name,
       relativePath: (file as File & { webkitRelativePath?: string }).webkitRelativePath,
       size: file.size,
-    })), ARCHIVE_MAX_FILE_BYTES)
+    })), ARCHIVE_MAX_FILE_BYTES, {
+      onProgress: ({ processed, total }) => setReviewProgress({
+        message: processed === total ? "Local folder review complete" : "Checking formats, sizes, duplicates, and folder paths",
+        percent: total ? Math.round((processed / total) * 100) : 100,
+        processed,
+        status: processed === total ? "complete" : "reviewing",
+        total,
+      }),
+    })
     setSkippedFiles(review.skipped.map(({ file, reason }) => ({ name: file.name, reason, size: file.size })))
     setLocalReview({ acceptedFiles: review.accepted.length, selectedBytes: review.selectedBytes, skippedFiles: review.skipped.length, totalChosen: chosen.length })
+    setReviewProgress({ message: `Review complete — ${review.accepted.length.toLocaleString()} supported file${review.accepted.length === 1 ? " is" : "s are"} ready`, percent: 100, processed: chosen.length, status: "complete", total: chosen.length })
     setNotice(`Local review complete. ${review.accepted.length} supported file${review.accepted.length === 1 ? " is" : "s are"} ready for upload${review.skipped.length ? ` and ${review.skipped.length} ${review.skipped.length === 1 ? "was" : "were"} skipped` : ""}. Nothing was uploaded or moved; every original remains on your computer.`)
   }
 
@@ -96,11 +109,12 @@ export function ArchivePreviewClient() {
             <div className="rounded-md border border-[#d7cec0] bg-[#fbfaf7] p-4">
               <div className="flex items-start gap-3"><span className={`flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${localReview ? "bg-emerald-100 text-emerald-700" : "bg-[#f5e7c8] text-[#755016]"}`}>{localReview ? <CheckCircle2 className="size-4" /> : "1"}</span><div><p className="text-sm font-semibold">Review files locally</p><p className="mt-1 text-xs leading-5 text-[#6f685d]">Check formats, sizes, and duplicates. Nothing leaves your computer.</p></div></div>
               <div className="mt-3 flex flex-wrap gap-2">
-                <input accept={ARCHIVE_ACCEPT} className="sr-only" multiple onChange={(event) => addFiles(event.target.files)} ref={fileInput} type="file" />
-                <input accept={ARCHIVE_ACCEPT} className="sr-only" multiple onChange={(event) => addFiles(event.target.files)} ref={folderInput} type="file" {...({ webkitdirectory: "" } as InputHTMLAttributes<HTMLInputElement>)} />
-                <button className="inline-flex h-10 items-center gap-2 rounded-md bg-[#1d2b22] px-3 text-xs font-semibold text-white" onClick={() => fileInput.current?.click()} type="button"><FileImage className="size-4" />Review files</button>
-                <button className="inline-flex h-10 items-center gap-2 rounded-md border border-[#d7cec0] bg-white px-3 text-xs font-semibold" onClick={() => folderInput.current?.click()} type="button"><FolderUp className="size-4" />Review folder</button>
+                <input accept={ARCHIVE_ACCEPT} className="sr-only" multiple onChange={(event) => void addFiles(event.target.files)} ref={fileInput} type="file" />
+                <input accept={ARCHIVE_ACCEPT} className="sr-only" multiple onChange={(event) => void addFiles(event.target.files)} ref={folderInput} type="file" {...({ webkitdirectory: "" } as InputHTMLAttributes<HTMLInputElement>)} />
+                <button className="inline-flex h-10 items-center gap-2 rounded-md bg-[#1d2b22] px-3 text-xs font-semibold text-white" onClick={() => { setReviewProgress({ message: "Waiting for file selection", percent: 0, processed: 0, status: "waiting", total: 0 }); if (fileInput.current) { fileInput.current.value = ""; fileInput.current.click() } }} type="button"><FileImage className="size-4" />Review files</button>
+                <button className="inline-flex h-10 items-center gap-2 rounded-md border border-[#d7cec0] bg-white px-3 text-xs font-semibold" onClick={() => { setReviewProgress({ message: "Waiting for the selected folder to be read", percent: 0, processed: 0, status: "waiting", total: 0 }); if (folderInput.current) { folderInput.current.value = ""; folderInput.current.click() } }} type="button"><FolderUp className="size-4" />Review folder</button>
               </div>
+              {reviewProgress ? <div aria-live="polite" className="mt-4" role="status"><div className="flex items-center justify-between gap-3 text-xs font-semibold"><span>{reviewProgress.message}</span><span className="shrink-0">{reviewProgress.status === "waiting" ? "Preparing…" : `${reviewProgress.percent}%`}</span></div><div aria-label="Folder review progress" aria-valuemax={100} aria-valuemin={0} aria-valuenow={reviewProgress.status === "waiting" ? undefined : reviewProgress.percent} className="mt-2 h-3 overflow-hidden rounded-full bg-black/10" role="progressbar"><div className={`h-full rounded-full bg-[#d8a84f] transition-[width] ${reviewProgress.status === "waiting" ? "animate-pulse" : ""}`} style={{ width: reviewProgress.status === "waiting" ? "18%" : `${reviewProgress.percent}%` }} /></div>{reviewProgress.total > 0 ? <p className="mt-2 text-xs text-[#6f685d]">{reviewProgress.processed.toLocaleString()} of {reviewProgress.total.toLocaleString()} files reviewed</p> : <p className="mt-2 text-xs text-[#6f685d]">Large folders can take a moment for the browser to enumerate. Nothing has been uploaded.</p>}</div> : null}
             </div>
             <div className="rounded-md border border-[#d7cec0] bg-[#fbfaf7] p-4">
               <div className="flex items-start gap-3"><span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-black/5 text-xs font-bold">2</span><div><p className="text-sm font-semibold">Upload to Archive</p>{localReview ? <p className="mt-1 text-xs leading-5 text-[#6f685d]"><strong>{localReview.acceptedFiles} supported file{localReview.acceptedFiles === 1 ? "" : "s"}</strong> · {formatBytes(localReview.selectedBytes)} reviewed. Nothing has been uploaded yet.</p> : <p className="mt-1 text-xs leading-5 text-[#6f685d]">Complete local review before starting an upload.</p>}</div></div>
