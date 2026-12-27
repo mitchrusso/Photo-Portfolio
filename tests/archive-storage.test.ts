@@ -24,6 +24,7 @@ import {
 import { planMediaBackup } from "../src/lib/media-backup.ts"
 import { reviewArchiveSelection, reviewArchiveSelectionWithProgress } from "../src/lib/archive-upload-selection.ts"
 import { archiveRestoreDestinationLabel, archiveRestoreTransferPercent, startArchiveBrowserRestore } from "../src/lib/archive-restore-transfer.ts"
+import { recentArchiveUploadAssets } from "../src/lib/archive-recent-upload.ts"
 import { createArchiveStepUpChallenge, verifyArchiveStepUpChallenge } from "../src/lib/archive-step-up.ts"
 import { createArchiveDeviceToken } from "../src/lib/archive-device-token.ts"
 import { readFileSync } from "node:fs"
@@ -36,6 +37,20 @@ test("archival storage accepts common RAW, master, and sidecar formats", () => {
   assert.equal(isArchiveFileName("installer.exe"), false)
   assert.equal(isArchiveFileName("archive.zip"), false)
   assert.equal(archiveContentType("master.TIFF"), "image/tiff")
+})
+
+test("Archive reconstructs the most recent verified upload after a refresh", () => {
+  const source = { id: "browser-source" }
+  const assets = [
+    { createdAt: "2026-12-27T20:00:00.000Z", id: "older", sizeBytes: 10, source, status: "AVAILABLE" },
+    { createdAt: "2026-12-27T20:30:00.000Z", id: "current-1", sizeBytes: 20, source, status: "AVAILABLE" },
+    { createdAt: "2026-12-27T20:35:00.000Z", id: "current-2", sizeBytes: 30, source, status: "AVAILABLE" },
+    { createdAt: "2026-12-27T20:36:00.000Z", id: "failed", sizeBytes: 40, source, status: "FAILED" },
+    { createdAt: "2026-12-27T20:37:00.000Z", id: "other-source", sizeBytes: 50, source: { id: "desktop-source" }, status: "AVAILABLE" },
+  ]
+
+  assert.deepEqual(recentArchiveUploadAssets(assets).map((asset) => asset.id), ["other-source"])
+  assert.deepEqual(recentArchiveUploadAssets(assets.slice(0, 4)).map((asset) => asset.id), ["current-1", "current-2"])
 })
 
 test("archive access follows paid or waived provisioning instead of plan tier", () => {
@@ -399,6 +414,9 @@ test("Archive controls explain restoration, retained deletion storage, versions,
   assert.match(panel, /Uploading and verifying/)
   assert.match(panel, /Your originals are still on your computer/)
   assert.match(panel, /Files from this upload/)
+  assert.match(panel, /Most recent verified files/)
+  assert.match(panel, /Waiting for your selection/)
+  assert.match(panel, /No completed upload yet/)
   assert.match(panel, /View all archived files/)
   assert.match(panel, /Archive more files/)
   assert.match(panel, /onChange=\{\(event\) => void reviewFilesLocally/)
