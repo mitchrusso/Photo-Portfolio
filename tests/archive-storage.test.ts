@@ -23,6 +23,7 @@ import {
 } from "../src/lib/archive-storage.ts"
 import { planMediaBackup } from "../src/lib/media-backup.ts"
 import { reviewArchiveSelection, reviewArchiveSelectionWithProgress } from "../src/lib/archive-upload-selection.ts"
+import { archiveRestoreDestinationLabel, archiveRestoreTransferPercent, startArchiveBrowserRestore } from "../src/lib/archive-restore-transfer.ts"
 import { createArchiveStepUpChallenge, verifyArchiveStepUpChallenge } from "../src/lib/archive-step-up.ts"
 import { createArchiveDeviceToken } from "../src/lib/archive-device-token.ts"
 import { readFileSync } from "node:fs"
@@ -47,6 +48,79 @@ test("archive access follows paid or waived provisioning instead of plan tier", 
   assert.match(ARCHIVE_PRICING_SUMMARY, /no monthly Archive fees, per-file fees, restore fees, or separate Archive storage charges/i)
   assert.match(ARCHIVE_PLAN_USAGE_SUMMARY, /storage already included with your PhotoView plan/i)
   assert.match(ARCHIVE_PLAN_USAGE_SUMMARY, /Upgrade your existing plan only if you need more capacity/i)
+})
+
+test("Archive recovery reports real transfer progress before saving a complete copy", async () => {
+  const progress: Array<{ loadedBytes: number; percent: number; phase: string }> = []
+  let saved: { fileName: string; size: number } | null = null
+  const request = {
+    abort() {},
+    getResponseHeader() { return null },
+    onabort: null as ((event: ProgressEvent) => void) | null,
+    onerror: null as ((event: ProgressEvent) => void) | null,
+    onload: null as ((event: ProgressEvent) => void) | null,
+    onloadstart: null as ((event: ProgressEvent) => void) | null,
+    onprogress: null as ((event: ProgressEvent) => void) | null,
+    onreadystatechange: null as (() => void) | null,
+    open() {},
+    readyState: 0,
+    response: new Blob([new Uint8Array([1, 2, 3, 4])]),
+    responseType: "" as XMLHttpRequestResponseType,
+    send() {
+      this.onloadstart?.({} as ProgressEvent)
+      this.readyState = 2
+      this.onreadystatechange?.()
+      this.onprogress?.({ lengthComputable: true, loaded: 2, total: 4 } as ProgressEvent)
+      this.onload?.({} as ProgressEvent)
+    },
+    status: 200,
+  }
+  const transfer = startArchiveBrowserRestore({
+    expectedBytes: 4,
+    fileName: "master.DNG",
+    onProgress: (update) => progress.push(update),
+    requestFactory: () => request,
+    saveBlob: (blob, fileName) => { saved = { fileName, size: blob.size } },
+    url: "/api/archive/assets/asset-1/download",
+  })
+
+  assert.deepEqual(await transfer.promise, { downloadedBytes: 4 })
+  assert.deepEqual(saved, { fileName: "master.DNG", size: 4 })
+  assert.deepEqual(progress.map(({ phase }) => phase), ["verifying", "verifying", "transferring", "transferring", "saving", "complete"])
+  assert.equal(progress.at(-1)?.percent, 100)
+  assert.equal(archiveRestoreTransferPercent(2, 4), 54)
+  assert.equal(archiveRestoreDestinationLabel("master.DNG"), "Downloads / master.DNG")
+})
+
+test("Archive recovery refuses to save an incomplete transfer", async () => {
+  let saved = false
+  const request = {
+    abort() {},
+    getResponseHeader() { return null },
+    onabort: null as ((event: ProgressEvent) => void) | null,
+    onerror: null as ((event: ProgressEvent) => void) | null,
+    onload: null as ((event: ProgressEvent) => void) | null,
+    onloadstart: null as ((event: ProgressEvent) => void) | null,
+    onprogress: null as ((event: ProgressEvent) => void) | null,
+    onreadystatechange: null as (() => void) | null,
+    open() {},
+    readyState: 2,
+    response: new Blob([new Uint8Array([1, 2, 3])]),
+    responseType: "" as XMLHttpRequestResponseType,
+    send() { this.onload?.({} as ProgressEvent) },
+    status: 200,
+  }
+  const transfer = startArchiveBrowserRestore({
+    expectedBytes: 4,
+    fileName: "master.DNG",
+    onProgress: () => undefined,
+    requestFactory: () => request,
+    saveBlob: () => { saved = true },
+    url: "/api/archive/assets/asset-1/download",
+  })
+
+  await assert.rejects(transfer.promise, /incomplete/)
+  assert.equal(saved, false)
 })
 
 test("mixed folder review keeps valid files and explains unsupported, oversized, and duplicate entries", () => {
@@ -326,6 +400,13 @@ test("Archive controls explain restoration, retained deletion storage, versions,
   assert.match(panel, /Archive more files/)
   assert.match(panel, /onChange=\{\(event\) => void reviewFilesLocally/)
   assert.match(panel, /Overall Archive upload progress/)
+  assert.match(panel, /Restore a verified copy/)
+  assert.match(panel, /PhotoView cloud/)
+  assert.match(panel, /Destination folder/)
+  assert.match(panel, /Recovery meter/)
+  assert.match(panel, /Archive recovery progress/)
+  assert.match(panel, /beginSingleRestore/)
+  assert.match(panel, /The archived original remains safely stored and unchanged/)
   assert.match(panel, /folderInputRef\.current\.value = ""/)
   assert.doesNotMatch(panel, /onChange=\{\(event\) => void uploadFiles\(Array\.from\(event\.target\.files/)
   assert.match(panel, /Show \{skippedFiles\.length\} skipped file/)
