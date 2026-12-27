@@ -8,7 +8,8 @@ export const metadata = {
 }
 
 export default function ArchivePreviewPage() {
-  if (process.env.NODE_ENV !== "development") notFound()
+  const isPrivatePreview = process.env.NODE_ENV === "development" || process.env.VERCEL_ENV === "preview"
+  if (!isPrivatePreview) notFound()
 
   return <ArchivePreviewClient />
 }

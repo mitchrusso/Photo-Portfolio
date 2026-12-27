@@ -276,3 +276,11 @@ test("Archive controls explain restoration, retained deletion storage, versions,
   assert.match(assetRoute, /duplicateAction/)
   assert.match(assetRoute, /replaceAssetId/)
 })
+
+test("the visual Archive preview is available only in development and Vercel preview deployments", () => {
+  const previewPage = readFileSync(join(process.cwd(), "src/app/archive-preview/page.tsx"), "utf8")
+
+  assert.match(previewPage, /process\.env\.NODE_ENV === "development"/)
+  assert.match(previewPage, /process\.env\.VERCEL_ENV === "preview"/)
+  assert.match(previewPage, /if \(!isPrivatePreview\) notFound\(\)/)
+})
