@@ -26,7 +26,7 @@
 | Provider upload and restore | 1-byte DNG plus 16 MiB TIFF | protected preview → paired device → R2 → inventory → recovery job → desktop restore | both files verify, list, restore, and match original SHA-256 | 16,777,217 bytes uploaded and restored; 2 files; 0 failures | Deployment `dpl_5oFzokhQ3uioqupzRe34HuPNPZji` + configured R2 | Temporary objects/rows removed; sandbox returned to 0 bytes | Pass |
 | Legacy web server | heartbeat returns 404 | startup compatibility | sync starts; further heartbeat polling stops | normal desktop suite passed | Current production-compatible | No production write | Pass |
 | Full application | all PhotoView tests/type/lint/build | shared repository | no regression | 842 core + 18 interface + 16 desktop + 4 stress tests passed; TypeScript, changed-route lint, and optimized 224-page build passed | No deploy | No production write | Pass |
-| Packaged payloads | Mac x64/arm64 and Windows x64 | Electron packaging/ASAR | current streaming and warning-dedup code included | all three ASAR payloads inspected; Mac arm64 launched with isolated profile | Local/cross-build only | Isolated profile | Pass with native Windows gate |
+| Packaged payloads | Mac x64/arm64 and Windows x64 | Electron packaging/ASAR | corrected provider-transfer code included | all three ASAR payloads inspected and contain the prepared media type plus explicit byte length | Local/cross-build only | Isolated profile | Payload pass; distribution held |
 | Dependency audit | production desktop dependencies | npm advisory database | no known production vulnerability | `npm audit --omit=dev`: 0 vulnerabilities | npm advisory service | No application state | Pass |
 
 ## Anomalies found and disposition
@@ -35,6 +35,7 @@
 - The first Windows portable packaging pass left a pre-existing artifact timestamp in place. That output was quarantined and rebuilt from an absent target; the rebuilt file has a new size, timestamp, and SHA-256 digest.
 - The packagers correctly reported that all installers are unsigned. That is not treated as a passing release-signing result and remains an explicit gate below.
 - The provider-level release test exposed two transfer-contract failures hidden by mocks: streamed uploads omitted `Content-Length`, producing HTTP 411, and the desktop recomputed a generic DNG media type instead of using the server-prepared media type. The desktop now sends the exact prepared media type and an explicit byte length. A regression test covers both headers, and the same real-provider scenario then passed for upload, inventory, restore, and byte integrity.
+- The corrected Mac x64 and arm64 bundles were rebuilt. electron-builder found `Developer ID Application: Mitchell Russo (N7Q2W549JJ)`, but notarization credentials were unavailable and `codesign --verify --deep --strict` rejected both generated bundles as modified/invalid. The rebuilt Windows x64 setup and portable executables contain the corrected payload but have no configured Authenticode certificate. None of these four files is approved for subscriber distribution.
 
 ## Remaining release gates
 
