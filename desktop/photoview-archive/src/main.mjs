@@ -107,7 +107,7 @@ async function bootEngine() {
   } catch (error) {
     connectionError = error instanceof Error ? error.message : String(error)
     recordActivity({ id: randomUUID(), level: "error", message: `PhotoView connection failed: ${connectionError}`, timestamp: new Date().toISOString() })
-    await engine.stop().catch(() => undefined)
+    await engine?.stop().catch(() => undefined)
     engine = null
   }
   publish()
@@ -174,13 +174,14 @@ function registerIpc() {
   ipcMain.handle("archive:connect", async (_event, input) => {
     const nextToken = typeof input?.token === "string" ? input.token.trim() : ""
     const nextApi = typeof input?.api === "string" ? input.api.trim().replace(/\/$/, "") : "https://photoview.io"
-    if (!/^pva_[^.]+\.[A-Za-z0-9_-]{20,}$/.test(nextToken)) throw new Error("Paste the one-time PhotoView Archive pairing token exactly as shown in your dashboard.")
+    if (!/^pva_[^.]+\.[A-Za-z0-9_-]{20,}$/.test(nextToken)) throw new Error("Paste the complete connection code from Settings → Archive → Create pairing in your PhotoView dashboard.")
     if (!/^https:\/\//.test(nextApi)) throw new Error("The PhotoView address must begin with https://")
     const client = new PhotoViewArchiveClient({ api: nextApi, token: nextToken })
     await client.validate()
     await store.saveToken(nextToken)
     token = nextToken
     settings.api = nextApi
+    settings.paused = true
     await saveSettings()
     await bootEngine()
     return publicState()
@@ -196,9 +197,10 @@ function registerIpc() {
     return publicState()
   })
   ipcMain.handle("archive:add-folder", async () => {
-    const result = await dialog.showOpenDialog(window, { buttonLabel: "Protect this folder", properties: ["openDirectory", "createDirectory"] })
+    const result = await dialog.showOpenDialog(window, { buttonLabel: "Select this folder", properties: ["openDirectory", "createDirectory"] })
     if (result.canceled || !result.filePaths[0]) return publicState()
     const path = result.filePaths[0]
+    await setPaused(true)
     if (!settings.roots.some((root) => root.path === path)) settings.roots.push(createRoot(path))
     await saveSettings()
     await engine?.updateSettings(settings)
@@ -233,6 +235,8 @@ function registerIpc() {
   ipcMain.handle("archive:set-paused", (_event, paused) => setPaused(paused))
   ipcMain.handle("archive:sync-now", async () => {
     if (!engine) throw new Error("Connect this computer to PhotoView Archive first.")
+    if (!settings.roots.some((root) => root.enabled !== false)) throw new Error("Choose at least one folder before starting your backup.")
+    await setPaused(false)
     await engine.scanNow()
     return publicState()
   })

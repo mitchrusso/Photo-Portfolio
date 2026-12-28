@@ -24,22 +24,37 @@
     <main>
       <section id="onboarding" class="onboarding" hidden>
         <div class="onboarding-copy">
-          <p class="eyebrow">ONE-WAY, NON-DESTRUCTIVE PROTECTION</p>
-          <h1>Keep your working folders protected automatically.</h1>
-          <p>PhotoView watches only the folders you approve. New and changed supported files are copied to your private Archive; local originals are never moved, renamed, or deleted.</p>
+          <p class="eyebrow">SET UP YOUR AUTOMATIC ARCHIVE</p>
+          <h1>Your photo folders.<br />A private cloud copy.</h1>
+          <p>Choose folders on this computer to copy to your PhotoView Archive. Your original files stay right where they are.</p>
           <ol class="setup-steps">
-            <li><span>1</span><div><strong>Create a desktop pairing</strong><small>In PhotoView, open Settings → Archive and create a pairing token.</small></div></li>
-            <li><span>2</span><div><strong>Connect this computer</strong><small>Paste the one-time token below. It is encrypted by Keychain or Windows DPAPI.</small></div></li>
-            <li><span>3</span><div><strong>Choose protected folders</strong><small>You can add, pause, or remove folder connections at any time.</small></div></li>
+            <li><span>1</span><div><strong>Connect your PhotoView account</strong><small>Get a connection code from your signed-in PhotoView dashboard, then paste it here.</small></div></li>
+            <li><span>2</span><div><strong>Choose folders to back up</strong><small>Select folders on this computer or an attached drive. Review your selection before uploading.</small></div></li>
+            <li><span>3</span><div><strong>Start backing up</strong><small>Watch the first upload. After that, new and changed supported files are copied automatically while this app is running.</small></div></li>
           </ol>
+          <p class="setup-assurance">Connecting does not upload anything. You choose the folders and when to start.</p>
         </div>
         <form id="connect-form" class="connect-panel">
-          <h2>Connect this computer</h2>
-          <label>PhotoView address<input id="api-input" type="url" value="https://photoview.io" autocomplete="url" required /></label>
-          <label>One-time pairing token<textarea id="token-input" rows="4" spellcheck="false" autocomplete="off" placeholder="pva_…" required></textarea></label>
-          <p id="connect-error" class="form-error" hidden></p>
-          <button class="primary" type="submit">Connect securely</button>
-          <button class="link-button" data-action="open-dashboard" type="button">Create a pairing token in PhotoView</button>
+          <p class="eyebrow">STEP 1 OF 3</p>
+          <h2>Connect to your Archive</h2>
+          <p class="panel-help">Link this computer to the private Archive in your PhotoView account.</p>
+          <div class="connection-instructions">
+            <strong>First, get your connection code</strong>
+            <button class="secondary" data-action="open-dashboard" type="button">Open PhotoView to get my code ↗</button>
+            <ol>
+              <li>Sign in with the email you use for your PhotoView subscription.</li>
+              <li>In <strong>Settings → Archive</strong>, find <strong>Pair a desktop folder or drive</strong>.</li>
+              <li>Enter a computer name and folder label, then click <strong>Create pairing</strong>.</li>
+              <li>Copy the code shown there and return to this app.</li>
+            </ol>
+          </div>
+          <label for="token-input">Paste your connection code</label>
+          <textarea id="token-input" rows="2" spellcheck="false" autocomplete="off" placeholder="Paste the code from your PhotoView dashboard" aria-describedby="code-help" required></textarea>
+          <p id="code-help" class="panel-help">This private code lets this computer upload to your Archive and retrieve files you assign to it for recovery. Keep it private; it is not your password.</p>
+          <p id="connect-error" class="form-error" role="alert" hidden></p>
+          <button class="primary" type="submit">Connect to my PhotoView Archive</button>
+          <p id="connect-progress" class="panel-help" role="status" hidden></p>
+          <p class="panel-help">Next: choose your folders. Nothing uploads until you click Start backing up.</p>
         </form>
       </section>
 
@@ -52,7 +67,7 @@
           </div>
           <div class="hero-actions">
             <button id="pause-button" class="secondary" data-action="toggle-pause">Pause after current file</button>
-            <button class="primary" data-action="sync-now">Sync now</button>
+            <button id="start-backup-button" class="primary" data-action="sync-now">Start backing up</button>
           </div>
         </div>
 
@@ -72,14 +87,14 @@
         <div class="content-grid">
           <section class="surface folders-panel">
             <div class="section-heading">
-              <div><p class="eyebrow">PROTECTED SOURCES</p><h2>Folders on this computer</h2></div>
+              <div><p class="eyebrow">PROTECTED SOURCES</p><h2>Step 2: Choose folders to back up</h2></div>
               <button class="primary small" data-action="add-folder">Add folder</button>
             </div>
             <p class="section-intro">PhotoView copies supported new or changed files. Removing a folder here stops future sync; it does not delete local files or archived copies.</p>
             <div id="folder-list" class="folder-list"></div>
             <div id="empty-folders" class="empty-state">
               <strong>No folders selected yet</strong>
-              <p>Choose a photo folder, external drive folder, or project folder to begin.</p>
+              <p>Choose a photo folder, external drive folder, or project folder. Then click Start backing up when you are ready.</p>
               <button class="secondary" data-action="add-folder">Choose first folder</button>
             </div>
           </section>

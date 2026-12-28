@@ -36,7 +36,7 @@ function setConnectionPill() {
     label.textContent = "Sync paused"
   } else {
     pill.classList.add("connected")
-    label.textContent = "Protected"
+    label.textContent = state.engine?.current || state.engine?.queueCount ? "Backing up" : "Connected"
   }
 }
 
@@ -114,11 +114,15 @@ function render() {
     return
   }
   const paused = Boolean(state.settings?.paused)
+  const hasFolders = state.settings?.roots?.some((root) => root.enabled !== false)
+  byId("start-backup-button").disabled = !hasFolders
+  byId("start-backup-button").textContent = paused ? "Step 3: Start backing up" : "Check for new files now"
+  byId("pause-button").hidden = !hasFolders || paused
   byId("pause-button").textContent = paused ? "Resume sync" : "Pause after current file"
   byId("hero-message").textContent = state.connectionError
     ? state.connectionError
     : paused
-      ? "Automatic protection is paused. Existing archived copies remain safe."
+      ? "Choose and review your folders below, then click Step 3: Start backing up. Nothing is uploading while paused."
       : state.engine?.scanning
         ? "Scanning approved folders for new and changed files."
         : state.engine?.lastSuccessfulAt
@@ -133,9 +137,9 @@ function render() {
 
 async function action(name, element) {
   try {
-    if (name === "open-dashboard") return void api.openArchive()
+    if (name === "open-dashboard") { await api.openArchive(); byId("connect-progress").hidden = false; byId("connect-progress").textContent = "Your browser is open. Get your code in Settings → Archive, then return here to paste it."; return }
     if (name === "add-folder") state = await api.addFolder()
-    if (name === "sync-now") { state = await api.syncNow(); toast("Folder scan started.") }
+    if (name === "sync-now") { state = await api.syncNow(); toast("Backup started. New and changed supported files will be copied automatically.") }
     if (name === "toggle-pause") state = await api.setPaused(!state.settings.paused)
     if (name === "toggle-folder") state = await api.setFolderEnabled({ enabled: element.checked, rootId: element.dataset.rootId })
     if (name === "remove-folder") {
@@ -173,16 +177,16 @@ byId("connect-form").addEventListener("submit", async (event) => {
   button.disabled = true
   button.textContent = "Connecting…"
   try {
-    state = await api.connect({ api: byId("api-input").value, token: byId("token-input").value })
+    state = await api.connect({ api: "https://photoview.io", token: byId("token-input").value })
     byId("token-input").value = ""
-    toast("This computer is securely connected.")
+    toast("Connected to your Archive. Next: choose folders to back up.")
     render()
   } catch (connectError) {
     error.hidden = false
     error.textContent = connectError?.message || "PhotoView could not connect this computer."
   } finally {
     button.disabled = false
-    button.textContent = "Connect securely"
+    button.textContent = "Connect to my PhotoView Archive"
   }
 })
 
