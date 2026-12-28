@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "electron .",
     "test": "node --test test/*.test.mjs",
+    "test:stress": "node --test --test-timeout=300000 test/stress/*.test.mjs",
     "build:dir": "electron-builder --dir",
     "build:mac": "electron-builder --mac dmg zip --arm64 --x64",
     "build:win": "electron-builder --win nsis portable --x64",

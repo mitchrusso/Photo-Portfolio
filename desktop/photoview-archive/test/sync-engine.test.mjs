@@ -145,6 +145,38 @@ test("storage retry reuses the prepared upload slot and succeeds", async () => {
   }
 })
 
+test("a file changed during transfer is queued and protected as a new version", async () => {
+  const root = await mkdtemp(join(tmpdir(), "photoview-changing-file-"))
+  const file = join(root, "changing.cr3")
+  const statePath = join(root, ".state", "sync.json")
+  await writeFile(file, "version-one")
+  const { calls, client } = mockClient()
+  let transfers = 0
+  const engine = new ArchiveSyncEngine({
+    client,
+    fetchImpl: async (_url, init) => {
+      for await (const _chunk of init.body) {}
+      transfers += 1
+      if (transfers === 1) await writeFile(file, "version-two-is-different")
+      return new Response(null, { status: 200 })
+    },
+    settings: settings(root),
+    statePath,
+    watcherFactory,
+  })
+  try {
+    await engine.start()
+    await waitFor(() => calls.complete.length === 2)
+    assert.equal(calls.prepare.length, 2)
+    assert.equal(calls.prepare[0].duplicateAction, "keep_both")
+    assert.equal(calls.prepare[1].duplicateAction, "replace")
+    assert.equal(await readFile(file, "utf8"), "version-two-is-different")
+  } finally {
+    await engine.stop()
+    await rm(root, { force: true, recursive: true })
+  }
+})
+
 test("adding a folder to a mutable settings object reconfigures folder watchers", async () => {
   const firstRoot = await mkdtemp(join(tmpdir(), "photoview-desktop-first-"))
   const secondRoot = await mkdtemp(join(tmpdir(), "photoview-desktop-second-"))

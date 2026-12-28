@@ -126,6 +126,7 @@ export class ArchiveSyncEngine extends EventEmitter {
     this.state = { files: {} }
     this.queue = []
     this.queued = new Set()
+    this.skippedFingerprints = new Map()
     this.watchers = []
     this.running = false
     this.processing = false
@@ -305,14 +306,19 @@ export class ArchiveSyncEngine extends EventEmitter {
       return
     }
     if (!info.isFile() || info.size <= 0) return
-    if (info.size > MAX_FILE_BYTES) {
-      this.stats.skipped += 1
-      this.activity("warning", `${basename(absolute)} was skipped because it exceeds the 5 GB desktop limit.`)
-      this.publish()
-      return
-    }
     const relativePath = normalizedRelative(root.path, absolute)
     const key = stateKey(root.id, relativePath)
+    if (info.size > MAX_FILE_BYTES) {
+      const fingerprint = `${info.size}:${Math.round(info.mtimeMs)}`
+      if (this.skippedFingerprints.get(key) !== fingerprint) {
+        this.skippedFingerprints.set(key, fingerprint)
+        this.stats.skipped += 1
+        this.activity("warning", `${basename(absolute)} was skipped because it exceeds the 5 GB desktop limit.`)
+        this.publish()
+      }
+      return
+    }
+    this.skippedFingerprints.delete(key)
     const previous = this.state.files[key]
     if (previous?.size === info.size && Math.round(previous.mtimeMs) === Math.round(info.mtimeMs)) return
     if (this.queued.has(key) || this.current?.key === key) return
