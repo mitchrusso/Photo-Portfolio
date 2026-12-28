@@ -1,10 +1,11 @@
 "use client"
 
-import { CheckCircle2, CloudUpload, Download, FileImage, FolderUp, LockKeyhole, RefreshCcw, ShieldCheck, Trash2 } from "lucide-react"
+import { CheckCircle2, Cloud, CloudUpload, Download, FileImage, Folder, FolderUp, HardDrive, LockKeyhole, RefreshCcw, ShieldCheck, Trash2, X } from "lucide-react"
 import { useRef, useState, type InputHTMLAttributes, type ReactNode } from "react"
 
 import { formatBytes } from "@/components/portfolio/account-controls"
 import { ArchiveFileTypePolicy, ArchiveFolderSyncPreview, ArchiveInformationPanel, ArchiveStorageDials } from "@/components/portfolio/archive-overview"
+import { ArchiveRecoveryRoute } from "@/components/portfolio/archive-recovery-route"
 import { ARCHIVE_ACCEPT, ARCHIVE_MAX_FILE_BYTES } from "@/lib/archive-storage"
 import { reviewArchiveSelectionWithProgress } from "@/lib/archive-upload-selection"
 
@@ -34,6 +35,7 @@ export function ArchivePreviewClient() {
   const [reviewProgress, setReviewProgress] = useState<{ message: string; percent: number; processed: number; status: "waiting" | "reviewing" | "complete"; total: number } | null>(null)
   const [skippedFiles, setSkippedFiles] = useState<Array<{ name: string; reason: "duplicate" | "oversized" | "unsupported"; size: number }>>([])
   const [selectedIds, setSelectedIds] = useState<string[]>([])
+  const [restorePreviewFile, setRestorePreviewFile] = useState<PreviewFile | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
   const folderInput = useRef<HTMLInputElement>(null)
   const visibleFiles = files.filter((file) => view === "trash" ? file.deletedAt : !file.deletedAt)
@@ -81,8 +83,7 @@ export function ArchivePreviewClient() {
   }
 
   function previewDownload(id: string) {
-    setFiles((current) => current.map((file) => file.id === id ? { ...file, restored: file.restored + 1 } : file))
-    setNotice("SHA-256 integrity verified. In the live product, a private restoration link would be prepared now.")
+    setRestorePreviewFile(files.find((file) => file.id === id) ?? null)
   }
 
   return (
@@ -139,6 +140,29 @@ export function ArchivePreviewClient() {
           <div className="mt-4 divide-y divide-[#eee7dc]">{visibleFiles.map((file) => <div className="grid gap-3 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center" key={file.id}><div className="flex min-w-0 items-start gap-3"><input aria-label={`Select ${file.fileName}`} checked={selectedIds.includes(file.id)} className="mt-0.5 size-4 accent-[#b17a1a]" onChange={() => setSelectedIds((current) => current.includes(file.id) ? current.filter((id) => id !== file.id) : [...current, file.id])} type="checkbox" /><div className="min-w-0"><div className="flex items-center gap-2"><CheckCircle2 className="size-4 shrink-0 text-emerald-600" /><p className="truncate text-sm font-semibold">{file.fileName}</p></div><p className="mt-1 text-xs text-[#6f685d]">{formatBytes(file.sizeBytes)} · {file.extension} · SHA-256 verified</p><p className="mt-1 truncate text-xs text-[#8a8072]">{file.relativePath}</p>{file.deletedAt ? <p className="mt-1 text-xs text-amber-700">Recoverable for 30 days from {new Date(file.deletedAt).toLocaleDateString()}</p> : null}{file.restored ? <p className="mt-1 text-xs text-emerald-700">{file.restored} verified restoration link{file.restored === 1 ? "" : "s"} prepared</p> : null}</div></div><div className="flex gap-2">{view === "active" ? <><button className="inline-flex h-10 items-center gap-2 rounded-md border border-[#d7cec0] px-3 text-sm font-semibold" onClick={() => previewDownload(file.id)} type="button"><Download className="size-4" />Restore a copy</button><button aria-label={`Delete ${file.fileName}`} className="inline-flex size-10 items-center justify-center rounded-md border border-[#d7cec0]" onClick={() => removeFile(file.id)} type="button"><Trash2 className="size-4" /></button></> : <button className="inline-flex h-10 items-center gap-2 rounded-md border border-[#d7cec0] px-3 text-sm font-semibold" onClick={() => recoverFile(file.id)} type="button"><RefreshCcw className="size-4" />Recover</button>}</div></div>)}</div>
           <div className="mt-5 flex flex-col gap-3 border-t border-[#e5ded2] pt-5 sm:flex-row sm:items-center sm:justify-between"><div><p className="text-sm font-semibold">Delete the complete Archive</p><p className="mt-1 text-xs text-[#6f685d]">Requires a fresh email code and the phrase DELETE MY ARCHIVE.</p></div><button className="inline-flex h-10 items-center justify-center gap-2 rounded-md border border-red-300 px-4 text-sm font-semibold text-red-600" onClick={() => setNotice("The live product now emails a six-digit verification code and requires the phrase DELETE MY ARCHIVE.")} type="button"><LockKeyhole className="size-4" />Delete entire Archive</button></div>
         </section>
+        {restorePreviewFile ? <div aria-labelledby="archive-preview-restore-title" aria-modal="true" className="fixed inset-0 z-[100] flex items-center justify-center bg-black/65 p-3 backdrop-blur-sm sm:p-6" role="dialog">
+          <div className="w-full max-w-3xl rounded-xl border border-[#d9cbaa] bg-[#fbfaf7] text-[#1f211e] shadow-2xl">
+            <div className="flex items-start justify-between gap-4 border-b border-[#e5ded2] px-5 py-4 sm:px-7">
+              <div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#b17a1a]">Archive recovery</p><h3 className="mt-1 text-xl font-semibold" id="archive-preview-restore-title">Restore a verified copy</h3><p className="mt-1 break-all text-sm text-[#6f685d]">{restorePreviewFile.fileName}</p></div>
+              <button aria-label="Close recovery window" className="inline-flex size-10 shrink-0 items-center justify-center rounded-md border border-[#d7cec0] bg-white" onClick={() => setRestorePreviewFile(null)} type="button"><X className="size-4" /></button>
+            </div>
+            <div className="space-y-5 px-5 py-5 sm:px-7 sm:py-6">
+              <div className="rounded-lg border border-[#e2c98f] bg-[#fff8e8] p-4 sm:p-5">
+                <div className="mx-auto flex max-w-xl items-end justify-between gap-3">
+                  <div className="flex w-24 shrink-0 flex-col items-center text-center"><span className="flex size-16 items-center justify-center rounded-full bg-[#1d2b22] text-[#f0bd54] shadow-lg"><Cloud className="size-8" /></span><span className="mt-2 text-xs font-semibold">PhotoView cloud</span></div>
+                  <div className="mb-8 min-w-24 flex-1"><ArchiveRecoveryRoute /></div>
+                  <div className="flex w-32 shrink-0 flex-col items-center text-center"><span className="relative flex size-16 items-center justify-center rounded-lg bg-[#1d2b22] text-[#f0bd54] shadow-lg"><HardDrive className="size-8" /><Folder className="absolute -bottom-1 -right-1 size-7 rounded bg-[#f0bd54] p-1 text-[#1d2b22]" /></span><span className="mt-2 text-xs font-semibold">This computer</span><span className="mt-0.5 text-[11px] text-[#6f685d]">Downloads</span></div>
+                </div>
+                <div className="mx-auto mt-4 flex max-w-xl items-center gap-3 rounded-md border border-[#d7cec0] bg-white px-3 py-2"><Folder className="size-4 shrink-0 text-[#b17a1a]" /><div className="min-w-0"><p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#6f685d]">Destination folder</p><p className="truncate text-sm font-semibold">Downloads / {restorePreviewFile.fileName}</p></div></div>
+              </div>
+              <div className="grid gap-4 rounded-lg border border-[#d7cec0] bg-white p-4 sm:grid-cols-[12rem_minmax(0,1fr)] sm:p-5">
+                <div className="rounded-md bg-[#162019] p-4 text-center text-[#f0bd54] shadow-inner"><p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#f0bd54]/70">Recovery meter</p><p className="mt-2 font-mono text-4xl font-bold tabular-nums tracking-[0.08em]">038%</p><p className="mt-2 font-mono text-[11px] tabular-nums text-[#f5deb0]">{formatBytes(Math.round(restorePreviewFile.sizeBytes * 0.38))} / {formatBytes(restorePreviewFile.sizeBytes)}</p></div>
+                <div><p className="text-sm font-semibold">Transferring verified copy</p><p className="mt-1 text-xs leading-5 text-[#6f685d]">Keep this window open while PhotoView transfers the file to Downloads.</p><div aria-label="Archive recovery progress" aria-valuemax={100} aria-valuemin={0} aria-valuenow={38} className="mt-4 h-4 overflow-hidden rounded-full bg-black/10" role="progressbar"><div className="h-full w-[38%] rounded-full bg-[#d8a84f]" /></div></div>
+              </div>
+              <div className="flex items-center justify-between gap-3"><p className="max-w-xl text-xs leading-5 text-[#6f685d]">This creates a local copy. The archived original remains protected and unchanged.</p><button className="inline-flex h-11 items-center gap-2 rounded-md bg-[#1d2b22] px-5 text-sm font-semibold text-white" onClick={() => { setFiles((current) => current.map((file) => file.id === restorePreviewFile.id ? { ...file, restored: file.restored + 1 } : file)); setNotice("Recovery preview complete. The archived original remains stored and unchanged."); setRestorePreviewFile(null) }} type="button"><CheckCircle2 className="size-4" />Done</button></div>
+            </div>
+          </div>
+        </div> : null}
       </div>
     </main>
   )
