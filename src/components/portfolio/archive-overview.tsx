@@ -3,6 +3,8 @@
 import { Check, ChevronDown, Download, FolderSync, Info, LockKeyhole, UploadCloud, X } from "lucide-react"
 import { useId, useState, type ReactNode } from "react"
 
+import { ARCHIVE_DESKTOP_RELEASE_VERSION } from "@/lib/archive-desktop-release"
+
 import { formatBytes } from "@/components/portfolio/account-controls"
 import {
   ARCHIVE_FILE_TYPE_GROUPS,
@@ -118,7 +120,7 @@ export function ArchiveFolderSyncPreview({ desktopDownloadsEnabled = false, isDa
           <div className="mt-3 grid gap-2 text-xs sm:grid-cols-2"><p>✓ Pause or resume transfers</p><p>✓ Exclude folders or file types</p><p>✓ Preserve folder and device details</p><p>✓ Files up to {formatBytes(ARCHIVE_SYNC_MAX_FILE_BYTES)}</p></div>
           {desktopDownloadsEnabled ? (
             <div className="mt-4">
-              <p className={`text-xs font-semibold ${muted}`}>Download PhotoView Archive 0.1.0 for Mac</p>
+              <p className={`text-xs font-semibold ${muted}`}>Download PhotoView Archive {ARCHIVE_DESKTOP_RELEASE_VERSION} for Mac</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 <a className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-[#1d2b22] px-4 text-sm font-semibold text-white" href="/api/archive/desktop/download?platform=mac-arm64"><Download className="size-4" />Apple silicon</a>
                 <a className={`inline-flex h-10 items-center justify-center gap-2 rounded-md border px-4 text-sm font-semibold ${panel}`} href="/api/archive/desktop/download?platform=mac-x64"><Download className="size-4" />Intel Mac</a>
