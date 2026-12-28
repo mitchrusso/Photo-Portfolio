@@ -39,6 +39,10 @@ const tutorialSeoOverrides: Record<string, { title?: string; description?: strin
   },
   "choose-website-template": { title: "Choose a Website Template in PhotoView.io" },
   "check-desktop-mobile": { title: "Check Your Website on Desktop and Mobile" },
+  "archive-and-restore-original-files": {
+    title: "Archive and Restore Original Photography Files",
+    description: "Learn PhotoView Archive browser upload, automatic Mac folder synchronization, integrity checks, inventory, restoration, recovery, and secure deletion.",
+  },
 }
 
 type TutorialPageProps = {
@@ -86,8 +90,8 @@ export default async function TutorialPage({ params }: TutorialPageProps) {
   const previousTutorial = orderedTutorials[tutorialIndex - 1]
   const nextTutorial = orderedTutorials[tutorialIndex + 1]
   const tutorialIdentity = { description: tutorial.summary, slug: tutorial.slug, title: tutorial.title }
-  const answerFirstIntroduction = buildAnswerFirstIntroduction(tutorialIdentity)
-  const primarySources = getArticlePrimarySources(tutorialIdentity)
+  const answerFirstIntroduction = tutorial.introduction ?? buildAnswerFirstIntroduction(tutorialIdentity)
+  const primarySources = tutorial.sources ?? getArticlePrimarySources(tutorialIdentity)
   const tutorialJsonLd = {
     "@context": "https://schema.org",
     "@type": "HowTo",

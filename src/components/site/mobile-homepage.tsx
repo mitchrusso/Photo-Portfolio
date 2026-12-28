@@ -1,6 +1,7 @@
 import { ArrowRight, Check, Globe2, Images, Play, ShieldCheck, Sparkles, UploadCloud } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
+import { ArchiveSyncMarketing } from "@/components/site/archive-sync-marketing"
 import { TestimonialCarousel } from "@/components/testimonials/testimonial-carousel"
 import type { PublicTestimonial } from "@/lib/public-testimonials"
 import { SELECTABLE_WEBSITE_TEMPLATE_IDS } from "@/lib/website-builder-rules"
@@ -143,6 +144,8 @@ export function MobileHomepage({ testimonials }: MobileHomepageProps) {
           <span>Hosting, SSL, custom domains, gear pages with affiliate links, and your first live website are included.</span>
         </div>
       </section>
+
+      <ArchiveSyncMarketing compact />
 
       <section className="border-b border-[#d7e2dc] bg-[#eef7f3] py-9">
         <div className="px-5">

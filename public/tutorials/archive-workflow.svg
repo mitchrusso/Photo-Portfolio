@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-labelledby="title description">
+  <title id="title">PhotoView Archive upload, synchronization, verification, and restoration workflow</title>
+  <desc id="description">Browser upload and approved desktop folders make private copies in PhotoView Archive. Files are integrity checked, inventoried, and can be restored without removing the archived original.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f7f2e7"/>
+      <stop offset="1" stop-color="#e5f1eb"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M0 0 12 6 0 12z" fill="#b17a1a"/>
+    </marker>
+  </defs>
+  <rect width="1600" height="900" fill="url(#background)"/>
+  <text x="800" y="92" text-anchor="middle" fill="#1d2b22" font-family="Arial, sans-serif" font-size="48" font-weight="700">Two ways in. One private Archive. Verified recovery.</text>
+  <text x="800" y="137" text-anchor="middle" fill="#6f685d" font-family="Arial, sans-serif" font-size="24">Your local originals stay where they are.</text>
+
+  <rect x="90" y="235" width="390" height="235" rx="26" fill="#ffffff" stroke="#d8c9ae" stroke-width="4"/>
+  <circle cx="175" cy="318" r="42" fill="#fff1cf"/>
+  <path d="M145 331h60m-47-23 17-17 17 17m-17-17v58" fill="none" stroke="#9a6917" stroke-linecap="round" stroke-linejoin="round" stroke-width="8"/>
+  <text x="245" y="302" fill="#1f211e" font-family="Arial, sans-serif" font-size="31" font-weight="700">Browser upload</text>
+  <text x="245" y="342" fill="#6f685d" font-family="Arial, sans-serif" font-size="21">Files or a folder</text>
+  <text x="125" y="405" fill="#6f685d" font-family="Arial, sans-serif" font-size="21">Manual copy · up to 2 GB per file</text>
+  <text x="125" y="440" fill="#6f685d" font-family="Arial, sans-serif" font-size="21">Keep the tab open through verification</text>
+
+  <rect x="90" y="535" width="390" height="235" rx="26" fill="#17241d" stroke="#64806d" stroke-width="4"/>
+  <circle cx="175" cy="618" r="42" fill="#fff1cf"/>
+  <path d="M145 617h18l12-15 13 32 11-17h21" fill="none" stroke="#9a6917" stroke-linecap="round" stroke-linejoin="round" stroke-width="7"/>
+  <text x="245" y="602" fill="#ffffff" font-family="Arial, sans-serif" font-size="31" font-weight="700">Desktop Folder Sync</text>
+  <text x="245" y="642" fill="#ffd86a" font-family="Arial, sans-serif" font-size="21">Signed Mac beta</text>
+  <text x="125" y="705" fill="#d5ded8" font-family="Arial, sans-serif" font-size="21">Continuous one-way copy · up to 5 GB</text>
+  <text x="125" y="740" fill="#d5ded8" font-family="Arial, sans-serif" font-size="21">Only folders you approve are watched</text>
+
+  <path d="M505 350h160" fill="none" stroke="#b17a1a" stroke-width="8" marker-end="url(#arrow)"/>
+  <path d="M505 650h160" fill="none" stroke="#b17a1a" stroke-width="8" marker-end="url(#arrow)"/>
+
+  <rect x="700" y="330" width="360" height="350" rx="38" fill="#ffffff" stroke="#b17a1a" stroke-width="5"/>
+  <path d="M800 455c0-63 51-114 114-114 53 0 98 36 110 85 49 4 87 45 87 95 0 53-43 96-96 96H797c-53 0-96-43-96-96 0-36 20-68 50-84 9-45 48-79 96-82" fill="#e8f2ec" stroke="#1d2b22" stroke-linecap="round" stroke-width="8" transform="translate(-28 0)"/>
+  <path d="m825 507 39 39 76-86" fill="none" stroke="#2e7d52" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/>
+  <text x="880" y="610" text-anchor="middle" fill="#1d2b22" font-family="Arial, sans-serif" font-size="34" font-weight="700">Private Archive</text>
+  <text x="880" y="647" text-anchor="middle" fill="#6f685d" font-family="Arial, sans-serif" font-size="20">SHA-256 identity · cloud verification</text>
+
+  <path d="M1095 505h155" fill="none" stroke="#b17a1a" stroke-width="8" marker-end="url(#arrow)"/>
+  <rect x="1280" y="335" width="250" height="340" rx="28" fill="#ffffff" stroke="#d8c9ae" stroke-width="4"/>
+  <rect x="1340" y="415" width="130" height="92" rx="10" fill="#17241d"/>
+  <path d="M1365 400v-27h80v27" fill="none" stroke="#b17a1a" stroke-width="8"/>
+  <path d="m1372 460 24 24 45-51" fill="none" stroke="#ffd86a" stroke-linecap="round" stroke-linejoin="round" stroke-width="10"/>
+  <text x="1405" y="565" text-anchor="middle" fill="#1f211e" font-family="Arial, sans-serif" font-size="31" font-weight="700">Restore a copy</text>
+  <text x="1405" y="605" text-anchor="middle" fill="#6f685d" font-family="Arial, sans-serif" font-size="20">Browser or paired Mac</text>
+  <text x="1405" y="638" text-anchor="middle" fill="#6f685d" font-family="Arial, sans-serif" font-size="20">Archive stays unchanged</text>
+
+  <text x="800" y="835" text-anchor="middle" fill="#4f5b52" font-family="Arial, sans-serif" font-size="23">Pause or revoke folder access anytime · Local deletions never erase archived copies · Recently deleted files remain recoverable for 30 days</text>
+</svg>

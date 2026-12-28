@@ -77,7 +77,7 @@ export function AskAiHelp({ buttonClassName, buttonTitle = "Ask AI How To", help
             </p>
             <h2 className="mt-2 text-xl font-semibold">Ask AI How To...</h2>
             <p className="mt-1 text-sm leading-5 text-[#6f685d]">
-              Ask about every subscriber feature, including setup, My Website, Library organization, portfolios, imports, video, covers, captions, sharing, external website embeds, social campaigns, mobile viewing, billing, storage, watermarks, or AI portfolio tools.
+              Ask about every subscriber feature, including setup, My Website, Library organization, portfolios, imports, video, covers, captions, sharing, external website embeds, social campaigns, mobile viewing, billing, Archive protection and restoration, storage, watermarks, or AI portfolio tools.
             </p>
           </div>
           <button

@@ -3,9 +3,11 @@ export type ProductTutorial = {
   order: number
   title: string
   summary: string
+  introduction?: string
   outcome: string
   readTime: string
-  category: "Build your website" | "Publish from Adobe"
+  category: "Build your website" | "Publish from Adobe" | "Protect your archive"
+  sources?: Array<{ href: string; label: string }>
   author?: {
     name: string
     note: string
@@ -804,6 +806,107 @@ export const productTutorials: ProductTutorial[] = [
           "Open the destination portfolio in PhotoView and compare the imported count with Bridge’s completion message. Check filenames, captions, order, orientation, and the cover photograph.",
           "Confirm the portfolio privacy and Photo display text settings before sharing it. If you created a public portfolio, open its visitor view and inspect at least one landscape and one portrait image on desktop and mobile.",
           "Keep the original master files in your normal archive. The Bridge extension is a selective publishing path, not a backup or synchronization system.",
+        ],
+      },
+    ],
+  },
+  {
+    slug: "archive-and-restore-original-files",
+    order: 1,
+    title: "Archive and Restore Your Original Photography Files",
+    summary: "Protect RAW captures, TIFF and PSD masters, and editing sidecars with manual browser upload or continuous one-way Mac folder synchronization.",
+    introduction: "PhotoView Archive makes a private, integrity-checked copy of supported source files without moving or deleting the originals on your computer. Use browser upload for a one-time selection or the Mac desktop app for continuous one-way protection of approved folders, then restore a verified copy whenever you need one while the archived original remains unchanged.",
+    outcome: "You will choose the right Archive path, verify protected files, understand storage and version behavior, and restore a checked copy without removing the archived original.",
+    readTime: "12 min",
+    category: "Protect your archive",
+    beforeYouStart: [
+      "Confirm that your PhotoView subscription or trial is active and open Settings > Archive.",
+      "Decide whether you need a one-time browser upload or automatic protection for an approved Mac folder.",
+      "Keep your local originals and existing backup practices in place. Standard Archive is one logical cloud copy with provider-managed redundancy, not a separately managed second backup.",
+    ],
+    checklist: [
+      "You understand that Archive files remain private and separate from the Library and published portfolios.",
+      "Every intended file is listed as Available or Verified after upload.",
+      "The Archive inventory, source, folder, file count, and storage totals match the files you protected.",
+      "A restored test file matches the original and the archived copy remains available.",
+      "You know how Keep both, Replace the archived copy, and Skip affect changed or duplicate files.",
+      "You know that Recently deleted files remain recoverable and count toward storage for 30 days.",
+      "If using Desktop Folder Sync, only the intended folders are enabled and pause, resume, and Sync now are understood.",
+    ],
+    screenshot: {
+      src: "/tutorials/archive-workflow.svg",
+      alt: "Diagram showing browser upload and Mac Desktop Folder Sync feeding verified private PhotoView Archive storage and restoring a copy",
+      caption: "Browser upload is manual. Desktop Folder Sync continuously protects supported new and changed files in approved folders. Both paths preserve the local original and create integrity-checked Archive copies.",
+    },
+    sources: [
+      { href: "/dashboard?panel=settings&settings=archive", label: "PhotoView Archive: current controls, file policy, downloads, and inventory" },
+      { href: "/pricing", label: "PhotoView pricing: plan storage and Archive terms" },
+      { href: "/terms", label: "PhotoView Terms: storage, cancellation, retention, and deletion" },
+    ],
+    steps: [
+      {
+        heading: "Understand Archive, Library, and portfolios",
+        body: [
+          "Archive is private source-file storage for camera RAW captures, finished TIFF or PSD/PSB masters, color profiles, and editing sidecars such as XMP. Archive files do not appear in a public portfolio and do not enter the Library automatically.",
+          "Use the Library for finished photographs and video that may be organized into portfolios and published. Use Archive for source files and masters you may need to recover later.",
+          "Archiving copies a file. It never moves or deletes the source on your computer. Restoring also makes a copy; it does not remove the archived original.",
+        ],
+      },
+      {
+        heading: "Review access, storage, and the file policy",
+        body: [
+          "Open Settings > Archive. The storage dials show total account usage, Archive usage, available capacity, and the plan limit. Archive uses the storage already included with the PhotoView plan.",
+          "Archive has a one-time $19.97 setup fee unless PhotoView waives it. There are no monthly Archive fees, per-file fees, restore fees, or separate Archive storage charges. Premier includes a waiver of the setup fee.",
+          "Open Supported file types and upload limits before selecting a large folder. Browser upload accepts supported files up to 2 GB each. Desktop Folder Sync accepts supported files up to 5 GB each. Video, compressed archives, documents, applications, Lightroom catalogs, and files above the applicable limit are skipped rather than uploaded.",
+        ],
+      },
+      {
+        heading: "Use browser upload for a one-time copy",
+        body: [
+          "Under Add files to Archive, choose Select Files for individual files or Select Folders to preserve a folder hierarchy. PhotoView reviews the selection locally and shows supported, skipped, duplicate, and oversized files before upload.",
+          "Choose what should happen when the same file and folder already exist: Keep both creates another archived version, Replace the archived copy replaces the active archived version while preserving audit history, and Skip leaves the existing archived file unchanged.",
+          "Select Begin Upload and keep the tab open. Step Two shows transfer and verification progress. Step Three lists the most recent verified files after completion and remains available after a refresh.",
+        ],
+        tip: "Selecting files only reviews them locally. Nothing leaves the computer until you select the upload button in Step Two.",
+      },
+      {
+        heading: "Install and pair Desktop Folder Sync on a Mac",
+        body: [
+          "For continuous protection, open Settings > Archive and download PhotoView Archive for Apple silicon or Intel Mac. The 0.1.0 Mac beta is Developer ID signed, Apple notarized, and verified by Gatekeeper. Windows remains in validation and is not available yet.",
+          "In the Archive inventory area, enter a computer name and folder label, then create a pairing. Copy the one-time pairing token into the desktop app. The token is stored in the macOS Keychain and is scoped to that paired source.",
+          "Choose one or more folders in the app. PhotoView watches only approved folders, copies supported new and changed files, and performs a periodic full scan. It never moves, renames, or deletes local files, and a local deletion never deletes the archived copy.",
+        ],
+      },
+      {
+        heading: "Control continuous folder synchronization",
+        body: [
+          "Use Sync now to scan immediately. Pause after current file stops later transfers without removing files already archived. Resume continues the durable queue, including work interrupted by a restart or temporary connection failure.",
+          "Disable or remove a folder connection to stop watching that local folder. Existing local files and archived copies remain unchanged. Disconnect the computer or revoke its source in PhotoView to stop all future access for that pairing.",
+          "Use exclusions for folders or file names that should not be considered. The activity list explains uploaded, skipped, oversized, retried, and failed work so you can correct the actual file rather than restart the entire folder.",
+        ],
+      },
+      {
+        heading: "Confirm integrity and inventory",
+        body: [
+          "PhotoView calculates a SHA-256 identity for every Archive upload and verifies the stored cloud object before marking the file Available. Desktop Folder Sync also calculates the storage checksum used to verify the transfer.",
+          "Review Archived files, source or device totals, top-level folder totals, and the storage dials. Search and filter the inventory by file name, folder, type, or source. CSV and JSON exports provide a portable inventory list.",
+          "If a transfer fails, leave the source file in place. The browser reports the failed item, while the desktop app retries interrupted transfers with bounded backoff and preserves its queue across restarts.",
+        ],
+      },
+      {
+        heading: "Restore a verified copy",
+        body: [
+          "Find an active archived file and choose Restore a copy. For a browser restore, PhotoView verifies the stored file, displays transfer progress, and downloads a complete copy to the browser's normal download location or the location you choose.",
+          "For a paired-desktop restore, create a recovery job for that computer and choose the original folder or a new destination. The assigned desktop alone can claim that job. Keep both avoids overwriting a same-named file; Skip existing leaves the destination file untouched.",
+          "After restoration, compare a representative file with the original. The archived item remains available and unchanged. Editing the restored local copy does not change Archive unless you upload it again or save it inside an approved synchronized folder.",
+        ],
+      },
+      {
+        heading: "Recover or permanently delete archived files",
+        body: [
+          "Moving a file to Recently deleted starts a 30-day recovery window. During that period, the file remains recoverable and continues counting toward plan storage. Recover returns it to the active Archive inventory.",
+          "Permanent deletion releases capacity only after the storage provider confirms that the object was removed. Permanently deleting selected files or the complete Archive requires a fresh emailed security code and the exact confirmation phrase shown on screen.",
+          "Never approve a deletion code you did not request. Removing a desktop folder, disconnecting a computer, or deleting a local source file does not permanently delete Archive data.",
         ],
       },
     ],

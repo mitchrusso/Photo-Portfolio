@@ -40,6 +40,12 @@ export default function TutorialsPage() {
       kicker: "Publishing workflows",
       title: "Publish from Adobe",
     },
+    {
+      category: "Protect your archive" as const,
+      description: "Protect private source files, automate approved Mac folders, confirm integrity, and restore checked copies without removing archived originals.",
+      kicker: "Private source-file protection",
+      title: "Protect and restore your originals",
+    },
   ]
   const structuredData = {
     "@context": "https://schema.org",

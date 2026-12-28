@@ -3448,10 +3448,18 @@ export function PortfolioDashboard({
   const activeTemplatePreviewKey = previewTemplate ?? siteSettings.siteTemplate
   const activeTemplatePreview = siteTemplatePresets[activeTemplatePreviewKey]
   const activeSettingsTab = settingsTabs.find((tab) => tab.id === settingsTab) ?? settingsTabs[0]
-  const settingsAiQuestions = useMemo(() => [
-    activeSettingsTab.helpQuestion,
-    "What should I review before launching my PhotoView.io account?",
-  ], [activeSettingsTab.helpQuestion])
+  const settingsAiQuestions = useMemo(() => activeSettingsTab.id === "archive"
+    ? [
+        "How do I upload files to PhotoView Archive?",
+        "How do I automatically sync a Mac folder to Archive?",
+        "How do I restore a file without removing the archived original?",
+        "What file types and size limits does Archive support?",
+        "How do Recently deleted files affect storage?",
+      ]
+    : [
+        activeSettingsTab.helpQuestion,
+        "What should I review before launching my PhotoView.io account?",
+      ], [activeSettingsTab.helpQuestion, activeSettingsTab.id])
   const dashboardAiQuestions = useMemo(() => {
     if (activePanel === "library") {
       return [

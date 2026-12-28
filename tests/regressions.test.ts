@@ -4147,6 +4147,7 @@ test("AI Help recognizes every subscriber feature family and preserves verified 
     ["Where do I send a DMCA takedown notice?", "Copyright complaints and DMCA notices"],
     ["How do I change my plan payment card or billing?", "Account and billing"],
     ["How do referral storage bonuses work?", "Referral storage bonuses"],
+    ["How do I automatically sync a Mac folder to PhotoView Archive?", "PhotoView Archive storage and restoration"],
     ["What files count toward my storage usage?", "Storage usage"],
   ]
 
@@ -4517,10 +4518,11 @@ test("public navigation exposes an illustrated PhotoView Help Center", () => {
   assert.match(tutorialSource, /Before you begin/)
   assert.match(tutorialSource, /Finish with this checklist/)
   assert.match(tutorialSource, /tutorial\.screenshot\.caption/)
-  assert.equal((tutorialData.match(/slug: "/g) ?? []).length, 11)
+  assert.equal((tutorialData.match(/slug: "/g) ?? []).length, 12)
   assert.equal(screenshotNames.filter((name) => name.endsWith(".png")).length, 10)
-  assert.equal((tutorialData.match(/beforeYouStart: \[/g) ?? []).length, 11)
-  assert.equal((tutorialData.match(/checklist: \[/g) ?? []).length, 11)
+  assert.equal(screenshotNames.filter((name) => name.endsWith(".svg")).length, 1)
+  assert.equal((tutorialData.match(/beforeYouStart: \[/g) ?? []).length, 12)
+  assert.equal((tutorialData.match(/checklist: \[/g) ?? []).length, 12)
   assert.match(tutorialData, /Set up automatically/)
   assert.match(tutorialData, /matching root or www address/)
   assert.match(tutorialData, /Accordion Story/)

@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { HomeHero } from "@/components/site/home-hero"
 import { MobileHomepage } from "@/components/site/mobile-homepage"
 import { HomeVideoShowcase } from "@/components/site/home-video-showcase"
+import { ArchiveSyncMarketing } from "@/components/site/archive-sync-marketing"
 import { SiteFooter } from "@/components/site/site-footer"
 import { SiteHeader } from "@/components/site/site-header"
 import { SettingsCapabilitiesShowcase } from "@/components/site/settings-capabilities-showcase"
@@ -167,6 +168,8 @@ const homePageStructuredData = {
         "MP4 and MOV video portfolios",
         "Desktop and mobile portfolio presentation",
         "Private sharing, favorites, watermark, and download controls",
+        "Private source-file Archive with browser upload and continuous Mac folder synchronization",
+        "Integrity-checked Archive restoration and 30-day deleted-file recovery",
       ],
       name: "PhotoView",
       offers: {
@@ -881,6 +884,8 @@ export default async function HomePage() {
           </p>
         </div>
       </section>
+
+      <ArchiveSyncMarketing />
 
       <section id="website-storytelling" className="border-b border-[#d7e2dc] bg-[#f7f8f5] px-6 py-14 md:px-10">
         <div className="mx-auto max-w-6xl">
