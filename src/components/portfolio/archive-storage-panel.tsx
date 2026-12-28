@@ -2,12 +2,13 @@
 
 import { Crc64NvmeJs } from "@aws-sdk/checksums/crc"
 import { Hash } from "fast-sha256"
-import { AlertTriangle, ArrowRight, CheckCircle2, Cloud, CloudUpload, Download, FileDown, FileImage, Folder, FolderUp, HardDrive, Loader2, LockKeyhole, RefreshCcw, Search, ShieldCheck, Trash2, X } from "lucide-react"
+import { AlertTriangle, CheckCircle2, Cloud, CloudUpload, Download, FileDown, FileImage, Folder, FolderUp, HardDrive, Loader2, LockKeyhole, RefreshCcw, Search, ShieldCheck, Trash2, X } from "lucide-react"
 import Link from "next/link"
 import { useCallback, useEffect, useRef, useState, type InputHTMLAttributes } from "react"
 
 import { formatBytes } from "@/components/portfolio/account-controls"
 import { ArchiveFileTypePolicy, ArchiveFolderSyncPreview, ArchiveInformationPanel, ArchiveStorageDials } from "@/components/portfolio/archive-overview"
+import { ArchiveRecoveryRoute } from "@/components/portfolio/archive-recovery-route"
 import { archiveRestoreDestinationLabel, startArchiveBrowserRestore, type ArchiveRestoreTransferPhase } from "@/lib/archive-restore-transfer"
 import { recentArchiveUploadAssets } from "@/lib/archive-recent-upload"
 import { ARCHIVE_ACCEPT, ARCHIVE_FORMATS_LABEL, ARCHIVE_PLAN_USAGE_SUMMARY, ARCHIVE_PRICING_SUMMARY } from "@/lib/archive-storage"
@@ -663,7 +664,7 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
       <ArchiveInformationPanel isDark={isDark} retentionDays={data.retentionDays} />
       <ArchiveFileTypePolicy isDark={isDark} />
 
-      <section className={`rounded-md border p-5 shadow-sm ${surface}`}>
+      <section className={`rounded-md border p-5 shadow-sm ${surface}`} id="archive-upload-workflow">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="max-w-3xl">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#b17a1a]">Private source-file storage</p>
@@ -815,10 +816,7 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
               <div className={`rounded-lg border p-4 sm:p-5 ${isDark ? "border-[#d8a84f]/35 bg-[#d8a84f]/8" : "border-[#e2c98f] bg-[#fff8e8]"}`}>
                 <div className="mx-auto flex max-w-xl items-end justify-between gap-3">
                   <div className="flex w-24 shrink-0 flex-col items-center text-center"><span className="flex size-16 items-center justify-center rounded-full bg-[#1d2b22] text-[#f0bd54] shadow-lg"><Cloud className="size-8" /></span><span className="mt-2 text-xs font-semibold">PhotoView cloud</span></div>
-                  <div className="relative mb-11 h-16 min-w-24 flex-1" aria-hidden="true">
-                    <div className={`absolute inset-x-0 bottom-0 h-16 rounded-[50%] border-t-2 ${isDark ? "border-[#d8a84f]/35" : "border-[#b17a1a]/35"}`} />
-                    {Array.from({ length: 3 }, (_, index) => <span className="archive-restore-flight absolute left-0 top-0 flex size-7 items-center justify-center rounded-full bg-[#d8a84f] text-[#1d2b22] shadow-md" key={index} style={{ animationDelay: `${index * -0.55}s` }}><ArrowRight className="size-4" /></span>)}
-                  </div>
+                  <div className="mb-8 min-w-24 flex-1"><ArchiveRecoveryRoute isDark={isDark} /></div>
                   <div className="flex w-32 shrink-0 flex-col items-center text-center"><span className="relative flex size-16 items-center justify-center rounded-lg bg-[#1d2b22] text-[#f0bd54] shadow-lg"><HardDrive className="size-8" /><Folder className="absolute -bottom-1 -right-1 size-7 rounded bg-[#f0bd54] p-1 text-[#1d2b22]" /></span><span className="mt-2 text-xs font-semibold">This computer</span><span className={`mt-0.5 max-w-full truncate text-[11px] ${muted}`}>Downloads</span></div>
                 </div>
                 <div className={`mx-auto mt-4 flex max-w-xl items-center gap-3 rounded-md border px-3 py-2 ${surface}`}><Folder className="size-4 shrink-0 text-[#b17a1a]" /><div className="min-w-0"><p className={`text-[10px] font-semibold uppercase tracking-[0.14em] ${muted}`}>Destination folder</p><p className="truncate text-sm font-semibold">{archiveRestoreDestinationLabel(restoreDialog.fileName)}</p></div></div>

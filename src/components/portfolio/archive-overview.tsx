@@ -102,9 +102,15 @@ export function ArchiveFolderSyncPreview({ isDark = false }: { isDark?: boolean 
   return (
     <ArchiveDisclosure description="Upload in this browser now, or use smart Desktop Folder Sync when the desktop app is released." icon={<FolderSync className="mt-0.5 size-5 shrink-0 text-[#b17a1a]" />} isDark={isDark} title="Choose how files enter your Archive">
       <div className={`grid gap-3 border-t px-5 pb-5 pt-4 md:grid-cols-2 ${isDark ? "border-white/15" : "border-[#e5ded2]"}`}>
-        <div className={`rounded-md border p-4 ${panel}`}>
+        <div className={`flex h-full flex-col rounded-md border p-4 ${panel}`}>
           <div className="flex items-center gap-2"><UploadCloud className="size-5 text-[#b17a1a]" /><h3 className="text-sm font-semibold">Browser upload — available now</h3></div>
           <p className={`mt-2 text-xs leading-5 ${muted}`}>Select files or folders, review the selection, then keep this tab open while PhotoView copies and verifies every file. Your originals stay on your computer.</p>
+          <ol className={`mt-4 grid gap-2 text-xs ${muted}`}>
+            <li className="flex items-center gap-2"><span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[#fff1cf] text-[10px] font-bold text-[#76500b]">1</span><span><strong className="text-current">Select</strong> files or an entire folder.</span></li>
+            <li className="flex items-center gap-2"><span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[#fff1cf] text-[10px] font-bold text-[#76500b]">2</span><span><strong className="text-current">Review</strong> accepted and skipped files before upload.</span></li>
+            <li className="flex items-center gap-2"><span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-[#fff1cf] text-[10px] font-bold text-[#76500b]">3</span><span><strong className="text-current">Upload</strong> and watch copy plus integrity-check progress.</span></li>
+          </ol>
+          <a className="mt-4 inline-flex h-10 w-fit items-center justify-center gap-2 rounded-md bg-[#1d2b22] px-4 text-sm font-semibold text-white" href="#archive-upload-workflow"><UploadCloud className="size-4" />Go to browser upload</a>
         </div>
         <div className={`rounded-md border p-4 ${panel}`}>
           <div className="flex flex-wrap items-center gap-2"><FolderSync className="size-5 text-[#b17a1a]" /><h3 className="text-sm font-semibold">Desktop Folder Sync</h3><span className="rounded-full bg-[#fff1cf] px-2 py-1 text-[10px] font-semibold uppercase text-[#76500b]">In development</span></div>

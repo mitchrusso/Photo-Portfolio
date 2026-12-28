@@ -99,7 +99,7 @@ export function ArchivePreviewClient() {
           <ArchiveFileTypePolicy />
         </div>
 
-        <section className="rounded-lg border border-[#ded6c9] bg-white p-6 shadow-sm">
+        <section className="rounded-lg border border-[#ded6c9] bg-white p-6 shadow-sm" id="archive-upload-workflow">
           <div className="grid gap-6 lg:grid-cols-[1fr_280px]">
             <div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#b17a1a]">Private source-file storage</p><h2 className="mt-2 text-2xl font-semibold">Archive originals separately from finished work</h2><p className="mt-3 max-w-3xl text-sm leading-6 text-[#6f685d]">Choose individual camera files or entire folders. PhotoView preserves folder names, verifies every file with SHA-256, and keeps Archive files out of your Library, portfolios, websites, and public galleries.</p></div>
             <div className="rounded-md border border-[#e5ded2] bg-[#fbfaf7] p-4"><ArchiveStorageDials archiveBytes={archiveBytes} limitBytes={150 * 1024 ** 3} usedBytes={5_476_000_000} /><p className="mt-3 text-center text-xs text-[#6f685d]">150 GB plan capacity</p></div>
