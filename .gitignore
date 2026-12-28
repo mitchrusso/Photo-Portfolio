@@ -71,3 +71,6 @@ next-env.d.ts
 /src/generated/prisma
 .env*
 .neon
+# Packaged PhotoView Archive desktop installers are CI/release artifacts.
+/desktop/photoview-archive/dist/
+/desktop/photoview-archive/node_modules/

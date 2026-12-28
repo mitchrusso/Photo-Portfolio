@@ -38,6 +38,11 @@
     "comeback:campaign": "tsx scripts/queue-comeback-trial-campaign.ts",
     "recovery:verify": "node --env-file-if-exists=.env.local scripts/verify-recovery-readiness.mjs",
     "archive:agent": "node scripts/photoview-archive-agent.mjs",
+    "archive:desktop:install": "npm --prefix desktop/photoview-archive install",
+    "archive:desktop:test": "npm --prefix desktop/photoview-archive test",
+    "archive:desktop:dev": "npm --prefix desktop/photoview-archive run dev",
+    "archive:desktop:mac": "npm --prefix desktop/photoview-archive run build:mac",
+    "archive:desktop:win": "npm --prefix desktop/photoview-archive run build:win",
     "photoviewpro:watch": "node scripts/photoviewpro-desktop-uploader.mjs"
   },
   "dependencies": {

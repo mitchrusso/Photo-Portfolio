@@ -1,0 +1,75 @@
+{
+  "name": "photoview-archive-desktop",
+  "version": "0.1.0",
+  "description": "One-way folder synchronization and verified recovery for PhotoView Archive",
+  "author": "PhotoView.io",
+  "license": "UNLICENSED",
+  "private": true,
+  "type": "module",
+  "main": "src/main.mjs",
+  "scripts": {
+    "dev": "electron .",
+    "test": "node --test test/*.test.mjs",
+    "build:dir": "electron-builder --dir",
+    "build:mac": "electron-builder --mac dmg zip --arm64 --x64",
+    "build:win": "electron-builder --win nsis portable --x64",
+    "dist": "electron-builder -mw"
+  },
+  "dependencies": {
+    "@aws-sdk/checksums": "^3.1000.13",
+    "chokidar": "^5.0.0"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "overrides": {
+    "minimatch": "11.0.28",
+    "semver": "7.8.6",
+    "tar": "8.2.3"
+  },
+  "build": {
+    "appId": "io.photoview.archive",
+    "productName": "PhotoView Archive",
+    "artifactName": "PhotoView-Archive-${version}-${os}-${arch}.${ext}",
+    "asar": true,
+    "icon": "build/icon.png",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "mac": {
+      "category": "public.app-category.photography",
+      "hardenedRuntime": true,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "target": [
+        "dmg",
+        "zip"
+      ]
+    },
+    "dmg": {
+      "sign": false
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "artifactName": "PhotoView-Archive-${version}-win-${arch}-setup.${ext}",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "PhotoView Archive"
+    },
+    "portable": {
+      "artifactName": "PhotoView-Archive-${version}-win-${arch}-portable.${ext}"
+    }
+  }
+}
