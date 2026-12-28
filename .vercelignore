@@ -2,3 +2,7 @@
 .env.*
 !.env.example
 
+
+# Desktop installers are distributed from private release storage.
+desktop/photoview-archive/dist/
+desktop/photoview-archive/node_modules/
