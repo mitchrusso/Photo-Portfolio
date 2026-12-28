@@ -53,7 +53,7 @@
       ]
     },
     "dmg": {
-      "sign": false
+    "sign": true
     },
     "win": {
       "target": [
