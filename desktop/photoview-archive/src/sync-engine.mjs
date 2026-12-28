@@ -375,7 +375,7 @@ export class ArchiveSyncEngine extends EventEmitter {
       sourceModifiedAt: Math.trunc(file.info.mtimeMs),
     })
     if (!slot.skipped) {
-      await this.uploadToSlot(slot.uploadUrl, file)
+      await this.uploadToSlot(slot.uploadUrl, file, slot.contentType)
       await this.client.completeUpload({ assetId: slot.assetId, ...(slot.replaceAssetId ? { replaceAssetId: slot.replaceAssetId } : {}) })
     }
     this.state.files[file.key] = {
@@ -394,7 +394,7 @@ export class ArchiveSyncEngine extends EventEmitter {
     if (latest && (latest.size !== file.info.size || Math.round(latest.mtimeMs) !== Math.round(file.info.mtimeMs))) await this.queuePath(file.root, file.absolute)
   }
 
-  async uploadToSlot(uploadUrl, file) {
+  async uploadToSlot(uploadUrl, file, preparedContentType) {
     let lastError
     for (let attempt = 1; attempt <= 4; attempt += 1) {
       try {
@@ -413,7 +413,15 @@ export class ArchiveSyncEngine extends EventEmitter {
         }, 250)
         let response
         try {
-          response = await this.fetch(uploadUrl, { body, duplex: "half", headers: { "Content-Type": contentTypeFor(file.absolute) }, method: "PUT" })
+          response = await this.fetch(uploadUrl, {
+            body,
+            duplex: "half",
+            headers: {
+              "Content-Length": String(total),
+              "Content-Type": preparedContentType || contentTypeFor(file.absolute),
+            },
+            method: "PUT",
+          })
         } finally {
           clearInterval(progress)
         }

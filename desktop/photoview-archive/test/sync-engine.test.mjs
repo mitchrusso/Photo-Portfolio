@@ -49,7 +49,7 @@ async function waitFor(predicate, timeout = 3000) {
 }
 
 async function consumeUpload(_url, init) {
-  for await (const _chunk of init.body) {}
+  for await (const chunk of init.body) assert.ok(chunk.length >= 0)
   return new Response(null, { status: 200 })
 }
 
@@ -70,6 +70,38 @@ test("initial scan copies and verifies a supported file without changing the ori
     assert.match(calls.prepare[0].checksumSha256, /^[a-f0-9]{64}$/)
     assert.equal(await readFile(file, "utf8"), "camera-original")
     assert.equal(engine.getSnapshot().stats.uploaded, 1)
+  } finally {
+    await engine.stop()
+    await rm(root, { force: true, recursive: true })
+  }
+})
+
+test("storage transfer uses the prepared media type and explicit byte length", async () => {
+  const root = await mkdtemp(join(tmpdir(), "photoview-desktop-headers-"))
+  const file = join(root, "capture.dng")
+  await writeFile(file, "camera-original")
+  const { client } = mockClient({
+    prepareUpload: async () => ({ assetId: "asset-1", contentType: "image/x-adobe-dng", uploadUrl: "https://storage.test/upload" }),
+  })
+  let headers
+  let transferred = 0
+  const engine = new ArchiveSyncEngine({
+    client,
+    fetchImpl: async (_url, init) => {
+      headers = new Headers(init.headers)
+      for await (const chunk of init.body) transferred += chunk.length
+      return new Response(null, { status: 200 })
+    },
+    settings: settings(root),
+    statePath: join(root, ".state", "sync.json"),
+    watcherFactory,
+  })
+  try {
+    await engine.start()
+    await waitFor(() => engine.getSnapshot().stats.uploaded === 1)
+    assert.equal(headers.get("content-length"), String(Buffer.byteLength("camera-original")))
+    assert.equal(headers.get("content-type"), "image/x-adobe-dng")
+    assert.equal(transferred, Buffer.byteLength("camera-original"))
   } finally {
     await engine.stop()
     await rm(root, { force: true, recursive: true })
@@ -129,7 +161,7 @@ test("storage retry reuses the prepared upload slot and succeeds", async () => {
   let attempts = 0
   const fetchImpl = async (url, init) => {
     attempts += 1
-    for await (const _chunk of init.body) {}
+    for await (const chunk of init.body) assert.ok(chunk.length >= 0)
     if (attempts < 3) throw new Error("offline")
     return new Response(null, { status: 200 })
   }
@@ -155,7 +187,7 @@ test("a file changed during transfer is queued and protected as a new version", 
   const engine = new ArchiveSyncEngine({
     client,
     fetchImpl: async (_url, init) => {
-      for await (const _chunk of init.body) {}
+      for await (const chunk of init.body) assert.ok(chunk.length >= 0)
       transfers += 1
       if (transfers === 1) await writeFile(file, "version-two-is-different")
       return new Response(null, { status: 200 })
