@@ -660,7 +660,7 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
 
   return (
     <div className="space-y-4">
-      <ArchiveFolderSyncPreview isDark={isDark} />
+      <ArchiveFolderSyncPreview desktopDownloadsEnabled isDark={isDark} />
       <ArchiveInformationPanel isDark={isDark} retentionDays={data.retentionDays} />
       <ArchiveFileTypePolicy isDark={isDark} />
 

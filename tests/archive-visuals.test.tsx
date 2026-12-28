@@ -16,6 +16,17 @@ test("Browser upload guidance contains a complete action-oriented workflow", () 
   assert.match(html, /Go to browser upload/)
 })
 
+test("authenticated archive view exposes only the approved Mac desktop builds", () => {
+  const html = renderToStaticMarkup(<ArchiveFolderSyncPreview desktopDownloadsEnabled />)
+
+  assert.match(html, /Mac beta/)
+  assert.match(html, /platform=mac-arm64/)
+  assert.match(html, /platform=mac-x64/)
+  assert.match(html, /Apple notarized/)
+  assert.match(html, /Windows remains in validation/)
+  assert.doesNotMatch(html, /platform=windows/)
+})
+
 test("recovery arrows and visible curve share one exact SVG path", () => {
   const html = renderToStaticMarkup(<ArchiveRecoveryRoute />)
   const encodedPath = ARCHIVE_RECOVERY_ARC_PATH.replaceAll(" ", " ")

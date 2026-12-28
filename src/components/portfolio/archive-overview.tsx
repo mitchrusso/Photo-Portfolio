@@ -96,11 +96,11 @@ export function ArchiveFileTypePolicy({ isDark = false }: { isDark?: boolean }) 
   )
 }
 
-export function ArchiveFolderSyncPreview({ isDark = false }: { isDark?: boolean }) {
+export function ArchiveFolderSyncPreview({ desktopDownloadsEnabled = false, isDark = false }: { desktopDownloadsEnabled?: boolean; isDark?: boolean }) {
   const panel = isDark ? "border-white/15 bg-white/5" : "border-[#e5ded2] bg-white"
   const muted = isDark ? "text-white/65" : "text-[#6f685d]"
   return (
-    <ArchiveDisclosure description="Upload in this browser now, or use smart Desktop Folder Sync when the desktop app is released." icon={<FolderSync className="mt-0.5 size-5 shrink-0 text-[#b17a1a]" />} isDark={isDark} title="Choose how files enter your Archive">
+    <ArchiveDisclosure description={desktopDownloadsEnabled ? "Upload in this browser now, or install the Mac beta for smart one-way folder sync." : "Upload in this browser now, or use smart Desktop Folder Sync when the desktop app is released."} icon={<FolderSync className="mt-0.5 size-5 shrink-0 text-[#b17a1a]" />} isDark={isDark} title="Choose how files enter your Archive">
       <div className={`grid gap-3 border-t px-5 pb-5 pt-4 md:grid-cols-2 ${isDark ? "border-white/15" : "border-[#e5ded2]"}`}>
         <div className={`flex h-full flex-col rounded-md border p-4 ${panel}`}>
           <div className="flex items-center gap-2"><UploadCloud className="size-5 text-[#b17a1a]" /><h3 className="text-sm font-semibold">Browser upload — available now</h3></div>
@@ -113,10 +113,19 @@ export function ArchiveFolderSyncPreview({ isDark = false }: { isDark?: boolean 
           <a className="mt-4 inline-flex h-10 w-fit items-center justify-center gap-2 rounded-md bg-[#1d2b22] px-4 text-sm font-semibold text-white" href="#archive-upload-workflow"><UploadCloud className="size-4" />Go to browser upload</a>
         </div>
         <div className={`rounded-md border p-4 ${panel}`}>
-          <div className="flex flex-wrap items-center gap-2"><FolderSync className="size-5 text-[#b17a1a]" /><h3 className="text-sm font-semibold">Desktop Folder Sync</h3><span className="rounded-full bg-[#fff1cf] px-2 py-1 text-[10px] font-semibold uppercase text-[#76500b]">In development</span></div>
-          <p className={`mt-2 text-xs leading-5 ${muted}`}>With your permission, the desktop app will watch only the folders you approve and copy new or changed files to Archive. It will never move, rename, or delete the originals.</p>
+          <div className="flex flex-wrap items-center gap-2"><FolderSync className="size-5 text-[#b17a1a]" /><h3 className="text-sm font-semibold">Desktop Folder Sync</h3><span className="rounded-full bg-[#fff1cf] px-2 py-1 text-[10px] font-semibold uppercase text-[#76500b]">{desktopDownloadsEnabled ? "Mac beta" : "In development"}</span></div>
+          <p className={`mt-2 text-xs leading-5 ${muted}`}>With your permission, the desktop app watches only the folders you approve and copies new or changed files to Archive. It never moves, renames, or deletes the originals.</p>
           <div className="mt-3 grid gap-2 text-xs sm:grid-cols-2"><p>✓ Pause or resume transfers</p><p>✓ Exclude folders or file types</p><p>✓ Preserve folder and device details</p><p>✓ Files up to {formatBytes(ARCHIVE_SYNC_MAX_FILE_BYTES)}</p></div>
-          <button className="mt-4 inline-flex h-10 cursor-not-allowed items-center justify-center gap-2 rounded-md border border-[#d7cec0] px-4 text-sm font-semibold opacity-55" disabled type="button"><Download className="size-4" />Desktop app coming soon</button>
+          {desktopDownloadsEnabled ? (
+            <div className="mt-4">
+              <p className={`text-xs font-semibold ${muted}`}>Download PhotoView Archive 0.1.0 for Mac</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <a className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-[#1d2b22] px-4 text-sm font-semibold text-white" href="/api/archive/desktop/download?platform=mac-arm64"><Download className="size-4" />Apple silicon</a>
+                <a className={`inline-flex h-10 items-center justify-center gap-2 rounded-md border px-4 text-sm font-semibold ${panel}`} href="/api/archive/desktop/download?platform=mac-x64"><Download className="size-4" />Intel Mac</a>
+              </div>
+              <p className={`mt-2 text-[11px] leading-4 ${muted}`}>Developer ID signed, Apple notarized, and verified by Gatekeeper. Windows remains in validation and is not available yet.</p>
+            </div>
+          ) : <button className="mt-4 inline-flex h-10 cursor-not-allowed items-center justify-center gap-2 rounded-md border border-[#d7cec0] px-4 text-sm font-semibold opacity-55" disabled type="button"><Download className="size-4" />Desktop app coming soon</button>}
         </div>
       </div>
     </ArchiveDisclosure>
@@ -132,7 +141,7 @@ export function ArchiveInformationPanel({ isDark = false, retentionDays = 30 }: 
       <div className="grid gap-4 md:grid-cols-2">
         <div className={`rounded-md border p-4 ${panel}`}><h4 className="text-sm font-semibold">Archive is separate from your Library</h4><p className={`mt-2 text-xs leading-5 ${muted}`}>Archive stores private source files and masters. Restoring or archiving a file does not add it to a portfolio. Upload finished display work separately through the Library.</p></div>
         <div className={`rounded-md border p-4 ${panel}`}><h4 className="flex items-center gap-2 text-sm font-semibold"><Download className="size-4 text-[#b17a1a]" />Restore a copy</h4><p className={`mt-2 text-xs leading-5 ${muted}`}>PhotoView verifies the stored file, then your browser downloads a copy to its normal download location or asks where to save it. The archived original remains stored and unchanged.</p></div>
-        <div className={`rounded-md border p-4 ${panel}`}><h4 className="text-sm font-semibold">Changes are not uploaded automatically yet</h4><p className={`mt-2 text-xs leading-5 ${muted}`}>Editing a restored file on your computer does not alter the Archive. Upload the changed file again and choose Keep both, Replace active copy, or Skip existing file. The future desktop application will provide one-way folder synchronization.</p></div>
+        <div className={`rounded-md border p-4 ${panel}`}><h4 className="text-sm font-semibold">Browser uploads are manual; Desktop Sync is automatic</h4><p className={`mt-2 text-xs leading-5 ${muted}`}>Editing a restored file on your computer does not alter the Archive. Upload it again in the browser, or use the Mac desktop beta to monitor approved folders and copy changed files automatically. Neither path changes or deletes the local original.</p></div>
         <div className={`rounded-md border p-4 ${panel}`}><h4 className="flex items-center gap-2 text-sm font-semibold"><LockKeyhole className="size-4 text-[#b17a1a]" />Deletion and storage release</h4><p className={`mt-2 text-xs leading-5 ${muted}`}>Moving a file to Recently deleted keeps it recoverable—and counted toward storage—for {retentionDays} days. Permanent deletion releases space only after the storage provider confirms removal. Permanent selected-file and whole-Archive deletion require a fresh email code plus an exact confirmation phrase.</p></div>
       </div>
       <p className={`mt-4 text-xs font-semibold leading-5 ${muted}`}>{ARCHIVE_PRICING_SUMMARY} {ARCHIVE_PLAN_USAGE_SUMMARY}</p>
