@@ -570,6 +570,18 @@ export async function deliverSupportEmailOutbox(options: { deliveryKey?: string;
 
   const outcomes: Array<{ id: string; state: string }> = []
   for (const candidate of candidates) {
+    // Defense for pre-policy queues, retries and bounced-ack recovery. Never
+    // suppress a verified answer merely because its historical key says ack.
+    if (candidate.source === "support_case_acknowledgment"
+      || (candidate.source === "support_delivery_recovery_plain_text"
+        && candidate.deliveryKey.startsWith("support-ack:") && !candidate.targetReportStatus)) {
+      const superseded = await prisma.supportEmailOutbox.updateMany({
+        data: { status: "SUPERSEDED", processingStartedAt: null, lastError: "Automatic holding replies disabled by owner policy." },
+        where: { id: candidate.id, status: candidate.status, updatedAt: candidate.updatedAt },
+      })
+      if (superseded.count === 1) outcomes.push({ id: candidate.id, state: "superseded_holding_reply" })
+      continue
+    }
     if (candidate.reportId && candidate.source === "support_delivery_recovery_plain_text") {
       const report = await prisma.subscriberFeedbackReport.findUnique({ select: { status: true }, where: { id: candidate.reportId } })
       if (report?.status === "CLOSED") {

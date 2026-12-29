@@ -92,38 +92,6 @@ function clean(value: string, max: number) {
   return value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim().slice(0, max)
 }
 
-function acknowledgment(input: Pick<CreateSupportCaseInput, "reporterName" | "type">, reportId: string) {
-  const greeting = `Hi ${clean(input.reporterName, 120) || "there"},`
-  const closing = ["", `Your reference number is ${reportId}.`, "", "Best,", "PhotoView.io Support"]
-  const message = input.type === "bug"
-    ? [
-        "Thank you for reporting this. We saved your report and have started checking the problem.",
-        "We will follow up after the problem has been reproduced, corrected, and checked on PhotoView.io.",
-      ]
-    : input.type === "improvement"
-      ? [
-          "Thank you for the suggestion. We saved it and shared it for product review.",
-          "Suggestions are reviewed before any product change is approved, and we will follow up if there is an update.",
-        ]
-      : input.type === "question"
-        ? [
-            "Thank you for your question. We saved it and are checking the current PhotoView.io behavior and your account details before answering.",
-            "We will send a complete answer as soon as that review is finished.",
-          ]
-        : [
-            "Thank you for the feedback. We saved it for review.",
-            "If your note requires an answer or a product decision, we will follow up with the result.",
-          ]
-  return [greeting, "", ...message, ...closing].join("\n")
-}
-
-function acknowledgmentSubject(type: FeedbackReportType) {
-  if (type === "bug") return "We received your PhotoView.io bug report"
-  if (type === "improvement") return "We received your PhotoView.io suggestion"
-  if (type === "question") return "We received your PhotoView.io question"
-  return "We received your PhotoView.io feedback"
-}
-
 function alertKind(type: FeedbackReportType) {
   if (type === "improvement") return "FEATURE_REVIEW"
   if (type === "question") return "QUESTION_REVIEW"
@@ -296,23 +264,22 @@ export async function createSupportCase(input: CreateSupportCaseInput) {
       })
     }
 
-    await tx.supportEmailOutbox.create({
+    // No receipt-only emails: unanswered cases remain open with owner alerts.
+    if (automaticAnswer) await tx.supportEmailOutbox.create({
       data: {
-        body: automaticAnswer
-          ? [`Hi ${reporterName},`, "", automaticAnswer.body, "", `Reference: ${created.id}`].join("\n")
-          : acknowledgment({ reporterName, type: caseType }, created.id),
+        body: [`Hi ${reporterName},`, "", automaticAnswer.body, "", `Reference: ${created.id}`].join("\n"),
         brandKey: brand.key,
         deliveryKey: `support-ack:${created.id}`,
         gmailThreadId: input.gmailThreadId || null,
         inReplyTo: input.gmailRfcMessageId || null,
         recipientName: reporterName,
         reportId: created.id,
-        resolutionNote: automaticAnswer ? `Answered from verified help recipe ${automaticAnswer.recipeId}.` : null,
-        source: automaticAnswer ? "support_verified_answer" : "support_case_acknowledgment",
+        resolutionNote: `Answered from verified help recipe ${automaticAnswer.recipeId}.`,
+        source: "support_verified_answer",
         subject: input.source === "GMAIL" && input.subject
           ? `Re: ${clean(input.subject.replace(/^re:\s*/i, ""), 230)}`
-          : automaticAnswer ? "Your PhotoView.io answer" : acknowledgmentSubject(caseType),
-        targetReportStatus: automaticAnswer ? "ANSWERED" : null,
+          : "Your PhotoView.io answer",
+        targetReportStatus: "ANSWERED",
         toEmail: reporterEmail,
       },
     })
@@ -648,7 +615,7 @@ export async function syncSupportMailbox(options: { after?: Date; limit?: number
       ignored += 1
       continue
     }
-    if (ignoreSupportMailboxMessage({ body: message.body, fromEmail: message.fromEmail, isBulkAutomated: message.isBulkAutomated, subject: message.subject })) {
+    if (ignoreSupportMailboxMessage({ body: message.body, fromEmail: message.fromEmail, isBulkAutomated: message.isBulkAutomated, subject: message.subject, existingCase: Boolean(threadCase) })) {
       await prisma.supportMailboxReceipt.upsert({
         create: { disposition: message.isBulkAutomated ? "IGNORED_BULK" : "IGNORED_AUTOMATED", messageId: message.messageId, receivedAt: message.receivedAt },
         update: {},

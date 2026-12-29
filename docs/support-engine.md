@@ -5,8 +5,8 @@ PhotoView support is centralized on `support@photoview.io`. The engine ingests b
 ## Case lifecycle
 
 1. Intake is persisted with a unique intake key before any notification is attempted.
-2. Attachments, the inbound message, the subscriber acknowledgement, and the owner alert are recorded in the same database transaction.
-3. Acknowledgements and verified answers are delivered through the authenticated support Gmail connection.
+2. Attachments, the inbound message, and the owner alert are recorded in the same database transaction. A verified answer, when available, is queued in that transaction.
+3. Only substantive verified answers or necessary clarification requests are sent through the authenticated support Gmail connection. Intake never sends generic holding acknowledgements.
 4. Bugs enter the repair workflow. They are not marked fixed until the repair is verified and the subscriber response has passed delivery verification.
 5. Feature requests remain in product review and are never implemented automatically.
 6. Ambiguous or sensitive requests are escalated without guessing or promising an outcome.
@@ -54,4 +54,10 @@ The watchdog raises durable operational events for stale workers, overdue cases,
 3. Confirm the support Gmail OAuth connection is healthy.
 4. Deploy the application and the external watchdog workflow.
 5. Submit one test question and one test bug.
-6. Verify the case, acknowledgement, email alert, SMS alert, response delivery state, and public aggregate health endpoint.
+6. Verify the case, absence of a holding acknowledgement, owner alerts, final response delivery state, and public aggregate health endpoint.
+
+## Owner response policy (December 29, 2026)
+
+Generic “we are checking / will answer later” messages are disabled at intake. Delivery also supersedes legacy unsent acknowledgements and their plain-text recovery attempts. Existing sent history is preserved. An acknowledgement never resolves a case. Unanswered cases retain owner alerts and escalation state.
+
+Narrow unsolicited founder-community/referral and directory invitations are ignored with a durable Gmail receipt. Mixed support requests and existing conversations bypass these new marketing rules. Only authenticated PhotoView contact envelopes with a matching Reply-To are unwrapped to identify the actual sender.

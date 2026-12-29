@@ -17,7 +17,7 @@ function read(path: string) {
   return readFileSync(join(process.cwd(), path), "utf8")
 }
 
-test("support intake persists cases, attachments, acknowledgments, and email owner alerts atomically", () => {
+test("support intake persists cases, attachments, verified answers, and email owner alerts atomically", () => {
   const source = read("src/lib/support-engine.ts")
   const schema = read("prisma/schema.prisma")
   assert.match(source, /prisma\.\$transaction/)
@@ -167,7 +167,6 @@ test("verified answers are narrow and feature suggestions remain review-gated", 
   assert.match(source, /first\.score < 100/)
   assert.match(source, /risky = \/\\b\(account\|billing/)
   assert.match(source, /AWAITING_PRODUCT_REVIEW/)
-  assert.match(source, /Suggestions are reviewed before any product change is approved/)
   assert.match(admin, /Only feature requests can be approved/)
 })
 

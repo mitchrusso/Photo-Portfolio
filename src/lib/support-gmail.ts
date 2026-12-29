@@ -5,6 +5,7 @@ import { buildGmailRawMessage } from "@/lib/partnership-crm/gmail-message"
 import { decryptGoogleSecret, encryptGoogleSecret, googleRedirectUri, GMAIL_READ_SCOPE, GMAIL_SEND_SCOPE, hasRequiredGmailScopes } from "@/lib/partnership-crm/google"
 import { supportEmailAddress } from "@/lib/support-email-branding"
 import { MAX_SUPPORT_ATTACHMENT_BYTES, supportAttachmentIsSafe } from "@/lib/support-attachment-policy"
+import { supportContactSender } from "@/lib/support-contact-envelope"
 
 const AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
 const TOKEN_URL = "https://oauth2.googleapis.com/token"
@@ -321,12 +322,20 @@ export async function getSupportInboundMessage(messageId: string): Promise<Suppo
   const plain = textParts(result.payload, "text/plain").join("\n\n").trim()
   const html = textParts(result.payload, "text/html").join("\n\n")
   const body = (plain || plainTextFromHtml(html)).replace(/\r/g, "").trim().slice(0, 20_000)
+  const contactSender = supportContactSender({
+    fromEmail: sender.email,
+    configuredSenderEmail: parseMailbox(process.env.EMAIL_FROM || process.env.RESEND_FROM_EMAIL || "").email,
+    replyToEmail: parseMailbox(header(headers, "Reply-To")).email,
+    subject: header(headers, "Subject"),
+    body,
+    authenticationResults: header(headers, "Authentication-Results"),
+  })
   const attachments = await downloadSupportAttachments(google.accessToken, result.id, attachmentParts(result.payload))
   return {
     attachments,
     body: body || "(No readable message body)",
-    fromEmail: sender.email,
-    fromName: sender.name,
+    fromEmail: contactSender?.email ?? sender.email,
+    fromName: contactSender?.name ?? sender.name,
     isBulkAutomated: Boolean(
       header(headers, "List-ID")
       || header(headers, "List-Unsubscribe")
