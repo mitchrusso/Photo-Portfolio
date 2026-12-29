@@ -1,3 +1,4 @@
+import { isStorageRetentionLock } from "@/lib/storage-retention-policy"
 import { createHash } from "node:crypto"
 
 import { getPrismaClient } from "@/lib/db"
@@ -201,6 +202,23 @@ export async function getSubscriberServiceNotice() {
     : null
 }
 
+// Use one grouped snapshot so retention waits and genuine failures cannot drift
+// between separate count queries. Unknown/null errors remain genuine failures.
+export async function getStorageCleanupHealth() {
+  const groups = await getPrismaClient().storageDeletionJob.groupBy({
+    by: ["lastError"],
+    where: { status: "FAILED" },
+    _count: { _all: true },
+  })
+  let failedDeletionJobs = 0
+  let deferredDeletionJobs = 0
+  for (const group of groups) {
+    if (group.lastError && isStorageRetentionLock(group.lastError)) deferredDeletionJobs += group._count._all
+    else failedDeletionJobs += group._count._all
+  }
+  return { failedDeletionJobs, deferredDeletionJobs }
+}
+
 export async function getOperationalHealthSummary() {
   const prisma = getPrismaClient()
   const now = new Date()
@@ -209,7 +227,7 @@ export async function getOperationalHealthSummary() {
   const quotaWindows = getEmailQuotaWindowStarts(now)
   const [
     events,
-    failedDeletionJobs,
+    storageCleanup,
     failedAutomationEmails,
     failedSupportEmails,
     failedWebhookEvents,
@@ -233,7 +251,7 @@ export async function getOperationalHealthSummary() {
       orderBy: { lastOccurredAt: "desc" },
       take: 100,
     }),
-    prisma.storageDeletionJob.count({ where: { status: "FAILED" } }),
+    getStorageCleanupHealth(),
     prisma.emailAutomationDelivery.count({
       where: { status: "FAILED", updatedAt: { gte: since24Hours } },
     }),
@@ -330,13 +348,14 @@ export async function getOperationalHealthSummary() {
     || failedEmails24Hours > 0
     || dailyEmailLevel !== "healthy"
     || monthlyEmailLevel !== "healthy"
+  const { failedDeletionJobs, deferredDeletionJobs } = storageCleanup
   const aiConfigured = Boolean(process.env.OPENAI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY)
   const openEvents = events.filter((event) => event.status === "OPEN")
   const criticalCount = openEvents.filter((event) => event.severity === "CRITICAL").length
   const warningCount = openEvents.filter((event) => ["ERROR", "WARNING"].includes(event.severity)).length
   const status: OperationalServiceStatus = criticalCount > 0
     ? "OUTAGE"
-    : warningCount > 0 || failedDeletionJobs > 0 || emailDegraded || !supportGmailConnected || failedWebhookEvents > 0 || staleWebhookEvents > 0 || !storageConfigured || (!stripe.isLiveReady && !stripe.isTestReady)
+    : warningCount > 0 || failedDeletionJobs > 0 || deferredDeletionJobs > 0 || emailDegraded || !supportGmailConnected || failedWebhookEvents > 0 || staleWebhookEvents > 0 || !storageConfigured || (!stripe.isLiveReady && !stripe.isTestReady)
       ? "DEGRADED"
       : "HEALTHY"
 
@@ -386,11 +405,11 @@ export async function getOperationalHealthSummary() {
       { detail: "Database queries are responding.", key: "database", label: "Database", status: "HEALTHY" as const },
       {
         detail: storageConfigured
-          ? `${getPhotoStorageProvider() === "r2" ? "Cloudflare R2" : "Vercel Blob"} configured; ${failedDeletionJobs} failed cleanup jobs.`
+          ? `${getPhotoStorageProvider() === "r2" ? "Cloudflare R2" : "Vercel Blob"} configured; ${failedDeletionJobs} failed cleanup jobs; ${deferredDeletionJobs} awaiting retention release (daily retry).`
           : "Photo storage configuration is incomplete.",
         key: "storage",
         label: "Photo storage",
-        status: storageConfigured && failedDeletionJobs === 0 ? "HEALTHY" as const : "DEGRADED" as const,
+        status: storageConfigured && failedDeletionJobs === 0 && deferredDeletionJobs === 0 ? "HEALTHY" as const : "DEGRADED" as const,
       },
       {
         detail: `${stripe.isLiveReady ? "Live billing configured." : stripe.isTestReady ? "Stripe test mode is ready." : "Stripe configuration needs attention."} ${failedWebhookEvents} failed and ${staleWebhookEvents} stale webhook events.`,

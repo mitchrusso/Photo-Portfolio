@@ -3,6 +3,7 @@ import test from "node:test"
 import { readFileSync } from "node:fs"
 import { runInNewContext } from "node:vm"
 import ts from "typescript"
+import * as retentionPolicy from "../src/lib/storage-retention-policy.ts"
 
 const executable = ts.transpileModule(readFileSync(new URL("../src/lib/storage-deletion.ts", import.meta.url), "utf8"), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
@@ -50,6 +51,7 @@ function harness(options: { jobs?: Row[], error?: string, backupError?: string, 
   prisma.$transaction = async (fn: (tx: Row) => unknown) => { calls.transactions++; return fn(prisma) }
   const exports: Row = {}
   runInNewContext(executable, { exports, Error, Date, Map, process: { env: { DATABASE_URL: "test-only" } }, require: (name: string) => {
+    if (name === "./storage-retention-policy") return retentionPolicy
     if (name === "./db") return { getPrismaClient: () => prisma }
     if (name === "./photo-storage") return {
       resolveR2ObjectReference: () => ({ pathname: "test.jpg" }),

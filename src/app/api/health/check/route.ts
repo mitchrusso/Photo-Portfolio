@@ -4,6 +4,7 @@ import Stripe from "stripe"
 import { hasAuthorizedBearerSecret } from "@/lib/bearer-auth"
 import { getPrismaClient } from "@/lib/db"
 import {
+  getStorageCleanupHealth,
   recordOperationalEvent,
   resolveOperationalEventByFingerprint,
 } from "@/lib/operational-monitoring"
@@ -69,8 +70,8 @@ export async function GET(request: Request) {
   const prisma = getPrismaClient()
   const now = new Date()
   const since = new Date(now.getTime() - 60 * 60 * 1000)
-  const [failedDeletionJobs, failedEmails, failedWebhookEvents, staleWebhookEvents, activeWebsiteCounts, websiteSubscriptions] = await Promise.all([
-    prisma.storageDeletionJob.count({ where: { status: "FAILED" } }),
+  const [storageCleanup, failedEmails, failedWebhookEvents, staleWebhookEvents, activeWebsiteCounts, websiteSubscriptions] = await Promise.all([
+    getStorageCleanupHealth(),
     prisma.emailAutomationDelivery.count({
       where: { status: "FAILED", updatedAt: { gte: since } },
     }),
@@ -110,13 +111,16 @@ export async function GET(request: Request) {
     })
   }
 
-  if (failedDeletionJobs > 0) {
+  const { failedDeletionJobs, deferredDeletionJobs } = storageCleanup
+  if (failedDeletionJobs > 0 || deferredDeletionJobs > 0) {
     checks.storageCleanup = "degraded"
     await recordOperationalEvent({
       category: "STORAGE",
       fingerprint: "health:storage-cleanup",
-      message: `${failedDeletionJobs} storage cleanup job${failedDeletionJobs === 1 ? " is" : "s are"} waiting for intervention.`,
-      metadata: { failedDeletionJobs },
+      message: failedDeletionJobs > 0
+        ? `${failedDeletionJobs} storage cleanup job${failedDeletionJobs === 1 ? " is" : "s are"} waiting for intervention.${deferredDeletionJobs > 0 ? ` Another ${deferredDeletionJobs} await retention release and retry daily.` : ""}`
+        : `${deferredDeletionJobs} storage cleanup jobs await bucket retention release. Cleanup retries daily; deletion is still pending and protection remains enabled.`,
+      metadata: { failedDeletionJobs, deferredDeletionJobs },
       severity: failedDeletionJobs >= 3 ? "CRITICAL" : "WARNING",
       source: "health-check",
     })
