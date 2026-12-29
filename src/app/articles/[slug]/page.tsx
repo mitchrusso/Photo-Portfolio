@@ -1,3 +1,4 @@
+import { ArticleTrialCta } from "@/components/articles/article-trial-cta"
 import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
@@ -150,6 +151,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           </div>
           <h1 className="mt-4 text-4xl font-semibold leading-tight md:text-6xl">{article.title}</h1>
           <p className="mt-5 text-xl leading-9 text-[#5f594f]">{answerFirstIntroduction}</p>
+          <ArticleTrialCta />
           {audience && <p className="mt-4 leading-7 text-[#5f594f]">Exploring PhotoView specifically? <Link className="font-semibold underline underline-offset-4" href={photographerAudiencePath(audience.slug)}>{audience.title}</Link>.</p>}
           <p className="mt-4 text-sm leading-6 text-[#6f675d]">
             PhotoView articles may use AI assistance for research, outlining, or an early draft. Mitch Russo reviews and edits every published piece for practical relevance. <Link className="font-semibold underline underline-offset-4" href="/editorial-standards">Read our editorial standards.</Link>

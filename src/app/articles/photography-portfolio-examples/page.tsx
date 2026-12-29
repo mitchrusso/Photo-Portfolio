@@ -1,3 +1,4 @@
+import { ArticleTrialCta } from "@/components/articles/article-trial-cta"
 import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
@@ -144,6 +145,7 @@ export default function PhotographyPortfolioExamplesPage() {
               </div>
               <div>
                 <p className="text-xl leading-9 text-[#5f594f]">{answerFirstIntroduction}</p>
+                <ArticleTrialCta />
                 <p className="mt-4 text-xs uppercase tracking-[0.16em] text-[#8a8175]">Edited by <Link className="font-semibold underline underline-offset-4" href="/authors/mitch-russo">{ARTICLE_AUTHOR.name}</Link> · 8 min read</p>
                 <p className="mt-3 text-sm leading-6 text-[#6f675d]">PhotoView articles may use AI assistance for research, outlining, or an early draft. Mitch Russo reviews and edits every published piece. <Link className="font-semibold underline underline-offset-4" href="/editorial-standards">Read our editorial standards.</Link></p>
               </div>

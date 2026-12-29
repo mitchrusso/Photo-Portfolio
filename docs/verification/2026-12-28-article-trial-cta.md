@@ -1,0 +1,5 @@
+# Article opening trial CTA
+
+Goal: readers can start registration directly from an article opening without returning to the homepage or reaching the end. Applies to the shared article route (including imported articles) and the separate portfolio-examples guide. Acceptance: first promotional link inside the article header says Start your free trial and points to /register; Explore PhotoView remains secondary; both fit narrow screens. Signup, card requirements, billing, article body, and subscriber data remain unchanged.
+
+Before: inspected live /articles and best-mixed-media-portfolio-software HTML and current source. No prominent trial action appeared in the article header; the template's article-specific CTA was at the end. Added a shared opening CTA immediately after introductory text in both article templates. Flexible wrapping and minimum 44px target height accommodate mobile. Render check verifies primary link, exact label/destination, secondary destination, and ordering. ESLint and diff checks pass. Production rollout and browser verification pending.
