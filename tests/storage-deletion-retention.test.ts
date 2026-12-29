@@ -8,13 +8,15 @@ const executable = ts.transpileModule(readFileSync(new URL("../src/lib/storage-d
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
 }).outputText
 const lock = "The object is locked by the bucket policy."
+// Dynamic Prisma-shaped records are intentional in this isolated query evaluator.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Row = Record<string, any>
 function matches(row: Row, where: Row): boolean {
   return Object.entries(where).every(([key, value]) => {
     if (key === "OR") return value.some((item: Row) => matches(row, item))
     if (key === "NOT") return !matches(row, value)
     if (value instanceof Date) return +row[key] === +value
-    if (value && typeof value === "object") return Object.entries(value).every(([op, expected]: [string, any]) => {
+    if (value && typeof value === "object") return Object.entries(value as Row).every(([op, expected]) => {
       if (op === "in") return expected.includes(row[key])
       if (op === "not") return row[key] !== expected
       if (op === "lt") return row[key] < expected
@@ -45,7 +47,7 @@ function harness(options: { jobs?: Row[], error?: string, backupError?: string, 
     },
     archiveAsset: { findUnique: async () => null },
   }
-  prisma.$transaction = async (fn: any) => { calls.transactions++; return fn(prisma) }
+  prisma.$transaction = async (fn: (tx: Row) => unknown) => { calls.transactions++; return fn(prisma) }
   const exports: Row = {}
   runInNewContext(executable, { exports, Error, Date, Map, process: { env: { DATABASE_URL: "test-only" } }, require: (name: string) => {
     if (name === "./db") return { getPrismaClient: () => prisma }
