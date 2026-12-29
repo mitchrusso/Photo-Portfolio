@@ -11826,11 +11826,11 @@ export function PortfolioDashboard({
                     </p>
 
                     </PortfolioSettingsSection>
-                  <PortfolioSettingsSection title="Visitor favorites" description="Personal bookmarks saved only in each visitor’s browser.">
+                  <PortfolioSettingsSection title="Visitor favorites" description="Personal bookmarks for visitors — not sent to the photographer.">
                   <label className="flex items-center justify-between gap-4 rounded-md border border-[#e5ded2] p-3 text-sm font-medium">
                     <span className="flex items-center gap-3">
                       <Star className="size-4 text-[#99702d]" />
-                      Let visitors favorite images
+                      Let visitors bookmark photos for themselves
                     </span>
                     <input
                       checked={activeGallery.allowFavorites ?? true}
@@ -11840,15 +11840,15 @@ export function PortfolioDashboard({
                     />
                     </label>
                     <p className={`-mt-1 rounded-md border border-[#e5ded2] px-3 py-2 text-xs leading-5 ${mutedTextClass}`}>
-                      Favorites are personal bookmarks stored in the visitor’s browser. Enable Client proofing and selections below when you need choices and notes saved for your review.
+                      Visitor favorites are personal bookmarks saved only in that visitor’s browser. They are not sent to you, the photographer, and do not appear in client proofing results. This setting applies only to the selected portfolio and can be used with or without client proofing. To receive selections and comments, enable Client proofing and selections below.
                     </p>
 
                     </PortfolioSettingsSection>
-                  <PortfolioSettingsSection title="Client proofing and selections" description="Collect choices and private notes, then review submitted results." id="client-photo-selections">
+                  <PortfolioSettingsSection title="Client proofing and selections" description="Clients share photo selections and comments with you, the photographer." id="client-photo-selections">
                   <div className="scroll-mt-24 rounded-md border border-[#e5ded2] p-3">
                       <label className="flex items-center justify-between gap-3 text-sm font-semibold">Enable client proofing and selections<input aria-label="Enable client photo selections" checked={activeGallery.clientSelectionsEnabled === true} className="size-4" onChange={event => updateActiveGallery({ clientSelectionsEnabled: event.target.checked })} type="checkbox" /></label>
-                      <p className={`mt-2 text-xs leading-5 ${mutedTextClass}`}>Let clients choose Yes or No for each photo. Untouched photos stay Not reviewed. Choices are saved privately for you to review; existing passwords and sharing restrictions still apply. Save portfolio changes before sharing.</p>
-                      <label className="mt-3 flex items-center justify-between gap-3 text-sm">Allow private notes with each photo<input aria-label="Allow private client notes" checked={activeGallery.clientSelectionNotesEnabled === true} className="size-4" disabled={!activeGallery.clientSelectionsEnabled} onChange={event => updateActiveGallery({ clientSelectionNotesEnabled: event.target.checked })} type="checkbox" /></label>
+                      <p className={`mt-2 text-xs leading-5 ${mutedTextClass}`}>Client proofing saves each client’s Yes/No photo selections for you, the photographer, to review here. Turn on private comments below to receive their comments too. Unlike visitor favorites, these choices and comments are shared with you. Untouched photos stay Not reviewed. This applies only to the selected portfolio; existing passwords and sharing restrictions still apply. Save portfolio changes before sharing.</p>
+                      <label className="mt-3 flex items-center justify-between gap-3 text-sm">Allow private comments sent to you with each photo<input aria-label="Allow private client notes" checked={activeGallery.clientSelectionNotesEnabled === true} className="size-4" disabled={!activeGallery.clientSelectionsEnabled} onChange={event => updateActiveGallery({ clientSelectionNotesEnabled: event.target.checked })} type="checkbox" /></label>
                       <ClientSelectionResults galleryId={activeGallery.id} key={activeGallery.id} />
                     </div>
 
