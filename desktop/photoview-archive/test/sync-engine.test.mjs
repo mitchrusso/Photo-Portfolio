@@ -281,3 +281,71 @@ test("recovery restores into the original folder without duplicating the filenam
     await rm(root, { force: true, recursive: true })
   }
 })
+
+for (const failure of ["network", "checksum", "truncated"]) {
+  test(`overwrite recovery preserves existing bytes after ${failure} failure`, async () => {
+    const root = await mkdtemp(join(tmpdir(), "photoview-restore-safety-"))
+    const destination = join(root, "master.tiff")
+    await writeFile(destination, "original-local-master")
+    const expected = Buffer.from("verified-archive-copy")
+    const { client } = mockClient({ download: async () => {
+      assert.equal(await readFile(destination, "utf8"), "original-local-master")
+      if (failure === "network") throw new Error("Connection interrupted")
+      return new Response(failure === "checksum" ? Buffer.alloc(expected.length) : expected.subarray(0, 3))
+    } })
+    const engine = new ArchiveSyncEngine({ client, settings: settings(root, true), statePath: join(root, "state.json"), watcherFactory })
+    try {
+      const result = await engine.restoreItem({ destination: "NEW_LOCATION", destinationPath: root, conflictPolicy: "OVERWRITE" }, {
+        asset: { id: "asset", fileName: "master.tiff", relativePath: "", sizeBytes: expected.length, checksumSha256: createHash("sha256").update(expected).digest("hex") },
+      })
+      assert.equal(result.status, "FAILED")
+      assert.equal(await readFile(destination, "utf8"), "original-local-master")
+    } finally { await rm(root, { recursive: true, force: true }) }
+  })
+}
+
+for (const policy of ["OVERWRITE", "KEEP_BOTH", "SKIP_EXISTING"]) {
+  test(`recovery respects ${policy} with an existing destination`, async () => {
+    const root = await mkdtemp(join(tmpdir(), "photoview-restore-policy-"))
+    const destination = join(root, "master.tiff")
+    await writeFile(destination, "original-local-master")
+    const expected = Buffer.from("verified-archive-copy")
+    let downloads = 0
+    const { client } = mockClient({ download: async () => {
+      downloads++
+      assert.equal(await readFile(destination, "utf8"), "original-local-master")
+      return new Response(expected)
+    } })
+    const engine = new ArchiveSyncEngine({ client, settings: settings(root, true), statePath: join(root, "state.json"), watcherFactory })
+    try {
+      const result = await engine.restoreItem({ destination: "NEW_LOCATION", destinationPath: root, conflictPolicy: policy }, {
+        asset: { id: "asset", fileName: "master.tiff", relativePath: "", sizeBytes: expected.length, checksumSha256: createHash("sha256").update(expected).digest("hex") },
+      })
+      assert.equal(result.status, "COMPLETED")
+      assert.equal(downloads, policy === "SKIP_EXISTING" ? 0 : 1)
+      assert.equal(await readFile(destination, "utf8"), policy === "OVERWRITE" ? expected.toString() : "original-local-master")
+      if (policy === "KEEP_BOTH") assert.deepEqual(await readFile(join(root, "master (PhotoView recovery 1).tiff")), expected)
+    } finally { await rm(root, { recursive: true, force: true }) }
+  })
+}
+
+for (const policy of ["KEEP_BOTH", "SKIP_EXISTING"]) {
+  test(`${policy} never replaces a destination created during download`, async () => {
+    const root = await mkdtemp(join(tmpdir(), "photoview-restore-race-"))
+    const destination = join(root, "master.tiff")
+    const expected = Buffer.from("archived-copy")
+    const { client } = mockClient({ download: async () => {
+      await writeFile(destination, "new-local-file")
+      return new Response(expected)
+    } })
+    const engine = new ArchiveSyncEngine({ client, settings: settings(root, true), statePath: join(root, "state.json"), watcherFactory })
+    try {
+      const result = await engine.restoreItem({ destination: "NEW_LOCATION", destinationPath: root, conflictPolicy: policy }, {
+        asset: { id: "asset", fileName: "master.tiff", relativePath: "", sizeBytes: expected.length, checksumSha256: createHash("sha256").update(expected).digest("hex") },
+      })
+      assert.equal(result.status, "COMPLETED")
+      assert.equal(await readFile(destination, "utf8"), "new-local-file")
+      if (policy === "KEEP_BOTH") assert.deepEqual(await readFile(join(root, "master (PhotoView recovery 1).tiff")), expected)
+    } finally { await rm(root, { recursive: true, force: true }) }
+  })
+}

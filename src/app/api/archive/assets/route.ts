@@ -21,6 +21,7 @@ import {
   safeArchiveRelativePath,
   summarizeArchiveAssets,
 } from "@/lib/archive-storage"
+import { archiveLaunchWaiver } from "@/lib/archive-launch-policy"
 import { getPrismaClient } from "@/lib/db"
 import { recordOperationalEvent } from "@/lib/operational-monitoring"
 import {
@@ -143,6 +144,7 @@ async function archiveContext(request?: Request) {
   }
   const base = {
     activationAvailable: process.env.ARCHIVE_STRIPE_ACTIVATION_ENABLED === "1",
+    launchWaiverEndsAt: archiveLaunchWaiver(process.env.ARCHIVE_LAUNCH_START_AT)?.endsAt ?? null,
     entitlement,
     planSlug: subscription?.plan.slug ?? "starter",
     provisioningStatus: provisioning?.status ?? "REQUIRED",
@@ -206,6 +208,7 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({
     access: {
       activationAvailable: context.activationAvailable,
+      launchWaiverEndsAt: context.launchWaiverEndsAt,
       planSlug: context.planSlug,
       provisioningFeeCents: ARCHIVE_PROVISIONING_FEE_CENTS,
       provisioningStatus: context.provisioningStatus,

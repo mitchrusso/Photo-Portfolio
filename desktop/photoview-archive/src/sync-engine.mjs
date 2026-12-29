@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto"
-import { createReadStream, createWriteStream } from "node:fs"
-import { lstat, mkdir, readFile, readdir, rename, stat, unlink, writeFile } from "node:fs/promises"
+import { constants, createReadStream, createWriteStream } from "node:fs"
+import { copyFile, lstat, mkdir, readFile, readdir, rename, stat, unlink, writeFile } from "node:fs/promises"
 import { EventEmitter } from "node:events"
 import { basename, dirname, extname, join, relative, resolve, sep } from "node:path"
 import { Readable } from "node:stream"
@@ -467,16 +467,17 @@ export class ArchiveSyncEngine extends EventEmitter {
     const archivedRelativePath = sourceRoot ? localRelativePath(sourceRoot, item.asset.relativePath) : item.asset.relativePath || ""
     const relativeDirectory = localRelativeDirectory(archivedRelativePath)
     let destination = safeDestination(resolve(baseRoot), relativeDirectory, item.asset.fileName)
-    let temporary = `${destination}.photoview-partial`
+    let temporary = `${destination}.${randomUUID()}.photoview-partial`
     try {
       await mkdir(dirname(destination), { recursive: true })
       try {
         await lstat(destination)
         if (job.conflictPolicy === "SKIP_EXISTING") return { assetId: item.asset.id, status: "COMPLETED" }
         if (job.conflictPolicy === "KEEP_BOTH") destination = await keepBothPath(destination)
-        if (job.conflictPolicy === "OVERWRITE") await unlink(destination)
-      } catch {}
-      temporary = `${destination}.photoview-partial`
+      } catch (error) {
+        if (error.code !== "ENOENT") throw error
+      }
+      temporary = `${destination}.${randomUUID()}.photoview-partial`
       this.current = { fileName: item.asset.fileName, phase: "restoring", percent: 0, rootLabel: "Recovery" }
       this.publish()
       const response = await this.client.download(item.asset.id)
@@ -488,11 +489,33 @@ export class ArchiveSyncEngine extends EventEmitter {
         this.current = { ...this.current, percent: total ? Math.round((written / total) * 100) : 0 }
         this.publish()
       })
-      await pipeline(reader, createWriteStream(temporary, { mode: 0o600 }))
+      await pipeline(reader, createWriteStream(temporary, { flags: "wx", mode: 0o600 }))
       const info = await stat(temporary)
       const checksum = await sha256File(temporary)
       if (info.size !== item.asset.sizeBytes || checksum !== item.asset.checksumSha256) throw new Error("Downloaded bytes failed the recovery checksum.")
-      await rename(temporary, destination)
+      if (job.conflictPolicy === "OVERWRITE") {
+        // Replace only after verification. Never unlink the original first:
+        // a failed transfer or rename must leave existing local bytes intact.
+        await rename(temporary, destination)
+      } else {
+        // Exclusive publication also supports removable drives without hard links.
+        // Never replace files created during download.
+        while (true) {
+          try {
+            await copyFile(temporary, destination, constants.COPYFILE_EXCL)
+            break
+          } catch (error) {
+            if (error.code !== "EEXIST") throw error
+            if (job.conflictPolicy === "SKIP_EXISTING") {
+              await unlink(temporary)
+              return { assetId: item.asset.id, status: "COMPLETED" }
+            }
+            if (job.conflictPolicy !== "KEEP_BOTH") throw error
+            destination = await keepBothPath(destination)
+          }
+        }
+        await unlink(temporary)
+      }
       this.activity("success", `${item.asset.fileName} restored to ${destination}.`)
       return { assetId: item.asset.id, status: "COMPLETED" }
     } catch (error) {

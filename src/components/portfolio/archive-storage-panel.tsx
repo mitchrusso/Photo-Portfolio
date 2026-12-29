@@ -44,6 +44,7 @@ type ArchiveSource = { id: string; kind: string; label: string; lastSeenAt: stri
 type ArchiveResponse = {
   access: {
     activationAvailable: boolean
+    launchWaiverEndsAt?: string | null
     planSlug: string
     provisioningFeeCents: number
     provisioningStatus: "REQUIRED" | "CHECKOUT_PENDING" | "ACTIVE" | "WAIVED"
@@ -433,7 +434,7 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
       const payload = await response.json().catch(() => ({}))
       if (!response.ok) throw new Error(payload.error || "PhotoView could not pair this Archive source.")
       setPairedToken(payload.token)
-      setNotice("The desktop credential is shown once. Copy it into the PhotoView Archive agent, then keep it out of notes, email, and screenshots.")
+      setNotice("Copy this connection code into the PhotoView Archive app on your computer. It connects the app to your private Archive. Keep it private; it will not be shown again.")
       await refresh(view)
     } catch (pairError) {
       setError(pairError instanceof Error ? pairError.message : "PhotoView could not pair this Archive source.")
@@ -627,7 +628,11 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
       const response = await fetch("/api/archive/provisioning/checkout", { method: "POST" })
       const payload = await response.json().catch(() => ({}))
       if (!response.ok) throw new Error(payload.error || "Archive activation could not be started.")
-      if (payload.alreadyActive) return void await refresh()
+      if (payload.alreadyActive) {
+        setActivating(false)
+        setNotice("Archive is enabled. You can now select files or connect your computer.")
+        return void await refresh()
+      }
       const checkoutUrl = safeStripeCheckoutUrl(payload.checkoutUrl)
       if (!checkoutUrl) throw new Error("Stripe returned an invalid archive activation link.")
       window.location.assign(checkoutUrl)
@@ -693,7 +698,7 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
 
         {!data.access.uploadEnabled ? (
           <div className={`mt-5 rounded-md border p-4 ${isDark ? "border-[#d8a84f]/40 bg-[#d8a84f]/10" : "border-[#e1c27f] bg-[#fff8e8]"}`}>
-            <p className="text-sm font-semibold">{!data.access.storageConfigured ? "Archive storage is not configured." : needsProvisioning ? "Archive setup is not enabled for this account yet. Approved accounts can be enabled by PhotoView while self-service activation is being prepared." : "Archive upload is unavailable while this account is read-only."}</p>
+            <p className="text-sm font-semibold">{!data.access.storageConfigured ? "Archive storage is not configured." : needsProvisioning ? data.access.activationAvailable ? data.access.launchWaiverEndsAt ? "Enable Archive now with no setup fee during our launch offer. Files use the storage already included in your plan." : "Enable Archive with a one-time $19.97 setup fee. Files use your existing plan storage; no additional monthly Archive or restore fees." : "Archive setup is not enabled for this account yet. Approved accounts can be enabled by PhotoView while self-service activation is being prepared." : "Archive upload is unavailable while this account is read-only."}</p>
             {needsProvisioning && data.access.activationAvailable && data.access.writeEnabled ? <button className="mt-3 inline-flex h-10 items-center gap-2 rounded-md bg-[#1d2b22] px-4 text-sm font-semibold text-white disabled:cursor-wait disabled:opacity-70" disabled={activating} onClick={() => void activateArchive()} type="button">{activating ? <Loader2 className="size-4 animate-spin" /> : <ShieldCheck className="size-4" />}Activate Archive</button> : null}
           </div>
         ) : (
@@ -754,14 +759,14 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
         </div>
         {data.sources.length ? <div className={`mt-4 rounded-md border p-4 ${surface}`}><p className="text-sm font-semibold">Connected sources</p><div className="mt-3 divide-y divide-current/10">{data.sources.map((source) => <div className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between" key={source.id}><div><p className="text-sm font-semibold">{source.label}</p><p className={`mt-1 text-xs ${muted}`}>{source.kind.replaceAll("_", " ").toLowerCase()} · {source.status.toLowerCase()}{source.lastSuccessfulAt ? ` · Last protected ${new Date(source.lastSuccessfulAt).toLocaleString()}` : source.lastSeenAt ? ` · Last seen ${new Date(source.lastSeenAt).toLocaleString()}` : ""}</p></div>{source.kind !== "BROWSER" && source.status !== "REVOKED" ? <div className="flex gap-2">{source.status === "PAUSED" ? <button className={`h-9 rounded-md border px-3 text-xs font-semibold ${surface}`} onClick={() => void updateSource(source.id, "resume")} type="button">Resume</button> : <button className={`h-9 rounded-md border px-3 text-xs font-semibold ${surface}`} onClick={() => void updateSource(source.id, "pause")} type="button">Pause</button>}<button className="h-9 rounded-md border border-red-300 px-3 text-xs font-semibold text-red-600" onClick={() => void updateSource(source.id, "revoke")} type="button">Revoke device</button></div> : null}</div>)}</div></div> : null}
         <div className={`mt-4 rounded-md border p-4 ${surface}`}>
-          <p className="text-sm font-semibold">Pair a desktop folder or drive</p>
-          <p className={`mt-1 text-xs leading-5 ${muted}`}>Pairing creates a revocable, source-specific credential. The desktop agent can upload from this source and can only retrieve files assigned to a recovery job for this device.</p>
+          <p className="text-sm font-semibold">Connect your computer</p>
+          <p className={`mt-1 text-xs leading-5 ${muted}`}>Name your computer and give its archive a label below. Create a connection code, copy it into the PhotoView Archive app, then choose folders and click Start backing up. You can disconnect the computer at any time. Interrupted uploads restart the file; keep your computer awake for large uploads.</p>
           <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
             <input className={`h-10 rounded-md border px-3 text-sm ${surface}`} onChange={(event) => setPairingDeviceName(event.target.value)} placeholder="Computer name, e.g. Studio Mac" value={pairingDeviceName} />
             <input className={`h-10 rounded-md border px-3 text-sm ${surface}`} onChange={(event) => setPairingLabel(event.target.value)} placeholder="Folder label, e.g. Photo Archive" value={pairingLabel} />
-            <button className="h-10 rounded-md bg-[#1d2b22] px-4 text-sm font-semibold text-white disabled:opacity-60" disabled={pairingBusy} onClick={() => void pairDesktopSource()} type="button">{pairingBusy ? "Pairing…" : "Create pairing"}</button>
+            <button className="h-10 rounded-md bg-[#1d2b22] px-4 text-sm font-semibold text-white disabled:opacity-60" disabled={pairingBusy} onClick={() => void pairDesktopSource()} type="button">{pairingBusy ? "Creating code…" : "Create connection code"}</button>
           </div>
-          {pairedToken ? <div className={`mt-3 rounded-md border p-3 ${surface}`}><p className="text-xs font-semibold">One-time desktop credential</p><code className="mt-2 block break-all rounded bg-black/5 p-2 text-xs select-all">{pairedToken}</code><p className={`mt-2 text-xs ${muted}`}>This credential will not be shown again. Rotating it immediately disables the previous credential.</p></div> : null}
+          {pairedToken ? <div className={`mt-3 rounded-md border p-3 ${surface}`}><p className="text-xs font-semibold">Your connection code</p><code className="mt-2 block break-all rounded bg-black/5 p-2 text-xs select-all">{pairedToken}</code><p className={`mt-2 text-xs ${muted}`}>Paste this code into the PhotoView Archive app. Keep it private. Creating a replacement code disconnects the app using the old code.</p></div> : null}
         </div>
       </section>
 

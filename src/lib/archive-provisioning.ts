@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto"
 import Stripe from "stripe"
 
+import { archiveLaunchWaiver } from "@/lib/archive-launch-policy"
 import { getPrismaClient } from "@/lib/db"
 import {
   ARCHIVE_PROVISIONING_FEE_CENTS,
@@ -43,6 +44,7 @@ export async function createArchiveProvisioningCheckout({
   const prisma = getPrismaClient()
   const subscription = await prisma.subscription.findUnique({
     include: {
+      plan: { select: { slug: true } },
       workspace: {
         include: {
           archiveProvisioning: true,
@@ -60,6 +62,22 @@ export async function createArchiveProvisioningCheckout({
     throw new ArchiveProvisioningError("subscription_inactive", "Reactivate the PhotoView subscription before enabling archival storage.", 409)
   }
   if (archiveProvisioningIsActive(subscription.workspace.archiveProvisioning?.status)) {
+    return { alreadyActive: true as const, checkoutUrl: null }
+  }
+
+  const launchStart = process.env.ARCHIVE_LAUNCH_START_AT
+  if (launchStart && !archiveLaunchWaiver(launchStart, new Date(launchStart))) {
+    throw new ArchiveProvisioningError("launch_configuration_invalid", "Archive activation is temporarily unavailable. No charge was started.", 503)
+  }
+  const launchWaiver = archiveLaunchWaiver(launchStart)
+  if (subscription.plan.slug === "premier" || launchWaiver) {
+    await waiveArchiveProvisioningFee({
+      workspaceId,
+      waivedByUserId: null,
+      reason: subscription.plan.slug === "premier"
+        ? "Archive setup fee included with the Premier plan."
+        : `Archive launch offer: setup fee waived through ${launchWaiver!.endsAt}.`,
+    })
     return { alreadyActive: true as const, checkoutUrl: null }
   }
 
