@@ -1,5 +1,6 @@
 "use client"
 
+import { ClientSelectionPanel } from "@/components/portfolio/client-selection-panel"
 import { ArrowLeft, Calendar, Check, ChevronLeft, ChevronRight, Clock, Copy, Download, Grid2X2, House, Info, Loader2, Lock, Mail, MapPin, Maximize2, Play, Printer, QrCode, Share2, Star, StickyNote, X } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
@@ -760,6 +761,7 @@ export function PublicGalleryView({
         }
       }}
     >
+      {!demoMode && <ClientSelectionPanel gallery={activeGallery} key={activeGallery.accessId || activeGallery.id} />}
       <header className={`border-b px-5 py-4 md:px-8 ${headerClass}`}>
         <div className="flex flex-col gap-3">
           <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">

@@ -40,6 +40,7 @@ function loadComponent<T>(path: string, overrides: Record<string, unknown> = {},
   runInNewContext(executable, {
     exports, ...globals,
     require: (name: string) => {
+      if (name === "@/components/portfolio/client-selection-panel") return { ClientSelectionPanel: () => null }
       if (Object.hasOwn(overrides, name)) return overrides[name]
       if (name === "next/image") return Image
       if (name === "next/link") return Link

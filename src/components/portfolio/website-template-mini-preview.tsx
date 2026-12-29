@@ -221,6 +221,15 @@ const websiteTemplatePreviewDesigns: Record<WebsiteTemplate, {
     text: "font-serif uppercase",
     title: "text-[16px]",
   },
+  "client-proofs": {
+    accent: "bg-[#222]",
+    background: "bg-white text-[#171814]",
+    image: "bg-gradient-to-br from-[#edf2f5] via-[#b7c4c8] to-[#354044]",
+    layout: "gallery",
+    muted: "bg-black/18",
+    text: "font-sans",
+    title: "text-[13px]",
+  },
   "clean-grid": {
     accent: "bg-[#222]",
     background: "bg-white text-[#171814]",

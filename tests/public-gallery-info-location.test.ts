@@ -44,6 +44,7 @@ function createViewer(overrides: Partial<PortfolioGallery> = {}) {
   runInNewContext(executable, {
     exports,
     require: (name: string) => {
+      if (name === "@/components/portfolio/client-selection-panel") return { ClientSelectionPanel: () => null }
       if (name === "react") return {
         ...React,
         useMemo: (create: () => unknown) => create(),

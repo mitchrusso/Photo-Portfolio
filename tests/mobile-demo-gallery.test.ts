@@ -100,6 +100,7 @@ function createMobileDemoViewer({ cachedInitial = false, demoMode = true } = {})
       removeEventListener: () => {},
     },
     require: (name: string) => {
+      if (name === "@/components/portfolio/client-selection-panel") return { ClientSelectionPanel: () => null }
       if (name === "react") return {
         ...React,
         useCallback: (callback: unknown) => callback,

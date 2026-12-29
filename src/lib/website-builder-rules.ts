@@ -372,6 +372,7 @@ export type WebsiteTemplate =
   | "botanical-soft"
   | "cinematic-chapters"
   | "cinematic-home"
+  | "client-proofs"
   | "clean-grid"
   | "coastal-clean"
   | "commercial-casebook"
@@ -426,6 +427,7 @@ export function carryWebsiteTemplateSettings<T extends { template: WebsiteTempla
 
 export const SELECTABLE_WEBSITE_TEMPLATE_IDS = [
   "blank-canvas",
+  "client-proofs",
   "kinetic-headline",
   "atelier-split",
   "triptych-stage",
@@ -515,6 +517,10 @@ export function getWebsiteTemplateEnabledBlocks(
   template: WebsiteTemplate,
   current: WebsiteEnabledBlocks,
 ): WebsiteEnabledBlocks {
+  if (template === "client-proofs") {
+    return { articles: false, callToAction: false, featuredPortfolio: false, filmStrip: false, gear: false, hero: false, portfolioGrid: true, textBlock: true }
+  }
+
   if (template === "blank-canvas") {
     return {
       articles: false,
@@ -564,6 +570,7 @@ export function getWebsiteTemplateHomeSectionOrder(
   template: WebsiteTemplate,
   presetOrder?: WebsiteHomeSectionKey[],
 ): WebsiteHomeSectionKey[] {
+  if (template === "client-proofs") return ["textBlock", "portfolioGrid", "hero", "featuredPortfolio"]
   if (template === "gallery-wall") return ["portfolioGrid", "featuredPortfolio", "hero", "textBlock"]
   return presetOrder ?? [...DEFAULT_WEBSITE_HOME_SECTION_ORDER]
 }

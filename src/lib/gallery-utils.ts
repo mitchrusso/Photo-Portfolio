@@ -495,6 +495,8 @@ export type PortfolioPhoto = MigratedPhoto & {
 }
 
 export type PortfolioGallerySettings = {
+  clientSelectionsEnabled?: boolean
+  clientSelectionNotesEnabled?: boolean
   allowFavorites?: boolean
   allowDownloads?: boolean
   allowSocialSharing?: boolean

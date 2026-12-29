@@ -66,6 +66,7 @@ function createViewer(overrides: Partial<PortfolioGallery> = {}) {
       disconnect() { observers.delete(this.callback) }
     },
     require: (name: string) => {
+      if (name === "@/components/portfolio/client-selection-panel") return { ClientSelectionPanel: () => null }
       if (name === "react") return {
         ...React,
         useMemo: (create: () => unknown) => create(),

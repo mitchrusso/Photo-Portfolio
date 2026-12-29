@@ -12,6 +12,21 @@ export type RankedAiHelpTopic = {
 
 export const aiHelpTopics: AiHelpTopic[] = [
   {
+    title: "Client photo selections and private notes",
+    summary: "Collect client choices on an individual portfolio and review them in Settings → Portfolio.",
+    details: [
+      "Choose the portfolio, open Settings → Portfolio, enable Client photo selections, optionally enable private notes, and save your changes. The feature is off by default.",
+      "Share the portfolio through its existing sharing controls. Passwords and private-link restrictions still apply. A separate client website is optional and follows the normal additional-website pricing.",
+      "Clients open Review and select photos, enter their name once, and choose Yes — select or No — not selected for each photo. Clear choice returns a photo to Not reviewed. A private note has its own Save note button.",
+      "Selections save immediately with confirmation. They are requests for the photographer to review, not purchases or final orders. The photographer sees responses under Review client choices and can filter for selected photos or notes.",
+      "Names are self-entered, not verified identities. The same browser remembers a review; another browser or device starts a separate review. Clients cannot see other reviewers’ choices or notes.",
+      "When finished, clients choose I’m finished reviewing and confirm submission. Unsaved notes must be saved first. Submission locks this browser’s review; clients should contact the photographer for changes. Unanswered photos remain Not reviewed.",
+      "Completion creates an unread Client reviews notification in the dashboard and queues an email to workspace owners. Open View choices and comments to reach the portfolio results. Mark read dismisses the notification without deleting the review. Email delivery can be delayed or fail; the dashboard remains the source for completion status.",
+      "Disabling selections stops new responses but keeps past results. Browser-only Favorites are separate and do not send selections to the photographer. This feature does not provide contracts, invoicing, or print sales.",
+    ],
+    keywords: ["client", "proofing", "select", "unselect", "yes no", "private note", "review", "wedding", "portrait"],
+  },
+  {
     title: "How PhotoView is organized",
     summary: "Library holds the photographs; Galleries organize themes; Portfolios curate work inside a Gallery; Websites publish selected work.",
     details: [

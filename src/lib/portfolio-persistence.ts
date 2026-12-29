@@ -122,6 +122,8 @@ function persistedWatermarkReference(value: string | undefined, existingValue: s
 
 function gallerySettings(gallery: PortfolioGallery) {
   return {
+    clientSelectionsEnabled: gallery.clientSelectionsEnabled === true,
+    clientSelectionNotesEnabled: gallery.clientSelectionNotesEnabled === true,
     allowFavorites: gallery.allowFavorites,
     allowVisitorCopy: gallery.allowVisitorCopy,
     allowVisitorDownloads: gallery.allowVisitorDownloads,
@@ -331,6 +333,8 @@ function galleryFromDb(gallery: DbGallery): PortfolioGallery {
   return {
     accessId: gallery.id,
     allowDownloads: gallery.allowDownloads,
+    clientSelectionsEnabled: settings.clientSelectionsEnabled === true,
+    clientSelectionNotesEnabled: settings.clientSelectionNotesEnabled === true,
     allowFavorites: settings.allowFavorites as boolean | undefined,
     allowVisitorCopy: settings.allowVisitorCopy as boolean | undefined,
     allowVisitorDownloads: settings.allowVisitorDownloads as boolean | undefined,

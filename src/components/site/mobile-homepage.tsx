@@ -1,3 +1,5 @@
+import { ClientProofingShowcase } from "@/components/site/client-proofing-showcase"
+import { marketingFaqs } from "@/data/marketing-faqs"
 import { ArrowRight, Check, Globe2, Images, Play, ShieldCheck, Sparkles, UploadCloud } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
@@ -25,6 +27,7 @@ const mobileExamples = [
 ] as const
 
 const mobileFaqs = [
+  marketingFaqs.find(faq => faq.question === "Do I still need a proofing or delivery tool?")!,
   {
     answer: "No. Add a payment method to begin the 14-day trial, but you are not charged until day 14. Cancel before then and pay nothing.",
     question: "Is my card charged today?",
@@ -144,6 +147,8 @@ export function MobileHomepage({ testimonials }: MobileHomepageProps) {
           <span>Hosting, SSL, custom domains, gear pages with affiliate links, and your first live website are included.</span>
         </div>
       </section>
+
+      <ClientProofingShowcase />
 
       <section className="border-b border-[#d7e2dc] bg-[#eef7f3] py-9">
         <div className="px-5">

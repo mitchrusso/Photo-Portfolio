@@ -1,3 +1,4 @@
+import { ClientProofingShowcase } from "@/components/site/client-proofing-showcase"
 import type { Metadata } from "next"
 import { HomeHero } from "@/components/site/home-hero"
 import { MobileHomepage } from "@/components/site/mobile-homepage"
@@ -87,6 +88,7 @@ const includedFeatureGroups = [
     title: "Controls for every audience",
     features: [
       "Private links, passwords, and email verification",
+      "Client photo selections, private notes, and completed-review notifications",
       "Watermarks, lightweight favorites, and download controls",
       "Live embeds that stay current when your portfolio changes",
       "Full-screen desktop and mobile presentation",
@@ -309,7 +311,7 @@ const comparisonRows = [
   },
   {
     area: "Proofing and commerce",
-    photoViewPro: "Maybe later, but for now, we are passionately supporting your desire to share your photos with the audience you choose.",
+    photoViewPro: "Client yes/no selections, private notes, completed-review notifications, and a Client Proofs template. Contracts, invoicing, and print sales are not included.",
     smugMug: "Print and digital sales, fulfillment, pricelists, packages, and client favoriting",
     zenfolio: "Proofing, print and digital sales, booking, payments, and studio management",
     photoShelter: "Print, product, download, and license sales on every tier; client proofing on Standard and Pro",
@@ -968,6 +970,8 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <ClientProofingShowcase />
+
       <section className="border-b border-[#d7e2dc] bg-[#f7f8f5] px-6 py-16 md:px-10">
         <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
           <div>
@@ -1123,7 +1127,7 @@ export default async function HomePage() {
               Most passionate photographers cull and finish their work in Lightroom or another editor, then publish only their strongest photographs. For many, 5 to 10 GB is enough for an entire curated collection. PhotoView.io is built for that real workflow: keep the selected work, shape the presentation, build a beautiful photography website, and share it anywhere.
             </p>
             <p className="mt-4 text-base leading-7 text-[#6a6359]">
-              SmugMug, Zenfolio, and PhotoShelter are capable platforms when you need proofing, print fulfillment, booking, licensing, or a complete studio-business system. When your priority is presenting your best work without paying for that larger operational stack, PhotoView.io is the more direct choice.
+              SmugMug, Zenfolio, and PhotoShelter are capable platforms when you need advanced proofing, print fulfillment, booking, licensing, or a complete studio-business system. PhotoView now includes client photo selections and private notes. When your priority is presenting your best work without paying for that larger operational stack, PhotoView.io is the more direct choice.
             </p>
           </div>
           <div className="mt-8 overflow-x-auto rounded-md border border-[#ded8cc] bg-white shadow-sm">

@@ -9,6 +9,7 @@ export type MarketingTemplate = {
 }
 
 export const marketingTemplates: MarketingTemplate[] = [
+  { id: "client-proofs", label: "Client Proofs", category: "Minimal", description: "A simple client collection with clear instructions and a portfolio grid. Enable selections and private notes per portfolio.", bestFor: "Wedding, portrait, and commissioned photo reviews" },
   { id: "blank-canvas", label: "Blank canvas", category: "Minimal", description: "Begin with an open page and choose every section, order, color, type style, and portfolio presentation.", bestFor: "Photographers who want complete control" },
   { id: "scroll-stack", label: "Scroll stack", category: "Cinematic", description: "Layer large portfolio panels through the scroll, then finish with a continuously moving image strip.", bestFor: "Travel, lifestyle, campaigns, and visual stories" },
   { id: "kinetic-headline", label: "Kinetic headline", category: "Bold", description: "Pair a full visual stage with a moving oversized headline that gives the opening immediate energy.", bestFor: "Commercial, architecture, cities, and brand work" },

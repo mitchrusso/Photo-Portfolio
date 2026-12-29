@@ -1,5 +1,7 @@
 "use client"
 
+import { ClientReviewNotifications } from "@/components/portfolio/client-review-notifications"
+import { ClientSelectionResults } from "@/components/portfolio/client-selection-results"
 import {
   BarChart3,
   Camera,
@@ -351,6 +353,7 @@ function restoreDashboardViewportAfterLayoutChange() {
 }
 
 const websiteTemplates: Array<{ id: WebsiteTemplate; label: string; description: string; bestFor: string }> = [
+  { id: "client-proofs", label: "Client Proofs", description: "A quiet client collection with instructions and a simple portfolio grid. Enable selections and notes on each portfolio separately.", bestFor: "Wedding, portrait, and commissioned photo selections" },
   {
     id: "blank-canvas",
     label: "Blank canvas",
@@ -707,6 +710,7 @@ const websiteTemplateStylePresets: Record<WebsiteTemplate, WebsiteTemplateStyleP
   "cinematic-home": { imageFrame: "gold", imageFrameThickness: 2, imageShape: "soft", siteAccentColor: "#d8a84f", siteBackgroundColor: "#101210", siteFontStyle: "clean", siteTextColor: "#ffffff", workDisplayMode: "film-strip" },
   "coral-panorama": { imageFrame: "none", imageFrameThickness: 1, imageShape: "square", siteAccentColor: "#eb5b43", siteBackgroundColor: "#ffffff", siteFontStyle: "clean", siteTextColor: "#eb5b43", workDisplayMode: "full-frame-grid", workSourceMode: "all", homeSectionOrder: ["portfolioGrid", "hero", "featuredPortfolio", "textBlock", "filmStrip"] },
   "dark-filmstrip": { imageFrame: "none", imageFrameThickness: 1, imageShape: "square", siteAccentColor: "#b4a083", siteBackgroundColor: "#101010", siteFontStyle: "classic", siteTextColor: "#f4f1eb", workDisplayMode: "film-strip", workSourceMode: "featured", homeSectionOrder: ["hero", "filmStrip", "featuredPortfolio", "textBlock", "portfolioGrid"] },
+  "client-proofs": { imageFrame: "thin", imageFrameThickness: 1, imageShape: "square", siteAccentColor: "#222222", siteBackgroundColor: "#ffffff", siteFontStyle: "clean", siteTextColor: "#171814", workDisplayMode: "thumbnail-grid", homeSectionOrder: ["textBlock", "portfolioGrid", "hero", "featuredPortfolio"] },
   "clean-grid": { imageFrame: "thin", imageFrameThickness: 1, imageShape: "square", siteAccentColor: "#222222", siteBackgroundColor: "#ffffff", siteFontStyle: "clean", siteTextColor: "#171814", workDisplayMode: "thumbnail-grid", homeSectionOrder: ["portfolioGrid", "hero", "featuredPortfolio", "textBlock"] },
   "coastal-clean": { imageFrame: "thin", imageFrameThickness: 1, imageShape: "soft", siteAccentColor: "#4795bd", siteBackgroundColor: "#edf7fb", siteFontStyle: "clean", siteTextColor: "#14303f", workDisplayMode: "slideshow" },
   "commercial-casebook": { imageFrame: "none", imageFrameThickness: 1, imageShape: "square", siteAccentColor: "#171717", siteBackgroundColor: "#f3f3f0", siteFontStyle: "clean", siteTextColor: "#171717", workDisplayMode: "cover-cards", workSourceMode: "featured", homeSectionOrder: ["textBlock", "portfolioGrid", "featuredPortfolio", "hero"] },
@@ -2562,6 +2566,10 @@ export function PortfolioDashboard({
       return {
         ...current,
         ...preset,
+        ...(templateId === "client-proofs" ? {
+          pageCopy: { ...current.pageCopy, introHeadline: "Your photographs. Your selections.", introBody: "Open your portfolio, choose Review and select photos, and enter your name. Mark the photos you want and add a private note where needed. Your saved choices go straight to your photographer.", portfolioGridHeadline: "Choose your portfolio" },
+          enabledPages: { ...current.enabledPages, about: false, articles: false, blog: false, custom: false, gear: false, home: true, contact: true },
+        } : {}),
         portfolioGridDisplayMode: preset.workDisplayMode,
         enabledBlocks: {
           ...enabledBlocks,
@@ -3590,6 +3598,14 @@ export function PortfolioDashboard({
   }, [siteStorageKey])
 
   useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get("reviewPortfolio")
+    if (requested === activeGalleryId && activePanel === "settings" && settingsTab === "gallery") {
+      document.getElementById("client-photo-selections")?.scrollIntoView({ block: "start" })
+    }
+  }, [activeGalleryId, activePanel, settingsTab])
+
+
+  useEffect(() => {
     let isActive = true
     let localWebsiteSettings: WebsiteBuilderSettings | null = null
 
@@ -3601,6 +3617,8 @@ export function PortfolioDashboard({
       }
       if (searchParams.get("panel") === "settings") {
         setActivePanel("settings")
+        const reviewPortfolio = searchParams.get("reviewPortfolio")
+        if (reviewPortfolio) setActiveGalleryId(reviewPortfolio)
         const requestedSettings = searchParams.get("settings")
         const matchingSettings = settingsTabs.find((tab) => tab.id === requestedSettings)
         if (matchingSettings) setSettingsTab(matchingSettings.id)
@@ -3622,7 +3640,7 @@ export function PortfolioDashboard({
           section?: string
         }
 
-        if (parsedUi.returnToBuilder) {
+        if (parsedUi.returnToBuilder && !searchParams.get("reviewPortfolio")) {
           setActivePanel("website")
           window.localStorage.setItem(
             websiteBuilderUiStorageKey,
@@ -6860,6 +6878,7 @@ export function PortfolioDashboard({
                   <Sparkles className="size-4" />
                   Take a Tour
                 </button>
+                <ClientReviewNotifications />
                 <ReleaseNotifications isDark={isDark} />
                 <button
                   aria-label={isDark ? "Use light theme" : "Use dark theme"}
@@ -7061,6 +7080,8 @@ export function PortfolioDashboard({
                   surfaceClass={surfaceClass}
                   templates={websiteTemplateOptions}
                 />
+
+                {websiteSettings.template === "client-proofs" && <p className="rounded border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">Client Proofs setup: include only this client’s portfolios. In Settings → Portfolio, enable client selections and optional private notes, then save. Choose the appropriate password or sharing protection before sending the link. This template does not change portfolio access or turn selections on automatically.</p>}
 
                 <div className={`grid min-w-0 overflow-visible rounded-md border shadow-sm lg:grid-cols-[360px_minmax(0,1fr)] xl:grid-cols-[380px_minmax(0,1fr)] ${surfaceClass}`} data-testid="website-builder-workspace">
                   <aside className={`flex min-w-0 flex-col gap-3 border-b p-3 lg:col-start-1 lg:row-start-1 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:overscroll-y-contain lg:border-b-0 lg:border-r ${isDark ? "border-white/10" : "border-[#ded8cc]"}`}>
@@ -11802,8 +11823,15 @@ export function PortfolioDashboard({
                     />
                     </label>
                     <p className={`-mt-1 rounded-md border border-[#e5ded2] px-3 py-2 text-xs leading-5 ${mutedTextClass}`}>
-                      Favorites lets visitors mark images they like. Use this as a lightweight way to see which photos resonate without turning the portfolio into a client-proofing workflow.
+                      Favorites are personal bookmarks stored in the visitor’s browser. Enable Client photo selections below when you need choices and notes saved for your review.
                     </p>
+
+                    <div id="client-photo-selections" className="scroll-mt-24 rounded-md border border-[#e5ded2] p-3">
+                      <label className="flex items-center justify-between gap-3 text-sm font-semibold">Client photo selections<input aria-label="Enable client photo selections" checked={activeGallery.clientSelectionsEnabled === true} className="size-4" onChange={event => updateActiveGallery({ clientSelectionsEnabled: event.target.checked })} type="checkbox" /></label>
+                      <p className={`mt-2 text-xs leading-5 ${mutedTextClass}`}>Let clients choose Yes or No for each photo. Untouched photos stay Not reviewed. Choices are saved privately for you to review; existing passwords and sharing restrictions still apply. Save portfolio changes before sharing.</p>
+                      <label className="mt-3 flex items-center justify-between gap-3 text-sm">Allow private notes with each photo<input aria-label="Allow private client notes" checked={activeGallery.clientSelectionNotesEnabled === true} className="size-4" disabled={!activeGallery.clientSelectionsEnabled} onChange={event => updateActiveGallery({ clientSelectionNotesEnabled: event.target.checked })} type="checkbox" /></label>
+                      <ClientSelectionResults galleryId={activeGallery.id} key={activeGallery.id} />
+                    </div>
 
                     <div className="rounded-md border border-[#e5ded2] p-3">
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">

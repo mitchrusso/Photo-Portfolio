@@ -929,6 +929,7 @@ model Gallery {
   coverPhoto         Photo?             @relation("GalleryCover", fields: [coverPhotoId], references: [id], onDelete: SetNull)
   photos             Photo[]            @relation("GalleryPhotos")
   proofSelections    ProofSelection[]
+  proofReviews       ProofReview[]
   socialShareEvents  SocialShareEvent[]
   socialDeliveries   SocialDelivery[]
 
@@ -970,18 +971,35 @@ model Photo {
   @@index([galleryId, isHidden])
 }
 
+model ProofReview {
+  id             String   @id @default(cuid())
+  galleryId      String
+  reviewerKey    String
+  clientName     String
+  completedAt    DateTime @default(now())
+  acknowledgedAt DateTime?
+  gallery        Gallery  @relation(fields: [galleryId], references: [id], onDelete: Cascade)
+
+  @@unique([galleryId, reviewerKey])
+  @@index([acknowledgedAt, completedAt])
+}
+
 model ProofSelection {
   id          String   @id @default(cuid())
   galleryId   String
   photoId     String
   clientName  String?
   clientEmail String?
+  reviewerKey String?
+  decision    Boolean?
+  updatedAt   DateTime @default(now()) @updatedAt
   isFavorite  Boolean  @default(false)
   comment     String?
   createdAt   DateTime @default(now())
   gallery     Gallery  @relation(fields: [galleryId], references: [id], onDelete: Cascade)
   photo       Photo    @relation(fields: [photoId], references: [id], onDelete: Cascade)
 
+  @@unique([galleryId, photoId, reviewerKey])
   @@index([galleryId, clientEmail])
   @@index([photoId])
 }

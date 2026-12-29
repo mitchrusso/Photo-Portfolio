@@ -49,6 +49,7 @@ function createViewer(portfolioOpenMode: "viewer" | "thumbnail-grid") {
       addEventListener: () => {}, removeEventListener: () => {},
     },
     require: (name: string) => {
+      if (name === "@/components/portfolio/client-selection-panel") return { ClientSelectionPanel: () => null }
       if (name === "react") return {
         ...React,
         useMemo: (create: () => unknown) => create(),

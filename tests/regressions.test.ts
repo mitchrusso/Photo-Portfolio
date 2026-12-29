@@ -4444,7 +4444,7 @@ test("homepage previews website templates between its introduction and feature c
   assert.match(heroSource, /Lightroom Plugin/)
   assert.match(heroSource, /SELECTABLE_WEBSITE_TEMPLATE_IDS\.length/)
   const selectableTemplatesSource = rulesSource.match(/export const SELECTABLE_WEBSITE_TEMPLATE_IDS = \[([\s\S]*?)\] as const/)?.[1] ?? ""
-  assert.equal((selectableTemplatesSource.match(/"[^"]+"/g) ?? []).length, 33)
+  assert.equal((selectableTemplatesSource.match(/"[^"]+"/g) ?? []).length, 34)
   for (const templateId of ["scroll-stack", "kinetic-headline", "atelier-split", "triptych-stage", "commercial-casebook", "studio-split", "swiss-sequence", "object-stage", "specimen-wall", "quiet-sequence", "acclaim-portfolio", "cinematic-home", "editorial-rail", "masonry-journal", "dark-filmstrip", "coral-panorama", "gear-notebook", "bold-color"]) {
     assert.match(homepageSource, new RegExp(`id: "${templateId}"`))
   }
@@ -4695,7 +4695,7 @@ test("homepage names the important capabilities included with every PhotoView pl
   }
 
   assert.match(faqSource, /AWeber, Mailchimp, GetResponse, Kit, ActiveCampaign, Drip, Constant Contact, MailerLite, or GoHighLevel/)
-  assert.match(faqSource, /rather than a full sales and proofing suite/)
+  assert.match(faqSource, /contracts, invoicing, print sales, and more advanced proofing workflows/)
   assert.doesNotMatch(homepageSource, /Online store included/)
   assert.doesNotMatch(homepageSource, /Free custom domain/)
 })
@@ -5359,7 +5359,7 @@ test("every selectable website template exposes only functional home controls", 
   const selectableTemplatesSource = rulesSource.match(/export const SELECTABLE_WEBSITE_TEMPLATE_IDS = \[([\s\S]*?)\] as const/)?.[1] ?? ""
   const templateIds = [...selectableTemplatesSource.matchAll(/"([a-z-]+)"/g)].map((match) => match[1])
 
-  assert.equal(templateIds.length, 33)
+  assert.equal(templateIds.length, 34)
   for (const templateId of templateIds) {
     const capabilities = getWebsiteTemplateHomeCapabilities(templateId as Parameters<typeof getWebsiteTemplateHomeCapabilities>[0])
     assert.ok(capabilities.blocks.length > 0 || templateId === "blank-canvas", `${templateId} needs at least one usable home control`)

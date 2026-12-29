@@ -5,7 +5,7 @@ export const marketingFaqs = [
   },
   {
     question: "Do I still need a proofing or delivery tool?",
-    answer: "Yes, if your business needs client proofing, print sales, contracts, invoicing, or studio management. PhotoView is focused on storing, curating, displaying, and sharing finished photography and video.",
+    answer: "For wedding and portrait work, PhotoView lets you create a website for each client and show only their portfolios. Enable client selections on a portfolio so clients can mark photos yes or no and leave private notes. Clients enter their name once without creating an account. When they finish and submit, your dashboard shows a completed review. In portfolio settings, filter selected photos and read each client’s private comments. Dedicated studio platforms may still be a better fit for contracts, invoicing, print sales, and more advanced proofing workflows.",
   },
   {
     question: "Is my card charged today?",
@@ -57,7 +57,7 @@ export const marketingFaqs = [
   },
   {
     question: "Can clients select favorite photographs?",
-    answer: "Yes. You can enable lightweight visitor favorites along with private links, passwords, watermarks, and download controls. PhotoView remains a focused presentation and sharing platform rather than a full sales and proofing suite.",
+    answer: "Yes. Enable client photo selections on a portfolio to collect yes/no choices and optional private notes, then review the responses in your portfolio settings. Ordinary visitor favorites are separate bookmarks saved in the visitor’s browser.",
   },
   {
     question: "Can I import directly from Lightroom Classic?",

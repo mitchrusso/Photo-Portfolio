@@ -131,6 +131,7 @@ type WebsiteTemplate =
   | "botanical-soft"
   | "cinematic-chapters"
   | "cinematic-home"
+  | "client-proofs"
   | "clean-grid"
   | "coastal-clean"
   | "commercial-casebook"
@@ -1035,6 +1036,20 @@ const websitePreviewThemes: Partial<Record<WebsiteTemplate, WebsitePreviewTheme>
     mutedClass: "text-[#66705c]",
     pageClass: "bg-[#eef2e4] text-[#25301f]",
     secondaryButtonClass: "border-[#ccd8bd]",
+  },
+  "client-proofs": {
+    ...defaultPreviewTheme,
+    borderClass: "border-[#dedede]",
+    cardClass: "bg-white text-[#171814]",
+    ctaClass: "bg-[#171814] text-white",
+    eyebrowClass: "text-[#555]",
+    headerClass: "bg-white/92",
+    headlineClass: "font-sans text-4xl font-semibold leading-tight md:text-5xl",
+    heroLayoutClass: "lg:grid-cols-[1fr_1fr]",
+    logoClass: "bg-[#171814] text-white",
+    mutedClass: "text-[#666]",
+    pageClass: "bg-white text-[#171814]",
+    secondaryButtonClass: "border-[#dedede]",
   },
   "clean-grid": {
     ...defaultPreviewTheme,

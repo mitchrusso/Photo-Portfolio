@@ -53,6 +53,7 @@ test("every selectable website template is covered by the identity overflow audi
     "cinematic-chapters",
     "cinematic-home",
     "clean-grid",
+    "client-proofs", // Shares the clean-grid header and wrapping rules.
     "commercial-casebook",
     "dark-filmstrip",
     "editorial-magazine",
@@ -75,7 +76,7 @@ test("every selectable website template is covered by the identity overflow audi
     "triptych-stage",
   ])
 
-  assert.equal(selectableTemplates.length, 33)
+  assert.equal(selectableTemplates.length, 34)
   assert.deepEqual(
     selectableTemplates.filter((template) => !hardenedNarrowIdentities.has(template) && !previouslySafeIdentities.has(template)),
     [],
