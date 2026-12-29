@@ -1167,6 +1167,7 @@ export default async function HomePage() {
             <p className="mt-4 text-lg leading-8 text-[#5f594f]">
               The mobile viewer is designed around the way people actually browse images: full-screen, swipeable, quick to exit, and simple enough that the controls do not compete with the photograph.
             </p>
+            <p className="mt-5 rounded-lg border border-[#d8c9a9] bg-[#fff8e8] px-4 py-3 text-sm leading-6 text-[#5f491d]"><strong>Coming soon:</strong> iOS app for gallery display and direct iPhone image uploads.</p>
             <div className="mt-6 grid gap-3 text-base text-[#4f4a42]">
               {["Full-screen vertical and landscape lightbox", "Swipe plus visible left/right navigation", "Mobile-optimized display files", "Return-to-grid controls for fast browsing"].map((item) => (
                 <div className="flex items-center gap-3" key={item}>

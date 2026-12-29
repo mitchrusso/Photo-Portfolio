@@ -42,8 +42,9 @@ export class DesktopConfigStore {
 
   async loadToken() {
     try {
-      if (!await this.safeStorage.isAsyncEncryptionAvailable()) return null
       const encrypted = await readFile(this.secretPath)
+      if (!encrypted.length) return null
+      if (!await this.safeStorage.isAsyncEncryptionAvailable()) return null
       return this.safeStorage.decryptStringAsync(encrypted)
     } catch {
       return null

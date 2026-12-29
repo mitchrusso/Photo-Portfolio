@@ -138,6 +138,7 @@ export function MobileHomepage({ testimonials }: MobileHomepageProps) {
             </div>
           ))}
         </div>
+        <p className="mt-5 rounded-lg border border-[#ffd86a]/30 bg-white/[0.06] px-4 py-3 text-sm leading-6"><strong className="text-[#ffd86a]">Coming soon:</strong> iOS app for gallery display and direct iPhone image uploads.</p>
         <div className="mt-5 flex items-start gap-2 text-xs leading-5 text-white/70">
           <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-[#ffd86a]" />
           <span>Hosting, SSL, custom domains, gear pages with affiliate links, and your first live website are included.</span>

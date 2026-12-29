@@ -125,6 +125,16 @@ export function ArchiveFolderSyncPreview({ desktopDownloadsEnabled = false, isDa
                 <a className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-[#1d2b22] px-4 text-sm font-semibold text-white" href="/api/archive/desktop/download?platform=mac-arm64"><Download className="size-4" />Apple silicon</a>
                 <a className={`inline-flex h-10 items-center justify-center gap-2 rounded-md border px-4 text-sm font-semibold ${panel}`} href="/api/archive/desktop/download?platform=mac-x64"><Download className="size-4" />Intel Mac</a>
               </div>
+              <p className={`mt-3 text-xs leading-5 ${muted}`}><strong>Installing or updating:</strong> Quit PhotoView Archive, open the downloaded installer, then drag PhotoView Archive into Applications and choose Replace if asked. Open it from Applications. Your settings and archived files stay in place.</p>
+              <p className={`mt-2 text-xs leading-5 ${muted}`}>Choose Apple silicon for a Mac with an M-series chip, or Intel Mac for an Intel processor. Find yours under Apple menu → About This Mac.</p>
+              <details className={`mt-3 rounded-md border p-3 text-xs ${panel}`}>
+                <summary className="cursor-pointer font-semibold">What’s new in {ARCHIVE_DESKTOP_RELEASE_VERSION}</summary>
+                <ul className={`mt-2 list-disc space-y-1 pl-4 leading-5 ${muted}`}>
+                  <li>Clear setup: connect your account, choose folders, then start backup.</li>
+                  <li>Fixed the blank screen that could appear when opening the app.</li>
+                  <li>Safer recovery: a replacement file is downloaded and verified before an existing local file is replaced.</li>
+                </ul>
+              </details>
               <p className={`mt-2 text-[11px] leading-4 ${muted}`}>Developer ID signed, Apple notarized, and verified by Gatekeeper. Windows remains in validation and is not available yet.</p>
             </div>
           ) : <button className="mt-4 inline-flex h-10 cursor-not-allowed items-center justify-center gap-2 rounded-md border border-[#d7cec0] px-4 text-sm font-semibold opacity-55" disabled type="button"><Download className="size-4" />Desktop app coming soon</button>}
