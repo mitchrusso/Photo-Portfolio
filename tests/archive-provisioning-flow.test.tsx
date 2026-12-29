@@ -35,6 +35,9 @@ for (const scenario of ["launch", "premier", "paid", "inactive", "invalid-launch
         assert.equal(writes, scenario === "paid" ? 0 : 1)
         assert.equal(saved?.status, scenario === "paid" ? "ACTIVE" : "WAIVED")
         if (scenario === "launch") assert.match(String(saved?.waiverReason), /launch offer/)
+        const firstWrites = writes
+        assert.deepEqual(await call(), { alreadyActive: true, checkoutUrl: null })
+        assert.equal(writes, firstWrites, "repeated activation must not rewrite an existing activation")
       }
     } finally {
       globals.prisma = previousPrisma

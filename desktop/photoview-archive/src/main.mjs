@@ -12,6 +12,7 @@ const directory = fileURLToPath(new URL(".", import.meta.url))
 const APP_VERSION = app.getVersion()
 const ACTIVITY_LIMIT = 250
 
+let desktopReady = false
 let window = null
 let tray = null
 let store = null
@@ -251,6 +252,7 @@ app.whenReady().then(async () => {
   settings = await store.loadSettings()
   token = await store.loadToken()
   registerIpc()
+  desktopReady = true
   createWindow()
   tray = new Tray(trayImage())
   tray.on("click", () => { window.show(); window.focus() })
@@ -260,6 +262,7 @@ app.whenReady().then(async () => {
 })
 
 app.on("activate", () => {
+  if (!desktopReady) return
   if (!window) createWindow()
   window.show()
 })

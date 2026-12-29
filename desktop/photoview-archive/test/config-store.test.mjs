@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { mkdtemp, readFile, rm } from "node:fs/promises"
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import test from "node:test"
@@ -35,3 +35,19 @@ test("pairing tokens are never persisted when the operating-system vault is unav
     await rm(userDataPath, { force: true, recursive: true })
   }
 })
+
+for (const emptyFile of [false, true]) {
+  test(`unconnected startup skips the credential vault (${emptyFile ? "empty" : "missing"} credential)`, async () => {
+    const userDataPath = await mkdtemp(join(tmpdir(), "photoview-unconnected-"))
+    let vaultCalls = 0
+    const store = new DesktopConfigStore({ userDataPath, safeStorage: {
+      isAsyncEncryptionAvailable: async () => { vaultCalls++; return true },
+      decryptStringAsync: async () => { vaultCalls++; return "unexpected" },
+    } })
+    try {
+      if (emptyFile) await writeFile(store.secretPath, "")
+      assert.equal(await store.loadToken(), null)
+      assert.equal(vaultCalls, 0)
+    } finally { await rm(userDataPath, { recursive: true, force: true }) }
+  })
+}
