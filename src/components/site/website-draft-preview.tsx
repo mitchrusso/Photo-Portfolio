@@ -2419,7 +2419,7 @@ export function WebsiteDraftPreview({
                 ? selectedPortfolioPhotos.slice(0, 24)
                 : workGalleries.flatMap((gallery) => getWebsiteGalleryPhotoItems(gallery).slice(0, 4)).slice(0, 32)
               ).map((photo) => (
-                <a className="mb-2 block break-inside-avoid overflow-hidden bg-black/5" href={settings.workSourceMode === "single" ? primaryWorkPhotoHref(photo) : primaryWorkHref} key={`${photo.id}:${photo.source}`}>
+                <a className="mb-2 block break-inside-avoid overflow-hidden bg-transparent" href={settings.workSourceMode === "single" ? primaryWorkPhotoHref(photo) : primaryWorkHref} key={`${photo.id}:${photo.source}`}>
                   <Image
                     alt={photo.title}
                     className="h-auto w-full object-contain transition duration-300 hover:opacity-85"
@@ -2527,7 +2527,7 @@ export function WebsiteDraftPreview({
                 .slice(0, 40)
                 .map(({ gallery, photo }) => (
                   <a
-                    className="mb-2 block break-inside-avoid overflow-hidden bg-black/5"
+                    className="mb-2 block break-inside-avoid overflow-hidden bg-transparent"
                     href={publicGalleryPath(gallery.id, gallery.workspaceSlug)}
                     key={`${gallery.id}:${photo.id}`}
                   >

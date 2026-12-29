@@ -1,0 +1,3 @@
+# Natural portfolio image release
+User requested images directly on page without gray mats. Brought forward unreleased Swiss Sequence fix; natural dimensions for Swiss Sequence, Object Stage, Specimen Wall. Transparent image stages for Quiet Sequence and Acclaim. Removed gray backing from full-frame grids, Scroll Stack image stage, and shared story photo figure. Preserved explicitly chosen frame controls and room-preview artwork scene.
+Validation: 8 aspect-ratio/backing render tests (landscape, portrait, panoramic, square, missing metadata; compact and desktop); 3,088 control configurations across 34 templates passed. TypeScript passed. Live visual check pending deployment.

@@ -409,7 +409,7 @@ function ScrollStackExperience({
                     <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-0.5" />
                   </a>
                 </div>
-                <div className={`relative overflow-hidden bg-[#d6d9cf] ${compact ? "aspect-[4/3]" : "aspect-[16/9]"}`}>
+                <div className={`relative overflow-hidden bg-transparent ${compact ? "aspect-[4/3]" : "aspect-[16/9]"}`}>
                     <Image
                       alt={story.name}
                       className={`transition duration-700 group-hover:scale-[1.025] ${heroImageFit === "contain" ? "object-contain" : "object-cover"}`}
@@ -736,7 +736,7 @@ export function DarkFilmstripActivePhoto({
   const displayLabel = photo.displayLabel?.trim()
 
   return (
-    <figure className={`flex min-h-0 min-w-0 flex-col overflow-hidden bg-[#151515] ${compact ? "h-[60svh]" : ""}`}>
+    <figure className={`flex min-h-0 min-w-0 flex-col overflow-hidden bg-transparent ${compact ? "h-[60svh]" : ""}`}>
       <div className="relative min-h-0 w-full flex-1">
         <Image
           alt={photo.title}

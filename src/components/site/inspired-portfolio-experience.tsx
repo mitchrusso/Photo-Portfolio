@@ -79,6 +79,20 @@ function CoverImage({
   )
 }
 
+function NaturalPhoto({ photo }: { photo: StoryPortfolioPhoto }) {
+  return (
+    <Image
+      alt={photo.title}
+      className="block h-auto w-full"
+      height={photo.height && photo.height > 0 ? photo.height : 1200}
+      sizes="(max-width: 767px) 100vw, 60vw"
+      src={photo.source}
+      unoptimized
+      width={photo.width && photo.width > 0 ? photo.width : 1600}
+    />
+  )
+}
+
 function FullFrameStoryCover({ story }: { story: StoryPortfolioItem }) {
   const coverPhoto = getStoryPhotos(story).find((photo) => photo.source === story.cover)
     ?? getStoryPhotos(story)[0]
@@ -328,9 +342,7 @@ export function InspiredPortfolioExperience({
                     : "col-span-6 col-start-7"
               return (
                 <a className={compact ? "" : placement} href={story?.href || "#"} key={`${story?.id}:${photo.id}:${index}`}>
-                  <div className={`relative bg-[#efefeb] ${index % 3 === 1 ? "aspect-[4/5]" : "aspect-[4/3]"}`}>
-                    <CoverImage alt={photo.title} className="object-contain" source={photo.source} />
-                  </div>
+                  <NaturalPhoto photo={photo} />
                   <div className="mt-3 flex justify-between text-[9px] uppercase tracking-[0.18em]">
                     <span>{story?.name}</span><span>{sequenceIndex(index)}</span>
                   </div>
@@ -357,9 +369,7 @@ export function InspiredPortfolioExperience({
               ]
               return (
                 <a className={compact ? "block" : placements[index % placements.length]} href={story?.href || "#"} key={`${story?.id}:${photo.id}`}>
-                  <div className={`relative bg-white shadow-[0_18px_60px_rgba(20,20,20,0.08)] ${index % 2 ? "aspect-[4/5]" : "aspect-[5/4]"}`}>
-                    <CoverImage alt={photo.title} className="object-contain p-[2%]" source={photo.source} />
-                  </div>
+                  <NaturalPhoto photo={photo} />
                   <p className="mt-3 text-[10px] uppercase tracking-[0.18em]">{story?.name}</p>
                 </a>
               )
@@ -479,9 +489,7 @@ export function InspiredPortfolioExperience({
         <main className={`${compact ? "grid-cols-2 gap-5 p-5" : "grid-cols-4 gap-x-[5vw] gap-y-[12vh] p-[4vw]"} grid`}>
           {portfolioDisplayEntries.map(({ photo, story }, index) => (
             <a className="group" href={story?.href || "#"} key={`${story?.id}:${photo.id}`}>
-              <div className={`${index % 3 === 0 ? "aspect-square" : "aspect-[4/5]"} relative bg-[#fafafa]`}>
-                <CoverImage alt={photo.title} className="object-contain p-[6%] transition duration-500 group-hover:scale-[1.035]" source={photo.source} />
-              </div>
+              <NaturalPhoto photo={photo} />
               <div className="mt-3 flex justify-between text-[9px] uppercase tracking-[0.16em] opacity-0 transition group-hover:opacity-55"><span>{story?.name}</span><span>{sequenceIndex(index)}</span></div>
             </a>
           ))}
@@ -502,10 +510,10 @@ export function InspiredPortfolioExperience({
         <main className="flex min-h-screen flex-col p-5 md:p-10">
           {showIndex ? (
             <div className={`${compact ? "grid-cols-2" : "grid-cols-4"} grid gap-3`}>
-              {activePhotos.map((photo, index) => <button className="relative aspect-[4/3] bg-[#f5f5f3]" key={photo.id} onClick={() => { setActivePhotoIndex(index); setShowIndex(false) }} type="button"><CoverImage alt={photo.title} className="object-contain" source={photo.source} /></button>)}
+              {activePhotos.map((photo, index) => <button className="relative aspect-[4/3] bg-transparent" key={photo.id} onClick={() => { setActivePhotoIndex(index); setShowIndex(false) }} type="button"><CoverImage alt={photo.title} className="object-contain" source={photo.source} /></button>)}
             </div>
           ) : activePhoto ? (
-            <div className="relative min-h-[65vh] flex-1 bg-[#fafafa]"><CoverImage alt={activePhoto.title} className="object-contain" source={activePhoto.source} /></div>
+            <div className="relative min-h-[65vh] flex-1 bg-transparent"><CoverImage alt={activePhoto.title} className="object-contain" source={activePhoto.source} /></div>
           ) : (
             <div className="grid min-h-[65vh] flex-1 place-items-center border border-dashed border-black/15 bg-[#fafafa] p-8 text-center" role="status">
               <div>
@@ -678,7 +686,7 @@ export function InspiredPortfolioExperience({
       </aside>
       <main className="flex min-h-screen flex-col p-5 md:p-10">
         {showHero && showHeroBody ? <p className="whitespace-pre-wrap text-center text-sm italic">{heroSubhead || "Photographs that feel honest, precise, and human."}</p> : null}
-        {activePhoto ? <div className="relative mx-auto mt-7 min-h-[58vh] w-full max-w-4xl flex-1 bg-[#fafafa]"><CoverImage alt={activePhoto.title} className="object-contain" source={activePhoto.source} /></div> : null}
+        {activePhoto ? <div className="relative mx-auto mt-7 min-h-[58vh] w-full max-w-4xl flex-1 bg-transparent"><CoverImage alt={activePhoto.title} className="object-contain" source={activePhoto.source} /></div> : null}
         <div className={`${compact ? "grid-cols-1" : "grid-cols-3"} mt-6 grid border-t border-black/15 text-center text-xs`}>
           {["Selected photographer", "Published internationally", "Awarded portfolio"].map((claim, index) => <div className="border-b border-black/15 px-4 py-4 md:border-r" key={claim}><strong className="block text-sm">{claim}</strong><span className="mt-1 block opacity-50">Recognition {sequenceIndex(index)}</span></div>)}
         </div>
