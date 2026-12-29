@@ -642,8 +642,8 @@ export function InspiredPortfolioExperience({
           </div>
           <nav aria-label="Website pages" className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[10px] uppercase tracking-[0.16em]">{navItems.map((item) => <button key={item.key} onClick={() => onNavigate(item.key, item.href)} type="button">{item.label}</button>)}</nav>
         </aside>
-        <main className={`${compact ? "min-h-[64vh] p-3" : "h-screen py-5 pr-5"} bg-[#111]`}>
-          <div className="relative size-full overflow-hidden rounded-[2rem] bg-black">
+        <main className={`${compact ? "h-[64svh] min-h-[360px] p-3" : "h-screen py-5 pr-5"} bg-[#111]`}>
+          <div className="relative size-full overflow-hidden rounded-[2rem] bg-transparent">
             {heroSource ? <CoverImage alt={activeStory?.name || siteName} className="object-contain" source={heroSource} /> : null}
             {activeStory ? (
               <div className="absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t from-black/70 to-transparent p-7">

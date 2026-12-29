@@ -586,7 +586,7 @@ const quietIndexDark = render("quiet-portfolio-index", {
   portfolioGridDisplayMode: "thumbnail-grid",
 })
 assert.notEqual(quietIndexLight, quietIndexDark, "quiet portfolio index overlay tones must render differently")
-assert.match(quietIndexLight, /bg-white/)
+assert.match(quietIndexLight, /--hero-media-tint:contrast\(/)
 assert.match(quietIndexDark, /bg-black/)
 assert.match(quietIndexLight, /md:grid-cols-2/)
 assert.match(quietIndexLight, /Verification Portfolio One[\s\S]*Verification Portfolio Two/)

@@ -3,7 +3,8 @@
 import { ArrowLeft, ChevronDown, Globe2, MapPin } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
-import { type MouseEvent, useEffect, useMemo, useRef, useState } from "react"
+import { type CSSProperties, type MouseEvent, useEffect, useMemo, useRef, useState } from "react"
+import { getWebsiteMediaTint } from "@/lib/website-media-tint"
 import { ContactForm } from "@/components/contact/contact-form"
 import { PublicGalleryView } from "@/components/portfolio/public-gallery-view"
 import { EmailSignupEmbed } from "@/components/site/email-signup-embed"
@@ -344,10 +345,14 @@ function getWebsiteHeroSources(gallery?: PortfolioGallery) {
 
 function WebsiteHeroPreviewImage({
   objectFit = "contain",
+  tintClass,
+  tintStyle,
   objectPosition,
   sources,
 }: {
   objectFit?: "contain" | "cover"
+  tintClass: string
+  tintStyle: CSSProperties
   objectPosition: string
   sources: string[]
 }) {
@@ -359,14 +364,14 @@ function WebsiteHeroPreviewImage({
   return (
     <Image
       alt="Website hero preview"
-      className={objectFit === "cover" ? "object-cover" : "object-contain"}
+      className={`${objectFit === "cover" ? "object-cover" : "object-contain"} ${tintClass}`}
       fill
       key={source}
       onError={() => setSourceIndex((current) => current + 1)}
       priority
       sizes="(min-width: 1024px) 50vw, 100vw"
       src={source}
-      style={{ objectPosition }}
+      style={{ objectPosition, ...tintStyle }}
       unoptimized
     />
   )
@@ -2213,7 +2218,7 @@ export function WebsiteDraftPreview({
                   ? "order-2"
                   : ""
             }`}
-            style={{ textAlign: settings.headlineAlignment["home:hero"] }}
+            style={{ textAlign: settings.headlineAlignment["home:hero"], textShadow: isOverlayHero && !isQuietPortfolioIndexWebsite ? "0 1px 3px #000, 0 2px 12px #0009" : undefined }}
           >
             {settings.showSectionHeadings["home:hero"] && settings.heroHeadline && (
               <h1
@@ -2254,25 +2259,17 @@ export function WebsiteDraftPreview({
               <video
                 aria-label="Website Hero video"
                 autoPlay
-                className={isQuietPortfolioIndexWebsite
-                  ? "absolute inset-0 size-full bg-transparent object-cover"
-                  : "absolute inset-0 size-full bg-transparent object-contain"}
+                className={`absolute inset-0 size-full bg-transparent ${isQuietPortfolioIndexWebsite ? "object-cover [filter:var(--hero-media-tint)]" : "object-contain md:[filter:var(--hero-media-tint)]"}`}
                 loop
                 muted
                 onError={() => setFailedHeroVideoUrl(settings.heroVideoUrl)}
                 playsInline
                 preload="metadata"
                 src={settings.heroVideoUrl}
-                style={{ objectPosition: heroObjectPosition }}
+                style={{ objectPosition: heroObjectPosition, "--hero-media-tint": getWebsiteMediaTint(settings.heroOverlayStrength, settings.heroOverlayTone) } as CSSProperties}
               />
             ) : (
-              <WebsiteHeroPreviewImage key={normalizedHeroCoverSources.join("|")} objectFit={isQuietPortfolioIndexWebsite ? "cover" : "contain"} objectPosition={heroObjectPosition} sources={normalizedHeroCoverSources} />
-            )}
-            {settings.heroOverlayStrength > 0 && (
-              <div
-                className={`absolute inset-0 ${isQuietPortfolioIndexWebsite ? "block" : "hidden md:block"} ${settings.heroOverlayTone === "light" ? "bg-white" : "bg-black"}`}
-                style={{ opacity: Math.max(0, Math.min(80, settings.heroOverlayStrength)) / 100 }}
-              />
+              <WebsiteHeroPreviewImage tintClass={isQuietPortfolioIndexWebsite ? "[filter:var(--hero-media-tint)]" : "md:[filter:var(--hero-media-tint)]"} tintStyle={{ "--hero-media-tint": getWebsiteMediaTint(settings.heroOverlayStrength, settings.heroOverlayTone) } as CSSProperties} key={normalizedHeroCoverSources.join("|")} objectFit={isQuietPortfolioIndexWebsite ? "cover" : "contain"} objectPosition={heroObjectPosition} sources={normalizedHeroCoverSources} />
             )}
             {!isOverlayHero && isTravelAtlasWebsite && (
               <div className="absolute inset-x-5 bottom-5 rounded-md bg-black/55 p-4 text-white backdrop-blur">
@@ -2321,7 +2318,7 @@ export function WebsiteDraftPreview({
           <div className="flex gap-2 overflow-x-auto pb-1">
             {filmStripPhotos.slice(0, settings.filmStripImageCount).map((photo) => (
               <a
-                className="flex h-28 min-w-32 shrink-0 items-center justify-center bg-black/8 p-1 transition hover:opacity-80"
+                className="flex h-28 min-w-32 shrink-0 items-center justify-center bg-transparent transition hover:opacity-80"
                 href={filmStripGallery ? publicGalleryPath(filmStripGallery.id, filmStripGallery.workspaceSlug) : "#portfolios"}
                 key={`${photo.id}:${photo.source}`}
               >

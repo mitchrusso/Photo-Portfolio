@@ -12,6 +12,7 @@ import {
   Rows3,
   X,
 } from "lucide-react"
+import { getWebsiteMediaTint } from "@/lib/website-media-tint"
 import Image from "next/image"
 import Link from "next/link"
 import { useEffect, useState, type CSSProperties } from "react"
@@ -790,7 +791,7 @@ function StoryHeroMedia({
           onError={() => setFailedVideoUrl(videoUrl)}
           playsInline
           src={videoUrl}
-          style={{ objectPosition }}
+          style={{ objectPosition, filter: getWebsiteMediaTint(overlayStrength) }}
         />
       ) : source ? (
         <Image
@@ -800,7 +801,7 @@ function StoryHeroMedia({
           priority
           sizes="100vw"
           src={source}
-          style={{ objectPosition }}
+          style={{ objectPosition, filter: getWebsiteMediaTint(overlayStrength) }}
           unoptimized
         />
       ) : null}
@@ -810,12 +811,6 @@ function StoryHeroMedia({
             Hero video paused while editing<br />Use Preview to play it
           </span>
         </div>
-      ) : null}
-      {overlayStrength > 0 ? (
-        <div
-          className="absolute inset-0 bg-black"
-          style={{ opacity: Math.max(0, Math.min(80, overlayStrength)) / 100 }}
-        />
       ) : null}
     </>
   )
@@ -888,7 +883,7 @@ function StoryHero({
       className={`relative z-10 flex flex-col ${horizontalClass} ${verticalClass} ${isOverlay ? "max-w-4xl text-white" : ""} ${
         compact ? "p-5" : isOverlay ? "p-7 md:p-10" : "p-7 md:p-12"
       } ${isStacked ? "order-2" : ""}`}
-      style={{ textAlign }}
+      style={{ textAlign, textShadow: isOverlay ? "0 1px 3px #000, 0 2px 12px #0009" : undefined }}
     >
       {showEyebrow && eyebrow.trim() ? (
         <p
@@ -1418,7 +1413,7 @@ export function StoryPortfolioExperience({
           </aside>
           <main className={`${compact ? "p-4" : "flex min-h-screen flex-col px-10 py-9"}`} style={compact ? undefined : { gridColumn: signatureRailSide === "left" ? 2 : 1, gridRow: 1 }}>
             {showHero && activeImage ? (
-              <div className={`flex min-h-0 flex-1 items-center justify-center ${signatureRailTheme === "dark" ? "bg-[#111]" : "bg-white"}`}>
+              <div className={`flex min-h-0 flex-1 items-center justify-center ${signatureRailTheme === "dark" ? "bg-[#111]" : "bg-transparent"}`}>
                 <FullFrameStoryImage photo={activeImage} sizes={compact ? "100vw" : "calc(100vw - 330px)"} />
               </div>
             ) : null}
@@ -1430,7 +1425,7 @@ export function StoryPortfolioExperience({
             {showFilmStrip ? (
               <div className={`flex gap-2 overflow-x-auto border-t pt-3 ${signatureRailTheme === "dark" ? "border-white/15" : "border-black/10"}`}>
                 {visibleFilmStripPhotos.map((photo, index) => (
-                  <button className="flex h-16 min-w-20 shrink-0 items-center justify-center bg-black/5 p-1" key={`${photo.id}:${index}`} onClick={() => setActivePhotoIndex(index % Math.max(activePhotos.length, 1))} type="button">
+                  <button className="flex h-16 min-w-20 shrink-0 items-center justify-center bg-transparent" key={`${photo.id}:${index}`} onClick={() => setActivePhotoIndex(index % Math.max(activePhotos.length, 1))} type="button">
                     <FullFrameStoryImage photo={photo} sizes="112px" />
                   </button>
                 ))}
@@ -1559,7 +1554,7 @@ export function StoryPortfolioExperience({
                 {visibleFilmStripPhotos.map((photo, index) => (
                   <button
                     aria-label={`Show ${photo.title}`}
-                    className={`flex h-24 min-w-28 shrink-0 items-center justify-center border bg-[#151515] p-1 ${photo.id === darkFilmstripActiveImage?.id ? "border-white" : "border-white/10"}`}
+                    className={`flex h-24 min-w-28 shrink-0 items-center justify-center border bg-transparent ${photo.id === darkFilmstripActiveImage?.id ? "border-white" : "border-white/10"}`}
                     key={`${photo.id}:${index}`}
                     onClick={() => {
                       setFilmStripSelectionActive(true)
@@ -1669,7 +1664,7 @@ export function StoryPortfolioExperience({
               </div>
             </div>
           </header>
-          <main className={`${compact ? "h-[58svh] min-h-[390px]" : "h-[calc(100svh-270px)] min-h-[470px]"} relative min-w-0 flex-1 overflow-hidden bg-[#f6f6f4]`}>
+          <main className={`${compact ? "h-[58svh] min-h-[390px]" : "h-[calc(100svh-270px)] min-h-[470px]"} relative min-w-0 flex-1 overflow-hidden bg-transparent`}>
             {coralViewMode === "sheet" ? (
               <div className="absolute inset-0 overflow-x-auto overscroll-x-contain" data-coral-contact-sheet>
                 <div className="grid h-full min-w-max grid-rows-2 gap-2 p-0.5">
@@ -1682,7 +1677,7 @@ export function StoryPortfolioExperience({
                         return (
                           <button
                             aria-label={`Open ${photo.title}`}
-                            className="relative h-full shrink-0 overflow-hidden bg-[#ececea]"
+                            className="relative h-full shrink-0 overflow-hidden bg-transparent"
                             key={`${photo.id}:${index}`}
                             onClick={() => {
                               setCoralPhotoIndex(index)
@@ -1708,7 +1703,7 @@ export function StoryPortfolioExperience({
                   return (
                     <button
                       aria-label={`Show ${photo.title} in the contact sheet`}
-                      className="relative min-h-0 overflow-hidden bg-[#f6f6f4]"
+                      className="relative min-h-0 overflow-hidden bg-transparent"
                       key={`${photo.id}:${offset}`}
                       onClick={() => setCoralViewMode("sheet")}
                       type="button"
@@ -1781,7 +1776,7 @@ export function StoryPortfolioExperience({
                 {formatStoryIndex(normalizedStoryIndex)} / {formatStoryIndex(Math.max(storyCount - 1, 0))}
               </p>
             </div>
-            <StoryPageLinks className={`absolute inset-x-0 top-16 z-20 px-4 text-white/80 ${compact ? "justify-center" : "justify-end md:px-8"}`} navItems={navItems} onNavigate={onNavigate} />
+            <StoryPageLinks className={`absolute inset-x-0 top-16 z-20 px-4 text-white/80 [text-shadow:0_1px_3px_#000,0_2px_8px_#000] ${compact ? "justify-center" : "justify-end md:px-8"}`} navItems={navItems} onNavigate={onNavigate} />
             {showHero ? (
               <>
                 <StoryHero

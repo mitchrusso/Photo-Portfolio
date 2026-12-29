@@ -45,3 +45,22 @@ for (const template of ["quiet-sequence", "acclaim-portfolio"] as const) {
     assert.doesNotMatch(html, /bg-\[#fafafa\]/)
   })
 }
+
+// The equivalent tint must affect only media pixels, including transparent images.
+import { getWebsiteMediaTint } from "../src/lib/website-media-tint"
+test("hero tint preserves dark/light strengths and safely clamps invalid values", () => {
+  assert.equal(getWebsiteMediaTint(0), "none")
+  assert.equal(getWebsiteMediaTint(40), "brightness(0.6)")
+  assert.equal(getWebsiteMediaTint(50, "light"), "contrast(0.3333333333333333) brightness(1.5)")
+  assert.equal(getWebsiteMediaTint(-5), "none")
+  assert.equal(getWebsiteMediaTint(NaN), "none")
+  assert.equal(getWebsiteMediaTint(100), getWebsiteMediaTint(80))
+  for (const strength of [10, 40, 80]) {
+    const a = strength / 100
+    for (const pixel of [0, 0.25, 0.5, 0.75, 1]) {
+      const contrast = (1 - a) / (1 + a)
+      const filtered = (contrast * pixel + (1 - contrast) / 2) * (1 + a)
+      assert.ok(Math.abs(filtered - (pixel * (1 - a) + a)) < 1e-12)
+    }
+  }
+})
