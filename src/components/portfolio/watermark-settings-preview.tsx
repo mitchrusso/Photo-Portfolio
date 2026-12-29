@@ -7,6 +7,7 @@ import {
 } from "@/lib/watermark-style"
 
 type WatermarkSettingsPreviewProps = {
+  color?: string
   coverImage?: string
   font: WatermarkFont
   imageUrl?: string
@@ -18,6 +19,7 @@ type WatermarkSettingsPreviewProps = {
 }
 
 export function WatermarkSettingsPreview({
+  color = "#ffffff",
   coverImage,
   font,
   imageUrl,
@@ -64,7 +66,7 @@ export function WatermarkSettingsPreview({
           {(mode === "text" || mode === "both") ? (
             <p
               className="max-w-full truncate rounded-sm bg-black/40 px-2 py-1 font-semibold tracking-wide text-white drop-shadow"
-              style={{ fontFamily: getWatermarkFontFamily(font), fontSize: previewTextSize }}
+              style={{ color, fontFamily: getWatermarkFontFamily(font), fontSize: previewTextSize }}
             >
               {text || "Photo credit"}
             </p>

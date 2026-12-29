@@ -543,6 +543,7 @@ export type PortfolioGallerySettings = {
   watermarkOpacity?: number
   watermarkPosition?: WatermarkPosition
   watermarkSize?: number
+  watermarkColor?: string
   watermarkText?: string
 }
 

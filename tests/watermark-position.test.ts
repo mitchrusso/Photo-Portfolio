@@ -190,3 +190,12 @@ for (const [watermarkPosition, positionClass] of [
     viewer.unmount()
   })
 }
+
+for (const [watermarkColor, expected] of [["#c32944", "#c32944"], ["invalid", "#ffffff"]]) {
+  test(`watermark text color ${watermarkColor} renders safely`, () => {
+    const viewer = createViewer({ watermarkColor, watermarkMode: "text" })
+    const textMark = elements(viewer.frame().mark).find(element => element.props.children === "Photo credit")
+    assert.equal((textMark!.props.style as React.CSSProperties).color, expected)
+    viewer.unmount()
+  })
+}

@@ -1,5 +1,6 @@
 "use client"
 
+import { normalizeWatermarkColor } from "@/lib/watermark-style"
 import { ClientSelectionPanel } from "@/components/portfolio/client-selection-panel"
 import { ArrowLeft, Calendar, Check, ChevronLeft, ChevronRight, Clock, Copy, Download, Grid2X2, House, Info, Loader2, Lock, Mail, MapPin, Maximize2, Play, Printer, QrCode, Share2, Star, StickyNote, X } from "lucide-react"
 import Image from "next/image"
@@ -754,9 +755,9 @@ export function PublicGalleryView({
   return (
     <main
       className={`min-h-screen ${pageClass}`}
-      data-prevent-image-right-click={preventImageRightClick ? "true" : undefined}
+      data-prevent-image-right-click={(preventImageRightClick || !allowDownloads) ? "true" : undefined}
       onContextMenuCapture={(event) => {
-        if (preventImageRightClick && event.target instanceof HTMLImageElement) {
+        if ((preventImageRightClick || !allowDownloads) && event.target instanceof HTMLImageElement) {
           event.preventDefault()
         }
       }}
@@ -1101,6 +1102,7 @@ export function PublicGalleryView({
                   <div
                     className="max-w-full truncate rounded-sm bg-black/35 px-3 py-2 font-semibold tracking-wide text-white"
                     style={{
+                      color: normalizeWatermarkColor(activeGallery.watermarkColor),
                       fontFamily: getWatermarkFontFamily(watermarkFont),
                       fontSize: Math.max(12, Math.round(watermarkSize / 10)),
                     }}

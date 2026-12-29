@@ -1,5 +1,7 @@
 "use client"
 
+import { normalizeWatermarkColor } from "@/lib/watermark-style"
+import { PortfolioSettingsSection } from "@/components/portfolio/portfolio-settings-section"
 import { ClientReviewNotifications } from "@/components/portfolio/client-review-notifications"
 import { ClientSelectionResults } from "@/components/portfolio/client-selection-results"
 import {
@@ -3600,7 +3602,9 @@ export function PortfolioDashboard({
   useEffect(() => {
     const requested = new URLSearchParams(window.location.search).get("reviewPortfolio")
     if (requested === activeGalleryId && activePanel === "settings" && settingsTab === "gallery") {
-      document.getElementById("client-photo-selections")?.scrollIntoView({ block: "start" })
+      const section = document.getElementById("client-photo-selections")
+      if (section instanceof HTMLDetailsElement) section.open = true
+      section?.scrollIntoView({ block: "start" })
     }
   }, [activeGalleryId, activePanel, settingsTab])
 
@@ -10896,7 +10900,8 @@ export function PortfolioDashboard({
                 <div className="mt-4 grid gap-3">
                   {settingsTab === "gallery" && (
                   <>
-                  <label className="grid gap-2 rounded-md border border-[#e5ded2] p-3 text-sm font-medium">
+                  <PortfolioSettingsSection title="Portfolio name" description="Rename the portfolio you are editing.">
+<label className="grid gap-2 rounded-md border border-[#e5ded2] p-3 text-sm font-medium">
                     Portfolio name
                     <input
                       className={`h-9 rounded-md border px-2 text-sm font-normal outline-none ${fieldClass}`}
@@ -10923,7 +10928,9 @@ export function PortfolioDashboard({
                       Rename this portfolio here. The new name saves when you leave the field.
                     </span>
                   </label>
-                  <div className="rounded-md border border-[#d8a84f]/45 bg-[#d8a84f]/5 p-3">
+                  </PortfolioSettingsSection>
+                  <PortfolioSettingsSection title="Gallery password protection" description="Protect every portfolio in this gallery with a shared password.">
+<div className="rounded-md border border-[#d8a84f]/45 bg-[#d8a84f]/5 p-3">
                     <div className="flex items-start gap-3">
                       <Lock className="mt-0.5 size-4 shrink-0 text-[#99702d]" />
                       <div className="min-w-0 flex-1">
@@ -11019,7 +11026,9 @@ export function PortfolioDashboard({
                       </p>
                     )}
                   </div>
-                  <div className="rounded-md border border-[#d8a84f]/45 bg-[#d8a84f]/5 p-3">
+                  </PortfolioSettingsSection>
+                  <PortfolioSettingsSection title="Shared gallery appearance" description="Set default captions, labels, and opening views for portfolios in this gallery.">
+<div className="rounded-md border border-[#d8a84f]/45 bg-[#d8a84f]/5 p-3">
                     <div className="flex items-start gap-3">
                       <SlidersHorizontal className="mt-0.5 size-4 shrink-0 text-[#99702d]" />
                       <div>
@@ -11101,7 +11110,9 @@ export function PortfolioDashboard({
                       <p className="mt-3 text-xs leading-5">Create this Gallery before saving presentation defaults.</p>
                     )}
                   </div>
-                  <label className="grid gap-2 rounded-md border border-[#e5ded2] p-3 text-sm font-medium">
+                  </PortfolioSettingsSection>
+                  <PortfolioSettingsSection title="Access and visibility" description="Choose the gallery, who can open this portfolio, and whether it appears publicly.">
+<label className="grid gap-2 rounded-md border border-[#e5ded2] p-3 text-sm font-medium">
                     <span className="flex items-center gap-3">
                       <Folder className="size-4 text-[#99702d]" />
                       Gallery assignment
@@ -11176,6 +11187,45 @@ export function PortfolioDashboard({
                     </button>
                   )}
 
+                  {activeGallery.privacy === "Password" && (
+                    <>
+                      <label className="grid gap-2 rounded-md border border-[#e5ded2] p-3 text-sm font-medium">
+                        <span className="flex items-center gap-3">
+                          <Lock className="size-4 text-[#99702d]" />
+                          Portfolio password
+                        </span>
+                        <input
+                          autoComplete="new-password"
+                          className={`h-9 rounded-md border px-2 text-sm font-normal outline-none ${fieldClass}`}
+                          onChange={(event) => updateActiveGallery({ password: event.target.value })}
+                          placeholder="Set or replace Portfolio password"
+                          type="password"
+                          value={activeGallery.password ?? ""}
+                        />
+                        <span className={`text-xs font-normal leading-5 ${mutedTextClass}`}>
+                          Leave this blank to keep an existing saved password. Passwords are stored only as salted hashes.
+                        </span>
+                      </label>
+                      <label className="flex items-start justify-between gap-4 rounded-md border border-[#e5ded2] p-3 text-sm font-medium">
+                        <span>
+                          <span className="block">Require email two-factor verification</span>
+                          <span className={`mt-1 block text-xs font-normal leading-5 ${mutedTextClass}`}>
+                            After the Portfolio password, email the visitor a six-digit code that expires in 10 minutes.
+                          </span>
+                        </span>
+                        <input
+                          aria-label="Require Portfolio email two-factor verification"
+                          checked={activeGallery.twoFactorEnabled ?? false}
+                          className="mt-0.5 size-4 accent-[#d8a84f]"
+                          onChange={(event) => updateActiveGallery({ twoFactorEnabled: event.target.checked })}
+                          type="checkbox"
+                        />
+                      </label>
+                    </>
+                  )}
+
+                    </PortfolioSettingsSection>
+                  <PortfolioSettingsSection title="Share on social media" description="Share this portfolio through your connected social accounts.">
                   <div className="rounded-md border border-[#e5ded2] p-3">
                     <div className="flex items-center gap-3 text-sm font-medium">
                       <Share2 className="size-4 text-[#99702d]" />
@@ -11236,6 +11286,7 @@ export function PortfolioDashboard({
                       </button>
                     )}
                   </div>
+                  </PortfolioSettingsSection>
                   </>
                   )}
 
@@ -11757,47 +11808,11 @@ export function PortfolioDashboard({
 
                   {settingsTab === "gallery" && (
                   <>
-                  {activeGallery.privacy === "Password" && (
-                    <>
-                      <label className="grid gap-2 rounded-md border border-[#e5ded2] p-3 text-sm font-medium">
-                        <span className="flex items-center gap-3">
-                          <Lock className="size-4 text-[#99702d]" />
-                          Portfolio password
-                        </span>
-                        <input
-                          autoComplete="new-password"
-                          className={`h-9 rounded-md border px-2 text-sm font-normal outline-none ${fieldClass}`}
-                          onChange={(event) => updateActiveGallery({ password: event.target.value })}
-                          placeholder="Set or replace Portfolio password"
-                          type="password"
-                          value={activeGallery.password ?? ""}
-                        />
-                        <span className={`text-xs font-normal leading-5 ${mutedTextClass}`}>
-                          Leave this blank to keep an existing saved password. Passwords are stored only as salted hashes.
-                        </span>
-                      </label>
-                      <label className="flex items-start justify-between gap-4 rounded-md border border-[#e5ded2] p-3 text-sm font-medium">
-                        <span>
-                          <span className="block">Require email two-factor verification</span>
-                          <span className={`mt-1 block text-xs font-normal leading-5 ${mutedTextClass}`}>
-                            After the Portfolio password, email the visitor a six-digit code that expires in 10 minutes.
-                          </span>
-                        </span>
-                        <input
-                          aria-label="Require Portfolio email two-factor verification"
-                          checked={activeGallery.twoFactorEnabled ?? false}
-                          className="mt-0.5 size-4 accent-[#d8a84f]"
-                          onChange={(event) => updateActiveGallery({ twoFactorEnabled: event.target.checked })}
-                          type="checkbox"
-                        />
-                      </label>
-                    </>
-                  )}
-
-                    <label className="flex items-center justify-between gap-4 rounded-md border border-[#e5ded2] p-3 text-sm font-medium">
+                  <PortfolioSettingsSection title="Right-Click Capture/Downloads" description="Allow or restrict visitor photo downloads.">
+                  <label className="flex items-center justify-between gap-4 rounded-md border border-[#e5ded2] p-3 text-sm font-medium">
                     <span className="flex items-center gap-3">
                       <Download className="size-4 text-[#99702d]" />
-                      Downloads
+                      Allow right-click capture and downloads
                     </span>
                     <input
                       checked={activeGallery.allowDownloads ?? true}
@@ -11807,10 +11822,12 @@ export function PortfolioDashboard({
                     />
                     </label>
                     <p className={`-mt-1 rounded-md border border-[#e5ded2] px-3 py-2 text-xs leading-5 ${mutedTextClass}`}>
-                      Downloads controls whether visitors see download actions for this portfolio. It does not remove stored originals or prevent the subscriber from downloading their own files.
+                      Allow or prevent visitors from right-clicking images and using photo download controls. Turning this off hides download actions and blocks the image right-click menu. It cannot prevent screenshots or all copying. Website-wide download and right-click restrictions still apply. Your originals and your own downloads stay available.
                     </p>
 
-                    <label className="flex items-center justify-between gap-4 rounded-md border border-[#e5ded2] p-3 text-sm font-medium">
+                    </PortfolioSettingsSection>
+                  <PortfolioSettingsSection title="Visitor favorites" description="Personal bookmarks saved only in each visitor’s browser.">
+                  <label className="flex items-center justify-between gap-4 rounded-md border border-[#e5ded2] p-3 text-sm font-medium">
                     <span className="flex items-center gap-3">
                       <Star className="size-4 text-[#99702d]" />
                       Let visitors favorite images
@@ -11823,20 +11840,24 @@ export function PortfolioDashboard({
                     />
                     </label>
                     <p className={`-mt-1 rounded-md border border-[#e5ded2] px-3 py-2 text-xs leading-5 ${mutedTextClass}`}>
-                      Favorites are personal bookmarks stored in the visitor’s browser. Enable Client photo selections below when you need choices and notes saved for your review.
+                      Favorites are personal bookmarks stored in the visitor’s browser. Enable Client proofing and selections below when you need choices and notes saved for your review.
                     </p>
 
-                    <div id="client-photo-selections" className="scroll-mt-24 rounded-md border border-[#e5ded2] p-3">
-                      <label className="flex items-center justify-between gap-3 text-sm font-semibold">Client photo selections<input aria-label="Enable client photo selections" checked={activeGallery.clientSelectionsEnabled === true} className="size-4" onChange={event => updateActiveGallery({ clientSelectionsEnabled: event.target.checked })} type="checkbox" /></label>
+                    </PortfolioSettingsSection>
+                  <PortfolioSettingsSection title="Client proofing and selections" description="Collect choices and private notes, then review submitted results." id="client-photo-selections">
+                  <div className="scroll-mt-24 rounded-md border border-[#e5ded2] p-3">
+                      <label className="flex items-center justify-between gap-3 text-sm font-semibold">Enable client proofing and selections<input aria-label="Enable client photo selections" checked={activeGallery.clientSelectionsEnabled === true} className="size-4" onChange={event => updateActiveGallery({ clientSelectionsEnabled: event.target.checked })} type="checkbox" /></label>
                       <p className={`mt-2 text-xs leading-5 ${mutedTextClass}`}>Let clients choose Yes or No for each photo. Untouched photos stay Not reviewed. Choices are saved privately for you to review; existing passwords and sharing restrictions still apply. Save portfolio changes before sharing.</p>
                       <label className="mt-3 flex items-center justify-between gap-3 text-sm">Allow private notes with each photo<input aria-label="Allow private client notes" checked={activeGallery.clientSelectionNotesEnabled === true} className="size-4" disabled={!activeGallery.clientSelectionsEnabled} onChange={event => updateActiveGallery({ clientSelectionNotesEnabled: event.target.checked })} type="checkbox" /></label>
                       <ClientSelectionResults galleryId={activeGallery.id} key={activeGallery.id} />
                     </div>
 
-                    <div className="rounded-md border border-[#e5ded2] p-3">
+                    </PortfolioSettingsSection>
+                  <PortfolioSettingsSection title="Photo appearance and captions" description="Choose shared gallery defaults or customize how this portfolio displays photos and text.">
+                  <div className="rounded-md border border-[#e5ded2] p-3">
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                         <div>
-                          <p className="text-sm font-semibold">Presentation source</p>
+                          <p className="text-sm font-semibold">Use gallery defaults or customize this portfolio</p>
                           <p className={`mt-1 text-xs leading-5 ${mutedTextClass}`}>
                             {activeGallery.galleryPresentationMode === "inherit"
                               ? `Using the ${settingsPortfolioGroup?.name ?? "Gallery"} defaults. Future Gallery default changes stay in sync.`
@@ -11847,9 +11868,10 @@ export function PortfolioDashboard({
                           {activeGallery.galleryPresentationMode === "inherit" ? "Gallery defaults" : "Portfolio custom"}
                         </span>
                       </div>
+                      <p className={`mt-2 text-xs leading-5 ${mutedTextClass}`}>Use gallery defaults replaces this portfolio’s photo labels, opening view, thumbnail size, and caption alignment and size with its gallery defaults, and follows future changes. Editing the controls below customizes only this portfolio. Restore previous settings brings back the saved appearance from before the last reset; it does not change photos, privacy, or the website template.</p>
                       <div className="mt-3 flex flex-wrap gap-2">
                         <button className="flex h-9 items-center gap-2 rounded-md border border-[#d7d0c4] px-3 text-xs font-semibold disabled:opacity-55" disabled={!settingsPortfolioGroup || galleryPresentationStatus === "saving" || galleryPresentationStatus === "undoing"} onClick={() => void changePortfolioPresentation("reset-portfolio")} type="button">
-                          <SlidersHorizontal className="size-3.5" />Reset to Gallery defaults
+                          <SlidersHorizontal className="size-3.5" />Use gallery defaults
                         </button>
                         {activeGallery.canRevertPresentation ? (
                           <button className="flex h-9 items-center gap-2 rounded-md border border-[#b78a3a] px-3 text-xs font-semibold text-[#7b571b] disabled:opacity-55" disabled={!settingsPortfolioGroup || galleryPresentationStatus === "saving" || galleryPresentationStatus === "undoing"} onClick={() => void changePortfolioPresentation("restore-portfolio")} type="button">
@@ -12012,6 +12034,8 @@ export function PortfolioDashboard({
                       </div>
                     </div>
 
+                  </PortfolioSettingsSection>
+                  <PortfolioSettingsSection title="Watermark" description="Create a text watermark or upload your own logo; choose size, color, and placement.">
                   <div className="rounded-md border border-[#e5ded2] p-3">
                       <label className="flex items-center justify-between gap-4 text-sm font-medium">
                       <span className="flex items-center gap-3">
@@ -12026,7 +12050,7 @@ export function PortfolioDashboard({
                         />
                       </label>
                       <p className={`mt-2 text-xs leading-5 ${mutedTextClass}`}>
-                        Watermarks affect public viewing only. Choose text, an uploaded logo, or both; then set font, placement, opacity, and size. Originals remain unchanged in storage.
+                        Choose what your watermark says, its font, text color, size, opacity, and placement—or upload your own watermark image. Use text, your image, or both. This affects public viewing only; stored originals stay unchanged.
                       </p>
 
                     {activeGallery.watermarkEnabled && (
@@ -12121,7 +12145,10 @@ export function PortfolioDashboard({
                           </label>
                         ) : null}
 
+                        <label className="grid gap-1 text-xs font-medium">Watermark text color<input aria-label="Watermark text color" type="color" className="h-10 w-20 cursor-pointer rounded border border-current/20" value={normalizeWatermarkColor(activeGallery.watermarkColor)} onChange={event => updateActiveGallery({ watermarkColor: event.target.value })} /><span className="font-normal opacity-70">Changes text only. Uploaded logos keep their original colors.</span></label>
+
                         <WatermarkSettingsPreview
+                          color={normalizeWatermarkColor(activeGallery.watermarkColor)}
                           coverImage={activeGallery.cover}
                           font={normalizeWatermarkFont(activeGallery.watermarkFont)}
                           imageUrl={activeGallery.watermarkImageUrl}
@@ -12221,6 +12248,8 @@ export function PortfolioDashboard({
                     )}
                   </div>
 
+                  </PortfolioSettingsSection>
+                  <PortfolioSettingsSection title="Visible photos and videos" description="Choose which items visitors can see without removing stored originals.">
                   <div className="rounded-md border border-[#e5ded2] p-3">
                     <div className="flex items-center justify-between gap-3 text-sm font-medium">
                       <span className="flex items-center gap-3">
@@ -12287,18 +12316,7 @@ export function PortfolioDashboard({
                     )}
                   </div>
 
-                  {[
-                    [Download, "Downloads", activeGallery.allowDownloads ?? true ? "Enabled" : "Disabled"],
-                    [Eye, "Visibility", activeGallery.privacy],
-                  ].map(([Icon, label, value]) => (
-                    <div className="flex items-center justify-between rounded-md border border-[#e5ded2] p-3" key={label as string}>
-                      <div className="flex items-center gap-3">
-                        <Icon className="size-4 text-[#99702d]" />
-                        <span className="text-sm font-medium">{label as string}</span>
-                      </div>
-                      <span className={`text-sm ${mutedTextClass}`}>{value as string}</span>
-                    </div>
-                  ))}
+                  </PortfolioSettingsSection>
                   </>
                   )}
                 </div>

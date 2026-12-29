@@ -1,3 +1,4 @@
+import { normalizeWatermarkColor } from "@/lib/watermark-style"
 import { getPrismaClient } from "@/lib/db"
 import {
   getPhotoCover,
@@ -148,6 +149,7 @@ function gallerySettings(gallery: PortfolioGallery) {
     preferHdrDisplay: gallery.preferHdrDisplay,
     viewerThumbnailSize: gallery.viewerThumbnailSize ?? "medium",
     watermarkFont: normalizeWatermarkFont(gallery.watermarkFont),
+    watermarkColor: normalizeWatermarkColor(gallery.watermarkColor),
     revenue: gallery.revenue,
     seoDescription: gallery.seoDescription,
     seoTitle: gallery.seoTitle,
@@ -383,6 +385,7 @@ function galleryFromDb(gallery: DbGallery): PortfolioGallery {
     url: settings.url as string | undefined,
     watermarkEnabled: gallery.watermarkEnabled,
     watermarkFont,
+    watermarkColor: normalizeWatermarkColor(settings.watermarkColor),
     watermarkImageUrl: gallery.watermarkImageUrl
       ? `/api/media/${encodeURIComponent(gallery.id)}/asset/watermark`
       : undefined,

@@ -53,3 +53,7 @@ export function getWatermarkFontFamily(value: unknown) {
 export function getWatermarkPositionClass(value: unknown) {
   return WATERMARK_POSITION_CLASSES[normalizeWatermarkPosition(value)]
 }
+
+export function normalizeWatermarkColor(value: unknown): string {
+  return typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value) ? value : "#ffffff"
+}
