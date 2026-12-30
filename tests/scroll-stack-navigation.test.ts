@@ -6,6 +6,7 @@ import { runInNewContext } from "node:vm"
 import { createElement, type ComponentProps } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import ts from "typescript"
+import * as WebsiteMediaTint from "../src/lib/website-media-tint.ts"
 import * as WebsiteRoomScene from "../src/lib/website-room-scene.ts"
 
 import type { StoryPortfolioExperience } from "../src/components/site/story-portfolio-experience.tsx"
@@ -21,6 +22,7 @@ runInNewContext(executable, {
   require: (name: string) => {
     if (name === "@/components/site/inspired-portfolio-experience") return {}
     if (name === "@/lib/website-room-scene") return WebsiteRoomScene
+      if (name === "@/lib/website-media-tint") return WebsiteMediaTint
     return require(name)
   },
 })

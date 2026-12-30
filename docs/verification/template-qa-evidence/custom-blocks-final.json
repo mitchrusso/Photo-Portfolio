@@ -1,0 +1,2584 @@
+{
+  "templates": [
+    "blank-canvas",
+    "client-proofs",
+    "kinetic-headline",
+    "atelier-split",
+    "triptych-stage",
+    "commercial-casebook",
+    "studio-split",
+    "swiss-sequence",
+    "object-stage",
+    "specimen-wall",
+    "quiet-sequence",
+    "scroll-stack",
+    "acclaim-portfolio",
+    "cinematic-home",
+    "editorial-rail",
+    "masonry-journal",
+    "dark-filmstrip",
+    "coral-panorama",
+    "editorial-story",
+    "cinematic-chapters",
+    "museum-index",
+    "quiet-portfolio-index",
+    "split-hero",
+    "gallery-wall",
+    "gallery-room",
+    "clean-grid",
+    "editorial-magazine",
+    "story-journal",
+    "travel-atlas",
+    "panorama-scroll",
+    "museum-wall",
+    "portrait-card",
+    "gear-notebook",
+    "bold-color"
+  ],
+  "cases": 4,
+  "coverageKeys": [
+    "contentWidthMode",
+    "footerSize",
+    "siteFontStyle",
+    "imageFrame",
+    "imageShape",
+    "heroImageFit",
+    "heroImagePosition",
+    "heroLayout",
+    "heroContentVerticalAlignment",
+    "heroOverlayTone",
+    "heroImageMode",
+    "workDisplayMode",
+    "portfolioGridDisplayMode",
+    "workSourceMode",
+    "portfolioGridSourceMode",
+    "featuredPortfolioCardSize",
+    "roomScene",
+    "roomArtworkSize",
+    "roomFrameStyle",
+    "signatureRailSide",
+    "signatureRailTheme",
+    "signatureRailWidth",
+    "gearItemSize",
+    "siteFontSize",
+    "aboutBodyFontSize",
+    "heroHeadlineSize",
+    "heroHeadlineScrollSpeed",
+    "heroHeadlineScrollSlowdown",
+    "heroOverlayStrength",
+    "siteBackgroundImageBrightness",
+    "siteBackgroundImageScreenBack",
+    "imageFrameThickness",
+    "filmStripImageCount",
+    "featuredPortfolioLimit",
+    "scrollStackCardHeight",
+    "hidePhotoNavigationButtons",
+    "hideWebsitePhotoFileNames",
+    "includeHomeInFooter",
+    "preventImageRightClick",
+    "showHeroEyebrow",
+    "showSiteIdentity",
+    "siteBackgroundColor",
+    "siteTextColor",
+    "siteAccentColor",
+    "siteName",
+    "heroHeadline",
+    "heroSubhead",
+    "heroEyebrow",
+    "heroButtonLabel",
+    "customPageTitle",
+    "heroButtonUrl",
+    "contactEmail",
+    "customDomain",
+    "subdomain",
+    "aboutImageUrl",
+    "heroImageUrl",
+    "heroVideoPosterUrl",
+    "siteLogoUrl",
+    "siteBackgroundImageUrl",
+    "aboutVideoUrl",
+    "heroVideoUrl",
+    "heroLibraryPhotoKey",
+    "selectedGalleryId",
+    "heroGalleryId",
+    "filmStripGalleryId",
+    "portfolioGridSelectedGalleryId",
+    "portfolioGridSelectedGroupId",
+    "featuredGalleryIds",
+    "portfolioGridGalleryIds",
+    "portfolioOrder",
+    "portfolioGridOrder",
+    "homeBlockOrder",
+    "homeSectionOrder",
+    "pageOrder",
+    "sectionOrder",
+    "enabledBlocks",
+    "enabledPages",
+    "visiblePages",
+    "showSectionHeadings",
+    "showSectionBodies",
+    "headlineAlignment",
+    "headlineSize",
+    "navigationPlacement",
+    "navigationLabels",
+    "pageCopy",
+    "articleEntries",
+    "tripEntries",
+    "gearCategories",
+    "customPages",
+    "customBlocks",
+    "siteBackgroundImageLibrary",
+    "gearAffiliate",
+    "storyAccordion"
+  ],
+  "records": [
+    {
+      "template": "blank-canvas",
+      "case": "customBlocks-0",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "blank-canvas",
+      "case": "customBlocks-0",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "blank-canvas",
+      "case": "customBlocks-0",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "blank-canvas",
+      "case": "customBlocks-1",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "blank-canvas",
+      "case": "customBlocks-1",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "blank-canvas",
+      "case": "customBlocks-1",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "blank-canvas",
+      "case": "customBlocks-2",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "blank-canvas",
+      "case": "customBlocks-2",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "blank-canvas",
+      "case": "customBlocks-2",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "blank-canvas",
+      "case": "customBlocks-3",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "blank-canvas",
+      "case": "customBlocks-3",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "blank-canvas",
+      "case": "customBlocks-3",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "client-proofs",
+      "case": "customBlocks-0",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "client-proofs",
+      "case": "customBlocks-0",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "client-proofs",
+      "case": "customBlocks-0",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "client-proofs",
+      "case": "customBlocks-1",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "client-proofs",
+      "case": "customBlocks-1",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "client-proofs",
+      "case": "customBlocks-1",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "client-proofs",
+      "case": "customBlocks-2",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "client-proofs",
+      "case": "customBlocks-2",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "client-proofs",
+      "case": "customBlocks-2",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "client-proofs",
+      "case": "customBlocks-3",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "client-proofs",
+      "case": "customBlocks-3",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "client-proofs",
+      "case": "customBlocks-3",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "kinetic-headline",
+      "case": "customBlocks-0",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "kinetic-headline",
+      "case": "customBlocks-0",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "kinetic-headline",
+      "case": "customBlocks-0",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "kinetic-headline",
+      "case": "customBlocks-1",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "kinetic-headline",
+      "case": "customBlocks-1",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "kinetic-headline",
+      "case": "customBlocks-1",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "kinetic-headline",
+      "case": "customBlocks-2",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "kinetic-headline",
+      "case": "customBlocks-2",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "kinetic-headline",
+      "case": "customBlocks-2",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "kinetic-headline",
+      "case": "customBlocks-3",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "kinetic-headline",
+      "case": "customBlocks-3",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "kinetic-headline",
+      "case": "customBlocks-3",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "atelier-split",
+      "case": "customBlocks-0",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "atelier-split",
+      "case": "customBlocks-0",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "atelier-split",
+      "case": "customBlocks-0",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "atelier-split",
+      "case": "customBlocks-1",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "atelier-split",
+      "case": "customBlocks-1",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "atelier-split",
+      "case": "customBlocks-1",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "atelier-split",
+      "case": "customBlocks-2",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "atelier-split",
+      "case": "customBlocks-2",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "atelier-split",
+      "case": "customBlocks-2",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "atelier-split",
+      "case": "customBlocks-3",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "atelier-split",
+      "case": "customBlocks-3",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "atelier-split",
+      "case": "customBlocks-3",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "triptych-stage",
+      "case": "customBlocks-0",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "triptych-stage",
+      "case": "customBlocks-0",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "triptych-stage",
+      "case": "customBlocks-0",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "triptych-stage",
+      "case": "customBlocks-1",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "triptych-stage",
+      "case": "customBlocks-1",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "triptych-stage",
+      "case": "customBlocks-1",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "triptych-stage",
+      "case": "customBlocks-2",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "triptych-stage",
+      "case": "customBlocks-2",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "triptych-stage",
+      "case": "customBlocks-2",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "triptych-stage",
+      "case": "customBlocks-3",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "triptych-stage",
+      "case": "customBlocks-3",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "triptych-stage",
+      "case": "customBlocks-3",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "commercial-casebook",
+      "case": "customBlocks-0",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "commercial-casebook",
+      "case": "customBlocks-0",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "commercial-casebook",
+      "case": "customBlocks-0",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "commercial-casebook",
+      "case": "customBlocks-1",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "commercial-casebook",
+      "case": "customBlocks-1",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "commercial-casebook",
+      "case": "customBlocks-1",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "commercial-casebook",
+      "case": "customBlocks-2",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "commercial-casebook",
+      "case": "customBlocks-2",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "commercial-casebook",
+      "case": "customBlocks-2",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "commercial-casebook",
+      "case": "customBlocks-3",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "commercial-casebook",
+      "case": "customBlocks-3",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "commercial-casebook",
+      "case": "customBlocks-3",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "studio-split",
+      "case": "customBlocks-0",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "studio-split",
+      "case": "customBlocks-0",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "studio-split",
+      "case": "customBlocks-0",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "studio-split",
+      "case": "customBlocks-1",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "studio-split",
+      "case": "customBlocks-1",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "studio-split",
+      "case": "customBlocks-1",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "studio-split",
+      "case": "customBlocks-2",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "studio-split",
+      "case": "customBlocks-2",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "studio-split",
+      "case": "customBlocks-2",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "studio-split",
+      "case": "customBlocks-3",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "studio-split",
+      "case": "customBlocks-3",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "studio-split",
+      "case": "customBlocks-3",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "swiss-sequence",
+      "case": "customBlocks-0",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "swiss-sequence",
+      "case": "customBlocks-0",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "swiss-sequence",
+      "case": "customBlocks-0",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "swiss-sequence",
+      "case": "customBlocks-1",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "swiss-sequence",
+      "case": "customBlocks-1",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "swiss-sequence",
+      "case": "customBlocks-1",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "swiss-sequence",
+      "case": "customBlocks-2",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "swiss-sequence",
+      "case": "customBlocks-2",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "swiss-sequence",
+      "case": "customBlocks-2",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "swiss-sequence",
+      "case": "customBlocks-3",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "swiss-sequence",
+      "case": "customBlocks-3",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "swiss-sequence",
+      "case": "customBlocks-3",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "object-stage",
+      "case": "customBlocks-0",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "object-stage",
+      "case": "customBlocks-0",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "object-stage",
+      "case": "customBlocks-0",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "object-stage",
+      "case": "customBlocks-1",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "object-stage",
+      "case": "customBlocks-1",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "object-stage",
+      "case": "customBlocks-1",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "object-stage",
+      "case": "customBlocks-2",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "object-stage",
+      "case": "customBlocks-2",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "object-stage",
+      "case": "customBlocks-2",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "object-stage",
+      "case": "customBlocks-3",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "object-stage",
+      "case": "customBlocks-3",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "object-stage",
+      "case": "customBlocks-3",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "specimen-wall",
+      "case": "customBlocks-0",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "specimen-wall",
+      "case": "customBlocks-0",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "specimen-wall",
+      "case": "customBlocks-0",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "specimen-wall",
+      "case": "customBlocks-1",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "specimen-wall",
+      "case": "customBlocks-1",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "specimen-wall",
+      "case": "customBlocks-1",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "specimen-wall",
+      "case": "customBlocks-2",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "specimen-wall",
+      "case": "customBlocks-2",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "specimen-wall",
+      "case": "customBlocks-2",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "specimen-wall",
+      "case": "customBlocks-3",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "specimen-wall",
+      "case": "customBlocks-3",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "specimen-wall",
+      "case": "customBlocks-3",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "quiet-sequence",
+      "case": "customBlocks-0",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "quiet-sequence",
+      "case": "customBlocks-0",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "quiet-sequence",
+      "case": "customBlocks-0",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "quiet-sequence",
+      "case": "customBlocks-1",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "quiet-sequence",
+      "case": "customBlocks-1",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "quiet-sequence",
+      "case": "customBlocks-1",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "quiet-sequence",
+      "case": "customBlocks-2",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "quiet-sequence",
+      "case": "customBlocks-2",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "quiet-sequence",
+      "case": "customBlocks-2",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "quiet-sequence",
+      "case": "customBlocks-3",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "quiet-sequence",
+      "case": "customBlocks-3",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "quiet-sequence",
+      "case": "customBlocks-3",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "scroll-stack",
+      "case": "customBlocks-0",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "scroll-stack",
+      "case": "customBlocks-0",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "scroll-stack",
+      "case": "customBlocks-0",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "scroll-stack",
+      "case": "customBlocks-1",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "scroll-stack",
+      "case": "customBlocks-1",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "scroll-stack",
+      "case": "customBlocks-1",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "scroll-stack",
+      "case": "customBlocks-2",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "scroll-stack",
+      "case": "customBlocks-2",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "scroll-stack",
+      "case": "customBlocks-2",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "scroll-stack",
+      "case": "customBlocks-3",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "scroll-stack",
+      "case": "customBlocks-3",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "scroll-stack",
+      "case": "customBlocks-3",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "acclaim-portfolio",
+      "case": "customBlocks-0",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "acclaim-portfolio",
+      "case": "customBlocks-0",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "acclaim-portfolio",
+      "case": "customBlocks-0",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "acclaim-portfolio",
+      "case": "customBlocks-1",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "acclaim-portfolio",
+      "case": "customBlocks-1",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "acclaim-portfolio",
+      "case": "customBlocks-1",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "acclaim-portfolio",
+      "case": "customBlocks-2",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "acclaim-portfolio",
+      "case": "customBlocks-2",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "acclaim-portfolio",
+      "case": "customBlocks-2",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "acclaim-portfolio",
+      "case": "customBlocks-3",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "acclaim-portfolio",
+      "case": "customBlocks-3",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "acclaim-portfolio",
+      "case": "customBlocks-3",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "cinematic-home",
+      "case": "customBlocks-0",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "cinematic-home",
+      "case": "customBlocks-0",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "cinematic-home",
+      "case": "customBlocks-0",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "cinematic-home",
+      "case": "customBlocks-1",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "cinematic-home",
+      "case": "customBlocks-1",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "cinematic-home",
+      "case": "customBlocks-1",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "cinematic-home",
+      "case": "customBlocks-2",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "cinematic-home",
+      "case": "customBlocks-2",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "cinematic-home",
+      "case": "customBlocks-2",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "cinematic-home",
+      "case": "customBlocks-3",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "cinematic-home",
+      "case": "customBlocks-3",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "cinematic-home",
+      "case": "customBlocks-3",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "editorial-rail",
+      "case": "customBlocks-0",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "editorial-rail",
+      "case": "customBlocks-0",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "editorial-rail",
+      "case": "customBlocks-0",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "editorial-rail",
+      "case": "customBlocks-1",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "editorial-rail",
+      "case": "customBlocks-1",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "editorial-rail",
+      "case": "customBlocks-1",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "editorial-rail",
+      "case": "customBlocks-2",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "editorial-rail",
+      "case": "customBlocks-2",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "editorial-rail",
+      "case": "customBlocks-2",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "editorial-rail",
+      "case": "customBlocks-3",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "editorial-rail",
+      "case": "customBlocks-3",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "editorial-rail",
+      "case": "customBlocks-3",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "masonry-journal",
+      "case": "customBlocks-0",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "masonry-journal",
+      "case": "customBlocks-0",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "masonry-journal",
+      "case": "customBlocks-0",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "masonry-journal",
+      "case": "customBlocks-1",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "masonry-journal",
+      "case": "customBlocks-1",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "masonry-journal",
+      "case": "customBlocks-1",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "masonry-journal",
+      "case": "customBlocks-2",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "masonry-journal",
+      "case": "customBlocks-2",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "masonry-journal",
+      "case": "customBlocks-2",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "masonry-journal",
+      "case": "customBlocks-3",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "masonry-journal",
+      "case": "customBlocks-3",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "masonry-journal",
+      "case": "customBlocks-3",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "dark-filmstrip",
+      "case": "customBlocks-0",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "dark-filmstrip",
+      "case": "customBlocks-0",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "dark-filmstrip",
+      "case": "customBlocks-0",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "dark-filmstrip",
+      "case": "customBlocks-1",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "dark-filmstrip",
+      "case": "customBlocks-1",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "dark-filmstrip",
+      "case": "customBlocks-1",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "dark-filmstrip",
+      "case": "customBlocks-2",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "dark-filmstrip",
+      "case": "customBlocks-2",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "dark-filmstrip",
+      "case": "customBlocks-2",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "dark-filmstrip",
+      "case": "customBlocks-3",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "dark-filmstrip",
+      "case": "customBlocks-3",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "dark-filmstrip",
+      "case": "customBlocks-3",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "coral-panorama",
+      "case": "customBlocks-0",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "coral-panorama",
+      "case": "customBlocks-0",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "coral-panorama",
+      "case": "customBlocks-0",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "coral-panorama",
+      "case": "customBlocks-1",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "coral-panorama",
+      "case": "customBlocks-1",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "coral-panorama",
+      "case": "customBlocks-1",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "coral-panorama",
+      "case": "customBlocks-2",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "coral-panorama",
+      "case": "customBlocks-2",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "coral-panorama",
+      "case": "customBlocks-2",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "coral-panorama",
+      "case": "customBlocks-3",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "coral-panorama",
+      "case": "customBlocks-3",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "coral-panorama",
+      "case": "customBlocks-3",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "editorial-story",
+      "case": "customBlocks-0",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "editorial-story",
+      "case": "customBlocks-0",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "editorial-story",
+      "case": "customBlocks-0",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "editorial-story",
+      "case": "customBlocks-1",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "editorial-story",
+      "case": "customBlocks-1",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "editorial-story",
+      "case": "customBlocks-1",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "editorial-story",
+      "case": "customBlocks-2",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "editorial-story",
+      "case": "customBlocks-2",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "editorial-story",
+      "case": "customBlocks-2",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "editorial-story",
+      "case": "customBlocks-3",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "editorial-story",
+      "case": "customBlocks-3",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "editorial-story",
+      "case": "customBlocks-3",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "cinematic-chapters",
+      "case": "customBlocks-0",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "cinematic-chapters",
+      "case": "customBlocks-0",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "cinematic-chapters",
+      "case": "customBlocks-0",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "cinematic-chapters",
+      "case": "customBlocks-1",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "cinematic-chapters",
+      "case": "customBlocks-1",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "cinematic-chapters",
+      "case": "customBlocks-1",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "cinematic-chapters",
+      "case": "customBlocks-2",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "cinematic-chapters",
+      "case": "customBlocks-2",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "cinematic-chapters",
+      "case": "customBlocks-2",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "cinematic-chapters",
+      "case": "customBlocks-3",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "cinematic-chapters",
+      "case": "customBlocks-3",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "cinematic-chapters",
+      "case": "customBlocks-3",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "museum-index",
+      "case": "customBlocks-0",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "museum-index",
+      "case": "customBlocks-0",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "museum-index",
+      "case": "customBlocks-0",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "museum-index",
+      "case": "customBlocks-1",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "museum-index",
+      "case": "customBlocks-1",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "museum-index",
+      "case": "customBlocks-1",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "museum-index",
+      "case": "customBlocks-2",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "museum-index",
+      "case": "customBlocks-2",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "museum-index",
+      "case": "customBlocks-2",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "museum-index",
+      "case": "customBlocks-3",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "museum-index",
+      "case": "customBlocks-3",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "museum-index",
+      "case": "customBlocks-3",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "quiet-portfolio-index",
+      "case": "customBlocks-0",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "quiet-portfolio-index",
+      "case": "customBlocks-0",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "quiet-portfolio-index",
+      "case": "customBlocks-0",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "quiet-portfolio-index",
+      "case": "customBlocks-1",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "quiet-portfolio-index",
+      "case": "customBlocks-1",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "quiet-portfolio-index",
+      "case": "customBlocks-1",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "quiet-portfolio-index",
+      "case": "customBlocks-2",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "quiet-portfolio-index",
+      "case": "customBlocks-2",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "quiet-portfolio-index",
+      "case": "customBlocks-2",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "quiet-portfolio-index",
+      "case": "customBlocks-3",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "quiet-portfolio-index",
+      "case": "customBlocks-3",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "quiet-portfolio-index",
+      "case": "customBlocks-3",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "split-hero",
+      "case": "customBlocks-0",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "split-hero",
+      "case": "customBlocks-0",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "split-hero",
+      "case": "customBlocks-0",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "split-hero",
+      "case": "customBlocks-1",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "split-hero",
+      "case": "customBlocks-1",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "split-hero",
+      "case": "customBlocks-1",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "split-hero",
+      "case": "customBlocks-2",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "split-hero",
+      "case": "customBlocks-2",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "split-hero",
+      "case": "customBlocks-2",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "split-hero",
+      "case": "customBlocks-3",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "split-hero",
+      "case": "customBlocks-3",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "split-hero",
+      "case": "customBlocks-3",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "gallery-wall",
+      "case": "customBlocks-0",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "gallery-wall",
+      "case": "customBlocks-0",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "gallery-wall",
+      "case": "customBlocks-0",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "gallery-wall",
+      "case": "customBlocks-1",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "gallery-wall",
+      "case": "customBlocks-1",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "gallery-wall",
+      "case": "customBlocks-1",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "gallery-wall",
+      "case": "customBlocks-2",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "gallery-wall",
+      "case": "customBlocks-2",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "gallery-wall",
+      "case": "customBlocks-2",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "gallery-wall",
+      "case": "customBlocks-3",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "gallery-wall",
+      "case": "customBlocks-3",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "gallery-wall",
+      "case": "customBlocks-3",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "gallery-room",
+      "case": "customBlocks-0",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "gallery-room",
+      "case": "customBlocks-0",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "gallery-room",
+      "case": "customBlocks-0",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "gallery-room",
+      "case": "customBlocks-1",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "gallery-room",
+      "case": "customBlocks-1",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "gallery-room",
+      "case": "customBlocks-1",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "gallery-room",
+      "case": "customBlocks-2",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "gallery-room",
+      "case": "customBlocks-2",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "gallery-room",
+      "case": "customBlocks-2",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "gallery-room",
+      "case": "customBlocks-3",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "gallery-room",
+      "case": "customBlocks-3",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "gallery-room",
+      "case": "customBlocks-3",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "clean-grid",
+      "case": "customBlocks-0",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "clean-grid",
+      "case": "customBlocks-0",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "clean-grid",
+      "case": "customBlocks-0",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "clean-grid",
+      "case": "customBlocks-1",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "clean-grid",
+      "case": "customBlocks-1",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "clean-grid",
+      "case": "customBlocks-1",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "clean-grid",
+      "case": "customBlocks-2",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "clean-grid",
+      "case": "customBlocks-2",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "clean-grid",
+      "case": "customBlocks-2",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "clean-grid",
+      "case": "customBlocks-3",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "clean-grid",
+      "case": "customBlocks-3",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "clean-grid",
+      "case": "customBlocks-3",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "editorial-magazine",
+      "case": "customBlocks-0",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "editorial-magazine",
+      "case": "customBlocks-0",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "editorial-magazine",
+      "case": "customBlocks-0",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "editorial-magazine",
+      "case": "customBlocks-1",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "editorial-magazine",
+      "case": "customBlocks-1",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "editorial-magazine",
+      "case": "customBlocks-1",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "editorial-magazine",
+      "case": "customBlocks-2",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "editorial-magazine",
+      "case": "customBlocks-2",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "editorial-magazine",
+      "case": "customBlocks-2",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "editorial-magazine",
+      "case": "customBlocks-3",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "editorial-magazine",
+      "case": "customBlocks-3",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "editorial-magazine",
+      "case": "customBlocks-3",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "story-journal",
+      "case": "customBlocks-0",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "story-journal",
+      "case": "customBlocks-0",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "story-journal",
+      "case": "customBlocks-0",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "story-journal",
+      "case": "customBlocks-1",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "story-journal",
+      "case": "customBlocks-1",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "story-journal",
+      "case": "customBlocks-1",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "story-journal",
+      "case": "customBlocks-2",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "story-journal",
+      "case": "customBlocks-2",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "story-journal",
+      "case": "customBlocks-2",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "story-journal",
+      "case": "customBlocks-3",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "story-journal",
+      "case": "customBlocks-3",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "story-journal",
+      "case": "customBlocks-3",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "travel-atlas",
+      "case": "customBlocks-0",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "travel-atlas",
+      "case": "customBlocks-0",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "travel-atlas",
+      "case": "customBlocks-0",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "travel-atlas",
+      "case": "customBlocks-1",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "travel-atlas",
+      "case": "customBlocks-1",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "travel-atlas",
+      "case": "customBlocks-1",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "travel-atlas",
+      "case": "customBlocks-2",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "travel-atlas",
+      "case": "customBlocks-2",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "travel-atlas",
+      "case": "customBlocks-2",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "travel-atlas",
+      "case": "customBlocks-3",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "travel-atlas",
+      "case": "customBlocks-3",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "travel-atlas",
+      "case": "customBlocks-3",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "panorama-scroll",
+      "case": "customBlocks-0",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "panorama-scroll",
+      "case": "customBlocks-0",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "panorama-scroll",
+      "case": "customBlocks-0",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "panorama-scroll",
+      "case": "customBlocks-1",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "panorama-scroll",
+      "case": "customBlocks-1",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "panorama-scroll",
+      "case": "customBlocks-1",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "panorama-scroll",
+      "case": "customBlocks-2",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "panorama-scroll",
+      "case": "customBlocks-2",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "panorama-scroll",
+      "case": "customBlocks-2",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "panorama-scroll",
+      "case": "customBlocks-3",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "panorama-scroll",
+      "case": "customBlocks-3",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "panorama-scroll",
+      "case": "customBlocks-3",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "museum-wall",
+      "case": "customBlocks-0",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "museum-wall",
+      "case": "customBlocks-0",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "museum-wall",
+      "case": "customBlocks-0",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "museum-wall",
+      "case": "customBlocks-1",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "museum-wall",
+      "case": "customBlocks-1",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "museum-wall",
+      "case": "customBlocks-1",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "museum-wall",
+      "case": "customBlocks-2",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "museum-wall",
+      "case": "customBlocks-2",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "museum-wall",
+      "case": "customBlocks-2",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "museum-wall",
+      "case": "customBlocks-3",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "museum-wall",
+      "case": "customBlocks-3",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "museum-wall",
+      "case": "customBlocks-3",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "portrait-card",
+      "case": "customBlocks-0",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "portrait-card",
+      "case": "customBlocks-0",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "portrait-card",
+      "case": "customBlocks-0",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "portrait-card",
+      "case": "customBlocks-1",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "portrait-card",
+      "case": "customBlocks-1",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "portrait-card",
+      "case": "customBlocks-1",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "portrait-card",
+      "case": "customBlocks-2",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "portrait-card",
+      "case": "customBlocks-2",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "portrait-card",
+      "case": "customBlocks-2",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "portrait-card",
+      "case": "customBlocks-3",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "portrait-card",
+      "case": "customBlocks-3",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "portrait-card",
+      "case": "customBlocks-3",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "gear-notebook",
+      "case": "customBlocks-0",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "gear-notebook",
+      "case": "customBlocks-0",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "gear-notebook",
+      "case": "customBlocks-0",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "gear-notebook",
+      "case": "customBlocks-1",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "gear-notebook",
+      "case": "customBlocks-1",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "gear-notebook",
+      "case": "customBlocks-1",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "gear-notebook",
+      "case": "customBlocks-2",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "gear-notebook",
+      "case": "customBlocks-2",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "gear-notebook",
+      "case": "customBlocks-2",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "gear-notebook",
+      "case": "customBlocks-3",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "gear-notebook",
+      "case": "customBlocks-3",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "gear-notebook",
+      "case": "customBlocks-3",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "bold-color",
+      "case": "customBlocks-0",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "bold-color",
+      "case": "customBlocks-0",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "bold-color",
+      "case": "customBlocks-0",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "bold-color",
+      "case": "customBlocks-1",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "bold-color",
+      "case": "customBlocks-1",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "bold-color",
+      "case": "customBlocks-1",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "bold-color",
+      "case": "customBlocks-2",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "bold-color",
+      "case": "customBlocks-2",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "bold-color",
+      "case": "customBlocks-2",
+      "width": 1440,
+      "findings": []
+    },
+    {
+      "template": "bold-color",
+      "case": "customBlocks-3",
+      "width": 390,
+      "findings": []
+    },
+    {
+      "template": "bold-color",
+      "case": "customBlocks-3",
+      "width": 768,
+      "findings": []
+    },
+    {
+      "template": "bold-color",
+      "case": "customBlocks-3",
+      "width": 1440,
+      "findings": []
+    }
+  ]
+}

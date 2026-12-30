@@ -47,6 +47,7 @@ type PublicGalleryViewProps = {
     galleryUnlocked: boolean
     portfolioUnlocked: boolean
   }
+  mobileCompanion?: boolean
   initiallyUnlocked?: boolean
   preventImageRightClick?: boolean
   websiteHomeHref?: string
@@ -119,6 +120,7 @@ export function PublicGalleryView({
   hidePhotoFileNames = false,
   initialAccess,
   initiallyUnlocked = false,
+  mobileCompanion = false,
   preventImageRightClick = false,
   websiteHomeHref,
 }: PublicGalleryViewProps) {
@@ -140,13 +142,14 @@ export function PublicGalleryView({
   const [isShareDialogOpen, setIsShareDialogOpen] = useState(false)
   const [shareDialogMode, setShareDialogMode] = useState<"share" | "qr">("share")
   const [shareCopyStatus, setShareCopyStatus] = useState<"idle" | "copied">("idle")
-  const [isLightboxOpen, setIsLightboxOpen] = useState(false)
+  const [isLightboxOpen, setIsLightboxOpen] = useState(mobileCompanion)
   const [isInfoOpen, setIsInfoOpen] = useState(Boolean(gallery.infoPaneEnabled && gallery.infoPaneDefaultOpen))
   const [favoritePhotoIds, setFavoritePhotoIds] = useState<string[]>([])
   const [siteSettings, setSiteSettings] = useState<SiteSettings>(() => siteSettingsForGallery(gallery))
   const [portfolioViewMode, setPortfolioViewMode] = useState<"viewer" | "thumbnail-grid">(
     gallery.portfolioOpenMode ?? "viewer",
   )
+  const companionReturnRef = useRef<HTMLAnchorElement>(null)
   const lightboxDialogRef = useRef<HTMLDivElement>(null)
   const lightboxTriggerRef = useRef<HTMLButtonElement | null>(null)
   const lightboxCloseRef = useRef<HTMLButtonElement>(null)
@@ -235,6 +238,7 @@ export function PublicGalleryView({
     small: "h-14 w-20",
   }[activeGallery.viewerThumbnailSize ?? "medium"]
   const isUnlocked = galleryLevelUnlocked && portfolioLevelUnlocked
+  const lightboxVisible = isLightboxOpen && isUnlocked && Boolean(activeImageSource)
   const activeAccessLevel = !galleryLevelUnlocked
     ? "gallery"
     : !portfolioLevelUnlocked
@@ -422,11 +426,13 @@ export function PublicGalleryView({
   }, [])
 
   useEffect(() => {
-    if (!isLightboxOpen) return
+    if (!lightboxVisible) return
 
     const previousBodyOverflow = document.body.style.overflow
     document.body.style.overflow = "hidden"
-    if (isCompactLightboxViewport()) {
+    if (mobileCompanion) {
+      companionReturnRef.current?.focus()
+    } else if (isCompactLightboxViewport()) {
       lightboxReturnRef.current?.focus()
     } else {
       lightboxCloseRef.current?.focus()
@@ -437,7 +443,7 @@ export function PublicGalleryView({
       exitMobileFullscreen()
       lightboxTriggerRef.current?.focus()
     }
-  }, [isLightboxOpen])
+  }, [lightboxVisible, mobileCompanion])
 
   useEffect(() => {
     if (!isShareDialogOpen) return
@@ -1130,7 +1136,7 @@ export function PublicGalleryView({
       </section>
       )}
 
-      {isLightboxOpen && (
+      {lightboxVisible && (
         <div
           aria-label={`${activeGallery.name} photo viewer`}
           aria-modal="true"
@@ -1145,6 +1151,14 @@ export function PublicGalleryView({
           role="dialog"
           style={{ touchAction: "pan-x pan-y pinch-zoom" }}
         >
+          {mobileCompanion ? <Link
+            aria-label="Back to all portfolios"
+            ref={companionReturnRef}
+            className="absolute z-30 flex size-11 items-center justify-center rounded-full border border-white/15 bg-black/55 text-white"
+            href={galleryGridHref}
+            onClick={exitMobileFullscreen}
+            style={{ left: "max(0.75rem, env(safe-area-inset-left))", top: "max(0.75rem, env(safe-area-inset-top))" }}
+          ><ArrowLeft className="size-5" /></Link> : <>
           <button
             aria-label="Return to portfolio"
             className="public-gallery-mobile-lightbox-control absolute z-20 flex size-11 items-center justify-center rounded-full border border-white/15 bg-black/55 text-white md:hidden"
@@ -1174,7 +1188,8 @@ export function PublicGalleryView({
           >
             <X className="size-5" />
           </button>
-          {itemCount > 1 && !hidePhotoNavigationButtons && (
+          </>}
+          {itemCount > 1 && (mobileCompanion || !hidePhotoNavigationButtons) && (
             <button
               aria-label="Previous lightbox photo"
               className="absolute left-3 top-1/2 z-20 flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/45 text-white md:left-4 md:size-12 md:bg-black/55"
@@ -1204,7 +1219,7 @@ export function PublicGalleryView({
               <Image alt={activePhoto?.title ?? `${activeGallery.name} lightbox`} className="object-contain" fill priority sizes="100vw" src={activeImageSource} unoptimized />
             )}
           </div>
-          {itemCount > 1 && !hidePhotoNavigationButtons && (
+          {itemCount > 1 && (mobileCompanion || !hidePhotoNavigationButtons) && (
             <button
               aria-label="Next lightbox photo"
               className="absolute right-3 top-1/2 z-20 flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/45 text-white md:right-4 md:size-12 md:bg-black/55"

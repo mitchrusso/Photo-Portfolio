@@ -119,7 +119,9 @@ test("Gallery Room renders every room, size, and frame configuration distinctly"
         assert.match(html, new RegExp(`data-gallery-room-scene="${roomScene}"`))
         assert.match(html, /class="object-contain"/)
         assert.doesNotMatch(html, /(?:height|width):(NaN|Infinity|0)%/)
-        variants.add(html.match(/data-gallery-room-scene="[^"]+"[\s\S]*?<button[^>]+style="([^"]+)"/)?.[1] ?? "")
+        variants.add(html)
+        assert.match(html, new RegExp(`data-room-frame="${roomFrameStyle}"`))
+        assert.ok(html.indexOf(`data-room-frame="${roomFrameStyle}"`) > html.indexOf('sizes="35vw"'), "frame must paint above the artwork")
       }
     }
   }
@@ -222,4 +224,21 @@ test("Signature Rail applies side, width, and theme without clipping the photogr
     }
   }
   assert.equal(variants.size, 12)
+})
+
+test("Gallery Room learns missing image dimensions without carrying them to another artwork", () => {
+  const render = createExperience()
+  const settings = { ...props(), filmStripPhotos: stories[0].photos.map((photo, i) => i === 0 ? { ...photo, width: null, height: null } : photo) }
+  let tree = render(settings)
+  const artwork = elements(tree).find((element) => typeof element.props.onLoad === "function")
+  assert.ok(artwork)
+  ;(artwork.props.onLoad as (event: unknown) => void)({currentTarget: {naturalWidth: 1800, naturalHeight: 450}})
+  tree = render(settings)
+  const frame = elements(tree).find((element) => String(element.props["aria-label"] || "").endsWith("without the room setting"))
+  assert.equal((frame?.props.style as React.CSSProperties).aspectRatio, 4)
+  const next = elements(tree).find((element) => element.props["aria-label"] === "Next artwork")
+  ;(next?.props.onClick as () => void)()
+  tree = render(settings)
+  const nextFrame = elements(tree).find((element) => String(element.props["aria-label"] || "").endsWith("without the room setting"))
+  assert.equal((nextFrame?.props.style as React.CSSProperties).aspectRatio, 2000 / 5000)
 })

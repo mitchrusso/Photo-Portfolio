@@ -6,6 +6,7 @@ import { runInNewContext } from "node:vm"
 import * as React from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import ts from "typescript"
+import * as WebsiteMediaTint from "../src/lib/website-media-tint.ts"
 import * as WebsiteRoomScene from "../src/lib/website-room-scene.ts"
 
 import type {
@@ -39,6 +40,7 @@ function createExperience() {
       }
       if (name === "@/components/site/inspired-portfolio-experience") return {}
       if (name === "@/lib/website-room-scene") return WebsiteRoomScene
+      if (name === "@/lib/website-media-tint") return WebsiteMediaTint
       return require(name)
     },
   })

@@ -1,0 +1,1510 @@
+{
+  "templates": [
+    "blank-canvas",
+    "client-proofs",
+    "kinetic-headline",
+    "atelier-split",
+    "triptych-stage",
+    "commercial-casebook",
+    "studio-split",
+    "swiss-sequence",
+    "object-stage",
+    "specimen-wall",
+    "quiet-sequence",
+    "scroll-stack",
+    "acclaim-portfolio",
+    "cinematic-home",
+    "editorial-rail",
+    "masonry-journal",
+    "dark-filmstrip",
+    "coral-panorama",
+    "editorial-story",
+    "cinematic-chapters",
+    "museum-index",
+    "quiet-portfolio-index",
+    "split-hero",
+    "gallery-wall",
+    "gallery-room",
+    "clean-grid",
+    "editorial-magazine",
+    "story-journal",
+    "travel-atlas",
+    "panorama-scroll",
+    "museum-wall",
+    "portrait-card",
+    "gear-notebook",
+    "bold-color"
+  ],
+  "cases": 1,
+  "coverageKeys": [
+    "contentWidthMode",
+    "footerSize",
+    "siteFontStyle",
+    "imageFrame",
+    "imageShape",
+    "heroImageFit",
+    "heroImagePosition",
+    "heroLayout",
+    "heroContentVerticalAlignment",
+    "heroOverlayTone",
+    "heroImageMode",
+    "workDisplayMode",
+    "portfolioGridDisplayMode",
+    "workSourceMode",
+    "portfolioGridSourceMode",
+    "featuredPortfolioCardSize",
+    "roomScene",
+    "roomArtworkSize",
+    "roomFrameStyle",
+    "signatureRailSide",
+    "signatureRailTheme",
+    "signatureRailWidth",
+    "gearItemSize",
+    "siteFontSize",
+    "aboutBodyFontSize",
+    "heroHeadlineSize",
+    "heroHeadlineScrollSpeed",
+    "heroHeadlineScrollSlowdown",
+    "heroOverlayStrength",
+    "siteBackgroundImageBrightness",
+    "siteBackgroundImageScreenBack",
+    "imageFrameThickness",
+    "filmStripImageCount",
+    "featuredPortfolioLimit",
+    "scrollStackCardHeight",
+    "hidePhotoNavigationButtons",
+    "hideWebsitePhotoFileNames",
+    "includeHomeInFooter",
+    "preventImageRightClick",
+    "showHeroEyebrow",
+    "showSiteIdentity",
+    "siteBackgroundColor",
+    "siteTextColor",
+    "siteAccentColor",
+    "siteName",
+    "heroHeadline",
+    "heroSubhead",
+    "heroEyebrow",
+    "heroButtonLabel",
+    "customPageTitle",
+    "heroButtonUrl",
+    "contactEmail",
+    "customDomain",
+    "subdomain",
+    "aboutImageUrl",
+    "heroImageUrl",
+    "heroVideoPosterUrl",
+    "siteLogoUrl",
+    "siteBackgroundImageUrl",
+    "aboutVideoUrl",
+    "heroVideoUrl",
+    "heroLibraryPhotoKey",
+    "selectedGalleryId",
+    "heroGalleryId",
+    "filmStripGalleryId",
+    "portfolioGridSelectedGalleryId",
+    "portfolioGridSelectedGroupId",
+    "featuredGalleryIds",
+    "portfolioGridGalleryIds",
+    "portfolioOrder",
+    "portfolioGridOrder",
+    "homeBlockOrder",
+    "homeSectionOrder",
+    "pageOrder",
+    "sectionOrder",
+    "enabledBlocks",
+    "enabledPages",
+    "visiblePages",
+    "showSectionHeadings",
+    "showSectionBodies",
+    "headlineAlignment",
+    "headlineSize",
+    "navigationPlacement",
+    "navigationLabels",
+    "pageCopy",
+    "articleEntries",
+    "tripEntries",
+    "gearCategories",
+    "customPages",
+    "customBlocks",
+    "siteBackgroundImageLibrary",
+    "gearAffiliate",
+    "storyAccordion"
+  ],
+  "records": [
+    {
+      "template": "blank-canvas",
+      "case": "baseline",
+      "width": 390,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "blank-canvas",
+      "case": "baseline",
+      "width": 768,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "blank-canvas",
+      "case": "baseline",
+      "width": 1440,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "client-proofs",
+      "case": "baseline",
+      "width": 390,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "client-proofs",
+      "case": "baseline",
+      "width": 768,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "client-proofs",
+      "case": "baseline",
+      "width": 1440,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "kinetic-headline",
+      "case": "baseline",
+      "width": 390,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "kinetic-headline",
+      "case": "baseline",
+      "width": 768,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "kinetic-headline",
+      "case": "baseline",
+      "width": 1440,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "atelier-split",
+      "case": "baseline",
+      "width": 390,
+      "findings": [
+        {
+          "kind": "page-overflow",
+          "tag": "DIV",
+          "text": "HomeAboutWhat's in My BagTripsArticlesContactWorkshopsQA PhotographyPhotographyPhotographs worth slo",
+          "detail": "428 > 390"
+        },
+        {
+          "kind": "text-overflow",
+          "tag": "BUTTON",
+          "text": "Home",
+          "detail": "60 > 53; visible"
+        },
+        {
+          "kind": "text-overflow",
+          "tag": "BUTTON",
+          "text": "About",
+          "detail": "67 > 53; visible"
+        },
+        {
+          "kind": "text-overflow",
+          "tag": "BUTTON",
+          "text": "What's in My Bag",
+          "detail": "74 > 53; visible"
+        },
+        {
+          "kind": "text-overflow",
+          "tag": "BUTTON",
+          "text": "Trips",
+          "detail": "60 > 53; visible"
+        },
+        {
+          "kind": "text-overflow",
+          "tag": "BUTTON",
+          "text": "Articles",
+          "detail": "87 > 53; visible"
+        },
+        {
+          "kind": "text-overflow",
+          "tag": "BUTTON",
+          "text": "Contact",
+          "detail": "85 > 53; visible"
+        },
+        {
+          "kind": "text-overflow",
+          "tag": "BUTTON",
+          "text": "Workshops",
+          "detail": "106 > 53; visible"
+        },
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "triptych-stage",
+      "case": "baseline",
+      "width": 390,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "atelier-split",
+      "case": "baseline",
+      "width": 768,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "atelier-split",
+      "case": "baseline",
+      "width": 1440,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "commercial-casebook",
+      "case": "baseline",
+      "width": 390,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "triptych-stage",
+      "case": "baseline",
+      "width": 768,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "triptych-stage",
+      "case": "baseline",
+      "width": 1440,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "studio-split",
+      "case": "baseline",
+      "width": 390,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "commercial-casebook",
+      "case": "baseline",
+      "width": 768,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "commercial-casebook",
+      "case": "baseline",
+      "width": 1440,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "swiss-sequence",
+      "case": "baseline",
+      "width": 390,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "studio-split",
+      "case": "baseline",
+      "width": 768,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "studio-split",
+      "case": "baseline",
+      "width": 1440,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "object-stage",
+      "case": "baseline",
+      "width": 390,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "swiss-sequence",
+      "case": "baseline",
+      "width": 768,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "swiss-sequence",
+      "case": "baseline",
+      "width": 1440,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "specimen-wall",
+      "case": "baseline",
+      "width": 390,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "object-stage",
+      "case": "baseline",
+      "width": 768,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "object-stage",
+      "case": "baseline",
+      "width": 1440,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "quiet-sequence",
+      "case": "baseline",
+      "width": 390,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "specimen-wall",
+      "case": "baseline",
+      "width": 768,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "specimen-wall",
+      "case": "baseline",
+      "width": 1440,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "scroll-stack",
+      "case": "baseline",
+      "width": 390,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "quiet-sequence",
+      "case": "baseline",
+      "width": 768,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "quiet-sequence",
+      "case": "baseline",
+      "width": 1440,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "acclaim-portfolio",
+      "case": "baseline",
+      "width": 390,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "scroll-stack",
+      "case": "baseline",
+      "width": 768,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "scroll-stack",
+      "case": "baseline",
+      "width": 1440,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "cinematic-home",
+      "case": "baseline",
+      "width": 390,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "acclaim-portfolio",
+      "case": "baseline",
+      "width": 768,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "acclaim-portfolio",
+      "case": "baseline",
+      "width": 1440,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "editorial-rail",
+      "case": "baseline",
+      "width": 390,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "cinematic-home",
+      "case": "baseline",
+      "width": 768,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "cinematic-home",
+      "case": "baseline",
+      "width": 1440,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "masonry-journal",
+      "case": "baseline",
+      "width": 390,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "editorial-rail",
+      "case": "baseline",
+      "width": 768,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "editorial-rail",
+      "case": "baseline",
+      "width": 1440,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "dark-filmstrip",
+      "case": "baseline",
+      "width": 390,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "masonry-journal",
+      "case": "baseline",
+      "width": 768,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "masonry-journal",
+      "case": "baseline",
+      "width": 1440,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "coral-panorama",
+      "case": "baseline",
+      "width": 390,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "dark-filmstrip",
+      "case": "baseline",
+      "width": 768,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "dark-filmstrip",
+      "case": "baseline",
+      "width": 1440,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "editorial-story",
+      "case": "baseline",
+      "width": 390,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "coral-panorama",
+      "case": "baseline",
+      "width": 768,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "coral-panorama",
+      "case": "baseline",
+      "width": 1440,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "cinematic-chapters",
+      "case": "baseline",
+      "width": 390,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "editorial-story",
+      "case": "baseline",
+      "width": 768,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "editorial-story",
+      "case": "baseline",
+      "width": 1440,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "museum-index",
+      "case": "baseline",
+      "width": 390,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "cinematic-chapters",
+      "case": "baseline",
+      "width": 768,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "cinematic-chapters",
+      "case": "baseline",
+      "width": 1440,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "quiet-portfolio-index",
+      "case": "baseline",
+      "width": 390,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "museum-index",
+      "case": "baseline",
+      "width": 768,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "museum-index",
+      "case": "baseline",
+      "width": 1440,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "split-hero",
+      "case": "baseline",
+      "width": 390,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "quiet-portfolio-index",
+      "case": "baseline",
+      "width": 768,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "quiet-portfolio-index",
+      "case": "baseline",
+      "width": 1440,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "gallery-wall",
+      "case": "baseline",
+      "width": 390,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "split-hero",
+      "case": "baseline",
+      "width": 768,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "split-hero",
+      "case": "baseline",
+      "width": 1440,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "gallery-room",
+      "case": "baseline",
+      "width": 390,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "gallery-wall",
+      "case": "baseline",
+      "width": 768,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "gallery-wall",
+      "case": "baseline",
+      "width": 1440,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "clean-grid",
+      "case": "baseline",
+      "width": 390,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "gallery-room",
+      "case": "baseline",
+      "width": 768,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "gallery-room",
+      "case": "baseline",
+      "width": 1440,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "editorial-magazine",
+      "case": "baseline",
+      "width": 390,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "clean-grid",
+      "case": "baseline",
+      "width": 768,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "clean-grid",
+      "case": "baseline",
+      "width": 1440,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "story-journal",
+      "case": "baseline",
+      "width": 390,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "editorial-magazine",
+      "case": "baseline",
+      "width": 768,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "editorial-magazine",
+      "case": "baseline",
+      "width": 1440,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "travel-atlas",
+      "case": "baseline",
+      "width": 390,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "story-journal",
+      "case": "baseline",
+      "width": 768,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "story-journal",
+      "case": "baseline",
+      "width": 1440,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "panorama-scroll",
+      "case": "baseline",
+      "width": 390,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "travel-atlas",
+      "case": "baseline",
+      "width": 768,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "travel-atlas",
+      "case": "baseline",
+      "width": 1440,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "museum-wall",
+      "case": "baseline",
+      "width": 390,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "panorama-scroll",
+      "case": "baseline",
+      "width": 768,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "panorama-scroll",
+      "case": "baseline",
+      "width": 1440,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "portrait-card",
+      "case": "baseline",
+      "width": 390,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "museum-wall",
+      "case": "baseline",
+      "width": 768,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "museum-wall",
+      "case": "baseline",
+      "width": 1440,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "gear-notebook",
+      "case": "baseline",
+      "width": 390,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "portrait-card",
+      "case": "baseline",
+      "width": 768,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "portrait-card",
+      "case": "baseline",
+      "width": 1440,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "bold-color",
+      "case": "baseline",
+      "width": 390,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "gear-notebook",
+      "case": "baseline",
+      "width": 768,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "gear-notebook",
+      "case": "baseline",
+      "width": 1440,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "bold-color",
+      "case": "baseline",
+      "width": 768,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    },
+    {
+      "template": "bold-color",
+      "case": "baseline",
+      "width": 1440,
+      "findings": [
+        {
+          "kind": "text-overflow",
+          "tag": "LABEL",
+          "text": "Website",
+          "detail": "187 > 1; hidden"
+        }
+      ]
+    }
+  ]
+}

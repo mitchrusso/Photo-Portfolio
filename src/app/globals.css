@@ -287,3 +287,8 @@ body:has([data-portfolio-menu-open="true"]) .subscriber-floating-shortcut-tray {
     display: block;
   }
 }
+
+/* Subscriber copy must fit its column even when it contains a long URL or word. */
+.website-font-size-scaled {
+  overflow-wrap: anywhere;
+}

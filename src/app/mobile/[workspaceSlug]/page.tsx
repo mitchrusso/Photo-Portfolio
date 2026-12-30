@@ -37,7 +37,7 @@ export default async function MobilePortfolioPage({ params, searchParams }: Mobi
       <header className="sticky top-0 z-20 mx-auto max-w-5xl border-b border-white/10 bg-black/95 py-4 backdrop-blur">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#d8a84f]">PhotoView.io</p>
         <h1 className="mt-2 break-words text-2xl font-semibold">{profile.displayName}</h1>
-        <p className="mt-2 text-sm text-white/70">Choose a portfolio below. Inside a portfolio, swipe between photographs or tap All portfolios to return here.</p>
+        <p className="mt-2 text-sm text-white/70">Tap a portfolio to open its first photograph full screen. Swipe or use the arrows to browse. Tap the top-left arrow to return to your portfolios.</p>
         <p className="mt-2 text-xs font-semibold uppercase tracking-[0.14em] text-white/50">{galleries.length} public portfolio{galleries.length === 1 ? "" : "s"}</p>
       </header>
 

@@ -127,7 +127,7 @@ function CompactNav({
 }) {
   return (
     <header className={`flex flex-col items-start gap-3 border-b px-5 py-4 ${compact ? "" : "sm:flex-row sm:items-center sm:justify-between sm:gap-5"} ${dark ? "border-white/15" : "border-current/15"}`}>
-      <p className="min-w-0 flex-1 whitespace-normal break-words text-xs font-semibold uppercase leading-5 tracking-[0.24em]">{siteName}</p>
+      <p className="min-w-0 flex-1 whitespace-normal break-words text-xs font-semibold uppercase leading-5 tracking-[0.24em] max-w-full [overflow-wrap:anywhere]">{siteName}</p>
       <nav aria-label="Website pages" className="flex w-full flex-wrap items-center gap-x-4 gap-y-2 text-[10px] uppercase tracking-[0.16em] sm:w-auto sm:justify-end">
         {navItems.map((item) => (
           <button key={`${item.key}:${item.href}`} onClick={() => onNavigate(item.key, item.href)} type="button">
@@ -238,7 +238,9 @@ export function InspiredPortfolioExperience({
       const gap = Math.max(minimumGap, distance - headlineWidth)
       const duration = heroHeadlineScrollDuration * (distance / containerWidth)
 
-      setKineticMetrics({ distance, duration, gap })
+      setKineticMetrics((current) => current.distance === distance && current.duration === duration && current.gap === gap
+        ? current
+        : { distance, duration, gap })
     }
 
     updateMetrics()
@@ -327,9 +329,9 @@ export function InspiredPortfolioExperience({
       <div className="min-h-screen bg-[#fbfbf8] text-[#111]" data-inspired-template="swiss-sequence">
         <CompactNav compact={compact} navItems={navItems} onNavigate={onNavigate} siteName={siteName} />
         <main className={`${compact ? "px-5 py-12" : "px-[4vw] py-[9vh]"}`}>
-          <div className={`${compact ? "mb-16" : "mb-[22vh]"} flex items-start justify-between gap-8`}>
+          <div className={`${compact ? "mb-16 flex-col" : "mb-[22vh]"} flex items-start justify-between gap-8`}>
             <p className="max-w-md whitespace-pre-wrap text-[10px] uppercase tracking-[0.24em]">{heroSubhead || "Selected photographic work"}</p>
-            <p className="font-mono text-[10px] uppercase tracking-[0.18em]">{new Date().getFullYear()} — Portfolio</p>
+            <p className="shrink-0 whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.18em]">{new Date().getFullYear()} — Portfolio</p>
           </div>
           <section className={`${compact ? "grid-cols-1 gap-10" : "grid-cols-12 gap-x-8 gap-y-28"} grid`}>
             {portfolioDisplayEntries.map(({ photo, story }, index) => {
@@ -418,7 +420,7 @@ export function InspiredPortfolioExperience({
       <div className="min-h-screen bg-[#efebe3] text-[#183c2e]" data-inspired-template="atelier-split">
         <header className="flex flex-wrap border-b border-[#183c2e]">
           {navItems.map((item) => (
-            <button className="min-w-28 flex-1 border-r border-[#183c2e] px-5 py-5 text-[10px] uppercase tracking-[0.24em]" key={item.key} onClick={() => onNavigate(item.key, item.href)} type="button">{item.label}</button>
+            <button className="min-w-0 flex-[1_1_8rem] break-words border-r border-[#183c2e] px-5 py-5 text-[10px] uppercase tracking-[0.24em] [overflow-wrap:anywhere]" key={item.key} onClick={() => onNavigate(item.key, item.href)} type="button">{item.label}</button>
           ))}
           {!compact ? <button className="px-5 py-5 text-[10px] uppercase tracking-[0.24em]" onClick={() => setShowIndex((value) => !value)} type="button">{showIndex ? "Close index" : "Projects"}</button> : null}
         </header>
@@ -477,14 +479,14 @@ export function InspiredPortfolioExperience({
   if (template === "specimen-wall") {
     return (
       <div className="min-h-screen bg-white text-[#161616]" data-inspired-template="specimen-wall">
-        <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-6 py-5 text-[10px] uppercase tracking-[0.2em] opacity-55">
+        <header className={`${compact ? "grid-cols-1" : "grid-cols-[minmax(0,1fr)_auto]"} grid items-center gap-4 px-6 py-5 text-[10px] uppercase tracking-[0.2em] opacity-55`}>
           <span className={`min-w-0 ${compact ? "whitespace-normal break-words leading-4" : "truncate"}`}>{siteName}</span>
-          <nav className={`flex min-w-0 max-w-[70vw] gap-5 overflow-x-auto ${compact ? "max-w-[48vw] gap-3" : ""}`}>
+          <nav className={`flex min-w-0 gap-5 overflow-x-auto ${compact ? "max-w-full gap-3" : "max-w-[70vw]"}`}>
             {visibleStories.map((story, index) => (
               <button className="min-w-0 truncate" key={story.id} onClick={() => selectStory(index)} type="button">{story.name}</button>
             ))}
           </nav>
-          <PageLinks className="col-span-2 border-t border-black/10 pt-4" navItems={navItems} onNavigate={onNavigate} />
+          <PageLinks className={`${compact ? "" : "col-span-2"} border-t border-black/10 pt-4`} navItems={navItems} onNavigate={onNavigate} />
         </header>
         <main className={`${compact ? "grid-cols-2 gap-5 p-5" : "grid-cols-4 gap-x-[5vw] gap-y-[12vh] p-[4vw]"} grid`}>
           {portfolioDisplayEntries.map(({ photo, story }, index) => (
@@ -605,9 +607,7 @@ export function InspiredPortfolioExperience({
       ...heroHeadlineStyle,
       color: accentColor,
       wordSpacing: "0.12em",
-      fontSize: compact
-        ? `clamp(${(3 * studioHeadlineScale).toFixed(3)}rem, ${(11 * studioHeadlineScale).toFixed(3)}vw, ${(5 * studioHeadlineScale).toFixed(3)}rem)`
-        : `clamp(${(4 * studioHeadlineScale).toFixed(3)}rem, ${(8 * studioHeadlineScale).toFixed(3)}vw, ${(9 * studioHeadlineScale).toFixed(3)}rem)`,
+      fontSize: `clamp(${(1.5 * studioHeadlineScale).toFixed(3)}rem, ${(16 * studioHeadlineScale).toFixed(3)}cqw, ${(9 * studioHeadlineScale).toFixed(3)}rem)`,
     } as CSSProperties
     const studioVerticalClass = heroContentVerticalAlignment === "top"
       ? "justify-start"
@@ -621,7 +621,7 @@ export function InspiredPortfolioExperience({
         : "items-start text-left"
     return (
       <div className={`${compact ? "" : "grid grid-cols-[36%_64%]"} min-h-screen bg-[#111] text-white`} data-inspired-template="studio-split">
-        <aside className={`${compact ? "min-h-[34vh] p-6" : "h-screen justify-between p-[4vw]"} flex flex-col bg-[#111]`}>
+        <aside className={`${compact ? "min-h-[34vh] p-6" : "min-h-screen justify-between p-[4vw]"} flex min-w-0 flex-col bg-[#111]`} style={{ containerType: "inline-size" }}>
           <div className="flex min-w-0 items-center justify-between gap-4">
             <div className="flex min-w-0 items-center gap-3">
               <Menu className="size-5" />
@@ -687,9 +687,6 @@ export function InspiredPortfolioExperience({
       <main className="flex min-h-screen flex-col p-5 md:p-10">
         {showHero && showHeroBody ? <p className="whitespace-pre-wrap text-center text-sm italic">{heroSubhead || "Photographs that feel honest, precise, and human."}</p> : null}
         {activePhoto ? <div className="relative mx-auto mt-7 min-h-[58vh] w-full max-w-4xl flex-1 bg-transparent"><CoverImage alt={activePhoto.title} className="object-contain" source={activePhoto.source} /></div> : null}
-        <div className={`${compact ? "grid-cols-1" : "grid-cols-3"} mt-6 grid border-t border-black/15 text-center text-xs`}>
-          {["Selected photographer", "Published internationally", "Awarded portfolio"].map((claim, index) => <div className="border-b border-black/15 px-4 py-4 md:border-r" key={claim}><strong className="block text-sm">{claim}</strong><span className="mt-1 block opacity-50">Recognition {sequenceIndex(index)}</span></div>)}
-        </div>
         <div className="mt-5 flex justify-center gap-8"><button aria-label="Previous project" onClick={() => moveStory(-1)} type="button"><ArrowLeft /></button><span className="text-xs uppercase tracking-[0.16em]">{activeStory?.name}</span><button aria-label="Next project" onClick={() => moveStory(1)} type="button"><ArrowRight /></button></div>
       </main>
     </div>

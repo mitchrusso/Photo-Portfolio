@@ -24,8 +24,8 @@ export const WEBSITE_ROOM_SCENES: Array<{
 }> = [
   {
     artCenterX: 50,
-    artCenterY: 31,
-    artMaxHeight: 31,
+    artCenterY: 17,
+    artMaxHeight: 21,
     artMaxWidth: 30,
     id: "warm-modern",
     imageUrl: "/room-scenes/warm-modern.jpg",
@@ -46,7 +46,7 @@ export const WEBSITE_ROOM_SCENES: Array<{
     artCenterX: 82,
     artCenterY: 32,
     artMaxHeight: 38,
-    artMaxWidth: 25,
+    artMaxWidth: 18,
     id: "quiet-bedroom",
     imageUrl: "/room-scenes/quiet-bedroom.jpg",
     label: "Quiet bedroom",
@@ -72,8 +72,9 @@ export function getWebsiteRoomArtworkGeometry(
   const sizeScale = size === "small" ? 0.72 : size === "large" ? 1.22 : 1
   const maxWidth = scene.artMaxWidth * sizeScale
   const maxHeight = scene.artMaxHeight * sizeScale
-  const width = Math.min(maxWidth, maxHeight * aspectRatio)
-  const height = Math.min(maxHeight, maxWidth / aspectRatio)
+  // Width and height percentages use different axes of the 3:2 room image.
+  const width = Math.min(maxWidth, maxHeight * aspectRatio / 1.5)
+  const height = Math.min(maxHeight, maxWidth * 1.5 / aspectRatio)
 
   return { aspectRatio, height, width }
 }

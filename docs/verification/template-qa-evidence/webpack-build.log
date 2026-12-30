@@ -1,0 +1,259 @@
+▲ Next.js 16.5.2 (webpack)
+✓ Running next.config.ts took 28ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 11.8s
+  Running TypeScript ...
+  Finished TypeScript in 3.9s ...
+  Collecting page data using 9 workers ...
+  Generating static pages using 9 workers (0/228) ...
+  Generating static pages using 9 workers (57/228) 
+  Generating static pages using 9 workers (114/228) 
+  Generating static pages using 9 workers (171/228) 
+✓ Generating static pages using 9 workers (228/228) in 1066ms
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ƒ /
+├ ○ /_not-found
+├ ○ /about
+├ ○ /accessibility
+├ ƒ /account
+├ ƒ /admin
+├ ƒ /admin/analytics
+├ ○ /admin/analytics-preview
+├ ƒ /admin/feedback
+├ ƒ /admin/outreach
+├ ƒ /admin/partnerships
+├ ƒ /admin/stripe-catalog
+├ ƒ /admin/subscribers
+├ ƒ /admin/verify
+├ ○ /ai-training-policy
+├ ƒ /api/account/cancel-local-trial
+├ ƒ /api/account/onboarding
+├ ƒ /api/account/overage-settings
+├ ƒ /api/account/summary
+├ ƒ /api/account/welcome-tour
+├ ƒ /api/admin/crm
+├ ƒ /api/admin/crm/email/send
+├ ƒ /api/admin/crm/gmail/sync
+├ ƒ /api/admin/crm/sequences/generate
+├ ƒ /api/admin/crm/sequences/send-due
+├ ƒ /api/admin/mfa/send
+├ ƒ /api/admin/mfa/verify
+├ ƒ /api/admin/stripe/catalog
+├ ƒ /api/admin/subscribers/delete-account
+├ ƒ /api/admin/support-gmail/connect
+├ ƒ /api/admin/support-gmail/status
+├ ƒ /api/ai/help
+├ ƒ /api/ai/portfolio
+├ ƒ /api/ai/walkthrough
+├ ƒ /api/analytics/events
+├ ƒ /api/analytics/meta-conversions
+├ ƒ /api/archive/assets
+├ ƒ /api/archive/assets/[assetId]
+├ ƒ /api/archive/assets/[assetId]/download
+├ ƒ /api/archive/desktop/download
+├ ƒ /api/archive/destructive
+├ ƒ /api/archive/device/heartbeat
+├ ƒ /api/archive/export
+├ ƒ /api/archive/integrity
+├ ƒ /api/archive/provisioning/checkout
+├ ƒ /api/archive/restores
+├ ƒ /api/archive/restores/[jobId]
+├ ƒ /api/archive/sources
+├ ƒ /api/archive/sources/[sourceId]
+├ ƒ /api/auth/[...nextauth]
+├ ƒ /api/auth/dev-login
+├ ƒ /api/auth/magic
+├ ƒ /api/auth/request-magic-link
+├ ƒ /api/blob/upload
+├ ƒ /api/bridge/import
+├ ƒ /api/bridge/import/finalize
+├ ƒ /api/bridge/import/initiate
+├ ƒ /api/cancel-survey
+├ ƒ /api/client-selections/[galleryId]
+├ ƒ /api/contact
+├ ƒ /api/coupons/preview
+├ ƒ /api/email/automations
+├ ƒ /api/email/daily-operations-report
+├ ƒ /api/email/resend-webhook
+├ ƒ /api/email/support-outbox
+├ ƒ /api/email/unsubscribe
+├ ƒ /api/feedback
+├ ƒ /api/feedback/repair-claim
+├ ƒ /api/feedback/repair-complete
+├ ƒ /api/feedback/repair-deploy
+├ ƒ /api/feedback/repair-openai/v1/responses
+├ ƒ /api/feedback/repair-session
+├ ƒ /api/feedback/subscription-reconcile
+├ ƒ /api/galleries/smugmug
+├ ƒ /api/gallery-access/[...galleryPath]
+├ ƒ /api/gear/import
+├ ƒ /api/gmail/messages
+├ ƒ /api/google/callback
+├ ƒ /api/google/connect
+├ ƒ /api/google/disconnect
+├ ƒ /api/google/status
+├ ƒ /api/health
+├ ƒ /api/health/check
+├ ƒ /api/import/photos
+├ ƒ /api/import/smugmug
+├ ƒ /api/import/smugmug/callback
+├ ƒ /api/import/smugmug/connect
+├ ƒ /api/import/token
+├ ƒ /api/integrations/babylovegrowth/sync
+├ ƒ /api/integrations/babylovegrowth/webhook
+├ ƒ /api/lightroom/import
+├ ƒ /api/lightroom/import/finalize
+├ ƒ /api/lightroom/import/initiate
+├ ƒ /api/lightroom/plugin-version
+├ ƒ /api/marketing/image
+├ ƒ /api/media/[galleryId]/[photoId]
+├ ƒ /api/media/[galleryId]/asset/[kind]
+├ ƒ /api/mobile/auth/authorize
+├ ƒ /api/mobile/auth/exchange
+├ ƒ /api/mobile/auth/request
+├ ƒ /api/mobile/auth/session
+├ ƒ /api/mobile/demo
+├ ƒ /api/mobile/galleries
+├ ƒ /api/portfolio/client-reviews
+├ ƒ /api/portfolio/galleries
+├ ƒ /api/portfolio/galleries/[galleryId]
+├ ƒ /api/portfolio/galleries/[galleryId]/cover
+├ ƒ /api/portfolio/galleries/[galleryId]/photos/[photoId]
+├ ƒ /api/portfolio/galleries/[galleryId]/photos/[photoId]/move
+├ ƒ /api/portfolio/galleries/[galleryId]/selections
+├ ƒ /api/portfolio/groups
+├ ƒ /api/portfolio/groups/[groupId]
+├ ƒ /api/portfolio/share-events
+├ ƒ /api/portfolio/videos
+├ ƒ /api/qr-code
+├ ƒ /api/secure-share-links
+├ ƒ /api/secure-share/[token]/access
+├ ƒ /api/showcase
+├ ƒ /api/social/connections
+├ ƒ /api/social/deliveries
+├ ƒ /api/social/meta/callback
+├ ƒ /api/social/meta/connect
+├ ƒ /api/social/publish-due
+├ ƒ /api/social/queue/activate
+├ ƒ /api/social/queue/pause
+├ ƒ /api/social/render/[deliveryId]
+├ ƒ /api/storage/backup
+├ ƒ /api/storage/cleanup
+├ ƒ /api/storage/reconcile
+├ ƒ /api/storage/upload
+├ ƒ /api/stripe/account-checkout
+├ ƒ /api/stripe/cancel-trial
+├ ƒ /api/stripe/checkout
+├ ƒ /api/stripe/comeback-checkout
+├ ƒ /api/stripe/customer-portal
+├ ƒ /api/stripe/webhook
+├ ƒ /api/support/health
+├ ƒ /api/support/watchdog
+├ ƒ /api/support/watchdog/dispatch
+├ ƒ /api/testimonials
+├ ƒ /api/testimonials/[testimonialId]/headshot
+├ ƒ /api/testimonials/public
+├ ƒ /api/trial/account
+├ ƒ /api/trial/email-verification
+├ ƒ /api/trial/lead
+├ ƒ /api/trial/register
+├ ƒ /api/usage/check-thresholds
+├ ƒ /api/website/address
+├ ƒ /api/website/domain
+├ ƒ /api/website/domain/domain-connect
+├ ƒ /api/website/domain/domain-connect/callback
+├ ƒ /api/website/draft
+├ ƒ /api/website/hero-video
+├ ƒ /api/website/media/[photoId]
+├ ƒ /api/website/publish
+├ ƒ /api/websites
+├ ƒ /api/websites/[websiteId]
+├ ƒ /api/websites/[websiteId]/activate
+├ ○ /apple-icon.png
+├ ○ /archive-preview
+├ ƒ /articles
+├ ƒ /articles/[slug]
+├   /articles/[slug]
+│ └ ○ /articles/photography-portfolio-examples
+├ ○ /articles/photography-portfolio-examples
+├ ƒ /articles/topics/[topic]
+├ ƒ /authors/mitch-russo
+├ ○ /blog
+├ ƒ /cancel-survey
+├ ○ /contact
+├ ○ /copyright
+├ ○ /crm-design-preview
+├ ƒ /dashboard
+├   /demo/[galleryId]
+│ ├ ● /demo/sloss-furnaces
+│ ├ ● /demo/maine-and-ma
+│ ├ ● /demo/tupper-lake
+│ └ ● [+28 more paths]
+├ ○ /editorial-standards
+├ ○ /embed
+├ ƒ /embed/[...galleryPath]
+├ ○ /embed/template-qa
+├ ○ /embed/template-qa/inspect
+├ ƒ /embed/template-qa/media
+├ ƒ /features
+├ ○ /for-photographers
+├ ƒ /g/[...galleryPath]
+├ ○ /icon.png
+├ ○ /license
+├ ○ /license/2026-07-16
+├ ƒ /login
+├ ○ /login/confirm
+├ ƒ /mobile/[workspaceSlug]
+├ ƒ /mobile/app/authorize
+├ ○ /opengraph-image
+├   /photographers/[slug]
+│ ├ ● /photographers/travel
+│ ├ ● /photographers/fine-art
+│ ├ ● /photographers/landscape
+│ └ ● [+2 more paths]
+├ ○ /photography-website-templates
+├ ○ /portfolio
+├ ○ /portfolio-comparison
+├ ƒ /portfolio/[workspaceSlug]
+├ ƒ /pricing
+├ ○ /privacy
+├ ○ /privacy-choices
+├ ƒ /reddit
+├ ○ /register
+├ ƒ /register/success
+├ ○ /robots.txt
+├ ƒ /s/[token]
+├ ƒ /showcase
+├ ƒ /site-domain/[domain]
+├ ƒ /site/[workspaceSlug]
+├ ƒ /sitemap.xml
+├ ○ /solutions
+├   /solutions/[slug]
+│ ├ ● /solutions/lightroom-portfolio-website
+│ ├ ● /solutions/photography-portfolio-with-video
+│ ├ ● /solutions/embed-photography-portfolio
+│ └ ● [+3 more paths]
+├ ○ /storage-contact
+├ ○ /terms
+├ ○ /trips
+├ ○ /tutorials
+├   /tutorials/[slug]
+│ ├ ● /tutorials/my-website-beginners-tour
+│ ├ ● /tutorials/choose-website-template
+│ ├ ● /tutorials/website-name-logo-brand-identity
+│ └ ● [+8 more paths]
+├ ƒ /unsubscribe
+├ ○ /website-preview
+└ ○ /whats-in-my-bag
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+●  (SSG)      prerendered as static HTML (uses generateStaticParams)
+ƒ  (Dynamic)  server-rendered on demand
+

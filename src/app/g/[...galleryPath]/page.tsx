@@ -115,6 +115,7 @@ export default async function PublicGalleryPage({ params, searchParams }: Public
       hidePhotoNavigationButtons={hidePhotoNavigationButtons}
       hidePhotoFileNames={hidePhotoFileNames}
       initialAccess={{ galleryUnlocked, portfolioUnlocked }}
+      mobileCompanion={Boolean(mobileReturnPath)}
       preventImageRightClick={preventImageRightClick}
       websiteHomeHref={websiteHomeHref}
     />

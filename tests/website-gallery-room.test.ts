@@ -56,7 +56,7 @@ test("room artwork geometry preserves landscape, portrait, square, and panorama 
       assert.ok(geometries[0].height < geometries[1].height, `${scene.id} ${orientation.label} small height`)
       assert.ok(geometries[1].height < geometries[2].height, `${scene.id} ${orientation.label} large height`)
       for (const geometry of geometries) {
-        assert.ok(Math.abs(geometry.width / geometry.height - orientation.width / orientation.height) < 0.0001)
+        assert.ok(Math.abs(geometry.width * 1.5 / geometry.height - orientation.width / orientation.height) < 0.0001)
       }
     }
   }
@@ -161,4 +161,43 @@ test("builder, preview, and published renderer expose the complete useful contro
   assert.match(experience, /className="object-contain"/)
   assert.match(experience, /Room preview is illustrative and not exact print scale/)
   assert.match(experience, /signatureRailSide === "right" \? "border-l" : "border-r"/)
+})
+
+test("room artwork keeps the photograph's pixel proportions in a 3:2 scene", () => {
+  for (const scene of WEBSITE_ROOM_SCENES) {
+    for (const size of ["small", "medium", "large"] as const) {
+      for (const [width, height] of [[1200, 800], [800, 1200], [800, 800], [1800, 450]]) {
+        const geometry = getWebsiteRoomArtworkGeometry({ width, height }, scene, size)
+        for (const sceneWidth of [300, 900]) {
+          const renderedWidth = sceneWidth * geometry.width / 100
+          const renderedHeight = (sceneWidth / 1.5) * geometry.height / 100
+          assert.ok(Math.abs(renderedWidth / renderedHeight - width / height) < 0.0001,
+            `${scene.id}/${size}/${width}x${height}: artwork box must match the actual image proportions`)
+        }
+      }
+    }
+  }
+})
+
+test("warm modern artwork stays above the horizontal window at every size", () => {
+  const scene = WEBSITE_ROOM_SCENES.find((candidate) => candidate.id === "warm-modern")!
+  for (const size of ["small", "medium", "large"] as const) {
+    for (const [width, height] of [[1200, 800], [800, 1200], [800, 800], [1800, 450]]) {
+      const geometry = getWebsiteRoomArtworkGeometry({ width, height }, scene, size)
+      assert.ok(scene.artCenterY - geometry.height / 2 >= 0)
+      assert.ok(scene.artCenterY + geometry.height / 2 <= 30, "artwork overlaps the window")
+    }
+  }
+})
+
+
+test("quiet bedroom artwork stays on the wall to the right of the doorway", () => {
+  const scene = WEBSITE_ROOM_SCENES.find((candidate) => candidate.id === "quiet-bedroom")!
+  for (const size of ["small", "medium", "large"] as const) {
+    for (const [width, height] of [[1200, 800], [800, 1200], [800, 800], [1800, 450]]) {
+      const geometry = getWebsiteRoomArtworkGeometry({ width, height }, scene, size)
+      assert.ok(scene.artCenterX - geometry.width / 2 >= 71, "artwork overlaps the doorway")
+      assert.ok(scene.artCenterX + geometry.width / 2 <= 100)
+    }
+  }
 })

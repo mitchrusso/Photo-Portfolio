@@ -1,0 +1,195 @@
+{
+  "baselineCommit": "1de55ccfcc465d7f9927cb5855a61660517ffd90",
+  "environment": "Local browser, synthetic content, published renderer; not production or authenticated save verification",
+  "templates": 34,
+  "standardCasesPerTemplate": 627,
+  "extraRoomCases": 144,
+  "widths": [
+    390,
+    768,
+    1440
+  ],
+  "uniqueMeasurements": 64386,
+  "unresolvedFlags": 0,
+  "inputs": [
+    "primary-complete",
+    "supplemental-complete",
+    "header-family-final",
+    "acclaim-final",
+    "acclaim-supplemental-final",
+    "room-final",
+    "custom-blocks-final"
+  ],
+  "perTemplate": [
+    {
+      "template": "blank-canvas",
+      "measurements": 1881,
+      "unresolvedFlags": 0
+    },
+    {
+      "template": "client-proofs",
+      "measurements": 1881,
+      "unresolvedFlags": 0
+    },
+    {
+      "template": "kinetic-headline",
+      "measurements": 1881,
+      "unresolvedFlags": 0
+    },
+    {
+      "template": "atelier-split",
+      "measurements": 1881,
+      "unresolvedFlags": 0
+    },
+    {
+      "template": "triptych-stage",
+      "measurements": 1881,
+      "unresolvedFlags": 0
+    },
+    {
+      "template": "commercial-casebook",
+      "measurements": 1881,
+      "unresolvedFlags": 0
+    },
+    {
+      "template": "studio-split",
+      "measurements": 1881,
+      "unresolvedFlags": 0
+    },
+    {
+      "template": "swiss-sequence",
+      "measurements": 1881,
+      "unresolvedFlags": 0
+    },
+    {
+      "template": "object-stage",
+      "measurements": 1881,
+      "unresolvedFlags": 0
+    },
+    {
+      "template": "specimen-wall",
+      "measurements": 1881,
+      "unresolvedFlags": 0
+    },
+    {
+      "template": "quiet-sequence",
+      "measurements": 1881,
+      "unresolvedFlags": 0
+    },
+    {
+      "template": "scroll-stack",
+      "measurements": 1881,
+      "unresolvedFlags": 0
+    },
+    {
+      "template": "acclaim-portfolio",
+      "measurements": 1881,
+      "unresolvedFlags": 0
+    },
+    {
+      "template": "cinematic-home",
+      "measurements": 1881,
+      "unresolvedFlags": 0
+    },
+    {
+      "template": "editorial-rail",
+      "measurements": 1881,
+      "unresolvedFlags": 0
+    },
+    {
+      "template": "masonry-journal",
+      "measurements": 1881,
+      "unresolvedFlags": 0
+    },
+    {
+      "template": "dark-filmstrip",
+      "measurements": 1881,
+      "unresolvedFlags": 0
+    },
+    {
+      "template": "coral-panorama",
+      "measurements": 1881,
+      "unresolvedFlags": 0
+    },
+    {
+      "template": "editorial-story",
+      "measurements": 1881,
+      "unresolvedFlags": 0
+    },
+    {
+      "template": "cinematic-chapters",
+      "measurements": 1881,
+      "unresolvedFlags": 0
+    },
+    {
+      "template": "museum-index",
+      "measurements": 1881,
+      "unresolvedFlags": 0
+    },
+    {
+      "template": "quiet-portfolio-index",
+      "measurements": 1881,
+      "unresolvedFlags": 0
+    },
+    {
+      "template": "split-hero",
+      "measurements": 1881,
+      "unresolvedFlags": 0
+    },
+    {
+      "template": "gallery-wall",
+      "measurements": 1881,
+      "unresolvedFlags": 0
+    },
+    {
+      "template": "gallery-room",
+      "measurements": 2313,
+      "unresolvedFlags": 0
+    },
+    {
+      "template": "clean-grid",
+      "measurements": 1881,
+      "unresolvedFlags": 0
+    },
+    {
+      "template": "editorial-magazine",
+      "measurements": 1881,
+      "unresolvedFlags": 0
+    },
+    {
+      "template": "story-journal",
+      "measurements": 1881,
+      "unresolvedFlags": 0
+    },
+    {
+      "template": "travel-atlas",
+      "measurements": 1881,
+      "unresolvedFlags": 0
+    },
+    {
+      "template": "panorama-scroll",
+      "measurements": 1881,
+      "unresolvedFlags": 0
+    },
+    {
+      "template": "museum-wall",
+      "measurements": 1881,
+      "unresolvedFlags": 0
+    },
+    {
+      "template": "portrait-card",
+      "measurements": 1881,
+      "unresolvedFlags": 0
+    },
+    {
+      "template": "gear-notebook",
+      "measurements": 1881,
+      "unresolvedFlags": 0
+    },
+    {
+      "template": "bold-color",
+      "measurements": 1881,
+      "unresolvedFlags": 0
+    }
+  ]
+}

@@ -266,15 +266,15 @@ function ScrollStackExperience({
               <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-[#0c110e]/80" />
             </div>
           ) : null}
-          <header className={`relative z-10 mx-auto flex w-full max-w-[1440px] items-center justify-between gap-5 ${compact ? "px-5 py-5" : "px-7 py-7 md:px-12"}`}>
+          <header className={`relative z-10 mx-auto flex w-full max-w-[1440px] justify-between gap-5 ${compact ? "flex-col items-start px-5 py-5" : "items-center px-7 py-7 md:px-12"}`}>
             <button
-              className="min-w-0 max-w-[55%] whitespace-normal break-words text-left text-sm font-semibold uppercase tracking-[0.2em] [overflow-wrap:anywhere]"
+              className={`${compact ? "max-w-full" : "max-w-[55%]"} min-w-0 whitespace-normal break-words text-left text-sm font-semibold uppercase tracking-[0.2em] [overflow-wrap:anywhere]`}
               onClick={() => onNavigate("home", "#home")}
               type="button"
             >
               {siteName}
             </button>
-            <nav aria-label="Website pages" className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 text-[11px] font-semibold uppercase tracking-[0.16em] md:gap-x-7">
+            <nav aria-label="Website pages" className={`flex flex-wrap items-center ${compact ? "justify-start" : "justify-end"} gap-x-4 gap-y-2 text-[11px] font-semibold uppercase tracking-[0.16em] md:gap-x-7`}>
               {navItems.map((item) => (
                 <button
                   className="transition-opacity hover:opacity-60"
@@ -623,9 +623,11 @@ function GalleryRoomExperience({
   storyIndex: number
 }) {
   const [roomViewOverride, setRoomViewOverride] = useState<boolean | null>(null)
+  const [loadedArtwork, setLoadedArtwork] = useState<{ source: string; width: number; height: number } | null>(null)
   const showRoom = roomViewOverride ?? !compact
   const scene = WEBSITE_ROOM_SCENES.find((candidate) => candidate.id === roomScene) ?? WEBSITE_ROOM_SCENES[0]
-  const geometry = activeImage ? getWebsiteRoomArtworkGeometry(activeImage, scene, roomArtworkSize) : null
+  const dimensions = loadedArtwork?.source === activeImage?.source ? loadedArtwork : activeImage
+  const geometry = dimensions ? getWebsiteRoomArtworkGeometry(dimensions, scene, roomArtworkSize) : null
   const framePresentation = getWebsiteRoomFramePresentation(roomFrameStyle, compact)
 
   return (
@@ -678,8 +680,7 @@ function GalleryRoomExperience({
                   className="absolute overflow-hidden shadow-[0_12px_30px_rgba(0,0,0,0.42)] transition hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
                   onClick={() => setRoomViewOverride(false)}
                   style={{
-                    aspectRatio: `${activeImage.width || 4} / ${activeImage.height || 3}`,
-                    boxShadow: framePresentation.boxShadow,
+                    aspectRatio: geometry.aspectRatio,
                     height: `${geometry.height}%`,
                     left: `${scene.artCenterX}%`,
                     top: `${scene.artCenterY}%`,
@@ -689,7 +690,15 @@ function GalleryRoomExperience({
                   type="button"
                 >
                   <span className="relative block size-full overflow-hidden bg-[#f5f2ea]">
-                    <Image alt={activeImage.title} className="object-contain" fill sizes="35vw" src={activeImage.source} unoptimized />
+                    <Image alt={activeImage.title} className="object-contain" fill sizes="35vw" src={activeImage.source} unoptimized
+                      onLoad={(event) => {
+                        const { naturalWidth: width, naturalHeight: height } = event.currentTarget
+                        if (width > 0 && height > 0) setLoadedArtwork((previous) =>
+                          previous?.source === activeImage.source && previous.width === width && previous.height === height
+                            ? previous : { source: activeImage.source, width, height })
+                      }}
+                    />
+                    <span aria-hidden="true" className="pointer-events-none absolute inset-0" data-room-frame={roomFrameStyle} style={framePresentation} />
                   </span>
                 </button>
               ) : null}
@@ -890,7 +899,7 @@ function StoryHero({
       className={`relative z-10 min-w-0 flex flex-col ${horizontalClass} ${verticalClass} ${isOverlay ? "max-w-4xl text-white" : ""} ${
         compact ? "p-5" : isOverlay ? "p-7 md:p-10" : "p-7 md:p-12"
       } ${isStacked ? "order-2" : ""}`}
-      style={{ textAlign, textShadow: isOverlay ? "0 1px 3px #000, 0 2px 12px #0009" : undefined }}
+      style={{ containerType: "inline-size", textAlign, textShadow: isOverlay ? "0 1px 3px #000, 0 2px 12px #0009" : undefined }}
     >
       {showEyebrow && eyebrow.trim() ? (
         <p
@@ -1410,13 +1419,13 @@ export function StoryPortfolioExperience({
                 </button>
               ))}
             </nav>
-            {!compact ? (
+            {compact ? <StoryPageLinks className="mt-4 border-t border-current/15 pt-4" navItems={navItems} onNavigate={onNavigate} /> : (
               <div className={`mt-auto space-y-2 border-t pt-6 text-[10px] uppercase tracking-[0.14em] opacity-60 ${signatureRailTheme === "dark" ? "border-white/15" : "border-black/10"}`}>
                 {navItems.map((item) => (
                   <button className="block" key={item.key} onClick={() => onNavigate(item.key, item.href)} type="button">{item.label}</button>
                 ))}
               </div>
-            ) : null}
+            )}
           </aside>
           <main className={`${compact ? "p-4" : "flex min-h-screen flex-col px-10 py-9"}`} style={compact ? undefined : { gridColumn: signatureRailSide === "left" ? 2 : 1, gridRow: 1 }}>
             {showHero && activeImage ? (
@@ -1509,11 +1518,11 @@ export function StoryPortfolioExperience({
                 className={`min-h-0 min-w-0 break-words ${compact ? "order-2" : `flex flex-col overflow-y-auto ${heroContentVerticalAlignment === "top" ? "justify-start" : heroContentVerticalAlignment === "bottom" ? "justify-end-safe" : "justify-center-safe"}`} ${
                   textAlign === "center" ? "items-center" : textAlign === "right" ? "items-end" : "items-start"
                 }`}
-                style={{ textAlign }}
+                style={{ textAlign, containerType: "inline-size" }}
               >
                 {showHeroEyebrow && heroEyebrow.trim() ? <p className="text-[10px] uppercase tracking-[0.2em] text-white/45">{heroEyebrow}</p> : null}
                 {showHeroHeadline ? (
-                  <h1 className="mt-4 min-w-0 max-w-full [overflow-wrap:anywhere] font-serif text-4xl font-normal leading-tight" style={heroHeadlineStyle}>
+                  <h1 className="mt-4 min-w-0 max-w-full [overflow-wrap:anywhere] font-serif text-4xl font-normal leading-tight" style={{ ...heroHeadlineStyle, fontSize: "clamp(1rem, calc(12cqw * var(--website-hero-headline-scale, 1)), 4.5rem)" }}>
                     {heroHeadline || activeStory?.name}
                   </h1>
                 ) : null}
@@ -1776,14 +1785,14 @@ export function StoryPortfolioExperience({
       {isEditorial ? (
         <>
           <div className="relative">
-            <div className={`absolute inset-x-0 top-0 z-20 flex items-start justify-between text-white ${compact ? "p-4" : "p-5 md:p-8"}`}>
+            <div className={`${heroLayout === "overlay" && showHero ? "absolute inset-x-0 top-0 text-white" : "relative text-current"} z-20 flex items-start justify-between ${compact ? "p-4" : "p-5 md:p-8"}`}>
               <p className={`max-w-[55%] truncate font-semibold uppercase tracking-[0.24em] ${compact ? "text-xs" : "text-sm md:text-base"}`}>{siteName}</p>
-              <div className="absolute left-1/2 -translate-x-1/2">{isIndexOpen ? null : menuButton}</div>
-              <p className="text-xs uppercase tracking-[0.2em] text-white/75">
+              <div className="shrink-0">{isIndexOpen ? null : menuButton}</div>
+              <p className="text-xs uppercase tracking-[0.2em] opacity-75">
                 {formatStoryIndex(normalizedStoryIndex)} / {formatStoryIndex(Math.max(storyCount - 1, 0))}
               </p>
             </div>
-            <StoryPageLinks className={`absolute inset-x-0 top-16 z-20 px-4 text-white/80 [text-shadow:0_1px_3px_#000,0_2px_8px_#000] ${compact ? "justify-center" : "justify-end md:px-8"}`} navItems={navItems} onNavigate={onNavigate} />
+            <StoryPageLinks className={`${heroLayout === "overlay" && showHero ? "absolute inset-x-0 top-16 text-white/80 [text-shadow:0_1px_3px_#000,0_2px_8px_#000]" : "relative pb-5 text-current"} z-20 px-4 ${compact ? "justify-center" : "justify-end md:px-8"}`} navItems={navItems} onNavigate={onNavigate} />
             {showHero ? (
               <>
                 <StoryHero
@@ -1813,7 +1822,7 @@ export function StoryPortfolioExperience({
                 />
                 <button
                   aria-label="Previous story"
-                  className="absolute left-4 top-1/2 z-20 inline-flex size-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/65 bg-black/25 text-white backdrop-blur-sm transition hover:bg-black/45 disabled:opacity-35 md:left-8"
+                  className={`${heroLayout === "overlay" ? "absolute left-4 top-1/2 -translate-y-1/2 md:left-8" : "relative m-3"} z-20 inline-flex size-12 items-center justify-center rounded-full border border-white/65 bg-black/25 text-white backdrop-blur-sm transition hover:bg-black/45 disabled:opacity-35`}
                   disabled={storyCount < 2}
                   onClick={() => moveStory(-1)}
                   type="button"
@@ -1822,7 +1831,7 @@ export function StoryPortfolioExperience({
                 </button>
                 <button
                   aria-label="Next story"
-                  className="absolute right-4 top-1/2 z-20 inline-flex size-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/65 bg-black/25 text-white backdrop-blur-sm transition hover:bg-black/45 disabled:opacity-35 md:right-8"
+                  className={`${heroLayout === "overlay" ? "absolute right-4 top-1/2 -translate-y-1/2 md:right-8" : "relative m-3"} z-20 inline-flex size-12 items-center justify-center rounded-full border border-white/65 bg-black/25 text-white backdrop-blur-sm transition hover:bg-black/45 disabled:opacity-35`}
                   disabled={storyCount < 2}
                   onClick={() => moveStory(1)}
                   type="button"
@@ -1831,7 +1840,7 @@ export function StoryPortfolioExperience({
                 </button>
                 <a
                   aria-label="Continue to story"
-                  className="absolute bottom-5 left-1/2 z-20 inline-flex size-11 -translate-x-1/2 items-center justify-center rounded-full border border-white/70 bg-black/25 text-white backdrop-blur-sm"
+                  className={`${heroLayout === "overlay" ? "absolute bottom-5 left-1/2 -translate-x-1/2" : "relative m-3"} z-20 inline-flex size-11 items-center justify-center rounded-full border border-white/70 bg-black/25 text-white backdrop-blur-sm`}
                   href="#story-content"
                 >
                   <ArrowDown aria-hidden="true" className="size-5" />
@@ -1878,7 +1887,7 @@ export function StoryPortfolioExperience({
         <div className={`min-h-screen bg-[#080808] text-[#f3f0e9] ${compact ? "p-3" : "p-3 md:p-7"}`}>
           <header className="flex flex-wrap items-center justify-between gap-4 px-2 pb-5">
             <p className={`max-w-[38%] truncate font-semibold uppercase tracking-[0.34em] ${compact ? "text-[10px]" : "text-sm"}`}>{siteName}</p>
-            <div className="absolute left-1/2 -translate-x-1/2">{isIndexOpen ? null : menuButton}</div>
+            <div className="shrink-0">{isIndexOpen ? null : menuButton}</div>
             <div className="flex items-center gap-2">
               <span className="mr-2 text-xs tabular-nums opacity-70">
                 {formatStoryIndex(normalizedStoryIndex)} / {formatStoryIndex(Math.max(storyCount - 1, 0))}
@@ -1957,10 +1966,10 @@ export function StoryPortfolioExperience({
 
       {!isEditorial && !isCinematic && !isEditorialRail && !isMasonryJournal && !isDarkFilmstrip && !isCoralPanorama ? (
         <>
-          <header className={`flex items-center justify-between gap-4 border-b border-current/15 px-5 py-4 ${compact ? "" : "md:px-8"}`}>
+          <header className={`flex flex-wrap items-center justify-between gap-4 border-b border-current/15 px-5 py-4 ${compact ? "" : "md:px-8"}`}>
             <p className={`max-w-[42%] truncate font-semibold uppercase tracking-[0.28em] ${compact ? "text-[10px]" : "text-sm"}`}>{siteName}</p>
-            <div className="absolute left-1/2 -translate-x-1/2">{isIndexOpen ? null : menuButton}</div>
-            <nav aria-label="Primary" className="flex max-w-[62%] flex-wrap justify-end gap-x-5 gap-y-2 text-xs uppercase tracking-[0.18em] opacity-65">
+            <div className="shrink-0">{isIndexOpen ? null : menuButton}</div>
+            <nav aria-label="Primary" className={`${compact ? "order-3 w-full" : "max-w-[62%]"} flex flex-wrap justify-end gap-x-5 gap-y-2 text-xs uppercase tracking-[0.18em] opacity-65`}>
               {navItems.map((item) => (
                 <button key={`${item.key}:${item.href}`} onClick={() => onNavigate(item.key, item.href)} type="button">{item.label}</button>
               ))}

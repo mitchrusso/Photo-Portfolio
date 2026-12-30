@@ -14,7 +14,7 @@ test("mobile photographer profiles identify the photographer and preserve a clea
 
   assert.match(mobilePage, /getPublicWorkspacePortfolioProfile/)
   assert.match(mobilePage, /profile\.displayName/)
-  assert.match(mobilePage, /Choose a portfolio below/)
+  assert.match(mobilePage, /Tap a portfolio to open its first photograph full screen/)
   assert.match(mobilePage, /returnHref=\{returnHref\}/)
   assert.match(portfolioGrid, /returnTo=\$\{encodeURIComponent\(returnHref\)\}/)
   assert.match(portfolioGrid, /min-h-44 touch-manipulation/)
