@@ -65,3 +65,31 @@ for (const compact of [false, true]) {
     })
   }
 }
+
+for (const compact of [false, true]) {
+  for (const fit of ["contain", "cover"] as const) {
+    test(`Scroll Stack ${fit} images remain centered with independent hero alignment (${compact ? "mobile" : "desktop"})`, () => {
+      const input = props(compact, true, false)
+      input.heroImageFit = fit
+      input.heroImagePosition = "right"
+      input.stories = [[800,1200],[2400,600],[1000,1000]].map(([width,height], i) => ({
+        id: String(i), cover: `/shape-${i}.jpg`, href: `/g/test/${i}`, imageCount:1, name:`Shape ${i}`,
+        photos:[{id:String(i),source:`/shape-${i}.jpg`,title:`Shape ${i}`,width,height}],
+      }))
+      const html = renderToStaticMarkup(createElement(exports.StoryPortfolioExperience, input))
+      const cards = [...html.matchAll(/<article\b[\s\S]*?<\/article>/g)].map(m=>m[0])
+      assert.equal(cards.length,3)
+      for (const card of cards) {
+        assert.doesNotMatch(card, /object-position:right/)
+        if (fit === "contain") {
+          assert.match(card,/class="block h-auto w-full"/)
+          assert.doesNotMatch(card,/md:sticky|data-nimg="fill"|group-hover:scale/)
+        } else {
+          assert.match(card,/object-position:center/)
+          assert.match(card,/object-cover/)
+        }
+      }
+      if(fit === "contain") assert.match(cards[0],/width="800" height="1200"/)
+    })
+  }
+}

@@ -243,11 +243,6 @@ function ScrollStackExperience({
     : textAlign === "right"
       ? "items-end"
       : "items-start"
-  const objectPosition = heroImagePosition === "left"
-    ? "left center"
-    : heroImagePosition === "right"
-      ? "right center"
-      : "center"
   const blockOrder = (blockKey: WebsiteHomeBlockOrderKey) => {
     const index = homeBlockOrder.indexOf(blockKey)
     return index === -1 ? 99 : index
@@ -375,10 +370,10 @@ function ScrollStackExperience({
             <div className={compact ? "space-y-7" : "relative space-y-7 md:space-y-[12vh] md:pb-[10vh]"}>
             {featuredStories.map((story, index) => (
               <article
-                className={`group mx-auto max-w-[1120px] overflow-hidden rounded-[28px] border border-black/10 bg-[#fbfcf7] shadow-[0_25px_80px_rgba(30,35,24,0.13)] ${compact ? "" : "md:sticky"}`}
+                className={`group mx-auto max-w-[1120px] overflow-hidden rounded-[28px] border border-black/10 bg-[#fbfcf7] shadow-[0_25px_80px_rgba(30,35,24,0.13)] ${compact || heroImageFit === "contain" ? "" : "md:sticky"}`}
                 data-scroll-stack-card
                 key={story.id}
-                style={compact ? undefined : {
+                style={compact || heroImageFit === "contain" ? undefined : {
                   top: `${48 + index * 24}px`,
                   zIndex: index + 20,
                 }}
@@ -410,16 +405,28 @@ function ScrollStackExperience({
                     <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-0.5" />
                   </a>
                 </div>
-                <div className={`relative overflow-hidden bg-transparent ${compact ? "aspect-[4/3]" : "aspect-[16/9]"}`}>
+                <div className={`relative overflow-hidden bg-transparent ${heroImageFit === "contain" ? "" : compact ? "aspect-[4/3]" : "aspect-[16/9]"}`} data-scroll-stack-card-media>
+                  {heroImageFit === "contain" ? (
                     <Image
                       alt={story.name}
-                      className={`transition duration-700 group-hover:scale-[1.025] ${heroImageFit === "contain" ? "object-contain" : "object-cover"}`}
+                      className="block h-auto w-full"
+                      height={story.photos.find(photo => photo.source === story.cover)?.height || 900}
+                      width={story.photos.find(photo => photo.source === story.cover)?.width || 1200}
+                      sizes={compact ? "100vw" : "(max-width: 767px) 100vw, 1120px"}
+                      src={story.cover}
+                      unoptimized
+                    />
+                  ) : (
+                    <Image
+                      alt={story.name}
+                      className="object-cover transition duration-700 group-hover:scale-[1.025]"
                       fill
                       sizes={compact ? "100vw" : "(max-width: 767px) 100vw, 1120px"}
                       src={story.cover}
-                      style={{ objectPosition }}
+                      style={{ objectPosition: "center" }}
                       unoptimized
                     />
+                  )}
                 </div>
               </article>
             ))}
@@ -880,7 +887,7 @@ function StoryHero({
       : "items-start"
   const textPanel = (
     <div
-      className={`relative z-10 flex flex-col ${horizontalClass} ${verticalClass} ${isOverlay ? "max-w-4xl text-white" : ""} ${
+      className={`relative z-10 min-w-0 flex flex-col ${horizontalClass} ${verticalClass} ${isOverlay ? "max-w-4xl text-white" : ""} ${
         compact ? "p-5" : isOverlay ? "p-7 md:p-10" : "p-7 md:p-12"
       } ${isStacked ? "order-2" : ""}`}
       style={{ textAlign, textShadow: isOverlay ? "0 1px 3px #000, 0 2px 12px #0009" : undefined }}
@@ -895,7 +902,7 @@ function StoryHero({
       ) : null}
       {showHeadline && headline ? (
         <h1
-          className={`mt-4 font-serif font-normal leading-[0.9] ${isCinematic ? "uppercase" : ""}`}
+          className={`mt-4 min-w-0 max-w-full [overflow-wrap:anywhere] font-serif font-normal leading-[0.9] ${isCinematic ? "uppercase" : ""}`}
           style={headlineStyle}
         >
           {headline}
@@ -1506,7 +1513,7 @@ export function StoryPortfolioExperience({
               >
                 {showHeroEyebrow && heroEyebrow.trim() ? <p className="text-[10px] uppercase tracking-[0.2em] text-white/45">{heroEyebrow}</p> : null}
                 {showHeroHeadline ? (
-                  <h1 className="mt-4 font-serif text-4xl font-normal leading-tight" style={heroHeadlineStyle}>
+                  <h1 className="mt-4 min-w-0 max-w-full [overflow-wrap:anywhere] font-serif text-4xl font-normal leading-tight" style={heroHeadlineStyle}>
                     {heroHeadline || activeStory?.name}
                   </h1>
                 ) : null}

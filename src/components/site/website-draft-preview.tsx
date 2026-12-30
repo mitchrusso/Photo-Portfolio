@@ -934,7 +934,7 @@ type WebsitePreviewTheme = {
 const defaultPreviewTheme: WebsitePreviewTheme = {
   accentClass: "text-[#b9842d]",
   borderClass: "border-white/12",
-  cardClass: "bg-white/[0.04] text-white",
+  cardClass: "bg-white/[0.04] text-inherit",
   ctaClass: "bg-[#d8a84f] text-[#171814]",
   eyebrowClass: "text-[#b9842d]",
   headerClass: "bg-[#070806]/88",
@@ -2222,7 +2222,7 @@ export function WebsiteDraftPreview({
           >
             {settings.showSectionHeadings["home:hero"] && settings.heroHeadline && (
               <h1
-                className={`max-w-3xl font-semibold leading-tight ${isQuietPortfolioIndexWebsite ? "photoview-quiet-index-reveal" : ""} ${
+                className={`min-w-0 w-full max-w-3xl [overflow-wrap:anywhere] font-semibold leading-tight ${isQuietPortfolioIndexWebsite ? "photoview-quiet-index-reveal" : ""} ${
                   isTravelAtlasWebsite
                     ? "font-mono uppercase tracking-[-0.01em]"
                     : isEditorialMagazineWebsite
