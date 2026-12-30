@@ -237,8 +237,8 @@ export async function waiveArchiveProvisioningFee({
 }) {
   const prisma = getPrismaClient()
   const existing = await prisma.archiveProvisioning.findUnique({ where: { workspaceId } })
-  if (existing?.status === "ACTIVE") {
-    return { previousStatus: "ACTIVE", status: "ACTIVE" as const }
+  if (existing?.status === "ACTIVE" || existing?.status === "WAIVED") {
+    return { previousStatus: existing.status, status: existing.status }
   }
 
   if (existing?.status === "CHECKOUT_PENDING" && existing.stripeCheckoutSessionId) {

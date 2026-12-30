@@ -44,6 +44,7 @@ type ArchiveSource = { id: string; kind: string; label: string; lastSeenAt: stri
 type ArchiveResponse = {
   access: {
     activationAvailable: boolean
+    setupFeeWaivedOffer?: string | null
     planSlug: string
     provisioningFeeCents: number
     provisioningStatus: "REQUIRED" | "CHECKOUT_PENDING" | "ACTIVE" | "WAIVED"
@@ -627,7 +628,7 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
       const response = await fetch("/api/archive/provisioning/checkout", { method: "POST" })
       const payload = await response.json().catch(() => ({}))
       if (!response.ok) throw new Error(payload.error || "Archive activation could not be started.")
-      if (payload.alreadyActive) return void await refresh()
+      if (payload.alreadyActive) { setActivating(false); return void await refresh() }
       const checkoutUrl = safeStripeCheckoutUrl(payload.checkoutUrl)
       if (!checkoutUrl) throw new Error("Stripe returned an invalid archive activation link.")
       window.location.assign(checkoutUrl)
@@ -704,8 +705,8 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
 
         {!data.access.uploadEnabled ? (
           <div className={`mt-5 rounded-md border p-4 ${isDark ? "border-[#d8a84f]/40 bg-[#d8a84f]/10" : "border-[#e1c27f] bg-[#fff8e8]"}`}>
-            <p className="text-sm font-semibold">{!data.access.storageConfigured ? "Archive storage is not configured." : needsProvisioning ? "Archive setup is not enabled for this account yet. Approved accounts can be enabled by PhotoView while self-service activation is being prepared." : "Archive upload is unavailable while this account is read-only."}</p>
-            {needsProvisioning && data.access.activationAvailable && data.access.writeEnabled ? <button className="mt-3 inline-flex h-10 items-center gap-2 rounded-md bg-[#1d2b22] px-4 text-sm font-semibold text-white disabled:cursor-wait disabled:opacity-70" disabled={activating} onClick={() => void activateArchive()} type="button">{activating ? <Loader2 className="size-4 animate-spin" /> : <ShieldCheck className="size-4" />}Activate Archive</button> : null}
+            <p className="text-sm font-semibold">{!data.access.storageConfigured ? "Archive storage is not configured." : needsProvisioning && data.access.setupFeeWaivedOffer ? `Your one-time $19.97 Archive setup fee is waived. Enable Archive by ${data.access.setupFeeWaivedOffer}. No payment is required; files use your existing plan storage.` : needsProvisioning ? "Archive setup is not enabled for this account yet. Approved accounts can be enabled by PhotoView while self-service activation is being prepared." : "Archive upload is unavailable while this account is read-only."}</p>
+            {needsProvisioning && data.access.activationAvailable && data.access.writeEnabled ? <button className="mt-3 inline-flex h-10 items-center gap-2 rounded-md bg-[#1d2b22] px-4 text-sm font-semibold text-white disabled:cursor-wait disabled:opacity-70" disabled={activating} onClick={() => void activateArchive()} type="button">{activating ? <Loader2 className="size-4 animate-spin" /> : <ShieldCheck className="size-4" />}{data.access.setupFeeWaivedOffer ? "Enable Archive — no setup fee" : "Activate Archive"}</button> : null}
           </div>
         ) : (
           <div className={`mt-5 overflow-hidden rounded-md border ${surface}`}>

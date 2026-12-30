@@ -1,3 +1,4 @@
+import { archiveLaunchOfferEligible, ARCHIVE_LAUNCH_OFFER_LABEL } from "@/lib/archive-launch-offer"
 import { randomUUID } from "node:crypto"
 import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
@@ -121,7 +122,7 @@ async function archiveContext(request?: Request) {
   const [entitlement, subscription, initialProvisioning] = await Promise.all([
     getWorkspaceEntitlement(workspaceId),
     getPrismaClient().subscription.findUnique({
-      select: { plan: { select: { slug: true } } },
+      include: { plan: { select: { slug: true } }, workspace: true },
       where: { workspaceId },
     }),
     getPrismaClient().archiveProvisioning.findUnique({ where: { workspaceId } }),
@@ -142,7 +143,8 @@ async function archiveContext(request?: Request) {
     storageConfigured = false
   }
   const base = {
-    activationAvailable: process.env.ARCHIVE_STRIPE_ACTIVATION_ENABLED === "1",
+    activationAvailable: archiveLaunchOfferEligible(subscription) || process.env.ARCHIVE_STRIPE_ACTIVATION_ENABLED === "1",
+    setupFeeWaivedOffer: archiveLaunchOfferEligible(subscription) ? ARCHIVE_LAUNCH_OFFER_LABEL : null,
     entitlement,
     planSlug: subscription?.plan.slug ?? "starter",
     provisioningStatus: provisioning?.status ?? "REQUIRED",
@@ -206,6 +208,7 @@ export async function GET(request: NextRequest) {
   return NextResponse.json({
     access: {
       activationAvailable: context.activationAvailable,
+      setupFeeWaivedOffer: context.setupFeeWaivedOffer,
       planSlug: context.planSlug,
       provisioningFeeCents: ARCHIVE_PROVISIONING_FEE_CENTS,
       provisioningStatus: context.provisioningStatus,
