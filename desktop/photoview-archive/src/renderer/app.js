@@ -137,7 +137,29 @@ function render() {
 
 async function action(name, element) {
   try {
-    if (name === "open-dashboard") { await api.openArchive(); byId("connect-progress").hidden = false; byId("connect-progress").textContent = "Your browser is open. Get your code in Settings → Archive, then return here to paste it."; return }
+    if (name === "open-dashboard") { await api.openArchive(); return }
+    if (name === "cancel-connect") { await api.cancelConnect(); byId("connect-progress").textContent = "Cancelling connection…"; return }
+    if (name === "connect-browser") {
+      element.disabled = true
+      byId("cancel-connect-button").hidden = false
+      element.textContent = "Waiting for account confirmation…"
+      const error = byId("connect-error")
+      error.hidden = true
+      try {
+        state = await api.connectBrowser()
+        render()
+        toast("Connected. Choose your folders, then start backing up.")
+      } catch (cause) {
+        error.hidden = false
+        error.textContent = cause?.message || "Could not connect. Please try again."
+      } finally {
+        element.disabled = false
+        byId("cancel-connect-button").hidden = true
+        byId("connect-progress").hidden = true
+        element.textContent = "Connect my account"
+      }
+      return
+    }
     if (name === "add-folder") state = await api.addFolder()
     if (name === "sync-now") { state = await api.syncNow(); toast("Backup started. New and changed supported files will be copied automatically.") }
     if (name === "toggle-pause") state = await api.setPaused(!state.settings.paused)
@@ -169,6 +191,11 @@ document.addEventListener("change", (event) => {
   if (element) void action("toggle-folder", element)
 })
 
+api.onConnectionProgress?.((message) => {
+  byId("connect-progress").hidden = false
+  byId("connect-progress").textContent = message
+})
+
 byId("connect-form").addEventListener("submit", async (event) => {
   event.preventDefault()
   const button = event.submitter
@@ -186,7 +213,7 @@ byId("connect-form").addEventListener("submit", async (event) => {
     error.textContent = connectError?.message || "PhotoView could not connect this computer."
   } finally {
     button.disabled = false
-    button.textContent = "Connect to my PhotoView Archive"
+    button.textContent = "Use existing code"
   }
 })
 

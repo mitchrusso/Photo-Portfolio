@@ -1061,6 +1061,22 @@ model ArchiveAsset {
   @@index([status, updatedAt])
 }
 
+// Short-lived desktop authorization request. Only a hash of the desktop-held
+// credential is stored; the browser never receives the device credential.
+model ArchiveDesktopConnection {
+  id             String   @id
+  deviceName     String
+  agentVersion   String
+  credentialHash String
+  tokenLastFour  String
+  workspaceId    String?
+  status         String   @default("PENDING")
+  expiresAt      DateTime
+  createdAt      DateTime @default(now())
+
+  @@index([expiresAt])
+}
+
 model ArchiveSource {
   id               String              @id @default(cuid())
   workspaceId      String

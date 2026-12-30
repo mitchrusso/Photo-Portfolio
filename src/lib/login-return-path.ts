@@ -9,6 +9,8 @@ export function resolveLoginReturnPath(value: string | null | undefined) {
     return DEFAULT_LOGIN_RETURN_PATH
   }
 
+  if (/^\/archive\/connect(?:\?request=[0-9a-f-]{36})?$/i.test(normalized)) return normalized
+
   if (normalized === "/dashboard" || normalized.startsWith("/dashboard?")) {
     return normalized
   }
@@ -29,4 +31,12 @@ export function resolveSignOutRedirect(value: string | null | undefined) {
   const normalized = value?.trim() || "/login"
   if (!normalized.startsWith("/") || normalized.startsWith("//") || normalized.includes("\\")) return "/login"
   return normalized
+}
+
+// Explicit desktop confirmation must survive login even for an operator who
+// also has a subscriber workspace. All other staff logins retain the admin landing.
+export function resolveAuthenticatedLoginPath(value: string | null | undefined, systemRole: string) {
+  const path = resolveLoginReturnPath(value)
+  if (path.startsWith("/archive/connect")) return path
+  return ["SUPERADMIN", "SUPPORT"].includes(systemRole) ? "/admin" : path
 }

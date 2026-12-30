@@ -3,6 +3,7 @@ import test from "node:test"
 import {
   DEFAULT_LOGIN_RETURN_PATH,
   resolveLoginReturnPath,
+  resolveAuthenticatedLoginPath,
   WEBSITE_BUILDER_RETURN_PATH,
 } from "../src/lib/login-return-path.ts"
 
@@ -24,4 +25,21 @@ test("login return paths reject external and unrelated destinations", () => {
   assert.equal(resolveLoginReturnPath("/admin\\example.com"), DEFAULT_LOGIN_RETURN_PATH)
   assert.equal(resolveLoginReturnPath("/pricing"), DEFAULT_LOGIN_RETURN_PATH)
   assert.equal(resolveLoginReturnPath(undefined), DEFAULT_LOGIN_RETURN_PATH)
+})
+
+test("desktop connection survives login without permitting arbitrary archive redirects", () => {
+  const path = "/archive/connect?request=31be3a27-6452-4d65-a128-d702020fa632"
+  assert.equal(resolveLoginReturnPath(path), path)
+  for (const value of ["/archive/connect?request=x", `${path}&next=https://example.com`, "/archive/connect/elsewhere"]) {
+    assert.equal(resolveLoginReturnPath(value), DEFAULT_LOGIN_RETURN_PATH)
+  }
+})
+
+
+test("email confirmation preserves desktop requests for subscriber and operator accounts", () => {
+  const path = "/archive/connect?request=31be3a27-6452-4d65-a128-d702020fa632"
+  for (const role of ["USER", "SUPERADMIN", "SUPPORT"]) assert.equal(resolveAuthenticatedLoginPath(path, role), path)
+  assert.equal(resolveAuthenticatedLoginPath("/dashboard", "SUPERADMIN"), "/admin")
+  assert.equal(resolveAuthenticatedLoginPath("/dashboard", "SUPPORT"), "/admin")
+  assert.equal(resolveAuthenticatedLoginPath("/dashboard?panel=website", "USER"), WEBSITE_BUILDER_RETURN_PATH)
 })

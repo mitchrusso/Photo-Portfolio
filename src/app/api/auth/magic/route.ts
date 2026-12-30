@@ -3,7 +3,7 @@ import { validateMagicLoginToken } from "@/lib/magic-login"
 import { isSameOriginRequest } from "@/lib/request-origin"
 import { cookies } from "next/headers"
 import { NextRequest, NextResponse } from "next/server"
-import { resolveLoginReturnPath } from "@/lib/login-return-path"
+import { resolveLoginReturnPath, resolveAuthenticatedLoginPath } from "@/lib/login-return-path"
 
 const PENDING_MAGIC_LOGIN_COOKIE = "photoview_magic_login_pending"
 const PENDING_TESTIMONIAL_COOKIE = "photoview_magic_login_testimonial"
@@ -130,7 +130,7 @@ export async function POST(request: NextRequest) {
     cookieStore.delete(PENDING_MAGIC_LOGIN_COOKIE)
     cookieStore.delete(PENDING_TESTIMONIAL_COOKIE)
     cookieStore.delete(PENDING_RETURN_PATH_COOKIE)
-    const nextPath = ["SUPERADMIN", "SUPPORT"].includes(subscriber.systemRole) ? "/admin" : returnPath
+    const nextPath = resolveAuthenticatedLoginPath(returnPath, subscriber.systemRole)
     const destination = nextPath.startsWith("/dashboard") && openTestimonial ? "/dashboard?testimonial=1" : nextPath
     return NextResponse.redirect(new URL(destination, request.nextUrl.origin), { status: 303 })
   } catch (error) {

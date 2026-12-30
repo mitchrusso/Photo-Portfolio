@@ -33,6 +33,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
     redirect(returnPath)
   }
 
+  const desktopConnectionRequested = returnPath.startsWith("/archive/connect")
   const linkSent = params?.sent === "1"
   const subscriberEmail = params?.email ?? ""
   const testimonial = params?.testimonial === "1"
@@ -63,7 +64,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
               <Mail className="size-5 text-[#426b58]" />
               <h2 className="mt-3 text-base font-semibold text-[#1d2b22]">Check your inbox</h2>
               <p className="mt-2 text-sm leading-6 text-[#4f6258]">
-                If <span className="font-semibold">{subscriberEmail}</span> belongs to an eligible PhotoView.io account, a secure one-time login email is on its way. Open the newest email, select <span className="font-semibold">Log in to PhotoView.io</span>, and then confirm to open your dashboard.
+                If <span className="font-semibold">{subscriberEmail}</span> belongs to an eligible PhotoView.io account, a secure one-time login email is on its way. Open the newest email, select <span className="font-semibold">Log in to PhotoView.io</span>, and then confirm {desktopConnectionRequested ? "to return to your desktop account confirmation." : "to open your dashboard."}
               </p>
               <p className="mt-2 text-xs leading-5 text-[#687a70]">The link expires in 15 minutes and can only be used once.</p>
               <p className="mt-2 text-xs leading-5 text-[#687a70]">Delivery can take a few minutes, especially with Yahoo. Use only the newest link if you request another.</p>
@@ -78,7 +79,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             <div className="mt-6 rounded-md border border-[#ead7aa] bg-[#fffaf0] p-4">
               <LockKeyhole className="size-5 text-[#b8862e]" />
               <p className="mt-3 text-sm leading-6 text-[#625948]">
-                Enter the email used for your trial or paid subscription. We will send a secure one-time login link to that inbox before opening the dashboard.
+                {desktopConnectionRequested ? "Sign in with your PhotoView subscription email. Your secure email link will return you to the page where you confirm this computer. Keep the desktop app open; there is no connection code to copy." : "Enter the email used for your trial or paid subscription. We will send a secure one-time login link to that inbox before opening the dashboard."}
               </p>
               <p className="mt-2 text-xs leading-5 text-[#786e5d]">
                 On a private device, one successful link keeps you signed in for up to 30 days. Log out when using a shared computer.
@@ -93,7 +94,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
                     : "That secure link is invalid or has expired. Request a fresh link below."}
               </p>
             ) : null}
-            {!adminLoginRequested ? (
+            {!adminLoginRequested && !desktopConnectionRequested ? (
               <>
                 <Link
                   className="mt-5 flex min-h-11 w-full items-center justify-center rounded-md border border-[#1d2b22] bg-white px-4 text-sm font-semibold text-[#1d2b22] hover:bg-[#eef7f3]"

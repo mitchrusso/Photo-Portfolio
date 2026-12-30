@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto"
+import { hostname } from "node:os"
+import { BrowserConnection } from "./browser-connection.mjs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 
@@ -24,6 +26,8 @@ let connectionError = ""
 let accountSummary = null
 let archiveClient = null
 let accountRefreshTimer = null
+let browserConnection = null
+let accountConnectionBusy = false
 
 function trayImage() {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#dba93f"/><path d="M9 11h4l1.4-2h3.2l1.4 2h4a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Zm7 3.2a4.1 4.1 0 1 0 0 8.2 4.1 4.1 0 0 0 0-8.2Z" fill="#17241c"/></svg>`
@@ -172,22 +176,51 @@ async function setPaused(paused) {
 
 function registerIpc() {
   ipcMain.handle("archive:get-state", () => publicState())
+  ipcMain.handle("archive:cancel-connect", () => { browserConnection?.cancel(); return true })
+  ipcMain.handle("archive:connect-browser", async () => {
+    if (token) return publicState()
+    if (accountConnectionBusy) throw new Error("Finish the account connection already in progress.")
+    accountConnectionBusy = true
+    try {
+      browserConnection = new BrowserConnection({
+        openBrowser: (url) => shell.openExternal(url),
+        onProgress: (message) => send("archive:connection-progress", message),
+      })
+      const connection = await browserConnection.connect({ deviceName: hostname().slice(0, 100) || "My computer", agentVersion: APP_VERSION })
+      const client = new PhotoViewArchiveClient(connection)
+      await client.validate()
+      if (browserConnection.cancelled) throw new Error("Connection cancelled. No folders were uploaded.")
+      settings.api = connection.api
+      settings.paused = true
+      await saveSettings()
+      await store.saveToken(connection.token)
+      token = connection.token
+      await bootEngine()
+      window?.show(); window?.focus()
+      return publicState()
+    } finally { accountConnectionBusy = false }
+  })
   ipcMain.handle("archive:connect", async (_event, input) => {
-    const nextToken = typeof input?.token === "string" ? input.token.trim() : ""
-    const nextApi = typeof input?.api === "string" ? input.api.trim().replace(/\/$/, "") : "https://photoview.io"
-    if (!/^pva_[^.]+\.[A-Za-z0-9_-]{20,}$/.test(nextToken)) throw new Error("Paste the complete connection code from Settings → Archive → Create pairing in your PhotoView dashboard.")
-    if (!/^https:\/\//.test(nextApi)) throw new Error("The PhotoView address must begin with https://")
-    const client = new PhotoViewArchiveClient({ api: nextApi, token: nextToken })
-    await client.validate()
-    await store.saveToken(nextToken)
-    token = nextToken
-    settings.api = nextApi
-    settings.paused = true
-    await saveSettings()
-    await bootEngine()
-    return publicState()
+    if (accountConnectionBusy) throw new Error("Finish or cancel the browser account connection first.")
+    accountConnectionBusy = true
+    try {
+      const nextToken = typeof input?.token === "string" ? input.token.trim() : ""
+      const nextApi = typeof input?.api === "string" ? input.api.trim().replace(/\/$/, "") : "https://photoview.io"
+      if (!/^pva_[^.]+\.[A-Za-z0-9_-]{20,}$/.test(nextToken)) throw new Error("Paste the complete connection code from Settings → Archive → Connect your desktop app in your PhotoView dashboard.")
+      if (!/^https:\/\//.test(nextApi)) throw new Error("The PhotoView address must begin with https://")
+      const client = new PhotoViewArchiveClient({ api: nextApi, token: nextToken })
+      await client.validate()
+      settings.api = nextApi
+      settings.paused = true
+      await saveSettings()
+      await store.saveToken(nextToken)
+      token = nextToken
+      await bootEngine()
+      return publicState()
+    } finally { accountConnectionBusy = false }
   })
   ipcMain.handle("archive:disconnect", async () => {
+    browserConnection?.cancel()
     await stopEngine()
     await store.clearToken()
     token = null

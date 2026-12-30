@@ -433,7 +433,7 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
       const payload = await response.json().catch(() => ({}))
       if (!response.ok) throw new Error(payload.error || "PhotoView could not pair this Archive source.")
       setPairedToken(payload.token)
-      setNotice("The desktop credential is shown once. Copy it into the PhotoView Archive agent, then keep it out of notes, email, and screenshots.")
+      setNotice("Your connection code is ready above. Copy it into the desktop app; keep it out of notes, email, and screenshots.")
       await refresh(view)
     } catch (pairError) {
       setError(pairError instanceof Error ? pairError.message : "PhotoView could not pair this Archive source.")
@@ -661,6 +661,17 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
   return (
     <div className="space-y-4">
       <ArchiveFolderSyncPreview desktopDownloadsEnabled isDark={isDark} />
+        <div className={`mt-4 rounded-md border p-4 ${surface}`}>
+          <p className="text-sm font-semibold">Connect your desktop app</p>
+          <p className={`mt-1 text-xs leading-5 ${muted}`}>In the new app, click Connect my account and confirm this account in your browser. If your installed app asks for a code instead, use the older-app setup below. Connecting alone never starts an upload.</p>
+          <details className="mt-3"><summary className="cursor-pointer text-sm font-semibold">My app asks for a connection code</summary><p className={`mt-2 text-xs ${muted}`}>Name this computer and its backup, create the code, then paste it into your desktop app.</p><div className="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
+            <input className={`h-10 rounded-md border px-3 text-sm ${surface}`} onChange={(event) => setPairingDeviceName(event.target.value)} placeholder="Computer name, e.g. Studio Mac" value={pairingDeviceName} />
+            <input className={`h-10 rounded-md border px-3 text-sm ${surface}`} onChange={(event) => setPairingLabel(event.target.value)} placeholder="Folder label, e.g. Photo Archive" value={pairingLabel} />
+            <button className="h-10 rounded-md bg-[#1d2b22] px-4 text-sm font-semibold text-white disabled:opacity-60" disabled={pairingBusy} onClick={() => void pairDesktopSource()} type="button">{pairingBusy ? "Pairing…" : "Create connection code"}</button>
+          </div>
+          {pairedToken ? <div className={`mt-3 rounded-md border p-3 ${surface}`}><p className="text-xs font-semibold">Your connection code</p><code className="mt-2 block break-all rounded bg-black/5 p-2 text-xs select-all">{pairedToken}</code><p className={`mt-2 text-xs ${muted}`}>Copy this code into your desktop app. Keep it private. Nothing uploads until you choose folders and start backing up.</p></div> : null}
+          </details>
+        </div>
       <ArchiveInformationPanel isDark={isDark} retentionDays={data.retentionDays} />
       <ArchiveFileTypePolicy isDark={isDark} />
 
@@ -753,16 +764,7 @@ export function ArchiveStoragePanel({ isDark }: { isDark: boolean }) {
           <div className={`rounded-md border p-4 ${surface}`}><p className="text-sm font-semibold">By top-level folder</p><div className="mt-3 space-y-2">{Object.entries(data.summary.byFolder).length ? Object.entries(data.summary.byFolder).sort((a, b) => b[1].bytes - a[1].bytes).slice(0, 8).map(([label, item]) => <div className="flex items-center justify-between gap-4 text-xs" key={label}><span className="min-w-0 truncate">{label}</span><span className={`shrink-0 ${muted}`}>{item.files} files · {formatBytes(item.bytes)}</span></div>) : <p className={`text-xs ${muted}`}>Folder totals appear when files are uploaded with their folder structure.</p>}</div></div>
         </div>
         {data.sources.length ? <div className={`mt-4 rounded-md border p-4 ${surface}`}><p className="text-sm font-semibold">Connected sources</p><div className="mt-3 divide-y divide-current/10">{data.sources.map((source) => <div className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between" key={source.id}><div><p className="text-sm font-semibold">{source.label}</p><p className={`mt-1 text-xs ${muted}`}>{source.kind.replaceAll("_", " ").toLowerCase()} · {source.status.toLowerCase()}{source.lastSuccessfulAt ? ` · Last protected ${new Date(source.lastSuccessfulAt).toLocaleString()}` : source.lastSeenAt ? ` · Last seen ${new Date(source.lastSeenAt).toLocaleString()}` : ""}</p></div>{source.kind !== "BROWSER" && source.status !== "REVOKED" ? <div className="flex gap-2">{source.status === "PAUSED" ? <button className={`h-9 rounded-md border px-3 text-xs font-semibold ${surface}`} onClick={() => void updateSource(source.id, "resume")} type="button">Resume</button> : <button className={`h-9 rounded-md border px-3 text-xs font-semibold ${surface}`} onClick={() => void updateSource(source.id, "pause")} type="button">Pause</button>}<button className="h-9 rounded-md border border-red-300 px-3 text-xs font-semibold text-red-600" onClick={() => void updateSource(source.id, "revoke")} type="button">Revoke device</button></div> : null}</div>)}</div></div> : null}
-        <div className={`mt-4 rounded-md border p-4 ${surface}`}>
-          <p className="text-sm font-semibold">Pair a desktop folder or drive</p>
-          <p className={`mt-1 text-xs leading-5 ${muted}`}>Pairing creates a revocable, source-specific credential. The desktop agent can upload from this source and can only retrieve files assigned to a recovery job for this device.</p>
-          <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
-            <input className={`h-10 rounded-md border px-3 text-sm ${surface}`} onChange={(event) => setPairingDeviceName(event.target.value)} placeholder="Computer name, e.g. Studio Mac" value={pairingDeviceName} />
-            <input className={`h-10 rounded-md border px-3 text-sm ${surface}`} onChange={(event) => setPairingLabel(event.target.value)} placeholder="Folder label, e.g. Photo Archive" value={pairingLabel} />
-            <button className="h-10 rounded-md bg-[#1d2b22] px-4 text-sm font-semibold text-white disabled:opacity-60" disabled={pairingBusy} onClick={() => void pairDesktopSource()} type="button">{pairingBusy ? "Pairing…" : "Create pairing"}</button>
-          </div>
-          {pairedToken ? <div className={`mt-3 rounded-md border p-3 ${surface}`}><p className="text-xs font-semibold">One-time desktop credential</p><code className="mt-2 block break-all rounded bg-black/5 p-2 text-xs select-all">{pairedToken}</code><p className={`mt-2 text-xs ${muted}`}>This credential will not be shown again. Rotating it immediately disables the previous credential.</p></div> : null}
-        </div>
+
       </section>
 
       <section className={`rounded-md border p-5 shadow-sm ${surface}`}>

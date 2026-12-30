@@ -29,7 +29,7 @@ npm test
 npm run dev
 ```
 
-The app defaults to `https://photoview.io`. Create a paired desktop source in **Settings → Archive**, paste the one-time token into the app, then select one or more local folders.
+Click **Connect my account** in version 0.1.3 or later. Your browser opens the account confirmation page, preserving the return path through login when necessary. Confirm the account and computer; return to the app, which connects automatically without copying a code. Add folders and choose **Start backing up**. Connecting alone uploads nothing. Keep the app running for automatic copies. Older apps retain manual-code compatibility under **Settings → Archive → Connect your desktop app**. Release the web migration and approval page before publishing the new signed installer; the download manifest stays at the last approved release until its replacement is signed and verified. Windows remains in validation. See the Archive instructions in Ask AI How To.
 
 ## Packaging
 

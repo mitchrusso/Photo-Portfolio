@@ -28,7 +28,7 @@
           <h1>Your photo folders.<br />A private cloud copy.</h1>
           <p>Choose folders on this computer to copy to your PhotoView Archive. Your original files stay right where they are.</p>
           <ol class="setup-steps">
-            <li><span>1</span><div><strong>Connect your PhotoView account</strong><small>Get a connection code from your signed-in PhotoView dashboard, then paste it here.</small></div></li>
+            <li><span>1</span><div><strong>Connect your PhotoView account</strong><small>Confirm your account in your browser. This app connects automatically; there is no code to copy.</small></div></li>
             <li><span>2</span><div><strong>Choose folders to back up</strong><small>Select folders on this computer or an attached drive. Review your selection before uploading.</small></div></li>
             <li><span>3</span><div><strong>Start backing up</strong><small>Watch the first upload. After that, new and changed supported files are copied automatically while this app is running.</small></div></li>
           </ol>
@@ -39,21 +39,22 @@
           <h2>Connect to your Archive</h2>
           <p class="panel-help">Link this computer to the private Archive in your PhotoView account.</p>
           <div class="connection-instructions">
-            <strong>First, get your connection code</strong>
-            <button class="secondary" data-action="open-dashboard" type="button">Open PhotoView to get my code ↗</button>
+            <strong>Use your PhotoView account</strong>
             <ol>
-              <li>Sign in with the email you use for your PhotoView subscription.</li>
-              <li>In <strong>Settings → Archive</strong>, find <strong>Pair a desktop folder or drive</strong>.</li>
-              <li>Enter a computer name and folder label, then click <strong>Create pairing</strong>.</li>
-              <li>Copy the code shown there and return to this app.</li>
+              <li>Click <strong>Connect my account</strong> below.</li>
+              <li>Your browser opens. Sign in only if needed, check your account, then choose <strong>Connect this computer</strong>.</li>
+              <li>Return here. The app connects automatically and shows your folder controls.</li>
             </ol>
           </div>
-          <label for="token-input">Paste your connection code</label>
-          <textarea id="token-input" rows="2" spellcheck="false" autocomplete="off" placeholder="Paste the code from your PhotoView dashboard" aria-describedby="code-help" required></textarea>
-          <p id="code-help" class="panel-help">This private code lets this computer upload to your Archive and retrieve files you assign to it for recovery. Keep it private; it is not your password.</p>
           <p id="connect-error" class="form-error" role="alert" hidden></p>
-          <button class="primary" type="submit">Connect to my PhotoView Archive</button>
+          <button id="browser-connect-button" class="primary" data-action="connect-browser" type="button">Connect my account</button>
+          <button id="cancel-connect-button" class="secondary" data-action="cancel-connect" type="button" hidden>Cancel connection</button>
           <p id="connect-progress" class="panel-help" role="status" hidden></p>
+          <details class="panel-help"><summary>Already have a connection code? (Older setup)</summary>
+            <label for="token-input">Connection code</label>
+            <textarea id="token-input" rows="2" spellcheck="false" autocomplete="off" placeholder="Paste an existing connection code"></textarea>
+            <button class="secondary" type="submit">Use existing code</button>
+          </details>
           <p class="panel-help">Next: choose your folders. Nothing uploads until you click Start backing up.</p>
         </form>
       </section>

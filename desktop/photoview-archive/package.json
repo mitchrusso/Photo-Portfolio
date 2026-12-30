@@ -1,6 +1,6 @@
 {
   "name": "photoview-archive-desktop",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "One-way folder synchronization and verified recovery for PhotoView Archive",
   "author": "PhotoView.io",
   "license": "UNLICENSED",
