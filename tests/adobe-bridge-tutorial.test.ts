@@ -28,6 +28,7 @@ test("Larry Odom's reviewed Adobe Bridge tutorial is exposed as a publishing res
 
   const webpStep = tutorial.steps.find((step) => step.heading === "Process your images in WebP format")
   assert.ok(webpStep)
+  assert.ok(tutorial.screenshot)
   assert.equal(tutorial.screenshot.src, "/tutorials/adobe-bridge-photoview-publish-markup.webp")
   assert.match(tutorial.screenshot.caption, /Settings > Imports > Adobe Bridge/)
 })
@@ -37,6 +38,7 @@ test("the tutorial publishes only reviewed image assets and no submitted action 
   const images = [tutorial.screenshot, ...tutorial.steps.flatMap((step) => step.image ? [step.image] : [])]
   assert.equal(images.length, 3)
   for (const image of images) {
+    assert.ok(image)
     assert.match(image.src, /^\/tutorials\/[a-z0-9-]+\.webp$/)
     assert.ok(image.alt.length > 20)
     assert.ok(image.caption.length > 20)

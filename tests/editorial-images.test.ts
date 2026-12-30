@@ -29,10 +29,15 @@ test("every article has a unique hero image and verified dimensions", () => {
   }
 })
 
-test("every tutorial uses its own screenshot", () => {
-  const screenshotSources = productTutorials.map((tutorial) => tutorial.screenshot.src)
+test("illustrated tutorials use unique screenshots; text-only workflow guides do not invent screenshots", () => {
+  const illustrated = productTutorials.filter((tutorial) => tutorial.screenshot)
+  for (const tutorial of productTutorials.filter((item) => !item.screenshot)) {
+    assert.equal(tutorial.category, "Archive, proofing, and presentation")
+    assert.ok(tutorial.steps.length >= 4)
+  }
+  const screenshotSources = illustrated.map((tutorial) => tutorial.screenshot!.src)
 
   assert.equal(new Set(screenshotSources).size, screenshotSources.length)
-  assert.ok(productTutorials.every((tutorial) => tutorial.screenshot.alt.length > 0))
-  assert.ok(productTutorials.every((tutorial) => tutorial.screenshot.caption.length > 0))
+  assert.ok(illustrated.every((tutorial) => tutorial.screenshot!.alt.length > 0))
+  assert.ok(illustrated.every((tutorial) => tutorial.screenshot!.caption.length > 0))
 })

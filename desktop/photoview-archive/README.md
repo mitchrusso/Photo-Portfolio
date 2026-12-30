@@ -29,7 +29,7 @@ npm test
 npm run dev
 ```
 
-The app defaults to `https://photoview.io`. Create a paired desktop source in **Settings → Archive**, paste the one-time token into the app, then select one or more local folders.
+The app connects to PhotoView. In **Settings → Archive → Pair a desktop folder or drive**, enter a computer name and folder label, choose **Create pairing**, and copy the private connection code. Paste it into **Paste your connection code**, select **Connect to my PhotoView Archive**, add folders, then **Start backing up**. Connecting alone uploads nothing. Keep the app running for automatic copies. Subscriber downloads currently offer the Mac beta; Windows remains in validation. See `/tutorials/archive-desktop` for the complete subscriber guide.
 
 ## Packaging
 

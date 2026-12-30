@@ -5,17 +5,19 @@ import { ArrowRight, BookOpenCheck, Clock3, MonitorSmartphone } from "lucide-rea
 import { SiteFooter } from "@/components/site/site-footer"
 import { SiteHeader } from "@/components/site/site-header"
 import { JsonLd } from "@/components/seo/json-ld"
+import { HelpTaskLibrary } from "@/components/ai/help-task-library"
+import { aiHelpRecipes } from "@/lib/ai-help-recipes"
 import { productTutorials } from "@/data/product-tutorials"
 
 export const metadata: Metadata = {
   title: "PhotoView.io Help Center: Tutorials and Guides",
   description:
-    "Explore illustrated PhotoView tutorials for building a photography website and publishing finished photographs from Adobe tools.",
+    "Step-by-step PhotoView help for websites, Archive uploads and recovery, desktop sync, client proofing, and mobile presentation.",
   alternates: {
     canonical: "/tutorials",
   },
   openGraph: {
-    description: "Explore illustrated PhotoView tutorials for building a photography website and publishing finished photographs from Adobe tools.",
+    description: "Step-by-step PhotoView help for websites, Archive uploads and recovery, desktop sync, client proofing, and mobile presentation.",
     images: [{ alt: "PhotoView Help Center and tutorials", height: 630, url: "/opengraph-image", width: 1200 }],
     siteName: "PhotoView.io",
     title: "PhotoView.io Help Center: Tutorials and Guides",
@@ -28,6 +30,7 @@ export const metadata: Metadata = {
 export default function TutorialsPage() {
   const tutorials = [...productTutorials].sort((left, right) => left.order - right.order)
   const series = [
+    { category: "Archive, proofing, and presentation" as const, description: "Complete workflows for private backups, retrieval, client reviews, and photo presentation, with checks before you finish.", kicker: "Start with a task", title: "Archive, proofing, and presentation" },
     {
       category: "Build your website" as const,
       description: "Start with the beginner’s tour, then work through identity, layout, content, responsive review, custom-domain setup, publishing, and public verification.",
@@ -74,7 +77,7 @@ export default function TutorialsPage() {
                 Build and publish your photography with confidence.
               </h1>
               <p className="mt-5 max-w-3xl text-lg leading-8 text-[#5f594f]">
-                Follow the Website Builder series in order, or choose a focused publishing workflow for the tool you use. Every lesson includes what to prepare, current controls, and a practical completion checklist.
+                Choose a complete workflow below, or search the task library for a specific button or result. Each lesson explains what to prepare, what to do, and how to check the result.
               </p>
             </div>
             <div className="grid gap-3 rounded-md border border-[#d7cec0] bg-white p-5 shadow-sm sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
@@ -90,8 +93,8 @@ export default function TutorialsPage() {
               </div>
               <div>
                 <MonitorSmartphone className="size-5 text-[#b37a1a]" />
-                <p className="mt-2 text-2xl font-semibold">Real screens</p>
-                <p className="text-sm text-[#6f685d]">desktop + mobile</p>
+                <p className="mt-2 text-2xl font-semibold">Practical steps</p>
+                <p className="text-sm text-[#6f685d]">with completion checks</p>
               </div>
             </div>
           </div>
@@ -100,6 +103,7 @@ export default function TutorialsPage() {
 
       <section className="px-6 py-12 md:px-10">
         <div className="mx-auto max-w-6xl">
+          <HelpTaskLibrary recipes={aiHelpRecipes} />
           <div className="space-y-14">
             {series.map((section) => {
               const sectionTutorials = tutorials.filter((tutorial) => tutorial.category === section.category)
@@ -118,7 +122,7 @@ export default function TutorialsPage() {
                   <div className="grid gap-5 md:grid-cols-2">
                     {sectionTutorials.map((tutorial) => (
                       <article className="group flex min-h-[390px] flex-col overflow-hidden rounded-md border border-[#ded8cc] bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md" key={tutorial.slug}>
-                        <div className="flex aspect-[16/9] items-center justify-center overflow-hidden border-b border-[#ded8cc] bg-[#e9e5dd]">
+                        {tutorial.screenshot ? <div className="flex aspect-[16/9] items-center justify-center overflow-hidden border-b border-[#ded8cc] bg-[#e9e5dd]">
                           <Image
                             alt={tutorial.screenshot.alt}
                             className="h-full w-full object-contain"
@@ -127,7 +131,7 @@ export default function TutorialsPage() {
                             src={tutorial.screenshot.src}
                             width={1600}
                           />
-                        </div>
+                        </div> : null}
                         <div className="flex flex-1 flex-col p-6">
                           <div className="flex items-center justify-between gap-4 text-xs uppercase tracking-[0.16em] text-[#8a8175]">
                             <span>{tutorial.category}</span>

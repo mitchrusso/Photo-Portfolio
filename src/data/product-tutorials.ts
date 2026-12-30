@@ -1,3 +1,5 @@
+import { featureHelpGuides } from "../lib/feature-help-guides.ts"
+
 export type ProductTutorial = {
   slug: string
   order: number
@@ -5,14 +7,14 @@ export type ProductTutorial = {
   summary: string
   outcome: string
   readTime: string
-  category: "Build your website" | "Publish from Adobe"
+  category: "Build your website" | "Publish from Adobe" | "Archive, proofing, and presentation"
   author?: {
     name: string
     note: string
   }
   beforeYouStart: string[]
   checklist: string[]
-  screenshot: {
+  screenshot?: {
     src: string
     alt: string
     caption: string
@@ -32,6 +34,11 @@ export type ProductTutorial = {
 }
 
 export const productTutorials: ProductTutorial[] = [
+  ...featureHelpGuides.map((guide, index): ProductTutorial => ({
+    slug: guide.id, order: 100 + index, title: guide.title, summary: guide.summary,
+    outcome: guide.check[0], readTime: "6 min", category: "Archive, proofing, and presentation",
+    beforeYouStart: guide.before, checklist: guide.check, steps: guide.steps,
+  })),
   {
     slug: "my-website-beginners-tour",
     order: 1,

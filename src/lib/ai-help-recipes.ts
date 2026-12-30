@@ -1,8 +1,12 @@
+import { SUBSCRIBER_SHOWCASE_ENABLED } from "./release-flags.ts"
+import { featureHelpGuides } from "./feature-help-guides.ts"
+
 export type AiHelpRecipe = {
   id: string
   topic: string
   questions: string[]
   steps: string[]
+  guideHref?: string
 }
 
 export type RankedAiHelpRecipe = {
@@ -15,7 +19,7 @@ export type RankedAiHelpRecipe = {
  * Keep each answer to one action per step and no more than four steps.
  */
 export const aiHelpRecipes: AiHelpRecipe[] = [
-  { id: "client-selections", topic: "Client photo selections and private notes", questions: ["collect client selections", "client proofing", "review client notes"], steps: ["Open Settings → Portfolio and choose the client’s portfolio.", "Enable Client photo selections and optional private notes, then save.", "Share the portfolio using its existing access controls.", "Open Client reviews notifications or Review client choices to see responses and completion status."] },
+  ...featureHelpGuides.map((guide) => ({ id: guide.id, topic: guide.title, questions: guide.questions, steps: guide.quickSteps, guideHref: `/tutorials/${guide.id}` })),
   { id: "start-tour", topic: "Getting started", questions: ["start here tour", "get started", "first portfolio"], steps: ["Open Dashboard and select Start Here Tour.", "Open or create one portfolio.", "Upload 10 to 25 photographs.", "Set a cover and review the public link."] },
   { id: "photoview-structure", topic: "How PhotoView is organized", questions: ["photoview works very differently", "difference between library portfolio and gallery", "libraries portfolios and galleries", "library portfolios galleries", "how photoview is organized", "confused about portfolios and galleries"], steps: ["Watch the PhotoView introduction: https://youtu.be/4snxazGsOy0", "Use the Library as the central collection of photographs across the account.", "Use Galleries to group related Portfolios by subject, trip, client, project, or collection.", "Publish selected Portfolios through one or more Websites without duplicating the photo files."] },
   { id: "open-library", topic: "Library organization", questions: ["open library", "organize all photos", "photo library"], steps: ["Select Library in the left menu.", "Search or filter the photographs.", "Select a photograph to open its details."] },
@@ -43,22 +47,20 @@ export const aiHelpRecipes: AiHelpRecipe[] = [
   { id: "info-pane", topic: "Info pane", questions: ["show info pane", "hide info pane", "photo info panel", "open info by default"], steps: ["Open the portfolio.", "Open Settings > Portfolio.", "Turn the Info pane on.", "Choose Open by default if visitors should see it immediately; they can still hide and reopen it."] },
   { id: "mobile-view", topic: "Mobile viewing", questions: ["view portfolio on phone", "swipe photos", "mobile viewing"], steps: ["Open the public portfolio on the phone.", "Tap a photograph for full-screen viewing.", "Swipe left or right through the sequence."] },
   { id: "phone-import", topic: "Mobile importing", questions: ["import from phone", "phone import", "mobile import"], steps: ["Open Settings > Imports > Phone.", "Choose photographs or video.", "Clear any unwanted thumbnails.", "Name and create the portfolio."] },
-  { id: "mobile-companion", topic: "Mobile companion links", questions: ["mobile companion", "add photoview to phone", "phone home screen"], steps: ["Open Settings > Mobile.", "Choose the public portfolios to include.", "Copy or send the companion link.", "Open it on the phone and choose Add to Home Screen."] },
   { id: "portfolio-access", topic: "Portfolio access and visitor controls", questions: ["make portfolio public", "private link", "password protect portfolio", "two factor portfolio", "visitor access"], steps: ["Open Settings > Portfolio.", "Choose Public, Private link, or Password.", "Set password or email verification when needed.", "Copy the resulting public link."] },
-  { id: "allow-downloads", topic: "Portfolio access and visitor controls", questions: ["allow downloads", "disable downloads", "portfolio downloads"], steps: ["Open Settings > Portfolio.", "Find the download control.", "Turn downloads on or off."] },
+  { id: "allow-downloads", topic: "Portfolio access and visitor controls", questions: ["allow downloads", "disable downloads", "portfolio downloads"], steps: ["Open Settings > Portfolio.", "Expand Right-Click Capture/Downloads.", "Turn downloads on or off."] },
   { id: "share-link", topic: "Sharing portfolios and photos", questions: ["share portfolio", "copy portfolio link", "share photo", "qr code"], steps: ["Open Settings > Sharing.", "Choose the portfolio or photographs.", "Copy the link or open QR code.", "Send or place the saved link or code."] },
   { id: "social-campaign", topic: "Running an automated social media campaign", questions: ["create social campaign", "schedule social posts", "activate campaign"], steps: ["Open Settings > Scheduler.", "Choose photographs and connected accounts.", "Set the timing and review every post.", "Select Activate when ready."] },
   { id: "embed-portfolio", topic: "Embedding portfolios", questions: ["embed portfolio", "iframe", "embed on website", "shopify embed"], steps: ["Open Settings > Sharing.", "Create or select an embed profile.", "Choose its portfolio or photographs.", "Copy the iframe into the outside website."] },
   { id: "responsive-width", topic: "Responsive website width", questions: ["website width", "adaptive width", "full screen width"], steps: ["Open My Website > Template controls.", "Choose Adaptive Width or Full Screen.", "Preview desktop and mobile.", "Save and publish."] },
-  { id: "scroll-stack", topic: "Scroll Stack portfolio cards", questions: ["scroll stack", "portfolio cards", "scrolling cards"], steps: ["Open My Website.", "Choose a template that supports Scroll Stack.", "Set the portfolio section display to Scroll Stack.", "Preview and publish."] },
   { id: "image-frame", topic: "Website image frames", questions: ["remove hero frame", "remove gold border", "image frame", "frame thickness"], steps: ["Open My Website > Template controls.", "Under Image frame, choose None or another style.", "Adjust frame thickness when available.", "Save and publish."] },
   { id: "custom-page", topic: "Custom website pages", questions: ["create custom page", "add website page", "custom website page"], steps: ["Open My Website.", "Add or select Custom page.", "Enter the page title and content.", "Save and publish."] },
   { id: "article-submenu", topic: "Custom website pages", questions: ["put custom page under articles", "articles submenu", "group article pages"], steps: ["Open My Website and select the custom article page.", "Turn on Show navigation link.", "Under Menu location, choose Under Articles submenu.", "Save and publish."] },
-  { id: "showcase-submit", topic: "Sharing", questions: ["submit photo to showcase", "share with other photographers", "public photo discovery"], steps: ["Make the source portfolio public and published.", "Open the portfolio and select the photograph.", "Choose Submit to Showcase.", "Visit PhotoView.io Showcase to confirm the opt-in listing."] },
+  { id: "showcase-submit", topic: "Sharing", questions: ["submit photo to showcase", "share with other photographers", "public photo discovery"], steps: SUBSCRIBER_SHOWCASE_ENABLED ? ["Make the source portfolio public and published.", "Open the portfolio and select the photograph.", "Choose Submit to Showcase.", "Visit PhotoView.io Showcase to confirm the opt-in listing."] : ["Subscriber Showcase is not currently released; there is no available Submit to Showcase control.", "Use Settings → Sharing to share your portfolio link instead."] },
   { id: "reuse-photo-details", topic: "Library", questions: ["copy previous photo details", "reuse metadata", "populate details from last image"], steps: ["Open Library and select the next photograph.", "Choose Use previous photo details.", "Change any fields that differ.", "Select Save changes."] },
   { id: "email-signup-form", topic: "Email signup forms", questions: ["add email signup", "newsletter form", "mailchimp form", "aweber form", "convertkit form", "kit signup", "mailerlite form", "email opt in"], steps: ["Open My Website > Home page blocks.", "Select Email signup form.", "Paste the form code or hosted form link from your email provider.", "Save, preview, and publish."] },
   { id: "hide-photo-navigation-arrows", topic: "Photo navigation arrows", questions: ["hide photo arrows", "hide navigation arrows", "remove next previous buttons", "turn off left right arrows"], steps: ["Open My Website > Template controls.", "Turn on Hide onscreen photo navigation arrows.", "Save and publish the website.", "Desktop arrow keys and mobile swiping will continue to work."] },
-  { id: "accordion-story", topic: "Accordion story", questions: ["accordion story", "accordion page", "expandable story"], steps: ["Open My Website.", "Choose the Accordion Story template or section.", "Add the story headings and text.", "Preview and publish."] },
+  { id: "accordion-story", topic: "Accordion story", questions: ["accordion story", "accordion page", "expandable story"], steps: ["Open My Website.", "Expand Accordion story and turn on Show on website.", "Add the story headings and text.", "Preview and publish."] },
   { id: "website-background", topic: "Multiple website backgrounds", questions: ["upload website background", "change background image", "saved backgrounds"], steps: ["Open My Website > Template controls.", "Upload or select a saved background.", "Adjust brightness or Screen back.", "Save and publish."] },
   { id: "create-website", topic: "Managing multiple websites", questions: ["create another website", "create website draft", "multiple websites", "create free draft"], steps: ["Open Settings > My Websites.", "Select Create free draft.", "Name the website.", "Open it from the My Website menu."] },
   { id: "activate-website", topic: "Managing multiple websites", questions: ["activate website", "publish additional website", "make website live"], steps: ["Open Settings > My Websites.", "Select the draft.", "Open Activate this website.", "Choose its address and complete activation."] },
@@ -69,7 +71,7 @@ export const aiHelpRecipes: AiHelpRecipe[] = [
   { id: "new-features", topic: "What's new notifications", questions: ["what is new", "new features", "feature notifications", "whats new"], steps: ["Select the bell in the dashboard header.", "Open a PhotoView update.", "Follow its link to the related control."] },
   { id: "testimonial-bell", topic: "share a PhotoView testimonial", questions: ["testimonial where is the bell", "where is the testimonial bell", "where is ring the bell", "provide a testimonial where is the bell"], steps: ["Leave the My Website builder and open Library, a portfolio, or Settings from the left menu.", "In the main dashboard header beside the page title, select the red bell-and-hammer button labeled Ring the Bell.", "Add a headshot and your testimonial, then grant permission to feature them.", "Select Ring the Bell & Share."] },
   { id: "social-settings", topic: "Social Settings", questions: ["add social links", "social settings", "connect social account", "instagram profile"], steps: ["Open Settings > Social Settings.", "Enter each public profile URL.", "Save the settings."] },
-  { id: "watermark", topic: "Watermarks", questions: ["add watermark", "custom watermark", "watermark photos", "watermark font", "watermark placement"], steps: ["Open Settings > Portfolio.", "Turn on Watermark public view.", "Choose text, uploaded logo, or both.", "Choose a font when text is enabled, use the placement preview, set size and opacity, then save."] },
+  { id: "watermark", topic: "Watermarks", questions: ["add watermark", "custom watermark", "watermark photos", "watermark font", "watermark placement"], steps: ["Open Settings > Portfolio.", "Turn on Watermark public view.", "Choose text, uploaded logo, or both.", "Set text color and font, placement, size, and opacity; save and check the public view. Originals are unchanged."] },
   { id: "homepage-hero", topic: "Homepage design", questions: ["change homepage hero", "hero image", "hero video", "rotate cover images"], steps: ["Open Settings > Design > Home page Hero.", "Choose Hero video, Rotate cover images, or Static image.", "Select the media and dimming.", "Preview and save."] },
   { id: "gallery-presentation-template", topic: "Gallery presentation templates", questions: ["gallery template", "gallery presentation template", "sidecar browse", "live gallery preview", "settings design template"], steps: ["Open Settings > Design.", "Select a Gallery template, such as Sidecar Browse.", "Review it in Live gallery preview and choose the Preview portfolio you want to display.", "Select Save to apply it to your public portfolio grid."] },
   { id: "choose-template", topic: "Templates and layout", questions: ["change website template", "choose website template", "website layout", "website template filmstrip"], steps: ["Open My Website.", "Choose a website template from the filmstrip.", "Keep current settings or apply recommended settings.", "Preview and publish."] },
@@ -80,14 +82,14 @@ export const aiHelpRecipes: AiHelpRecipe[] = [
   { id: "lightroom-key", topic: "Imports", questions: ["lightroom api key", "private import key", "lightroom key expired"], steps: ["Open Settings > Imports > Lightroom.", "Turn on Lightroom imports.", "Select Generate key, then Copy.", "Paste it into Lightroom's API Key field."] },
   { id: "adobe-bridge-publish", topic: "Imports", questions: ["adobe bridge", "bridge publish extension", "publish from bridge", "bridge export"], steps: ["Open Settings > Imports > Adobe Bridge.", "Download the extension and follow its README to install the startup script.", "Select finished photographs in Bridge, then choose Tools > PhotoView.io > Publish selected photos.", "Paste the PhotoView URL and private key, choose a portfolio, and select Publish."] },
   { id: "smart-folder", topic: "Imports", questions: ["create smart folder", "smart folder setup", "sync external drive", "sync google drive"], steps: ["Open Settings > Imports > Smart Folders.", "Enable Smart Folder imports.", "Add a route from one local folder to one portfolio.", "Copy and run the watcher command."] },
-  { id: "smugmug-import", topic: "Imports", questions: ["import smugmug", "connect smugmug", "smugmug galleries"], steps: ["Open Settings > Imports > SmugMug Import.", "Select Connect SmugMug and approve access.", "Choose the galleries.", "Select Import."] },
+  { id: "smugmug-import", topic: "Imports", questions: ["import smugmug", "connect smugmug", "smugmug galleries"], steps: ["Open Settings > Imports > SmugMug Import.", "Choose a downloaded SmugMug gallery ZIP, or Connect SmugMug if the direct connection is available.", "Confirm the destination and selection.", "Import, then review the private draft before sharing."] },
   { id: "ai-curation", topic: "AI curation help", questions: ["ai portfolio assistant", "suggest cover", "ai description", "ai captions", "duplicate review"], steps: ["Open a portfolio.", "Open AI Portfolio Assistant.", "Choose the suggestion you want.", "Review it before selecting Apply or Use."] },
   { id: "social-copy", topic: "Social Sharing Assistant", questions: ["write sharing copy", "social sharing assistant", "social caption"], steps: ["Open a portfolio > AI Portfolio Assistant.", "Choose Write sharing copy.", "Select Copy beside the platform draft.", "Paste it into the selected platform."] },
   { id: "report-issue", topic: "Sending feedback or reporting a bug", questions: ["report bug", "send feedback", "feature request", "contact support"], steps: ["Select Bug/Feature Request in the lower-left corner.", "Choose Bug, Improvement, Question, or Feedback.", "Describe the issue and attach evidence when useful.", "Select Submit."] },
   { id: "dmca", topic: "Copyright complaints and DMCA notices", questions: ["dmca notice", "copyright complaint", "stolen photo"], steps: ["Open photoview.io/copyright.", "Collect the required work, URL, contact, signature, and legal statements.", "Email the notice to support@photoview.io."] },
   { id: "manage-billing", topic: "Account and billing", questions: ["manage billing", "change plan", "replace payment card", "cancel subscription", "billing portal"], steps: ["Open Settings > My Account.", "Open Billing controls.", "Choose plan, payment-card, portal, or cancellation action.", "Complete the secure Stripe screen when opened."] },
   { id: "referral", topic: "Referral storage bonuses", questions: ["referral link", "earn storage", "refer photographer"], steps: ["Open My Account or select Earn more storage.", "Copy the personal referral link.", "Send it to the photographer.", "The 1 GB bonus applies after their first paid subscription."] },
-  { id: "archival-storage", topic: "PhotoView Archive storage and restoration", questions: ["archive raw files", "back up tiff masters", "restore archived original", "full archival storage"], steps: ["Open Settings > Archive.", "Choose files or a folder, set matching-name behavior, and keep the page open through verification.", "Choose Restore a copy for a verified local copy; the archived original remains stored.", "Recover files within 30 days, or complete secure email verification before permanent deletion."] },
+  { id: "visitor-favorites", topic: "Visitor favorites and client proofing", questions: ["visitor favorites", "personal bookmarks", "favorites versus proofing", "do favorites notify me"], steps: ["Choose the portfolio and open Settings → Portfolio → Visitor favorites.", "Let visitors favorite images enables personal bookmarks saved only in their browser.", "Favorites do not send choices or comments to the photographer.", "Use Client proofing and selections when you need saved Yes/No choices, private comments, and submitted reviews."] },
   { id: "storage", topic: "Storage usage", questions: ["check storage", "storage usage", "storage limit", "what counts toward storage"], steps: ["Open Settings > Storage or My Account.", "Review used storage and plan capacity.", "Open Library to remove unneeded stored assets."] },
 ]
 
@@ -126,12 +128,22 @@ export function findRelevantAiHelpRecipes(question: string, limit = 3) {
     .map(({ recipe }) => recipe)
 }
 
+const legacyTopicRecipes: Record<string, string> = {
+  "Client photo selections and private notes": "proofing-setup",
+  "Mobile companion links": "mobile-companion-viewing",
+  "Scroll Stack portfolio cards": "template-review",
+  "PhotoView Archive storage and restoration": "archive-upload",
+}
+
 export function findDefaultAiHelpRecipeForTopic(topic: string) {
-  return aiHelpRecipes.find((recipe) => recipe.topic === topic) ?? null
+  return aiHelpRecipes.find((recipe) => recipe.topic === topic || recipe.id === legacyTopicRecipes[topic]) ?? null
 }
 
 export function formatAiHelpRecipeAnswer(recipe: AiHelpRecipe) {
   return recipe.steps.map((step, index) => `${index + 1}. ${step}`).join("\n")
 }
 
-export const subscriberFeatureHelpCoverage = aiHelpRecipes.map(({ id, topic }) => ({ id, topic }))
+export const subscriberFeatureHelpCoverage = [
+  ...aiHelpRecipes.map(({ id, topic }) => ({ id, topic })),
+  ...Object.entries(legacyTopicRecipes).map(([topic, id]) => ({ id, topic })),
+]

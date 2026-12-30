@@ -99,6 +99,7 @@ export async function POST(request: Request) {
   if (recipe) {
     return NextResponse.json({
       answer: formatAiHelpRecipeAnswer(recipe),
+      guideHref: recipe.guideHref,
       mode: "verified",
       note: "These steps come directly from PhotoView.io's verified task guide.",
     })
@@ -111,6 +112,7 @@ export async function POST(request: Request) {
       answer: defaultRecipe
         ? formatAiHelpRecipeAnswer(defaultRecipe)
         : formatConciseAiHelpTopicAnswer(canonicalTopic),
+      guideHref: defaultRecipe?.guideHref,
       mode: "verified",
       note: "This answer comes directly from PhotoView.io's verified feature guide.",
     })

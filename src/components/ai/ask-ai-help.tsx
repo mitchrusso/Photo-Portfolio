@@ -5,6 +5,12 @@ import { FormEvent, useState } from "react"
 import { createPortal } from "react-dom"
 
 const suggestedQuestions = [
+  "How do I upload to Archive?",
+  "How do I restore archived files?",
+  "How do I enable client proofing?",
+  "Where are client comments?",
+  "How do I set up desktop folder sync?",
+  "How do I use the mobile companion?",
   "How do I build my website?",
   "How do I activate another website?",
   "How do I create an Accordion story?",
@@ -28,6 +34,7 @@ export function AskAiHelp({ buttonClassName, buttonTitle = "Ask AI How To", help
   const [isOpen, setIsOpen] = useState(false)
   const [question, setQuestion] = useState("")
   const [answer, setAnswer] = useState("")
+  const [guideHref, setGuideHref] = useState("")
   const [note, setNote] = useState("")
   const [status, setStatus] = useState<"idle" | "asking" | "error">("idle")
 
@@ -40,6 +47,7 @@ export function AskAiHelp({ buttonClassName, buttonTitle = "Ask AI How To", help
     setStatus("asking")
     setAnswer("")
     setNote("")
+    setGuideHref("")
 
     try {
       const response = await fetch("/api/ai/help", {
@@ -47,7 +55,7 @@ export function AskAiHelp({ buttonClassName, buttonTitle = "Ask AI How To", help
         headers: { "Content-Type": "application/json" },
         method: "POST",
       })
-      const payload = await response.json() as { answer?: string; error?: string; note?: string }
+      const payload = await response.json() as { answer?: string; error?: string; note?: string; guideHref?: string }
 
       if (!response.ok) {
         throw new Error(payload.error ?? "AI help is unavailable.")
@@ -55,6 +63,7 @@ export function AskAiHelp({ buttonClassName, buttonTitle = "Ask AI How To", help
 
       setAnswer(payload.answer ?? "I do not have an answer for that yet.")
       setNote(payload.note ?? "")
+      setGuideHref(payload.guideHref?.startsWith("/tutorials/") ? payload.guideHref : "")
       setStatus("idle")
     } catch (error) {
       setAnswer(error instanceof Error ? error.message : "AI help is unavailable.")
@@ -77,8 +86,9 @@ export function AskAiHelp({ buttonClassName, buttonTitle = "Ask AI How To", help
             </p>
             <h2 className="mt-2 text-xl font-semibold">Ask AI How To...</h2>
             <p className="mt-1 text-sm leading-5 text-[#6f685d]">
-              Ask about every subscriber feature, including setup, My Website, Library organization, portfolios, imports, video, covers, captions, sharing, external website embeds, social campaigns, mobile viewing, billing, storage, watermarks, or AI portfolio tools.
+              Ask about every subscriber feature, including setup, My Website, Library organization, portfolios, imports, video, covers, captions, sharing, external website embeds, social campaigns, mobile viewing, billing, Archive upload and recovery, desktop backup, client proofing, watermarks, or AI portfolio tools.
             </p>
+            <a className="mt-2 inline-block text-sm font-semibold underline" href="/tutorials" target="_blank" rel="noopener noreferrer">Open step-by-step Help Center</a>
           </div>
           <button
             aria-label="Close AI help"
@@ -132,6 +142,7 @@ export function AskAiHelp({ buttonClassName, buttonTitle = "Ask AI How To", help
                   <p className="whitespace-pre-wrap text-sm leading-6 text-[#4f4a42]">{answer}</p>
                 </div>
               )}
+              {guideHref && <a className="mt-3 inline-block text-sm font-semibold underline" href={guideHref} target="_blank" rel="noopener noreferrer">Read the complete step-by-step guide</a>}
               {note && <p className="mt-3 text-xs leading-5 text-[#8a7760]">{note}</p>}
             </div>
           )}

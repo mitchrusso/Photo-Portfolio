@@ -1,8 +1,11 @@
+import { featureHelpGuides } from "./feature-help-guides.ts"
+
 import type { WebsiteSectionOrderKey } from "./website-builder-rules"
 
 export type WebsiteControlTarget = "body" | "content" | "headline" | "media" | "section" | "visibility"
 export type SettingsWalkthroughTab = "setup" | "account" | "websites" | "design" | "sharing" | "scheduler" | "gallery" | "imports" | "mobile" | "archive" | "storage"
-export type WebsiteWalkthroughGoal = "about-contact" | "accordion-story" | "custom-domain" | "embed" | "first-site" | "gear" | "homepage" | "lead-capture" | "library-details" | "portfolio" | "publish" | "settings-overview" | "social-campaign" | "start-here" | "whats-new"
+export type FeatureHelpTourGoal = "archive-upload" | "archive-desktop" | "archive-recovery" | "proofing-setup" | "mobile-companion-viewing" | "template-review"
+export type WebsiteWalkthroughGoal = FeatureHelpTourGoal | "about-contact" | "accordion-story" | "custom-domain" | "embed" | "first-site" | "gear" | "homepage" | "lead-capture" | "library-details" | "portfolio" | "publish" | "settings-overview" | "social-campaign" | "start-here" | "whats-new"
 export type WebsiteWalkthroughDestination =
   | { control: WebsiteControlTarget; kind: "section"; sectionKey: WebsiteSectionOrderKey }
   | { kind: "panel"; panel: "library" | "photos" | "website" }
@@ -28,9 +31,16 @@ export type WebsiteWalkthrough = {
   title: string
 }
 
+export const featureHelpTourGoals: FeatureHelpTourGoal[] = ["archive-upload", "archive-desktop", "archive-recovery", "proofing-setup", "mobile-companion-viewing", "template-review"]
+const featureHelpTourOptions = featureHelpTourGoals.map((goal) => {
+  const guide = featureHelpGuides.find((item) => item.id === goal)!
+  return { goal, label: guide.title, note: guide.summary }
+})
+
 export const websiteWalkthroughGoalOptions: Array<{ goal: WebsiteWalkthroughGoal; label: string; note: string }> = [
+  ...featureHelpTourOptions,
   { goal: "start-here", label: "Start Here: Tour PhotoView.io", note: "The complete recommended path from first upload to sharing" },
-  { goal: "whats-new", label: "Tour the newest features", note: "Custom domains, Lightroom 50 MB transfers, multiple backgrounds, About video, Smart Folders, embeds, templates, privacy, gear, and campaigns" },
+  { goal: "whats-new", label: "Tour the newest features", note: "Archive, desktop backup, client proofing, mobile viewing, templates, and website tools" },
   { goal: "first-site", label: "Build my first website", note: "A complete guided setup from hero to Preview" },
   { goal: "homepage", label: "Improve my homepage", note: "Clarify the opening message, image, and design" },
   { goal: "lead-capture", label: "Add a lead capture form", note: "Connect an existing email signup form to any website template" },
@@ -45,6 +55,7 @@ export const websiteWalkthroughGoalOptions: Array<{ goal: WebsiteWalkthroughGoal
 ]
 
 export const settingsWalkthroughGoalOptions: Array<{ goal: WebsiteWalkthroughGoal; label: string; note: string }> = [
+  ...featureHelpTourOptions,
   { goal: "start-here", label: "Start Here: Tour PhotoView.io", note: "The complete recommended path from first upload to sharing" },
   { goal: "whats-new", label: "Tour the newest features", note: "See every major addition in the current release" },
   { goal: "settings-overview", label: "Tour every Settings page", note: "Eleven short stops covering Social Settings through Storage" },
@@ -52,6 +63,7 @@ export const settingsWalkthroughGoalOptions: Array<{ goal: WebsiteWalkthroughGoa
 ]
 
 export const dashboardWalkthroughGoalOptions: Array<{ goal: WebsiteWalkthroughGoal; label: string; note: string }> = [
+  ...featureHelpTourOptions,
   { goal: "start-here", label: "Start Here: Tour PhotoView.io", note: "The complete recommended path from first upload to sharing" },
   { goal: "whats-new", label: "Tour the newest features", note: "Walk through the current release feature by feature" },
   { goal: "first-site", label: "Build my first website", note: "Create and preview a complete photography website" },
@@ -64,7 +76,7 @@ export const dashboardWalkthroughGoalOptions: Array<{ goal: WebsiteWalkthroughGo
   { goal: "settings-overview", label: "Tour every Settings page", note: "Understand every control before making changes" },
 ]
 
-const walkthroughs: Record<WebsiteWalkthroughGoal, WebsiteWalkthrough> = {
+const walkthroughs: Record<Exclude<WebsiteWalkthroughGoal, FeatureHelpTourGoal>, WebsiteWalkthrough> = {
   "library-details": {
     goal: "library-details",
     title: "Organize photo details in Library",
@@ -148,6 +160,10 @@ const walkthroughs: Record<WebsiteWalkthroughGoal, WebsiteWalkthrough> = {
     title: "Tour the newest PhotoView.io features",
     intro: "This release adds a resizable Library Details workspace, optional website-editing highlights, lead-capture forms, site-wide portfolio sequencing, keyboard and mobile photo navigation, self-service custom domains, and improved import and publishing tools. Each stop opens the place where that feature is managed.",
     steps: [
+      { id: "new-archive", title: "Select, upload, then verify your Archive", description: "Open Archive for Step One: Select Files to Archive, Step Two: Begin Upload, and Step Three: Upload Complete. Selecting files alone does not upload them. See skipped-file reasons and restore a test copy after completion.", destination: { kind: "settings", tab: "archive" } },
+      { id: "new-proofing", title: "Collect client choices and comments", description: "Expand Client proofing and selections for the chosen portfolio, enable choices and optional comments, and save. Clients submit a named review; you filter Selected or With notes here. Visitor favorites are private bookmarks, not submissions.", destination: { kind: "settings", tab: "gallery" } },
+      { id: "new-mobile-companion", title: "Open portfolios straight into a photograph", description: "Use the Mobile Companion link for a first-photo viewer with swipe, arrows, and an upper-left return control. Update a saved shortcut when you change the portfolio selection in its link.", destination: { kind: "settings", tab: "mobile" } },
+
       { id: "new-library-details", title: "Give photo details more room", description: "Open Library, select a photograph, and drag the Details divider. Choose Expand for a full-width workspace, add searchable photo information, then select Save changes.", destination: { kind: "panel", panel: "library" } },
       { id: "new-highlights", title: "Choose when editing highlights appear", description: "Open My Website and use Highlights in the toolbar. Turn sectional guidance off for a clean Live Canvas, then turn it back on whenever you need help finding a control.", destination: { kind: "panel", panel: "website" } },
       { id: "new-lead-capture", title: "Add your existing email signup form", description: "Open Email signup form under Home page blocks, then paste the embed code or hosted link from a supported email provider. PhotoView displays the form while the provider manages the list and follow-up messages.", destination: { kind: "email-signup" } },
@@ -292,11 +308,35 @@ const walkthroughs: Record<WebsiteWalkthroughGoal, WebsiteWalkthrough> = {
 }
 
 export function getWebsiteWalkthrough(goal: WebsiteWalkthroughGoal): WebsiteWalkthrough {
-  return walkthroughs[goal]
+  if (featureHelpTourGoals.includes(goal as FeatureHelpTourGoal)) {
+    const guide = featureHelpGuides.find((item) => item.id === goal)!
+    const related = goal === "proofing-setup"
+      ? [guide, ...featureHelpGuides.filter((item) => item.id === "proofing-submit" || item.id === "proofing-results")]
+      : [guide]
+    return {
+      goal, title: guide.title, intro: guide.summary,
+      steps: related.flatMap((item) => item.steps.map((step, index) => ({
+        id: `${item.id}-${index + 1}`, title: step.heading, description: step.body.join(" "),
+        destination: item.destination === "style"
+          ? { kind: "tool" as const, tool: "style" as const }
+          : { kind: "settings" as const, tab: item.destination },
+      }))),
+    }
+  }
+  return walkthroughs[goal as Exclude<WebsiteWalkthroughGoal, FeatureHelpTourGoal>]
 }
 
 export function classifyWebsiteWalkthroughGoal(request: string): WebsiteWalkthroughGoal {
   const normalized = request.toLowerCase()
+  // Specific workflows must win over broad words such as photo, notes, or portfolio.
+  if (/proof|client.*(?:review|selection|comment)|review.*client/.test(normalized)) return "proofing-setup"
+  if (/archive|archival|backup|back up|desktop.*sync|folder.*backup/.test(normalized)) {
+    if (/restore|recover|retriev|download.*file/.test(normalized)) return "archive-recovery"
+    if (/desktop|automatic|folder.*sync|connection code|pair/.test(normalized)) return "archive-desktop"
+    return "archive-upload"
+  }
+  if (/mobile companion|home.?screen|saved.*icon|mobile.*template/.test(normalized)) return "mobile-companion-viewing"
+  if (/template|swiss|scroll stack|gray box|grey box|centering|spacing|gallery room/.test(normalized)) return "template-review"
   if (/what'?s new|whats new|new feature|recent (?:change|update|release)|latest (?:change|update|release)|feature roundup/.test(normalized)) return "whats-new"
   if (/\blibrary\b|\bphoto details?\b|\bmetadata\b|\bcaptions?\b|\btags?\b|\bcategory\b|\btrip\b|\bcollection\b|\bprivate notes?\b|\bresize (?:the )?details\b|\b(?:camera|lens) (?:data|details|metadata)\b/.test(normalized)) return "library-details"
   if (/lead capture|email sign[ -]?up|newsletter (?:form|signup)|mailchimp|aweber|convertkit|mailer ?lite|opt[ -]?in form/.test(normalized)) return "lead-capture"
@@ -310,6 +350,14 @@ export function classifyWebsiteWalkthroughGoal(request: string): WebsiteWalkthro
   if (/portfolio|gallery|slideshow|film strip|full.frame|masonry|thumbnail|show my (work|photo)/.test(normalized)) return "portfolio"
   if (/hero|homepage|home page|headline|opening|first image/.test(normalized)) return "homepage"
   return "first-site"
+}
+
+export function resolveWebsiteWalkthroughGoal(request: string, context: "dashboard" | "settings" | "website") {
+  const goal = classifyWebsiteWalkthroughGoal(request)
+  if (goal !== "first-site") return goal
+  if (context === "settings") return "settings-overview"
+  if (context === "dashboard" && /start|overview|everything|whole|entire|new user|begin/i.test(request)) return "start-here"
+  return goal
 }
 
 export function getWebsiteEditHint(

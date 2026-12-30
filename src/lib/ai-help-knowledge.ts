@@ -1,3 +1,5 @@
+import { featureHelpGuides } from "./feature-help-guides.ts"
+
 export type AiHelpTopic = {
   title: string
   summary: string
@@ -11,11 +13,16 @@ export type RankedAiHelpTopic = {
 }
 
 export const aiHelpTopics: AiHelpTopic[] = [
+  ...featureHelpGuides.map((guide) => ({
+    title: guide.title, summary: guide.summary,
+    details: [...guide.before, ...guide.steps.flatMap((step) => step.body), `Full instructions: /tutorials/${guide.id}`],
+    keywords: guide.questions,
+  })),
   {
     title: "Client photo selections and private notes",
     summary: "Collect client choices on an individual portfolio and review them in Settings → Portfolio.",
     details: [
-      "Choose the portfolio, open Settings → Portfolio, enable Client photo selections, optionally enable private notes, and save your changes. The feature is off by default.",
+      "Choose the portfolio, open Settings → Portfolio, expand Client proofing and selections, enable client proofing, optionally allow private comments, and save your changes. The feature is off by default.",
       "Share the portfolio through its existing sharing controls. Passwords and private-link restrictions still apply. A separate client website is optional and follows the normal additional-website pricing.",
       "Clients open Review and select photos, enter their name once, and choose Yes — select or No — not selected for each photo. Clear choice returns a photo to Not reviewed. A private note has its own Save note button.",
       "Selections save immediately with confirmation. They are requests for the photographer to review, not purchases or final orders. The photographer sees responses under Review client choices and can filter for selected photos or notes.",
@@ -215,7 +222,7 @@ export const aiHelpTopics: AiHelpTopic[] = [
     summary: "Each portfolio can show captions, file names, or no text beneath photos.",
     details: [
       "Open Settings, choose Portfolio, select the portfolio you want to change, then select any combination of Title, Caption, and File name under Photo display text. Clear all three choices when no text should appear. Title displays Lightroom Title metadata; Caption displays Lightroom Caption or Description metadata.",
-      "To remove a label such as Sloss-4.jpg, choose Nothing. The filename row disappears from both the public portfolio and website portfolio cards, including Scroll Stack.",
+      "To remove a label such as Sloss-4.jpg, clear all three Photo display text checkboxes. The filename row disappears from both the public portfolio and website portfolio cards, including Scroll Stack.",
       "Captions can be entered per photo inside a portfolio or from the Library details pane.",
       "If caption mode is on and a photo has no caption, no placeholder text is shown.",
       "If text display is turned off, no empty caption space is reserved.",
@@ -283,7 +290,7 @@ export const aiHelpTopics: AiHelpTopic[] = [
       "Copy or send the generated link to the phone that will use it. The link opens a clean mobile presentation without exposing unselected portfolios.",
       "On iPhone, open the link in Safari, choose Share, then Add to Home Screen. On Android, open it in Chrome, open the browser menu, then choose Add to Home screen or Install app.",
       "The home-screen icon is a shortcut to the hosted PhotoView.io companion, not a separate App Store or Google Play download.",
-      "Return to Mobile settings whenever you want to change which portfolios the companion includes or send the link again.",
+      "Tap a companion portfolio to open its first presentation photograph full screen, use swipe or arrows, and use the upper-left Back to all portfolios control. After changing the included selection in Mobile settings, use the newly generated link and update the saved shortcut; old links retain their selection.",
     ],
     keywords: ["mobile companion", "mobile companion link", "install mobile companion", "phone home screen", "add to home screen", "install app", "send to phone", "mobile link"],
   },
@@ -519,7 +526,7 @@ export const aiHelpTopics: AiHelpTopic[] = [
       "Studio split and other full-size website stages preserve the complete photograph without cropping. PhotoView.io only uses crop-style presentation for compact thumbnails and cover cards where the full image is also available to open.",
       "In Kinetic headline, PhotoView measures the rendered title and available screen width to create a seamless adaptive loop. The outgoing final letters remain visible at the left edge as the accessibility-hidden continuation begins at the right, so the stage never becomes completely empty even when the title length changes. Use Vertical position to place it at the top, middle, or bottom; horizontal alignment is intentionally hidden because it does not apply to scrolling copy. Headline size runs from 20% to 140%, Headline color also updates the template accent, and Headline font offers Clean, Editorial, Classic, and Mono choices. Scroll speed runs from a slower 50% crawl to a faster 200% pass. Center slowdown runs from 0% constant motion to a pronounced 100% slow zone through the middle.",
       "Top, Middle, and Bottom Hero positioning is shared by standard website templates, Scroll Stack, Atelier Split, Studio Split, Kinetic Headline, Dark Filmstrip, Editorial Story, Cinematic Chapters, and Museum Index. Image-led templates without a positioned Hero-copy block do not show placement controls.",
-      "Use Object stage for a floating collection of product or still-life images, Specimen wall for a quiet archival grid with hover labels, Quiet sequence for one photograph at a time with an optional thumbnail index, or Acclaim portfolio for a central image with a recognition strip.",
+      "Use Object stage for a floating collection of product or still-life images, Specimen wall for a quiet archival grid with hover labels, Quiet sequence for one photograph at a time with an optional thumbnail index, or Acclaim portfolio for a central image and restrained navigation.",
       "Kinetic headline automatically stops its scrolling animation when a visitor has reduced motion enabled in their device or browser settings.",
       "Editorial story, Cinematic chapters, and Museum index use the same selected PhotoView.io portfolios and captions. Changing among them preserves the subscriber's content while changing the story-navigation and viewing presentation.",
       "The Build your site menu mirrors the Live Canvas. Its Home page blocks—Hero, Film strip, Intro text, Featured work, and All portfolios—are always visible in canvas order, followed by the additional website pages. Open any block or page to edit it, use its eye control to show or hide it, and use the grab bar to change its order.",
@@ -541,7 +548,7 @@ export const aiHelpTopics: AiHelpTopic[] = [
       "To turn sectional highlighting off or on: open My Website, find Highlights in the toolbar above the Live Canvas, and select the switch. PhotoView remembers the choice on that browser. When Highlights is on, point to a headline, paragraph, image, gallery, or page section to see what controls it; Show me opens the correct page card and setting.",
       "Select Take a Tour when you want guided setup. Choose a tour such as first website, homepage, portfolio presentation, About and Contact, equipment, or publishing; or describe the outcome in your own words so AI can choose the shortest appropriate tour.",
       "Tours use AI only to interpret the subscriber's goal. Every tour step and Show me destination comes from PhotoView.io's verified control map, so the assistant cannot invent builder settings.",
-      "Open the PhotoView Help Center at /tutorials for the illustrated Build your website series. Its first 10 lessons cover the editor, templates, identity, homepage structure, Hero, Featured Work, custom sections, About, desktop and mobile review, and publishing.",
+      "Open the PhotoView Help Center at /tutorials for the illustrated Build your website series. The original website-building lessons cover the editor, templates, identity, homepage structure, Hero, Featured Work, custom sections, About, desktop and mobile review, and publishing.",
       "Choose the overall template from the filmstrip, then open Template controls to choose Adaptive Width or Full Screen and set the site background color or upload your own background images, text color, accent color, font style, global site font size, image frame, line thickness, and image shape. The font-size slider works no matter which font you select. PhotoView saves up to 12 recent backgrounds for the website. Select a thumbnail to reuse it, or choose Solid to hide the image without removing it from the saved collection.",
       "To choose the Hero media, open the standalone Hero block in the left menu. The Hero can use the first featured portfolio cover, a specific portfolio cover, a visible Library photo, an uploaded image, or one MP4 video up to 200 MB and 90 seconds. Hero video plays silently on a loop, uses a poster image while loading, and counts toward storage.",
       "When a Hero photo or video does not fill its frame, the uncovered space uses the current website background color or background image instead of black.",
@@ -685,7 +692,7 @@ export const aiHelpTopics: AiHelpTopic[] = [
     details: [
       "A gently pulsing red bell means the current feature roundup has not been read yet.",
       "Select the bell to open What's new and review the latest additions, including the resizable Library Details workspace, explicit photo-detail saving, optional website-editing highlights, email signup forms, site-wide portfolio sequencing, quieter viewer navigation, and recent import and publishing tools.",
-      "Select View all tutorials in the tutorial announcement to open the complete ten-part Help Center series.",
+      "Select View all tutorials in the tutorial announcement to open the Help Center lessons and step-by-step task library.",
       "Opening the panel marks the current roundup as read, so the red animation stops.",
       "Use Dismiss at the bottom after reviewing the list. PhotoView remembers the dismissed release on that device, while the bell remains available whenever you want to reopen the list.",
       "When PhotoView adds a newer release bundle, the bell can show the unread red state again.",
@@ -851,12 +858,12 @@ export const aiHelpTopics: AiHelpTopic[] = [
     summary: "PhotoView Archive preserves private camera originals, finished masters, and sidecars separately from published portfolio work.",
     details: [
       "Open Settings, then Archive. Archive files stay private and are not added to a public portfolio automatically.",
-      "PhotoView accepts camera RAW formats, TIFF, PSD/PSB, HEIC, JPEG, PNG, AVIF, WebP, JPEG XL, color profiles, and editing sidecars such as XMP. Browser uploads can be up to 2 GB per file; the planned desktop folder-sync application will support files up to 5 GB.",
+      "PhotoView accepts camera RAW formats, TIFF, PSD/PSB, HEIC, JPEG, PNG, AVIF, WebP, JPEG XL, color profiles, and editing sidecars such as XMP. Browser uploads can be up to 2 GB per file; the desktop folder-sync route supports files up to 5 GB when an approved installer is available for the computer.",
       "PhotoView calculates a SHA-256 fingerprint before upload and does not mark the file Available until the cloud object matches its size and fingerprint.",
       "Choose Restore a copy to download a verified master file. The archived original remains safely stored and unchanged. PhotoView records that a restoration link was prepared, but your browser controls the final save location.",
-      "Editing a restored file does not change the Archive automatically. Upload the changed file again and choose Keep both, Replace active copy, or Skip existing file.",
+      "Editing a restored file outside a watched desktop folder does not change the Archive automatically. Upload it again and choose Keep both, Replace active copy, or Skip existing file; a running desktop app watches approved folders for changes.",
       "Standard Archive uses one logical cloud copy with provider-managed redundancy. It is not an independently managed second backup.",
-      "The desktop folder-sync application is in development. It will make one-way archival copies, preserve drive and folder information, resume interrupted transfers, and restore files to their original or a new location without deleting or changing source files.",
+      "The desktop app copies approved folders one way while it is running. Get a private connection code in Settings → Archive → Pair a desktop folder or drive, connect the app, choose folders, then Start backing up. Connecting alone uploads nothing. Check download availability for your computer; do not bypass a failed installer verification.",
       "Files in Recently deleted remain recoverable and continue counting toward storage for 30 days. Secure permanent deletion of selected files or the complete Archive requires a fresh emailed code plus an exact confirmation phrase and releases capacity after provider deletion succeeds.",
       "PhotoView Archive has a one-time $19.97 setup fee. There are no monthly Archive fees, per-file fees, restore fees, or separate Archive storage charges.",
       "Archive originals count once toward the storage already included with the subscriber's PhotoView plan. If more capacity is needed, the subscriber can upgrade the existing PhotoView plan.",
@@ -869,7 +876,7 @@ export const aiHelpTopics: AiHelpTopic[] = [
     summary: "Storage is tied to subscriber plans and reflects the files kept for each portfolio.",
     details: [
       "Current public plan allowances are Starter 5 GB storage, Growth 20 GB, Studio 50 GB, and Premier 150 GB.",
-      "PhotoView.io is positioned for curated portfolio publishing with generous included storage, not unlimited dumping of every source file.",
+      "Library stores finished portfolio work; Archive stores supported private sources and masters. Both use the existing plan allowance, which is not unlimited.",
       "Storage includes photo and video originals, display/playback copies, and thumbnails/posters when those files exist.",
       "PhotoView.io measures every stored asset file so account capacity remains accurate. A MOV normally uses more capacity because both the original MOV and a web-playback MP4 are retained.",
       "The Storage and My Account views explain subscriber usage. The SuperAdmin dashboard tracks subscribers, usage, plans, financials, coupons, audit, rights, and security areas.",

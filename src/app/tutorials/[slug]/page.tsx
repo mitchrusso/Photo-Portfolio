@@ -67,7 +67,7 @@ export async function generateMetadata({ params }: TutorialPageProps): Promise<M
     openGraph: {
       title: tutorial.title,
       description,
-      images: [{ alt: tutorial.screenshot.alt, url: tutorial.screenshot.src }],
+      images: tutorial.screenshot ? [{ alt: tutorial.screenshot.alt, url: tutorial.screenshot.src }] : [{ url: "/opengraph-image" }],
       type: "article",
     },
   }
@@ -86,15 +86,16 @@ export default async function TutorialPage({ params }: TutorialPageProps) {
   const previousTutorial = orderedTutorials[tutorialIndex - 1]
   const nextTutorial = orderedTutorials[tutorialIndex + 1]
   const tutorialIdentity = { description: tutorial.summary, slug: tutorial.slug, title: tutorial.title }
-  const answerFirstIntroduction = buildAnswerFirstIntroduction(tutorialIdentity)
-  const primarySources = getArticlePrimarySources(tutorialIdentity)
+  const workflowGuide = tutorial.category === "Archive, proofing, and presentation"
+  const answerFirstIntroduction = workflowGuide ? tutorial.summary : buildAnswerFirstIntroduction(tutorialIdentity)
+  const primarySources = workflowGuide ? [] : getArticlePrimarySources(tutorialIdentity)
   const tutorialJsonLd = {
     "@context": "https://schema.org",
     "@type": "HowTo",
     name: tutorial.title,
     description: tutorial.summary,
     citation: primarySources.map((source) => source.href),
-    image: `https://photoview.io${tutorial.screenshot.src}`,
+    image: tutorial.screenshot ? `https://photoview.io${tutorial.screenshot.src}` : undefined,
     totalTime: `PT${tutorial.readTime.replace(/\D/g, "")}M`,
     step: tutorial.steps.map((step, index) => ({
       "@type": "HowToStep",
@@ -152,7 +153,7 @@ export default async function TutorialPage({ params }: TutorialPageProps) {
           </ul>
         </section>
 
-        <figure className="mt-9 overflow-hidden rounded-md border border-[#ded8cc] bg-white shadow-sm">
+        {tutorial.screenshot ? <figure className="mt-9 overflow-hidden rounded-md border border-[#ded8cc] bg-white shadow-sm">
           <div className="relative aspect-[16/9] bg-[#e9e5dd]">
             <Image
               alt={tutorial.screenshot.alt}
@@ -167,7 +168,7 @@ export default async function TutorialPage({ params }: TutorialPageProps) {
           <figcaption className="border-t border-[#ded8cc] px-5 py-4 text-sm leading-6 text-[#6f675d]">
             {tutorial.screenshot.caption}
           </figcaption>
-        </figure>
+        </figure> : null}
 
         <div className="mx-auto mt-12 max-w-3xl space-y-12">
           {tutorial.steps.map((step, index) => (
@@ -221,7 +222,7 @@ export default async function TutorialPage({ params }: TutorialPageProps) {
           </ul>
         </section>
 
-        <section className="mx-auto mt-12 max-w-3xl border-t border-[#ded8cc] pt-10" aria-labelledby="tutorial-sources">
+        {primarySources.length > 0 ? <section className="mx-auto mt-12 max-w-3xl border-t border-[#ded8cc] pt-10" aria-labelledby="tutorial-sources">
           <h2 className="text-2xl font-semibold" id="tutorial-sources">Primary references</h2>
           <p className="mt-3 leading-7 text-[#5f594f]">These official references explain the product, image, and presentation standards behind the checks in this tutorial.</p>
           <ul className="mt-5 space-y-3">
@@ -229,7 +230,7 @@ export default async function TutorialPage({ params }: TutorialPageProps) {
               <li key={source.href}><a className="font-semibold underline decoration-[#d8a84f] underline-offset-4" href={source.href} rel="noreferrer" target="_blank">{source.label}</a></li>
             ))}
           </ul>
-        </section>
+        </section> : null}
 
         <nav aria-label="Tutorial navigation" className="mt-14 grid gap-4 border-t border-[#ded8cc] pt-8 sm:grid-cols-2">
           {previousTutorial ? (

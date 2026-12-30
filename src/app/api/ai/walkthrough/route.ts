@@ -4,7 +4,8 @@ import { z } from "zod"
 
 import { auth } from "@/auth"
 import {
-  classifyWebsiteWalkthroughGoal,
+  resolveWebsiteWalkthroughGoal,
+  featureHelpTourGoals,
   dashboardWalkthroughGoalOptions,
   getWebsiteWalkthrough,
   settingsWalkthroughGoalOptions,
@@ -27,11 +28,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Describe what you want to accomplish in 3 to 400 characters." }, { status: 400 })
   }
 
-  const fallbackGoal: WebsiteWalkthroughGoal = parsed.data.context === "settings"
-    ? "settings-overview"
-    : parsed.data.context === "dashboard" && /start|overview|everything|whole|entire|new user|begin/.test(parsed.data.request.toLowerCase())
-      ? "start-here"
-      : classifyWebsiteWalkthroughGoal(parsed.data.request)
+  const fallbackGoal = resolveWebsiteWalkthroughGoal(parsed.data.request, parsed.data.context)
   let goal: WebsiteWalkthroughGoal = fallbackGoal
   let mode: "ai" | "local" = "local"
   const session = await auth()
@@ -40,7 +37,7 @@ export async function POST(request: Request) {
     ? await checkRequestRateLimit(`ai-walkthrough:${session.user.workspaceId}`, 30, 10 * 60 * 1000)
     : null
 
-  if (process.env.OPENAI_API_KEY && session?.user && rateLimit?.allowed) {
+  if (!featureHelpTourGoals.some((id) => id === fallbackGoal) && process.env.OPENAI_API_KEY && session?.user && rateLimit?.allowed) {
     try {
       const allowedGoals = (
         parsed.data.context === "dashboard"
