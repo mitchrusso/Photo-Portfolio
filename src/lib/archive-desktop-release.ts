@@ -1,21 +1,21 @@
-export const ARCHIVE_DESKTOP_RELEASE_VERSION = "0.1.2"
+export const ARCHIVE_DESKTOP_RELEASE_VERSION = "0.1.3"
 
 export const ARCHIVE_DESKTOP_MAC_RELEASES = {
   "mac-arm64": {
     "architecture": "Apple silicon",
-    "fileName": "PhotoView-Archive-0.1.2-mac-arm64.dmg",
-    "objectPath": "releases/archive-desktop/0.1.2/PhotoView-Archive-0.1.2-mac-arm64.dmg",
-    "sha256": "82448b3da51c3212d6df29c498d2956e02d33af5861f7a93d8447758cbb8bbcd",
-    "sha256Base64": "gkSLPaUcMhLW3ynEmNKVbgLTOvWGH3qT2ER3WMu4u80=",
-    "sizeBytes": 122039314
+    "fileName": "PhotoView-Archive-0.1.3-mac-arm64.dmg",
+    "objectPath": "releases/archive-desktop/0.1.3/PhotoView-Archive-0.1.3-mac-arm64.dmg",
+    "sha256": "07f8ae601b3f5b14b2bfea3ca11554ddb96761b637c97f54f49ab227e8ff14e4",
+    "sha256Base64": "B/iuYBs/WxSyv+o8oRVU3blnYbY3yX9U9JqyJ+j/FOQ=",
+    "sizeBytes": 122031433
   },
   "mac-x64": {
     "architecture": "Intel",
-    "fileName": "PhotoView-Archive-0.1.2-mac-x64.dmg",
-    "objectPath": "releases/archive-desktop/0.1.2/PhotoView-Archive-0.1.2-mac-x64.dmg",
-    "sha256": "ebe5422bce8e971d338f6d68f4fb362fe616c99c150e862dd802c0acf9d02840",
-    "sha256Base64": "6+VCK86Olx0zj21o9Ps2L+YWyZwVDoYt2ALArPnQKEA=",
-    "sizeBytes": 129327154
+    "fileName": "PhotoView-Archive-0.1.3-mac-x64.dmg",
+    "objectPath": "releases/archive-desktop/0.1.3/PhotoView-Archive-0.1.3-mac-x64.dmg",
+    "sha256": "dba02bdc0f1ed4cfa19ab8353faa513ccf7ce755f212d68c8a53c511996563ec",
+    "sha256Base64": "26Ar3A8e1M+hmrg1P6pRPM9851XyEtaMilPFEZllY+w=",
+    "sizeBytes": 129339517
   }
 } as const
 
