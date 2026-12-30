@@ -1,7 +1,6 @@
 import { createHash, randomUUID } from "node:crypto"
 
-import { rankAiHelpRecipes } from "@/lib/ai-help-recipes"
-import { classifySupportMessage, isBenignClosingReply, isDirectSupportQuestion, isMagicLoginReplySubject, isResolvedSupportStatus, newestSupportReplyText, supportIntakeType, supportReplyTransition } from "@/lib/support-case-state"
+import { classifySupportMessage, isBenignClosingReply, isMagicLoginReplySubject, isResolvedSupportStatus, supportIntakeType, supportReplyTransition } from "@/lib/support-case-state"
 import { getPrismaClient } from "@/lib/db"
 import { emailRecipientHash } from "@/lib/email-suppression"
 import { dispatchAutomatedBugRepair, feedbackInitialStatus, type FeedbackReportType } from "@/lib/feedback-workflow"
@@ -105,26 +104,6 @@ function lifecycleAfterIntake(type: FeedbackReportType) {
   return "QUEUED"
 }
 
-export function verifiedSupportAnswer(question: string) {
-  const risky = /\b(account|billing|charge|payment|refund|cancel|delete|security|privacy|password|sign in|login|domain ownership)\b/i.test(question)
-  if (risky || !isDirectSupportQuestion(question)) return null
-  const [first, second] = rankAiHelpRecipes(question)
-  if (!first || first.score < 100 || first.score - (second?.score ?? 0) < 15) return null
-  return {
-    body: [
-      `Here is how to ${first.recipe.topic.toLowerCase()}:`,
-      "",
-      ...first.recipe.steps.map((step, index) => `${index + 1}. ${step}`),
-      "",
-      "If these steps do not match what you see, reply to this message and we will check your account.",
-      "",
-      "Best,",
-      "PhotoView.io Support",
-    ].join("\n"),
-    recipeId: first.recipe.id,
-  }
-}
-
 async function recordMailboxBounce(reportId: string, providerMessageId: string) {
   const prisma = getPrismaClient()
   const brand = getSupportBrand()
@@ -200,9 +179,6 @@ export async function createSupportCase(input: CreateSupportCaseInput) {
   const reporterEmail = input.reporterEmail.trim().toLowerCase().slice(0, 320)
   const reporterName = clean(input.reporterName, 120) || "PhotoView.io subscriber"
   const attachments = input.attachments ?? []
-  const automaticAnswer = ["feedback", "question"].includes(caseType)
-    ? verifiedSupportAnswer(newestSupportReplyText(message))
-    : null
 
   let report
   try {
@@ -211,12 +187,12 @@ export async function createSupportCase(input: CreateSupportCaseInput) {
       data: {
         attachmentCount: attachments.length,
         brandKey: brand.key,
-        escalationReason: !automaticAnswer && (caseType === "question" || caseType === "feedback") ? "A support review is required before a complete answer." : null,
-        escalatedAt: !automaticAnswer && (caseType === "question" || caseType === "feedback") ? new Date() : null,
+        escalationReason: (caseType === "question" || caseType === "feedback") ? "Owner: PhotoView support monitor. Next action: review the full conversation and affected account, then send an evidence-backed answer to every question." : null,
+        escalatedAt: (caseType === "question" || caseType === "feedback") ? new Date() : null,
         gmailMessageId: input.gmailMessageId || null,
         gmailThreadId: input.gmailThreadId || null,
         intakeKey,
-        lifecycleState: automaticAnswer ? "RESPONSE_QUEUED" : lifecycleAfterIntake(caseType),
+        lifecycleState: lifecycleAfterIntake(caseType),
         message,
         pageUrl: input.pageUrl || null,
         reporterEmail,
@@ -264,26 +240,7 @@ export async function createSupportCase(input: CreateSupportCaseInput) {
       })
     }
 
-    // No receipt-only emails: unanswered cases remain open with owner alerts.
-    if (automaticAnswer) await tx.supportEmailOutbox.create({
-      data: {
-        body: [`Hi ${reporterName},`, "", automaticAnswer.body, "", `Reference: ${created.id}`].join("\n"),
-        brandKey: brand.key,
-        deliveryKey: `support-ack:${created.id}`,
-        gmailThreadId: input.gmailThreadId || null,
-        inReplyTo: input.gmailRfcMessageId || null,
-        recipientName: reporterName,
-        reportId: created.id,
-        resolutionNote: `Answered from verified help recipe ${automaticAnswer.recipeId}.`,
-        source: "support_verified_answer",
-        subject: input.source === "GMAIL" && input.subject
-          ? `Re: ${clean(input.subject.replace(/^re:\s*/i, ""), 230)}`
-          : "Your PhotoView.io answer",
-        targetReportStatus: "ANSWERED",
-        toEmail: reporterEmail,
-      },
-    })
-
+    // Intake never sends keyword-selected advice or receipt-only emails.
     await tx.supportAlert.create({
       data: {
         adminUrl: `${brand.adminUrl}?report=${encodeURIComponent(created.id)}`,
@@ -310,10 +267,6 @@ export async function createSupportCase(input: CreateSupportCaseInput) {
 
 async function appendMailboxReply(message: Awaited<ReturnType<typeof getSupportInboundMessage>>, reportId: string) {
   const prisma = getPrismaClient()
-  const replyType = classifySupportMessage(message.subject, message.body)
-  const automaticAnswer = ["feedback", "question"].includes(replyType)
-    ? verifiedSupportAnswer(newestSupportReplyText(message.body))
-    : null
   return prisma.$transaction(async (tx) => {
     const duplicate = await tx.supportCaseMessage.findUnique({ where: { providerMessageId: message.messageId } })
     if (duplicate) return "duplicate" as const
@@ -339,35 +292,6 @@ async function appendMailboxReply(message: Awaited<ReturnType<typeof getSupportI
     if (recordsClosureWithoutReopening) return "recorded_closure" as const
     if (!report) throw new Error("Support case not found for mailbox reply.")
     const transition = supportReplyTransition(report, message)
-    if (automaticAnswer) {
-      const subject = `Re: ${message.subject.replace(/^re:\s*/i, "")}`.slice(0, 240)
-      await tx.subscriberFeedbackReport.update({
-        data: {
-          ...transition,
-          escalatedAt: null,
-          escalationReason: null,
-          lifecycleState: "RESPONSE_QUEUED",
-        },
-        where: { id: reportId },
-      })
-      await tx.supportEmailOutbox.create({
-        data: {
-          body: [`Hi ${message.fromName || "there"},`, "", automaticAnswer.body, "", `Reference: ${reportId}`].join("\n"),
-          brandKey: "photoview",
-          deliveryKey: `support-followup-answer:${message.messageId}`,
-          gmailThreadId: message.threadId,
-          inReplyTo: message.rfcMessageId,
-          recipientName: message.fromName,
-          reportId,
-          resolutionNote: `Answered follow-up from verified help recipe ${automaticAnswer.recipeId}.`,
-          source: "support_verified_followup_answer",
-          subject,
-          targetReportStatus: "ANSWERED",
-          toEmail: message.fromEmail,
-        },
-      })
-      return "answered" as const
-    }
     const reopenedBug = isResolvedSupportStatus(report.status) && transition.type === "bug"
     await tx.subscriberFeedbackReport.update({
       data: transition,
@@ -626,12 +550,12 @@ export async function syncSupportMailbox(options: { after?: Date; limit?: number
     }
     if (threadCase) {
       const result = await appendMailboxReply(message, threadCase.id)
-      if (result === "appended" || result === "answered") replies += 1
+      if (result === "appended") replies += 1
       continue
     }
     if (relatedLoginCaseId) {
       const result = await appendMailboxReply(message, relatedLoginCaseId)
-      if (result === "appended" || result === "answered" || result === "recorded_closure") replies += 1
+      if (result === "appended" || result === "recorded_closure") replies += 1
       continue
     }
     const result = await createSupportCase({
@@ -729,62 +653,4 @@ export async function processSupportCaseQueue(options: { limit?: number; now?: D
     }
   }
   return outcomes
-}
-
-export async function recoverVerifiedEscalatedQuestions(options: { limit?: number } = {}) {
-  const prisma = getPrismaClient()
-  const reports = await prisma.subscriberFeedbackReport.findMany({
-    include: {
-      messages: {
-        orderBy: { receivedAt: "desc" },
-        take: 1,
-        where: { direction: "INBOUND" },
-      },
-    },
-    orderBy: { escalatedAt: "asc" },
-    take: Math.min(50, Math.max(1, options.limit ?? 20)),
-    where: { lifecycleState: "ESCALATED", resolvedAt: null, type: { in: ["feedback", "question"] } },
-  })
-  const recovered: string[] = []
-  for (const report of reports) {
-    const latest = report.messages[0]
-    const automaticAnswer = verifiedSupportAnswer(newestSupportReplyText(latest?.body ?? report.message))
-    if (!automaticAnswer) continue
-    const deliveryKey = `support-escalated-answer:${report.id}:${latest?.providerMessageId ?? "initial"}`
-    const subject = latest?.subject
-      ? `Re: ${latest.subject.replace(/^re:\s*/i, "")}`.slice(0, 240)
-      : "Your PhotoView.io answer"
-    const result = await prisma.$transaction(async (tx) => {
-      const claim = await tx.subscriberFeedbackReport.updateMany({
-        data: {
-          escalatedAt: null,
-          escalationReason: null,
-          lifecycleState: "RESPONSE_QUEUED",
-        },
-        where: { id: report.id, lifecycleState: "ESCALATED", resolvedAt: null },
-      })
-      if (claim.count !== 1) return false
-      await tx.supportEmailOutbox.upsert({
-        create: {
-          body: [`Hi ${report.reporterName || "there"},`, "", automaticAnswer.body, "", `Reference: ${report.id}`].join("\n"),
-          brandKey: "photoview",
-          deliveryKey,
-          gmailThreadId: latest?.providerThreadId ?? report.gmailThreadId,
-          inReplyTo: latest?.rfcMessageId ?? null,
-          recipientName: report.reporterName,
-          reportId: report.id,
-          resolutionNote: `Recovered escalation with verified help recipe ${automaticAnswer.recipeId}.`,
-          source: "support_verified_escalation_recovery",
-          subject,
-          targetReportStatus: "ANSWERED",
-          toEmail: report.reporterEmail,
-        },
-        update: {},
-        where: { deliveryKey },
-      })
-      return true
-    })
-    if (result) recovered.push(report.id)
-  }
-  return recovered
 }

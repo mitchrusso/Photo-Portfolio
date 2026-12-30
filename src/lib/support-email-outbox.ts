@@ -1,3 +1,4 @@
+import { isUnreviewedSupportRecipe } from "@/lib/support-response-policy"
 import { getPrismaClient } from "@/lib/db"
 import { createEmailUnsubscribeToken } from "@/lib/email-unsubscribe-token"
 import { linkifySupportEmailHtml } from "@/lib/support-email-linkify"
@@ -325,6 +326,7 @@ export async function reconcileSupportEmailDelivery(options: { limit?: number; n
             const targetReportStatus = (
               report
               && message.targetReportStatus
+              && !isUnreviewedSupportRecipe(message)
               && !newerReportResponse
               && currentReportResponse
               && canAdvanceSupportStatus(report.status, message.targetReportStatus)
@@ -480,6 +482,7 @@ export async function reconcileSupportEmailDelivery(options: { limit?: number; n
             const targetReportStatus = (
               report
               && message.targetReportStatus
+              && !isUnreviewedSupportRecipe(message)
               && !newerReportResponse
               && currentReportResponse
               && canAdvanceSupportStatus(report.status, message.targetReportStatus)
@@ -580,6 +583,26 @@ export async function deliverSupportEmailOutbox(options: { deliveryKey?: string;
         where: { id: candidate.id, status: candidate.status, updatedAt: candidate.updatedAt },
       })
       if (superseded.count === 1) outcomes.push({ id: candidate.id, state: "superseded_holding_reply" })
+      continue
+    }
+    // Old recipe queues and bounce recoveries cannot bypass the review policy.
+    if (isUnreviewedSupportRecipe(candidate)) {
+      const superseded = await prisma.$transaction(async (tx) => {
+        const claim = await tx.supportEmailOutbox.updateMany({
+          data: { status: "SUPERSEDED", targetReportStatus: null, processingStartedAt: null, lastError: "Keyword-selected help replies disabled; case requires a reviewed answer." },
+          where: { id: candidate.id, status: candidate.status, updatedAt: candidate.updatedAt },
+        })
+        if (claim.count !== 1) return false
+        if (candidate.reportId) await tx.subscriberFeedbackReport.updateMany({
+          data: {
+            lifecycleState: "ESCALATED", escalatedAt: now,
+            escalationReason: "Owner: PhotoView support monitor. Next action: answer the actual subscriber question after reviewing the full thread and affected account; automatic recipe reply suppressed.",
+          },
+          where: { id: candidate.reportId, resolvedAt: null, lifecycleState: "RESPONSE_QUEUED" },
+        })
+        return true
+      })
+      if (superseded) outcomes.push({ id: candidate.id, state: "superseded_unreviewed_recipe" })
       continue
     }
     if (candidate.reportId && candidate.source === "support_delivery_recovery_plain_text") {

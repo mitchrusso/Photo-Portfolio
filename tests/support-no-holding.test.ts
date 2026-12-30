@@ -22,7 +22,7 @@ function load(name: string, mocks: Row): Row {
 function harness(verified=false) {
   const reports:Row[]=[];const outbox:Row[]=[];const alerts:Row[]=[];let sends=0
   const db:Row={
-    subscriberFeedbackReport:{findUnique:async({where}:Row)=>reports.find(r=>r.intakeKey===where.intakeKey),create:async({data}:Row)=>{if(reports.some(r=>r.intakeKey===data.intakeKey))throw {code:'P2002'};const r={...data,id:`case-${reports.length}`};reports.push(r);return r}},
+    subscriberFeedbackReport:{findUnique:async({where}:Row)=>reports.find(r=>where.id ? r.id===where.id : where.intakeKey && r.intakeKey===where.intakeKey),create:async({data}:Row)=>{if(reports.some(r=>r.intakeKey===data.intakeKey))throw {code:'P2002'};const r={...data,id:`case-${reports.length}`};reports.push(r);return r}},
     supportCaseAttachment:{createMany:async()=>{}},supportCaseMessage:{create:async()=>{}},
     supportEmailOutbox:{create:async({data}:Row)=>{outbox.push(data);return data},findMany:async()=>outbox,updateMany:async({where,data}:Row)=>{const r=outbox.find(r=>r.id===where.id);if(!r||r.status!==where.status||r.updatedAt!==where.updatedAt)return {count:0};Object.assign(r,data);return {count:1}}},
     supportAlert:{create:async({data}:Row)=>alerts.push(data)},
@@ -45,9 +45,37 @@ test('intake saves unanswered questions and alerts owner without a holding email
 test('all unverified intake types and sources stay durable without automatic holding mail',async()=>{
   for(const source of ['GMAIL','IN_APP'])for(const type of ['bug','question','feedback','improvement']){const h=harness();await h.engine.createSupportCase({...input,source,type,message:type==='bug'?'My upload is broken with an error.':type==='improvement'?'Please add a new optional color setting.':input.message});assert.equal(h.reports.length,1);assert.equal(h.alerts.length,1);assert.equal(h.outbox.length,0,`${source}/${type}`)}
 })
-test('verified answers still queue a final response with target status',async()=>{
-  const h=harness(true);await h.engine.createSupportCase({...input,message:'How do I upload images?'})
-  assert.equal(h.outbox.length,1);assert.equal(h.outbox[0].source,'support_verified_answer');assert.equal(h.outbox[0].targetReportStatus,'ANSWERED')
+const lynnea = "Thank you for the information. I tried the Studio Split and think I will stick with the Studio split. Here is what happened, though. When I returned back to Studio spilt, the information 01 Architecture… is now showing under the Hero image. I can’t figure out how to fix t his. I seem to recall that this happened when I first started, and support had to do something. Can you remind me about the fix, please? Thanks, Lynnea"
+test('even strong recipe matches never send unattended advice from new intake',async()=>{
+  for (const message of ['How do I upload images?', lynnea, "Where is the Hero setting? Also, why did my old caption reappear?"]) {
+    const h=harness(true);await h.engine.createSupportCase({...input,message})
+    assert.equal(h.outbox.length,0);assert.equal(h.alerts.length,1)
+    assert.equal(h.reports[0].status,'RECEIVED');assert.equal(h.reports[0].lifecycleState,'ESCALATED')
+  }
+})
+test('Lynnea recurrence and high-score follow-ups reopen a case, alert its owner and deduplicate without advice',async()=>{
+  for (const body of [lynnea, 'How do I upload images?']) {
+    const h=harness(true);const messages:Row[]=[]
+    const report={id:'case',message:'Previous question',type:'question',status:'ANSWERED',resolvedAt:new Date()};h.reports.push(report)
+    h.db.subscriberFeedbackReport.findFirst=async()=>report
+    h.db.subscriberFeedbackReport.update=async({data}:Row)=>Object.assign(report,data)
+    h.db.supportEmailOutbox.findFirst=async()=>null
+    h.db.supportCaseMessage.findUnique=async({where}:Row)=>messages.find(m=>m.providerMessageId===where.providerMessageId)
+    h.db.supportCaseMessage.create=async({data}:Row)=>messages.push(data)
+    h.db.supportMailboxReceipt={findUnique:async()=>null}
+    h.db.supportAlertDelivery={findFirst:async()=>null}
+    Object.assign(h.mocks['@/lib/support-gmail'],{
+      listSupportInboxMessageIds:async()=>({configured:true,messages:[{id:'reply',threadId:'thread'}]}),
+      listSupportOwnerReplyMessageIds:async()=>({configured:true,messages:[]}),
+      getSupportInboundMessage:async()=>({messageId:'reply',threadId:'thread',fromEmail:'customer@example.com',subject:'Re: Website',body,receivedAt:new Date(),attachments:[]}),
+    })
+    const engine=load('@/lib/support-engine',h.mocks)
+    assert.equal((await engine.syncSupportMailbox()).replies,1)
+    await engine.syncSupportMailbox()
+    assert.equal(messages.length,1);assert.equal(h.alerts.length,1);assert.equal(h.outbox.length,0)
+    assert.equal(report.resolvedAt,null)
+    assert.equal(report.status,body===lynnea?'PENDING_REPAIR':'RECEIVED')
+  }
 })
 
 const pitch = `From: CrowdGTM team <team@crowdgtm.com>
@@ -98,8 +126,8 @@ test('verified final answers and their recovery still reach the provider boundar
     h.mocks['@/lib/support-gmail'].sendSupportGmail=async()=>{delivered++;return {state:'sent',messageId:'fixture'}}
     h.mocks['@/lib/operational-monitoring'].resolveOperationalEventByFingerprint=async()=>{}
     h.db.supportEmailOutbox.update=async({data}:Row)=>Object.assign(h.outbox[0],data)
-    h.outbox.push({id:'answer',status:'PENDING',source,deliveryKey:'support-ack:case',targetReportStatus:'ANSWERED',updatedAt:new Date(),attemptCount:0,body:'Here is the verified answer.',toEmail:'test@example.com',reportId:null})
-    const result=await load('@/lib/support-email-outbox',h.mocks).deliverSupportEmailOutbox({deliveryKey:'support-ack:case'})
+    h.outbox.push({id:'answer',status:'PENDING',source,deliveryKey:'support-answer:case',targetReportStatus:'ANSWERED',updatedAt:new Date(),attemptCount:0,body:'Here is the verified answer.',toEmail:'test@example.com',reportId:null})
+    const result=await load('@/lib/support-email-outbox',h.mocks).deliverSupportEmailOutbox({deliveryKey:'support-answer:case'})
     assert.equal(delivered,1);assert.equal(result[0].state,'sent');assert.equal(h.outbox[0].status,'SENT')
   }
 })
@@ -108,4 +136,44 @@ test('contact identity requires trusted sender, Gmail authentication and matchin
   const fixture={fromEmail:'mitch@photoview.io',configuredSenderEmail:'mitch@photoview.io',replyToEmail:'customer@example.com',subject:'[PhotoView.io contact] Question',body:'From: Customer <customer@example.com>\nSubject: Question\n\nHow do I upload?',authenticationResults:'mx.google.com; dkim=pass header.d=photoview.io header.s=resend; spf=pass'}
   assert.equal(unwrap(fixture)?.email,'customer@example.com')
   for(const change of [{fromEmail:'attacker@example.com'},{configuredSenderEmail:''},{replyToEmail:'other@example.com'},{subject:'Forwarded question'},{authenticationResults:'mx.google.com; dkim=fail header.d=photoview.io'},{authenticationResults:'fake.example; dkim=pass header.d=photoview.io'}])assert.equal(unwrap({...fixture,...change}),null)
+})
+
+test('legacy recipe queues and bounce recoveries are superseded without provider sends or losing the case',async()=>{
+  for(const status of ['PENDING','RETRY','PROCESSING'])for(const [source,deliveryKey] of [
+    ['support_verified_answer','support-ack:case'],
+    ['support_verified_followup_answer','support-followup-answer:message'],
+    ['support_verified_escalation_recovery','support-escalated-answer:case:message'],
+    ...['support-ack:case','support-followup-answer:message','support-escalated-answer:case:message'].map(key=>['support_delivery_recovery_plain_text',key+':plain-text-recovery']),
+  ]){
+    const h=harness();h.mocks['@/lib/email-unsubscribe-token']={}
+    const report:Row={id:'case',resolvedAt:null,lifecycleState:'RESPONSE_QUEUED'}
+    h.db.subscriberFeedbackReport.updateMany=async({where,data}:Row)=>{assert.equal(where.resolvedAt,null);assert.equal(where.lifecycleState,'RESPONSE_QUEUED');Object.assign(report,data);return {count:1}}
+    h.outbox.push({id:'old',status,source,deliveryKey,targetReportStatus:'ANSWERED',reportId:'case',updatedAt:new Date()})
+    const result=await load('@/lib/support-email-outbox',h.mocks).deliverSupportEmailOutbox({deliveryKey})
+    assert.equal(h.sends,0);assert.equal(h.outbox[0].status,'SUPERSEDED');assert.equal(h.outbox[0].targetReportStatus,null)
+    assert.equal(result[0].state,'superseded_unreviewed_recipe');assert.equal(report.lifecycleState,'ESCALATED');assert.match(report.escalationReason,/Owner: PhotoView support monitor/)
+  }
+})
+
+test('delivery confirmation of old recipe advice preserves receipt but cannot resolve the case',async()=>{
+  const h=harness();h.mocks['@/lib/email-unsubscribe-token']={}
+  const now=new Date();const sentAt=new Date(now.getTime()-3600000)
+  const report:Row={id:'case',status:'RECEIVED',responseAcceptedAt:sentAt,resolvedAt:null}
+  h.outbox.push({id:'old',status:'SENT',source:'support_verified_followup_answer',deliveryKey:'support-followup-answer:reply',targetReportStatus:'ANSWERED',reportId:'case',providerStatus:'gmail_sent:fixture',sentAt,createdAt:sentAt,updatedAt:sentAt})
+  h.db.supportEmailOutbox.findMany=async({where}:Row)=>where.providerStatus?.startsWith==='gmail_' ? h.outbox : []
+  h.db.supportEmailOutbox.findFirst=async()=>null
+  h.db.supportEmailOutbox.updateMany=async({where,data}:Row)=>{if(where.id==='old'){Object.assign(h.outbox[0],data);return {count:1}}return {count:0}}
+  h.db.subscriberFeedbackReport.findUnique=async()=>report
+  h.db.subscriberFeedbackReport.update=async({data}:Row)=>Object.assign(report,data)
+  h.mocks['@/lib/support-gmail'].verifySupportGmailSentMessage=async()=>({state:'sent',messageId:'fixture',threadId:'thread'})
+  h.mocks['@/lib/operational-monitoring'].resolveOperationalEventByFingerprint=async()=>{}
+  await load('@/lib/support-email-outbox',h.mocks).reconcileSupportEmailDelivery({now})
+  assert.equal(h.outbox[0].status,'DELIVERED');assert.equal(report.status,'RECEIVED');assert.equal(report.resolvedAt,null)
+})
+
+test('recurrence classification does not reopen resolved history or quoted prior problems',()=>{
+  const {classifySupportMessage:classify}=load('@/lib/support-case-state',{})
+  assert.equal(classify('Website',lynnea),'bug')
+  assert.equal(classify('Website',"Support had to fix this before. It is working now; please add an optional caption style."),'improvement')
+  assert.equal(classify('Website',"Where is the Home setting?\nOn Tuesday, support wrote:\n"+lynnea),'question')
 })

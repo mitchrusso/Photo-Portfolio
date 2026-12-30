@@ -164,8 +164,7 @@ test("routine owner alerts suppress SMS while critical watchdogs retain one text
 test("verified answers are narrow and feature suggestions remain review-gated", () => {
   const source = read("src/lib/support-engine.ts")
   const admin = read("src/app/admin/feedback/page.tsx")
-  assert.match(source, /first\.score < 100/)
-  assert.match(source, /risky = \/\\b\(account\|billing/)
+  assert.doesNotMatch(source, /rankAiHelpRecipes/)
   assert.match(source, /AWAITING_PRODUCT_REVIEW/)
   assert.match(admin, /Only feature requests can be approved/)
 })
@@ -178,7 +177,7 @@ test("unrecognized feature-approval replies fail closed instead of reaching subs
   assert.match(source, /return "invalid_feature_decision"[\s\S]*?const latestCustomer/)
 })
 
-test("verified follow-up questions can be answered inside an existing support thread", () => {
+test("help recipes remain available for research but do not send subscriber replies", () => {
   const source = read("src/lib/support-engine.ts")
   const [answer] = rankAiHelpRecipes(
     "Is there a maximum number of images per portfolio? Can I keep adding photographs to an existing portfolio?",
@@ -188,11 +187,7 @@ test("verified follow-up questions can be answered inside an existing support th
   assert.ok(answer.score >= 100)
   assert.match(answer.recipe.steps.join(" "), /sets no separate image-count limit/)
   assert.match(answer.recipe.steps.join(" "), /Starter 5 GB/)
-  assert.match(source, /verifiedSupportAnswer\(newestSupportReplyText\(message\.body\)\)/)
-  assert.match(source, /risky \|\| !isDirectSupportQuestion\(question\)/)
-  assert.match(source, /support_verified_followup_answer/)
-  assert.match(source, /support-followup-answer:\$\{message\.messageId\}/)
-  assert.match(source, /targetReportStatus: "ANSWERED"/)
+  assert.doesNotMatch(source, /rankAiHelpRecipes|verifiedSupportAnswer|support_verified_followup_answer/)
 })
 
 test("testimonial bell questions outrank quoted release-notification wording", () => {
@@ -266,17 +261,10 @@ test("Lightroom title display questions route to the title-aware photo-label ins
   assert.match(answer.recipe.steps.join(" "), /clear all three/)
 })
 
-test("verified escalated questions are recovered and queued for delivery", () => {
+test("watchdog retains reviewed delivery without generating recipe answers", () => {
   const source = read("src/lib/support-engine.ts")
   const watchdog = read("src/lib/support-watchdog.ts")
-  assert.match(source, /export async function recoverVerifiedEscalatedQuestions/)
-  assert.match(source, /type: \{ in: \["feedback", "question"\] \}/)
-  assert.match(source, /newestSupportReplyText\(latest\?\.body \?\? report\.message\)/)
-  assert.match(source, /support-escalated-answer:/)
-  assert.match(source, /support_verified_escalation_recovery/)
-  assert.match(source, /targetReportStatus: "ANSWERED"/)
-  assert.match(watchdog, /recoverVerifiedEscalatedQuestions/)
-  assert.match(watchdog, /recoveredQuestions/)
+  assert.doesNotMatch(source + watchdog, /recoverVerifiedEscalatedQuestions|support-escalated-answer:/)
   assert.match(watchdog, /deliverSupportEmailOutbox\(\{ limit: 30, now: new Date\(\) \}\)/)
 })
 
@@ -288,15 +276,6 @@ test("the watchdog drains bounded case batches before declaring the queue overdu
   assert.match(watchdog, /processSupportCaseQueue\(\{ limit: CASE_BATCH_SIZE, now \}\)/)
   assert.match(watchdog, /cases\.push\(\.\.\.batchCases\)/)
   assert.match(watchdog, /batchCases\.length === 0/)
-})
-
-test("verified support matching ignores quoted email history", () => {
-  const source = read("src/lib/support-engine.ts")
-  const state = read("src/lib/support-case-state.ts")
-  assert.match(state, /export function newestSupportReplyText/)
-  assert.match(source, /verifiedSupportAnswer\(newestSupportReplyText\(message\)\)/)
-  assert.match(source, /verifiedSupportAnswer\(newestSupportReplyText\(message\.body\)\)/)
-  assert.match(source, /\["feedback", "question"\]\.includes\(replyType\)/)
 })
 
 test("bug completion waits for verified response delivery", () => {

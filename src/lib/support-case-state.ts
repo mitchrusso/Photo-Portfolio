@@ -13,7 +13,9 @@ function cleanSupportText(value: string, max: number) {
 }
 
 export function classifySupportMessage(subject: string, body: string): SupportMessageType {
-  const value = `${subject}\n${newestSupportReplyText(body)}`.toLowerCase()
+  const value = `${subject}\n${newestSupportReplyText(body)}`.toLowerCase().replace(/[’‘]/g, "'")
+  const recurringProblem = /\b(?:happened|problem|issue) (?:before|again)\b|\bsupport had to\b/.test(value) && /\b(?:can(?:not|'t) (?:figure out|fix|resolve)|still (?:broken|not working)|happening again)\b/.test(value)
+  if (recurringProblem) return "bug"
   const improvementRequest = /\b(feature request|suggestion|would be (?:great|helpful)|would it be possible|please add|could you add|wish (?:i|we) could|additional guidance|would help (?:people|folks|users|customers))\b/.test(value)
   const activeProblem = /\b(error|bug|broken|doesn'?t work|not working|not showing|nothing showing|does not show(?: up)?|doesn'?t show(?: up)?|crash|failed|failure|404|unable to|cannot|can'?t sign in|timeout)\b/.test(value)
   const resolvedProblem = /\b(?:is|are|now) (?:showing|working)|\bworks? after\b|\bafter (?:i|we) (?:selected|enabled|turned on)\b/.test(value)
