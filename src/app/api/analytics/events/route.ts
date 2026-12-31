@@ -195,7 +195,12 @@ function reportMarketingView(request: NextRequest, payload: Record<string, unkno
   if (headers.get("sec-gpc") === "1" || headers.get("dnt") === "1" || headers.has("authorization")) return
   const cookies = request.cookies
   if (cookies.get("photoview-analytics-consent")?.value !== "granted") return
-  if (cookies.getAll().some(({ name }) => /session-token|authjs|next-auth/i.test(name))) return
+  // SiteHeader checks /api/auth/session even for signed-out visitors. Auth.js
+  // sets these two non-session helpers during that check. Never read their values.
+  if (cookies.getAll().some(({ name }) =>
+    name !== "__Host-authjs.csrf-token" && name !== "__Secure-authjs.callback-url" &&
+    /session-token|authjs|next-auth/i.test(name)
+  )) return
   const secret = process.env.AUTH_SECRET
   if (!secret || typeof payload.visitorId !== "string" || !/^visitor_[a-z0-9]{1,16}_[a-z0-9]{1,12}$/.test(payload.visitorId)) return
 
