@@ -124,7 +124,28 @@ export function PrivacyConsentManager() {
     setConsent(value)
   }
 
-  if (!active) return null
+  // The first-party example index is a single fixed page. Keep the general
+  // tracking bundle off this entire route family, including every workspace.
+  useEffect(() => {
+    if (pathname !== "/portfolio" || consent !== "granted" || browserGlobalPrivacyControl()) return
+    if (window.location.origin !== "https://photoview.io" && window.location.origin !== "https://www.photoview.io") return
+    if (window.location.pathname !== "/portfolio" || navigator.doNotTrack === "1") return
+    try {
+      if (savedConsent() !== "granted") return
+      const key = "photoviewpro-visitor-id"
+      const visitorId = localStorage.getItem(key) ?? "visitor_" + crypto.randomUUID().replaceAll("-", "").slice(0, 14) + "_" + Date.now().toString(36)
+      if (!/^visitor_[a-z0-9]{1,16}_[a-z0-9]{1,12}$/.test(visitorId)) return
+      if (!localStorage.getItem(key)) localStorage.setItem(key, visitorId)
+      void fetch("/api/analytics/events", {
+        method: "POST", referrerPolicy: "no-referrer", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ eventType: "PAGE_VIEW", path: "/portfolio", visitorId }),
+      }).catch(() => undefined)
+    } catch {
+      // Storage and measurement are optional.
+    }
+  }, [pathname, consent])
+
+  if (!active || pathname === "/portfolio" || pathname.startsWith("/portfolio/")) return null
 
   return (
     <>
