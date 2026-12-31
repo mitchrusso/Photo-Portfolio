@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server"
+import { after, NextRequest, NextResponse } from "next/server"
 import { createHmac } from "node:crypto"
 import { getPrismaClient } from "@/lib/db"
 import { checkRequestRateLimit, requestClientKey } from "@/lib/request-rate-limit"
@@ -119,6 +119,55 @@ function anonymizedIp(request: NextRequest) {
   return createHmac("sha256", secret).update(rawIp).digest("hex").slice(0, 32)
 }
 
+// Only these literal labels can leave the server. Never forward browser payloads.
+const publicPages = new Map([
+  ["/", "home"],
+  ["/pricing", "pricing"],
+  ["/for-photographers", "photographers"],
+  ["/photography-website-templates", "templates"],
+  ["/articles", "articles"],
+  ["/articles/password-protected-gallery", "gallery guide"],
+  ["/articles/cloudspot-alternatives", "cloudspot guide"],
+])
+
+function reportMarketingView(request: NextRequest, payload: Record<string, unknown>) {
+  if (process.env.VERCEL_ENV !== "production" || process.env.POSTHOG_DISABLED === "1") return
+  if (payload.eventType !== "PAGE_VIEW" || typeof payload.path !== "string") return
+  const page = publicPages.get(payload.path)
+  if (!page) return
+
+  const headers = request.headers
+  const host = headers.get("host")
+  if (host !== "photoview.io" && host !== "www.photoview.io") return
+  if ((headers.get("x-forwarded-host") ?? host) !== host || headers.get("origin") !== "https://" + host) return
+  if (headers.get("sec-gpc") === "1" || headers.get("dnt") === "1" || headers.has("authorization")) return
+  const cookies = request.cookies
+  if (cookies.get("photoview-analytics-consent")?.value !== "granted") return
+  if (cookies.getAll().some(({ name }) => /session-token|authjs|next-auth/i.test(name))) return
+  const secret = process.env.AUTH_SECRET
+  if (!secret || typeof payload.visitorId !== "string" || !/^visitor_[a-z0-9]{1,16}_[a-z0-9]{1,12}$/.test(payload.visitorId)) return
+
+  const day = new Date().toISOString().slice(0, 10)
+  const id = createHmac("sha256", secret).update("posthog:marketing:" + day + ":" + payload.visitorId).digest("hex")
+  const body = JSON.stringify({
+    api_key: "phc_APX6RCWHB8rtVNQJ6GYqtG8KHPt5sTjtGKTksfk6SJZ3",
+    event: "marketing page viewed",
+    distinct_id: id,
+    properties: { page, $process_person_profile: false, $geoip_disable: true },
+  })
+  after(async () => {
+    try {
+      const result = await fetch("https://us.i.posthog.com/i/v0/e/", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body,
+        redirect: "error", cache: "no-store", signal: AbortSignal.timeout(1500),
+      })
+      if (!result.ok) console.warn("Marketing analytics rejected", result.status)
+    } catch {
+      console.warn("Marketing analytics unavailable")
+    }
+  })
+}
+
 export async function POST(request: NextRequest) {
   const limit = await checkRequestRateLimit(`analytics:${requestClientKey(request)}`, 180, 60 * 1000)
   if (!limit.allowed) return NextResponse.json({ ok: true, skipped: true }, { status: 202 })
@@ -153,9 +202,11 @@ export async function POST(request: NextRequest) {
     ? Math.max(0, Math.min(24 * 60 * 60 * 1000, Math.round(payload.durationMs)))
     : null
 
+  let attributedToSubscriber = true
   try {
     const prisma = getPrismaClient()
     const attribution = await resolveSiteAttribution(path, host)
+    attributedToSubscriber = Boolean(attribution.websiteId || attribution.workspaceId)
     await prisma.analyticsEvent.create({
       data: {
         deviceType: deviceTypeFromUserAgent(userAgent),
@@ -180,5 +231,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: false }, { status: 202 })
   }
 
+  if (!attributedToSubscriber) {
+    try {
+      reportMarketingView(request, payload)
+    } catch {
+      // Optional analytics must never change the existing response.
+    }
+  }
   return NextResponse.json({ ok: true })
 }
