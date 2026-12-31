@@ -1,0 +1,60 @@
+name: Check consented PhotoView public catalog
+on:
+  push:
+    branches: [verify/photoview-catalog-20261231]
+    paths: [.github/workflows/check-marketing-catalog.yml]
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify catalog and opted-in marketing views
+        run: |
+          set -eu
+          cd "$RUNNER_TEMP"
+          npm install --no-audit --no-fund --ignore-scripts playwright-core@1.55.0
+          node <<'JS'
+          const {chromium}=require('playwright-core'), assert=require('node:assert/strict')
+          ;(async()=>{
+            const host='https://photoview.io'
+            const browser=await chromium.launch({channel:'chrome',headless:true})
+            try{
+              for (const pagePath of ['/articles/upload-photos-from-phone','/photographers/travel','/portfolio']){
+              const p=await browser.newPage()
+              await p.context().addCookies([{name:'photoview-analytics-consent',value:'granted',url:host}])
+              await p.route('**/*',route=>{let r=route.request();return r.url().startsWith(host+'/')&&!['image','media','font'].includes(r.resourceType())?route.continue():route.abort()})
+              const checked=[]
+              p.on('response',async r=>{
+                if(r.url()!==host+'/api/analytics/events')return
+                const body=r.request().postDataJSON()
+                if(body.eventType!=='PAGE_VIEW')return
+                const status=await r.json().catch(()=>({}))
+                if(status.ok===true&&!status.skipped){
+                  const headers=await r.request().allHeaders()
+                  console.log('Origin, consent, identifier, no session markers',headers.origin===host,headers.cookie?.includes('photoview-analytics-consent=granted'),/^visitor_[a-z0-9]{1,16}_[a-z0-9]{1,12}$/.test(body.visitorId),!/session-token|authjs|next-auth/i.test(headers.cookie||''))
+                  checked.push(body.path)
+                }
+              })
+              for (const path of [pagePath]){
+                const page=await p.goto(host+path,{waitUntil:'domcontentloaded'})
+                assert.equal(page.status(),200)
+                if(path==='/about'){
+                  const accept=p.getByRole('button',{name:'Accept analytics',exact:true})
+                  await accept.waitFor({timeout:12000})
+                  assert.equal(checked.length,0)
+                  await accept.click()
+                }
+                for(let i=0;i<30&&!checked.includes(path);i++)await p.waitForTimeout(300)
+                assert.ok(checked.includes(path))
+                console.log('Verified accepted view',path)
+              }
+              assert.equal(checked.length,1)
+              await p.waitForTimeout(1800)
+              const cookies=await p.context().cookies(host)
+              console.log('Session exclusion present',cookies.some(c=>/session-token|authjs|next-auth/i.test(c.name)))
+              await p.context().close()
+              }
+            }finally{await browser.close()}
+          })().catch(err=>{console.error(err.message.slice(0,120));process.exitCode=1})
+          JS
