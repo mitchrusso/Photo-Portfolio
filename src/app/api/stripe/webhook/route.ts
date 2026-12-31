@@ -1,3 +1,4 @@
+import { creditBilling } from "@/lib/marketing-attribution"
 import { NextResponse } from "next/server"
 import { markAbandonedCheckoutStatus } from "@/lib/abandoned-checkout"
 import { autoresponderAudiences, autoresponderTags, notifyAutoresponder } from "@/lib/autoresponder"
@@ -376,6 +377,7 @@ export async function POST(request: Request) {
     }
 
     await completeStripeWebhookEvent(event.id)
+    try { creditBilling(event, fulfillment) } catch { /* Billing is already complete. */ }
     return NextResponse.json({ fulfillment, received: true })
   } catch (error) {
     const message = error instanceof Error ? error.message : "Stripe webhook fulfillment failed"

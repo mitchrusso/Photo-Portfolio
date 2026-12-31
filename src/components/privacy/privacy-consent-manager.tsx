@@ -68,6 +68,13 @@ export function savePrivacyConsent(value: PrivacyConsent) {
     // The essential preference cookie still preserves the visitor's choice.
   }
   document.cookie = `${PRIVACY_CONSENT_KEY}=${value}; Max-Age=31536000; Path=/; SameSite=Lax; Secure`
+  if (value === "denied" && ["photoview.io", "www.photoview.io"].includes(window.location.hostname)
+    && document.cookie.split("; ").some(entry => entry === "pv-optional=1")) {
+    void fetch("/api/analytics/events", { method: "DELETE", keepalive: true, referrerPolicy: "no-referrer" })
+      .then(response => {
+        if (response.ok) document.cookie = "pv-optional=; Max-Age=0; Path=/; Secure; SameSite=Lax"
+      }).catch(() => {})
+  }
   window.dispatchEvent(new CustomEvent(PRIVACY_CONSENT_EVENT, { detail: value }))
 }
 
