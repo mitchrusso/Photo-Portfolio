@@ -1,3 +1,4 @@
+import { getReturningArchiveOffer } from "@/lib/archive-returning-offer"
 import { archiveLaunchOfferEligible, ARCHIVE_LAUNCH_OFFER_LABEL } from "@/lib/archive-launch-offer"
 import { randomUUID } from "node:crypto"
 import { NextRequest, NextResponse } from "next/server"
@@ -142,9 +143,11 @@ async function archiveContext(request?: Request) {
   } catch {
     storageConfigured = false
   }
+  const returningOffer = await getReturningArchiveOffer(workspaceId)
+  const setupFeeOfferEligible = archiveLaunchOfferEligible(subscription, new Date(), returningOffer?.expiresAt)
   const base = {
-    activationAvailable: archiveLaunchOfferEligible(subscription) || process.env.ARCHIVE_STRIPE_ACTIVATION_ENABLED === "1",
-    setupFeeWaivedOffer: archiveLaunchOfferEligible(subscription) ? ARCHIVE_LAUNCH_OFFER_LABEL : null,
+    activationAvailable: setupFeeOfferEligible || process.env.ARCHIVE_STRIPE_ACTIVATION_ENABLED === "1",
+    setupFeeWaivedOffer: setupFeeOfferEligible ? ARCHIVE_LAUNCH_OFFER_LABEL : null,
     entitlement,
     planSlug: subscription?.plan.slug ?? "starter",
     provisioningStatus: provisioning?.status ?? "REQUIRED",

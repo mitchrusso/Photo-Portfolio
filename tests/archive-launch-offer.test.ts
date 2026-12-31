@@ -21,3 +21,16 @@ test("inactive, expired, disabled, and deleted accounts cannot redeem the promot
   assert.equal(archiveLaunchOfferEligible({...subscriber,workspace:{accessDisabledAt:now}},now),false)
   assert.equal(archiveLaunchOfferEligible({...subscriber,lifetimeAccess:true,workspace:{deletionScheduledAt:now}},now),false)
 })
+
+test("an invited returning trial can recreate its subscription and redeem only after reactivation", () => {
+ const recreated = {...subscriber, createdAt:new Date("2027-01-04"), status:"CANCELED"}
+ const when = new Date("2027-01-05")
+ const offerEnd = new Date("2027-01-30T15:00:00Z")
+ assert.equal(archiveLaunchOfferEligible(recreated,when,offerEnd),false)
+ assert.equal(archiveLaunchOfferEligible({...recreated,status:"ACTIVE"},when,offerEnd),true)
+ assert.equal(archiveLaunchOfferEligible({...recreated,status:"TRIALING",trialEndsAt:new Date("2027-01-10")},when,offerEnd),true)
+ assert.equal(archiveLaunchOfferEligible({...recreated,status:"ACTIVE"},when,null),false)
+ assert.equal(archiveLaunchOfferEligible({...recreated,status:"ACTIVE"},when,new Date("2027-01-04")),false)
+ assert.equal(archiveLaunchOfferEligible({...recreated,status:"ACTIVE",workspace:{accessDisabledAt:when}},when,offerEnd),false)
+ assert.equal(archiveLaunchOfferEligible({...recreated,status:"ACTIVE"},offerEnd,offerEnd),false)
+})

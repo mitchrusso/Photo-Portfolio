@@ -1188,6 +1188,16 @@ model ArchiveAuditEvent {
   @@index([action, createdAt])
 }
 
+// Time-limited fee offers survive subscription recreation without granting storage access.
+model ArchiveSetupOffer {
+  emailHash String   @id
+  campaign  String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([expiresAt])
+}
+
 model ArchiveProvisioning {
   id                      String                    @id @default(cuid())
   workspaceId             String                    @unique

@@ -11,10 +11,11 @@ export function archiveLaunchOfferEligible(subscription: {
   trialEndsAt?: Date | null
   currentPeriodEnd?: Date | null
   workspace?: { accessDisabledAt?: Date | null; deletionScheduledAt?: Date | null }
-} | null, now = new Date()) {
+} | null, now = new Date(), returningOfferExpiresAt?: Date | null) {
   if (!subscription || !Number.isFinite(now.getTime())) return false
   if (now < new Date(ARCHIVE_LAUNCH_OFFER_START) || now >= new Date(ARCHIVE_LAUNCH_OFFER_END)) return false
-  if (subscription.createdAt > new Date(ARCHIVE_LAUNCH_OFFER_EXISTING_BEFORE)) return false
+  const returningOffer = !!returningOfferExpiresAt && returningOfferExpiresAt > now
+  if (!returningOffer && subscription.createdAt > new Date(ARCHIVE_LAUNCH_OFFER_EXISTING_BEFORE)) return false
   if (subscription.workspace?.accessDisabledAt || subscription.workspace?.deletionScheduledAt) return false
   if (subscription.lifetimeAccess || subscription.status === "ACTIVE") return true
   const end = subscription.trialEndsAt ?? subscription.currentPeriodEnd

@@ -9,6 +9,8 @@ export function resolveLoginReturnPath(value: string | null | undefined) {
     return DEFAULT_LOGIN_RETURN_PATH
   }
 
+  if (normalized === "/account") return normalized
+
   if (/^\/archive\/connect(?:\?request=[0-9a-f-]{36})?$/i.test(normalized)) return normalized
 
   if (normalized === "/dashboard" || normalized.startsWith("/dashboard?")) {

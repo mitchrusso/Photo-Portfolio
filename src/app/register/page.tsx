@@ -97,6 +97,12 @@ export default function RegisterPage() {
           <span className="font-semibold">PhotoView.io</span>
         </Link>
 
+        <div className="mt-6 rounded-md border border-[#ded8cc] bg-white/80 p-4 text-sm leading-6">
+          <strong>Returning to PhotoView?</strong>{" "}
+          <Link className="font-semibold underline" href="/login?next=%2Faccount">Sign in with the email you used for your trial</Link>{" "}
+          to review your plan and return to your existing account.
+        </div>
+
         <div className="mt-10 grid min-w-0 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.82fr)] lg:items-start">
           <section className="min-w-0 pt-4">
             <p className="text-sm uppercase tracking-[0.22em] text-[#b67b14]">14-day free trial</p>

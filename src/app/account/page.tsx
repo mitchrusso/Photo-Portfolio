@@ -1,3 +1,5 @@
+import { getReturningArchiveOffer } from "@/lib/archive-returning-offer"
+import { ARCHIVE_LAUNCH_OFFER_LABEL } from "@/lib/archive-launch-offer"
 import { AlertTriangle, ArrowUpRight, Camera, CreditCard, HardDrive, LayoutDashboard, Zap } from "lucide-react"
 import Link from "next/link"
 import { redirect } from "next/navigation"
@@ -240,6 +242,7 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
     )
   }
 
+  const returningArchiveOffer = await getReturningArchiveOffer(session.user.workspaceId)
   const hasStripeCustomer = !account.lifetimeAccess && Boolean(account.stripeCustomerId)
   const accountBillingCycle = account.billingCycle === "MONTHLY" ? "monthly" : "annual"
   const billingMessage = params?.billing ? billingMessages[params.billing] : null
@@ -316,6 +319,18 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
         {billingMessage ? (
           <section className="mt-5 rounded-md border border-[#e0bd69] bg-[#fff8e8] px-4 py-3 text-sm leading-6 text-[#7a5715]">
             {billingMessage}
+          </section>
+        ) : null}
+
+        {returningArchiveOffer ? (
+          <section className="mt-6 rounded-md border border-[#d8a84f] bg-[#fff8e8] p-5">
+            <h2 className="text-xl font-semibold">Welcome back — your Archive setup fee is on us</h2>
+            <p className="mt-2 text-sm leading-6">Enable Archive by {ARCHIVE_LAUNCH_OFFER_LABEL} to waive the one-time $19.97 setup fee. Use the same email address as your earlier trial. If your plan has expired, reactivate it using Plan options below, then open Settings → Archive and choose “Enable Archive — no setup fee.”</p>
+            <p className="mt-2 text-sm leading-6">Your Library and Archive share your plan’s storage. This offer does not restart a trial, change your plan, or charge your card.</p>
+            <div className="mt-4 flex flex-wrap gap-4">
+              <a className="font-semibold underline" href="#plan-controls">Review plan options</a>
+              <Link className="font-semibold underline" href="/dashboard?panel=settings&settings=archive">Open Archive settings</Link>
+            </div>
           </section>
         ) : null}
 

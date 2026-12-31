@@ -20,6 +20,7 @@ test('eligible activation persists waiver, survives retry, and never starts a ch
  vm.runInNewContext(compiled,{exports,getPrismaClient:()=>prisma,ARCHIVE_PROVISIONING_FEE_CENTS:1997,Date,stripeClient:()=>{charges++;throw Error('Unexpected Stripe access')}})
  const route=load('src/app/api/archive/provisioning/checkout/route.ts',{
  'next/server':{NextResponse:{json:(data:any,init:any)=>Response.json(data,init)}},
+ '@/lib/archive-returning-offer':{getReturningArchiveOffer:async()=>null},
  '@/lib/db':{getPrismaClient:()=>prisma},'@/lib/archive-launch-offer':{archiveLaunchOfferEligible:()=>true,ARCHIVE_LAUNCH_OFFER_END:'2027-01-30T15:00:00Z'},
  '@/auth':{auth:async()=>({user:{workspaceId:'test-workspace',id:'test-user'}})},
  '@/lib/archive-provisioning':{...exports,ArchiveProvisioningError:class extends Error{},createArchiveProvisioningCheckout:()=>{charges++;throw Error('Unexpected checkout')}},

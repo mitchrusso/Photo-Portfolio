@@ -1,3 +1,4 @@
+import { getReturningArchiveOffer } from "@/lib/archive-returning-offer"
 import { NextResponse } from "next/server"
 
 import { getPrismaClient } from "@/lib/db"
@@ -25,7 +26,8 @@ export async function POST(request: Request) {
       where: { workspaceId: session.user.workspaceId },
       include: { workspace: true },
     })
-    if (archiveLaunchOfferEligible(subscription)) {
+    const returningOffer = await getReturningArchiveOffer(session.user.workspaceId)
+    if (archiveLaunchOfferEligible(subscription, new Date(), returningOffer?.expiresAt)) {
       await waiveArchiveProvisioningFee({
         workspaceId: session.user.workspaceId,
         waivedByUserId: session.user.id ?? null,

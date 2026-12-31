@@ -43,3 +43,9 @@ test("email confirmation preserves desktop requests for subscriber and operator 
   assert.equal(resolveAuthenticatedLoginPath("/dashboard", "SUPPORT"), "/admin")
   assert.equal(resolveAuthenticatedLoginPath("/dashboard?panel=website", "USER"), WEBSITE_BUILDER_RETURN_PATH)
 })
+
+test("returning subscribers can reach plan options after login", () => {
+ assert.equal(resolveLoginReturnPath("/account"), "/account")
+ assert.equal(resolveAuthenticatedLoginPath("/account", "USER"), "/account")
+ assert.equal(resolveLoginReturnPath("/account/other"), DEFAULT_LOGIN_RETURN_PATH)
+})
