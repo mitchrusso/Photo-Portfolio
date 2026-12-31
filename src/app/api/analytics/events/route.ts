@@ -119,22 +119,74 @@ function anonymizedIp(request: NextRequest) {
   return createHmac("sha256", secret).update(rawIp).digest("hex").slice(0, 32)
 }
 
-// Only these literal labels can leave the server. Never forward browser payloads.
+// Only export labels from our public catalog. Never derive labels from a
+// submitted URL, page title, referrer, form field, gallery or workspace.
 const publicPages = new Map([
   ["/", "home"],
   ["/pricing", "pricing"],
   ["/for-photographers", "photographers"],
   ["/photography-website-templates", "templates"],
   ["/articles", "articles"],
-  ["/articles/password-protected-gallery", "gallery guide"],
-  ["/articles/cloudspot-alternatives", "cloudspot guide"],
+  ["/tutorials", "tutorials"],
+  ["/portfolio-comparison", "portfolio comparison"],
+  ["/about", "about"],
+  ["/authors/mitch-russo", "author bio"],
+  ["/editorial-standards", "editorial standards"],
+  ["/solutions", "solutions"],
+  ["/portfolio", "example portfolio index"],
+  ["/contact", "contact"],
+  ["/ai-training-policy", "AI training policy"],
+  ["/accessibility", "accessibility"],
+  ["/terms", "terms"],
+  ["/license", "license"],
+  ["/privacy", "privacy policy"],
+  ["/copyright", "copyright"],
+  ["/whats-in-my-bag", "field kit"],
+  ["/trips", "trips"],
+  ["/blog", "blog"],
+  ["/reddit", "Reddit landing"],
+  ["/storage-contact", "custom storage"],
+  ["/articles/photography-portfolio-examples", "Article · photography portfolio examples"],
 ])
+
+const publicDetail = /^\/(articles\/topics|articles|solutions|tutorials|photographers)\/([a-z0-9]+(?:-[a-z0-9]+)*)$/
+
+async function publishedLabel(section: string, slug: string, now: Date) {
+  if (section === "articles") {
+    const { retiredMarketingArticleSlugs } = await import("@/data/marketing-article-redirects")
+    if (retiredMarketingArticleSlugs.has(slug)) return
+    const { getSeoArticle, isSeoArticlePublished } = await import("@/data/articles")
+    const article = getSeoArticle(slug)
+    const published = article && isSeoArticlePublished(article, now)
+      ? article
+      : await getPrismaClient().marketingArticle.findFirst({
+          where: { slug, isPublished: true, publishedAt: { lte: now } },
+          select: { slug: true },
+        })
+    if (!published || published.slug !== slug) return
+    // Keep historical series continuous, but apply publication checks to both.
+    if (published.slug === "password-protected-gallery") return "gallery guide"
+    if (published.slug === "cloudspot-alternatives") return "cloudspot guide"
+    return "Article · " + published.slug.replaceAll("-", " ")
+  }
+
+  const entry = section === "solutions" ? (await import("@/data/marketing-solutions")).getMarketingSolution(slug)
+    : section === "tutorials" ? (await import("@/data/product-tutorials")).getProductTutorial(slug)
+    : section === "photographers" ? (await import("@/data/photographer-audiences")).getPhotographerAudience(slug)
+    : section === "articles/topics" ? (await import("@/lib/article-audit")).ARTICLE_TOPICS.find(topic => topic.slug === slug)
+    : undefined
+  if (!entry || entry.slug !== slug) return
+  const label = section === "articles/topics" ? "Topic" : section === "photographers" ? "Audience"
+    : section === "solutions" ? "Solution" : "Tutorial"
+  return label + " · " + entry.slug.replaceAll("-", " ")
+}
 
 function reportMarketingView(request: NextRequest, payload: Record<string, unknown>) {
   if (process.env.VERCEL_ENV !== "production" || process.env.POSTHOG_DISABLED === "1") return
   if (payload.eventType !== "PAGE_VIEW" || typeof payload.path !== "string") return
-  const page = publicPages.get(payload.path)
-  if (!page) return
+  const fixed = publicPages.get(payload.path)
+  const detail = !fixed && payload.path.length <= 300 ? publicDetail.exec(payload.path) : null
+  if (!fixed && !detail) return
 
   const headers = request.headers
   const host = headers.get("host")
@@ -147,16 +199,19 @@ function reportMarketingView(request: NextRequest, payload: Record<string, unkno
   const secret = process.env.AUTH_SECRET
   if (!secret || typeof payload.visitorId !== "string" || !/^visitor_[a-z0-9]{1,16}_[a-z0-9]{1,12}$/.test(payload.visitorId)) return
 
-  const day = new Date().toISOString().slice(0, 10)
+  const now = new Date()
+  const day = now.toISOString().slice(0, 10)
   const id = createHmac("sha256", secret).update("posthog:marketing:" + day + ":" + payload.visitorId).digest("hex")
-  const body = JSON.stringify({
-    api_key: "phc_APX6RCWHB8rtVNQJ6GYqtG8KHPt5sTjtGKTksfk6SJZ3",
-    event: "marketing page viewed",
-    distinct_id: id,
-    properties: { page, $process_person_profile: false, $geoip_disable: true },
-  })
   after(async () => {
     try {
+      const page = fixed ?? (detail && await publishedLabel(detail[1], detail[2], now))
+      if (!page) return
+      const body = JSON.stringify({
+        api_key: "phc_APX6RCWHB8rtVNQJ6GYqtG8KHPt5sTjtGKTksfk6SJZ3",
+        event: "marketing page viewed",
+        distinct_id: id,
+        properties: { page, $process_person_profile: false, $geoip_disable: true },
+      })
       const result = await fetch("https://us.i.posthog.com/i/v0/e/", {
         method: "POST", headers: { "Content-Type": "application/json" }, body,
         redirect: "error", cache: "no-store", signal: AbortSignal.timeout(1500),
