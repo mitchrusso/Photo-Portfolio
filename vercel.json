@@ -1,6 +1,10 @@
 {
   "crons": [
     {
+      "path": "/api/analytics/daily",
+      "schedule": "22 1 * * *"
+    },
+    {
       "path": "/api/usage/check-thresholds",
       "schedule": "0 * * * *"
     },

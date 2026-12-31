@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server"
+import { attachSource } from "@/lib/marketing-attribution"
+import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
 import { auth } from "@/auth"
 import { markAbandonedCheckoutStatus } from "@/lib/abandoned-checkout"
@@ -54,7 +55,7 @@ const trialRegistrationSchema = z.object({
   utmSource: z.string().trim().max(120).optional().or(z.literal("")),
 })
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   const rateLimit = await checkRequestRateLimit(`trial-register:${requestClientKey(request)}`, 8, 15 * 60 * 1000)
   if (!rateLimit.allowed) {
     return NextResponse.json(
@@ -408,7 +409,7 @@ export async function POST(request: Request) {
 
   if (emailVerification) await consumeRegistrationEmailVerification(emailVerification.id)
 
-  return NextResponse.json({
+  const response = NextResponse.json({
     autoresponderStatus,
     checkoutSessionId,
     checkoutUrl,
@@ -424,5 +425,9 @@ export async function POST(request: Request) {
     registration,
     subscriberRecord,
   })
-
+  const record = pendingCheckoutRecord ?? subscriberRecord
+  if (record?.persisted && (!session?.user || setupSessionVerified)) {
+    attachSource(request, response, record.trialSignupId, !requiresCheckout)
+  }
+  return response
 }
