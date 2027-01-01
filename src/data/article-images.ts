@@ -19,6 +19,13 @@ function portfolioImage(path: string, width: number, height: number, location: s
 }
 
 export const articleImages: Record<string, ArticleImage> = {
+  "photo-proofing": {
+    alt: "Proofs 018, 023 and 031 assigned to square headshots and 042 to a wide banner with space for text",
+    caption: "Keep the proof number with each crop so the client and the editor can identify the same frame.",
+    height: 900,
+    src: "/articles/photo-proofing.svg",
+    width: 1920,
+  },
   "how-to-photograph-the-milky-way": {
     alt: "Milky Way above the canyons at Dead Horse Point State Park near Moab",
     caption: "Night-sky photography by Mitch Russo.",

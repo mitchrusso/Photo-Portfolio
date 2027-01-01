@@ -46,15 +46,47 @@ const searchDemandCorrections: Record<string, ReadonlyArray<readonly [string, st
 }
 
 export function correctPublicMarketingArticle(html: string, slug: string): string {
+  if (slug === comparisonSlug) {
+    html = html.replaceAll("The Best Photography Website Builders for Working Photographers guidance platform is well suited", "The Best Website for Photographers: Builders Compared guidance platform is well suited")
+  }
   const replacements = slug === comparisonSlug ? corrections : Object.hasOwn(searchDemandCorrections, slug) ? searchDemandCorrections[slug] : []
   // The replacements are exact observed sentence/heading phrases, not broad token rules.
   return replacements.reduce((result, [before, after]) => result.replaceAll(before, after), html)
 }
 
-type ArticleSearchCopy = { description: string; intro: string }
+type ArticleSearchCopy = { description: string; intro: string; fieldTest?: string }
 
 const searchDemandCopy: Record<string, ArticleSearchCopy> = {
   ...astrophotographySearchCopy,
+  "photo-proofing": {
+    description: "Learn how to send private photo proofs, collect client selections and retouching notes, and confirm the final files with a sample client email.",
+    intro: "Photo proofing lets a client choose which photographs you finish. Start with a private gallery of edited previews, give each frame a stable number and ask for a specific number of picks. The example below follows a portrait assignment from the first preview to four delivered files.",
+  },
+  "client-access-photo-galleries": {
+    fieldTest: "Send a test message to yourself with the gallery link, the deadline and one action. Open it from your phone’s email app. Can you get from that message to a particular photograph without signing in as the photographer? If a password is required, send it through a separate channel.",
+    description: "Set up an online photo gallery for clients, test private access on a phone and give clear instructions for choosing proofs or viewing finished photos.",
+    intro: "When you send an online photo gallery for clients, put the next step beside the link. A portrait client might need to choose five proofs by Friday. A family receiving finished photographs needs to know how to view them and how long the link will work. Open the link on a phone while signed out before you send either message.",
+  },
+  "pixieset-alternatives": {
+    fieldTest: "Give two reviewers the same three sample frames. Ask each to select one and leave a different note. In PhotoView, use separate browsers for the two reviews. Check that you can tell whose pick is whose. If your studio sells prints, repeat the exercise with a sample order in the store you plan to use.",
+    description: "Compare Pixieset alternatives for client proofing, portfolio websites and print sales. Test a sample gallery before moving your photography business.",
+    intro: "Choose a Pixieset alternative by following one job from upload to delivery. If clients choose images for retouching, try a PhotoView trial with a sample portfolio. Enable selections and notes, submit a test choice on your phone and find it in the dashboard. If print orders drive your income, walk through checkout, lab costs and fulfillment before switching.",
+  },
+  "smugmug-alternatives": {
+    fieldTest: "Make a short list of galleries that people still visit. Include a bookmarked client link, a photograph embedded in a blog post and a portfolio page that gets search traffic. Record the destination of each before moving your domain, then retest the links before closing the old account.",
+    description: "Compare SmugMug alternatives for photography portfolios, private galleries and print sales. Check image order, captions and old links before switching.",
+    intro: "Start a SmugMug migration with one small gallery that includes a vertical photograph, a panorama and a captioned image. Compare the order and crops on a phone, then check a link you previously sent to a client. For a portfolio, try publishing a revision from Lightroom Classic in PhotoView. For a print business, compare the margin on an actual order.",
+  },
+  "best-photography-website-builders": {
+    fieldTest: "Change the cover image and move the last photograph to the first position. Check the live gallery and any embedded copy from another browser. Count how many places you had to edit. A builder that looks good on launch day should also make next Friday’s update easy.",
+    description: "Choose a photography website builder by testing mobile crops, Lightroom publishing, private galleries and the cost of running your site for a year.",
+    intro: "Give each photography website builder the same test. Publish a portrait, a wide landscape and a detailed photograph, then replace one image and check the result on a phone. Time the update. If you publish weekly, a five-minute difference adds up to more than four hours a year. Compare that time alongside the annual cost of storage, a domain and any selling fees.",
+  },
+  "best-password-protected-photo-galleries": {
+    fieldTest: "Try three visits to the same sample gallery. First use the link alone, then use the password, then revisit after you withdraw access. Record what a new viewer can see each time. Revoking a link cannot recover a copy someone already downloaded.",
+    description: "Compare password-protected photo galleries for client work. Test who can open a link, what visitors can download and how to close access after delivery.",
+    intro: "A useful test for a password-protected photo gallery starts with a forwarded link. Open it in a signed-out browser, try the wrong password and check what appears before entry. After signing in, check which photographs and download options are visible. Finally, revoke access to a sample gallery and try the old link again.",
+  },
   "best-online-photo-galleries": {
     description: "Compare online photo galleries for portfolios, private sharing, client proofing and print sales. Find the right fit for your photography workflow.",
     intro: "Choose an online photo gallery based on what viewers need to do: explore your portfolio, select client images, order prints or access an archive. PhotoView focuses on presenting finished work, Lightroom Classic publishing and live embeds. Compare the options below, then test the same gallery on a phone before moving your work.",
