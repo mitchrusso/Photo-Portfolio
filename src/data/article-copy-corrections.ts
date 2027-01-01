@@ -55,7 +55,6 @@ const auditedArticleCopyCorrections: Record<string, ReadonlyArray<readonly [stri
   "best-online-photo-galleries": [
     ["Platforms like PhotoView and Pixieset offer private sharing; proofing tools and print sales come from dedicated platforms.", "PhotoView supports private galleries, client selections and optional notes. If you sell prints, compare storefront fees and lab fulfillment separately."],
     ["while PhotoView integrates private sharing and gallery delivery directly into a broader portfolio and website platform.", "while PhotoView combines client selections and optional private notes with portfolio publishing."],
-    ["The Best Online Photo Galleries for Photographers approach depends on whether you want proofing built into a full website platform or as a standalone tool.", "Choose between a standalone proofing tool and a website builder with integrated photo proofing."],
     [
       "For photographers who deliver client work and sell prints, PhotoView is the strongest pick for portfolio-first presentation, live embeds, and Lightroom publishing, while ShootProof leads on zero-commission print sales and Pixieset wins on polished, bundled client galleries.",
       "For photographers who want to present finished work, PhotoView is the strongest pick for portfolio-first presentation, live embeds and Lightroom publishing. If you sell prints, add a print tool."
@@ -104,10 +103,11 @@ const auditedArticleCopyCorrections: Record<string, ReadonlyArray<readonly [stri
     ]
   ],
   "best-mobile-portfolio-sites": [
+    ["workflow features like Lightroom publishing and private galleries that general builders rarely include.", "PhotoView includes Lightroom Classic publishing and private galleries for client proofing."],
     ["Workflow features like Lightroom publishing and private galleries that general builders rarely include.", "PhotoView includes Lightroom Classic publishing and private galleries for client proofing."],
     [
       "Photography-specific platforms, PhotoView.io among them, narrow the choice to templates already designed around image-heavy, mobile-first presentation, plus workflow features like Lightroom publishing and private client galleries that general builders rarely include.",
-      "workflow features like Lightroom publishing and private galleries that general builders rarely include."
+      "PhotoView includes Lightroom Classic publishing and private galleries for client proofing."
     ]
   ],
   "cargo-alternatives": [

@@ -28,6 +28,7 @@ const corrections: ReadonlyArray<readonly [string, string]> = [
 // competitor descriptions, links, IDs, or subscriber content.
 const searchDemandCorrections: Record<string, ReadonlyArray<readonly [string, string]>> = {
   "best-online-photo-galleries": [
+    ["The Best Online Photo Galleries for Photographers approach depends on whether you want proofing built into a full website platform or as a standalone tool.", "Choose between a standalone proofing tool and a website builder with integrated photo proofing."],
     ["What should photographers know about photoview tops best online photo galleries for portfolio photographers?", "Which online photo gallery is right for your photography workflow?"],
     ["Best overall for portfolio-first work:</strong> because it presents", "For portfolio-first work:</strong> PhotoView presents"],
     ["It combines Lightroom publishing, Smart Folders for automated organization, and 30+ portfolio templates with private sharing for client delivery", "It combines Lightroom publishing, Smart Folders for organized publishing, and portfolio templates with private sharing of finished work"],
@@ -58,6 +59,18 @@ type ArticleSearchCopy = { description: string; intro: string; fieldTest?: strin
 
 const searchDemandCopy: Record<string, ArticleSearchCopy> = {
   ...astrophotographySearchCopy,
+  "best-photo-website-hosting": {
+    description: "Compare website hosting for photographers by Lightroom Classic publishing, private client proofing, mobile presentation and annual costs.",
+    intro: "Compare hosts by publishing one gallery and updating a single frame. Check how quickly the change appears on your website and any embedded galleries. If you also send proofs, ask a reviewer to pick a photograph on a phone and leave a note.",
+  },
+  "weebly-alternatives-for-photographers": {
+    description: "Compare Weebly alternatives for photographers who need Lightroom publishing, mobile portfolios and private galleries for client selections.",
+    intro: "Before moving a photography website from Weebly, choose a portfolio and a private client gallery to recreate. Check the public page on a phone, then test whether a client can select a photo and leave a note. PhotoView includes those proofing features on every plan.",
+  },
+  "best-photo-portfolio-templates": {
+    description: "Compare photo portfolio templates for wedding, travel and fine art photography. Test mobile layouts, private client proofing and accessibility.",
+    intro: "Try a wide landscape, a vertical portrait and a sequence of related frames in each template. Check how the images crop on a phone. If you also share assignments with clients, test the private proofing view separately from the public portfolio.",
+  },
   "wix-alternatives-for-photographers": {
     description: "Compare Wix alternatives for photographers by Lightroom publishing, private photo proofing, portfolio design and print fulfillment.",
     intro: "If clients choose photographs for retouching, test a gallery before you move your Wix site. PhotoView includes photo proofing on every plan. Have a client select a frame and leave a note, then look for both in your dashboard. If you sell prints, test the ordering process separately.",
