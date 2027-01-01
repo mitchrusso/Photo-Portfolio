@@ -113,7 +113,7 @@ export async function GET(request: Request) {
 
   const { failedDeletionJobs, deferredDeletionJobs } = storageCleanup
   if (failedDeletionJobs > 0 || deferredDeletionJobs > 0) {
-    checks.storageCleanup = "degraded"
+    checks.storageCleanup = failedDeletionJobs > 0 ? "degraded" : "healthy"
     await recordOperationalEvent({
       category: "STORAGE",
       fingerprint: "health:storage-cleanup",
@@ -121,7 +121,7 @@ export async function GET(request: Request) {
         ? `${failedDeletionJobs} storage cleanup job${failedDeletionJobs === 1 ? " is" : "s are"} waiting for intervention.${deferredDeletionJobs > 0 ? ` Another ${deferredDeletionJobs} await retention release and retry daily.` : ""}`
         : `${deferredDeletionJobs} storage cleanup jobs await bucket retention release. Cleanup retries daily; deletion is still pending and protection remains enabled.`,
       metadata: { failedDeletionJobs, deferredDeletionJobs },
-      severity: failedDeletionJobs >= 3 ? "CRITICAL" : "WARNING",
+      severity: failedDeletionJobs >= 3 ? "CRITICAL" : failedDeletionJobs > 0 ? "WARNING" : "INFO",
       source: "health-check",
     })
   } else {

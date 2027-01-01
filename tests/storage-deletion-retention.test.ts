@@ -78,7 +78,7 @@ test("33 legacy lock failures consolidate without deleting or sending critical a
   assert.equal(result.deferred, 33)
   assert.equal(h.calls.primary, 0)
   assert.equal(h.calls.alerts.length, 1)
-  assert.equal(h.calls.alerts[0].severity, "WARNING")
+  assert.equal(h.calls.alerts[0].severity, "INFO")
   assert.equal(h.events.filter(e => e.status === "OPEN").length, 1)
 })
 test("locks retry after a day even when the old retry cap was exhausted, then complete", async () => {
@@ -93,7 +93,7 @@ test("new primary retention lock defers and a repeated invocation cannot immedia
   assert.equal(h.calls.primary,1); assert.equal(h.calls.backup,0)
   assert.equal(h.jobs[0].lastError,`[primary] ${lock}`)
   assert.equal(h.calls.transactions,0)
-  assert.ok(h.calls.alerts.every(a=>a.severity==='WARNING'))
+  assert.ok(h.calls.alerts.every(a=>a.severity==='INFO'))
 })
 test("backup lock records the failing stage without marking deletion complete", async () => {
   const h=harness({backupError:lock}); await h.run()

@@ -355,7 +355,7 @@ export async function getOperationalHealthSummary() {
   const warningCount = openEvents.filter((event) => ["ERROR", "WARNING"].includes(event.severity)).length
   const status: OperationalServiceStatus = criticalCount > 0
     ? "OUTAGE"
-    : warningCount > 0 || failedDeletionJobs > 0 || deferredDeletionJobs > 0 || emailDegraded || !supportGmailConnected || failedWebhookEvents > 0 || staleWebhookEvents > 0 || !storageConfigured || (!stripe.isLiveReady && !stripe.isTestReady)
+    : warningCount > 0 || failedDeletionJobs > 0 || emailDegraded || !supportGmailConnected || failedWebhookEvents > 0 || staleWebhookEvents > 0 || !storageConfigured || (!stripe.isLiveReady && !stripe.isTestReady)
       ? "DEGRADED"
       : "HEALTHY"
 
@@ -405,11 +405,11 @@ export async function getOperationalHealthSummary() {
       { detail: "Database queries are responding.", key: "database", label: "Database", status: "HEALTHY" as const },
       {
         detail: storageConfigured
-          ? `${getPhotoStorageProvider() === "r2" ? "Cloudflare R2" : "Vercel Blob"} configured; ${failedDeletionJobs} failed cleanup jobs; ${deferredDeletionJobs} awaiting retention release (daily retry).`
+          ? `${getPhotoStorageProvider() === "r2" ? "Cloudflare R2" : "Vercel Blob"} configured; ${failedDeletionJobs} failed cleanup jobs; ${deferredDeletionJobs} awaiting scheduled retention release (expected; retries daily).`
           : "Photo storage configuration is incomplete.",
         key: "storage",
         label: "Photo storage",
-        status: storageConfigured && failedDeletionJobs === 0 && deferredDeletionJobs === 0 ? "HEALTHY" as const : "DEGRADED" as const,
+        status: storageConfigured && failedDeletionJobs === 0 ? "HEALTHY" as const : "DEGRADED" as const,
       },
       {
         detail: `${stripe.isLiveReady ? "Live billing configured." : stripe.isTestReady ? "Stripe test mode is ready." : "Stripe configuration needs attention."} ${failedWebhookEvents} failed and ${staleWebhookEvents} stale webhook events.`,

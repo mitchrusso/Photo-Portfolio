@@ -23,12 +23,13 @@ function harness(errors: Array<string | null>) {
     },
   }
   for(const name of ['emailAutomationDelivery','supportEmailOutbox','stripeWebhookEvent','emailDeliveryAttempt','website','subscription','crmGoogleConnection','supportGoogleConnection']) prisma[name]={count:async()=>0,findMany:async()=>[],findFirst:async()=>null,findUnique:async()=>null,groupBy:async()=>[]}
+  prisma.supportGoogleConnection.findUnique=async()=>({email:'support@example.test',scopes:'fixture'})
   const cache:Row={}
   function load(path:string):Row {
     if(cache[path])return cache[path]
     const exports:Row={};cache[path]=exports
     const code=ts.transpileModule(readFileSync(new URL(`../src/${path}.ts`,import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2020}}).outputText
-    runInNewContext(code,{exports,Date,Map,Set,Promise,Request,process:{env:{DATABASE_URL:'fixture',VERCEL_ENV:'production'}},console:{error:()=>{}},require:(name:string)=>{
+    runInNewContext(code,{exports,Date,Map,Set,Promise,Request,process:{env:{DATABASE_URL:'fixture',VERCEL_ENV:'production',RESEND_API_KEY:'fixture',EMAIL_FROM:'support@example.test',RESEND_WEBHOOK_SECRET:'fixture'}},console:{error:()=>{}},require:(name:string)=>{
       if(name==='next/server')return {NextResponse:{json:(body:unknown,options?:Row)=>({body,status:options?.status??200})}}
       if(name==='stripe')return class {}
       if(name==='node:crypto')return {createHash:()=>{throw Error('Unexpected hash')}}
@@ -51,13 +52,13 @@ function harness(errors: Array<string | null>) {
 test('33 retention waits remain visible without sending a critical health email',async()=>{
   const h=harness(Array(33).fill(lock));const r=await h.run();await h.run()
   const e=h.events.find(e=>e.fingerprint==='health:storage-cleanup')!
-  assert.equal(e.severity,'WARNING');assert.match(e.message,/33.*retention/i);assert.equal(e.metadata.deferredDeletionJobs,33)
-  assert.equal(r.body.checks.storageCleanup,'degraded');assert.equal(e.status,'OPEN');assert.equal(h.sends,0)
+  assert.equal(e.severity,'INFO');assert.match(e.message,/33.*retention/i);assert.equal(e.metadata.deferredDeletionJobs,33)
+  assert.equal(r.body.checks.storageCleanup,'healthy');assert.equal(e.status,'OPEN');assert.equal(h.sends,0)
 })
 test('dashboard separates deferred retention from genuine failed cleanup',async()=>{
   const h=harness([lock,`[primary] ${lock}`,`[backup] ${lock}`]);await h.run();const summary=await h.summary()
   const storage=summary.services.find((s:Row)=>s.key==='storage')
-  assert.match(storage.detail,/0 failed cleanup jobs/);assert.match(storage.detail,/3.*retention/);assert.equal(storage.status,'DEGRADED');assert.equal(summary.criticalCount,0)
+  assert.match(storage.detail,/0 failed cleanup jobs/);assert.match(storage.detail,/3.*retention/);assert.equal(storage.status,'HEALTHY');assert.equal(summary.criticalCount,0);assert.equal(summary.warningCount,0);assert.equal(summary.status,'HEALTHY')
 })
 test('unknown and null errors still count toward critical failures alongside retention',async()=>{
   const h=harness([lock,'Access denied',null,'Bucket unavailable']);await h.run()
@@ -72,15 +73,22 @@ test('empty cleanup queue is healthy and resolves prior aggregate incident',asyn
   const h=harness([]);h.events.push({fingerprint:'health:storage-cleanup',status:'OPEN'});const r=await h.run()
   assert.equal(r.body.checks.storageCleanup,'healthy');assert.equal(h.events[0].status,'RESOLVED');assert.equal(h.sends,0)
 })
-test('a previously critical cleanup incident becomes a warning without a new email',async()=>{
+test('a previously critical cleanup incident becomes informational without a new email',async()=>{
   const errors:Array<string|null>=['Access denied','Network error',null]
   const h=harness(errors);await h.run();assert.equal(h.sends,1)
   errors.splice(0,errors.length,...Array(33).fill(lock));await h.run()
   const event=h.events.find(e=>e.fingerprint==='health:storage-cleanup')!
-  assert.equal(event.severity,'WARNING');assert.equal(event.status,'OPEN');assert.equal(h.sends,1)
+  assert.equal(event.severity,'INFO');assert.equal(event.status,'OPEN');assert.equal(h.sends,1)
 })
-test('retention release followed by completed cleanup resolves the warning',async()=>{
+test('retention release followed by completed cleanup resolves the informational event',async()=>{
   const errors:Array<string|null>=[lock]
   const h=harness(errors);await h.run();errors.splice(0);await h.run()
   assert.equal(h.events.find(e=>e.fingerprint==='health:storage-cleanup')!.status,'RESOLVED');assert.equal(h.sends,0)
+})
+
+test('one real failure still degrades storage alongside informational retention waits',async()=>{
+  const h=harness([lock,'Access denied']);const response=await h.run();const summary=await h.summary()
+  assert.equal(response.body.checks.storageCleanup,'degraded')
+  assert.equal(summary.services.find((s:Row)=>s.key==='storage').status,'DEGRADED')
+  assert.equal(h.events.find(e=>e.fingerprint==='health:storage-cleanup')!.severity,'WARNING')
 })

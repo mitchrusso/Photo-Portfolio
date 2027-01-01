@@ -24,7 +24,7 @@ export async function reconcileStorageRetentionIncidents() {
       message: `${ids.length} storage objects are awaiting deletion because a bucket retention policy protects them. Cleanup retries once daily; protection has not been removed.`,
       metadata: { deferredObjects: ids.length, retryHours: 24 },
       countOccurrence: false,
-      severity: "WARNING",
+      severity: "INFO",
       source: "storage-retention-worker",
       workspaceId,
     })
