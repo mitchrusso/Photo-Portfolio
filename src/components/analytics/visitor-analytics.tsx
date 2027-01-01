@@ -1,5 +1,7 @@
 "use client"
 
+import { landingPost } from "@/lib/pressmaster-source"
+
 import { usePathname } from "next/navigation"
 import { useEffect, useRef } from "react"
 
@@ -127,7 +129,7 @@ export function VisitorAnalytics() {
     startedAtRef.current = now
 
     sendAnalyticsEvent({
-      eventType: "PAGE_VIEW",
+      eventType: "PAGE_VIEW", pressmaster: landingPost(),
       path: pathname,
       referrer: document.referrer,
       sessionId,

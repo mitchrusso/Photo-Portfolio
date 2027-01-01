@@ -1,5 +1,7 @@
 "use client"
 
+import { landingPost } from "@/lib/pressmaster-source"
+
 import { GoogleAnalytics } from "@next/third-parties/google"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -145,7 +147,7 @@ export function PrivacyConsentManager() {
       if (!localStorage.getItem(key)) localStorage.setItem(key, visitorId)
       void fetch("/api/analytics/events", {
         method: "POST", referrerPolicy: "no-referrer", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ eventType: "PAGE_VIEW", path: "/portfolio", visitorId }),
+        body: JSON.stringify({ eventType: "PAGE_VIEW", pressmaster: landingPost(), path: "/portfolio", visitorId }),
       }).catch(() => undefined)
     } catch {
       // Storage and measurement are optional.

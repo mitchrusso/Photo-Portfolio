@@ -1,3 +1,4 @@
+import { validPost, postProperties } from "@/lib/pressmaster-source"
 import { after, NextRequest, NextResponse } from "next/server"
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto"
 import { getPrismaClient } from "@/lib/db"
@@ -89,8 +90,11 @@ export function reportMarketingView(request: NextRequest, payload: Record<string
 
   const now = new Date()
   const previous = readSource(request)
-  if (rowId && (payload.path !== "/pricing" || !previous?.row || !recent(previous.time, 7))) {
-    setSource(response, rowId, previous?.tag ?? randomUUID(), now.getTime())
+  const landing = validPost(payload.pressmaster)
+  const post = payload.pressmaster === undefined && previous?.post && recent(previous.since, 7) ? previous.post : landing
+  const since = landing ? now.getTime() : previous?.since ?? 0
+  if (rowId && (payload.pressmaster !== undefined || payload.path !== "/pricing" || !previous?.row || !recent(previous.time, 7))) {
+    setSource(response, rowId, previous?.tag ?? randomUUID(), now.getTime(), post, since)
   }
   const day = now.toISOString().slice(0, 10)
   const id = createHmac("sha256", secret).update("posthog:marketing:" + day + ":" + payload.visitorId).digest("hex")
@@ -102,7 +106,7 @@ export function reportMarketingView(request: NextRequest, payload: Record<string
         api_key: "phc_APX6RCWHB8rtVNQJ6GYqtG8KHPt5sTjtGKTksfk6SJZ3",
         event: "marketing page viewed",
         distinct_id: id,
-        properties: { page, $process_person_profile: false, $geoip_disable: true },
+        properties: { page, ...(landing ? postProperties(landing) : {}), $process_person_profile: false, $geoip_disable: true },
       })
       const result = await fetch("https://us.i.posthog.com/i/v0/e/", {
         method: "POST", headers: { "Content-Type": "application/json" }, body,
@@ -133,8 +137,8 @@ function sameSite(request: NextRequest) {
     (host === "photoview.io" || host === "www.photoview.io") &&
     (h.get("x-forwarded-host") ?? host) === host && h.get("origin") === "https://" + host
 }
-function setSource(response: NextResponse, row: string, tag: string, time: number) {
-  const data = [row, tag, time].join(".")
+function setSource(response: NextResponse, row: string, tag: string, time: number, post = "", since = 0) {
+  const data = [row, tag, time, ...(post ? [post, since] : [])].join(".")
   response.cookies.set("pv-optional", "1", { secure: true, path: "/", sameSite: "lax", maxAge: row ? 7 * 86400 : 28 * 86400 })
   response.cookies.set(cookie, data + "." + mac("cookie:" + data), {
     path: "/", secure: true, httpOnly: true, sameSite: "lax", maxAge: row ? 7 * 86400 : 28 * 86400,
@@ -144,10 +148,11 @@ function readSource(request: NextRequest) {
   const value = request.cookies.get(cookie)?.value
   if (!value || value.length > 220) return
   const parts = value.split(".")
-  if (parts.length !== 4 || !/^[a-f0-9]{64}$/.test(parts[3])) return
-  const expected = mac("cookie:" + parts.slice(0, 3).join("."))
-  if (!timingSafeEqual(Buffer.from(expected), Buffer.from(parts[3]))) return
-  return { row: parts[0], tag: parts[1], time: Number(parts[2]) }
+  const signature = parts.pop()
+  if ((parts.length !== 3 && parts.length !== 5) || !signature || !/^[a-f0-9]{64}$/.test(signature)) return
+  const expected = mac("cookie:" + parts.join("."))
+  if (!timingSafeEqual(Buffer.from(expected), Buffer.from(signature))) return
+  return { row: parts[0], tag: parts[1], time: Number(parts[2]), post: validPost(parts[3]), since: Number(parts[4]) }
 }
 
 export async function revokeSource(request: NextRequest) {
@@ -193,7 +198,7 @@ export function attachSource(request: NextRequest, response: NextResponse, signu
       if (!title) return
       await db.analyticsEvent.create({ data: {
         id: mac("signup:" + signup), eventType: "PV_WAITING", path: "/api/analytics/daily",
-        title, metadata: { erase: mac("erase:" + source.tag) }, deviceType: "SERVER",
+        title, metadata: { post: recent(source.since, 7) ? source.post : "", erase: mac("erase:" + source.tag) }, deviceType: "SERVER",
       } })
       if (activated) await advance(signup, false)
     })
@@ -204,14 +209,14 @@ async function advance(signup: string, paid: boolean) {
   const db = getPrismaClient()
   const id = mac("signup:" + signup)
   await db.$transaction(async tx => {
-    const marker = await tx.analyticsEvent.findUnique({ where: { id }, select: { title: true, createdAt: true, eventType: true } })
+    const marker = await tx.analyticsEvent.findUnique({ where: { id }, select: { title: true, metadata: true, createdAt: true, eventType: true } })
     if (!marker?.title || !recent(marker.createdAt.getTime(), 28)) return
     const where = { id, eventType: paid ? "PV_STARTED" : "PV_WAITING" }
     const changed = paid ? await tx.analyticsEvent.deleteMany({ where })
       : await tx.analyticsEvent.updateMany({ where, data: { eventType: "PV_STARTED" } })
     if (changed.count !== 1) return
     await tx.analyticsEvent.create({ data: {
-      title: marker.title, eventType: paid ? "PV_FIRST_PAID" : "PV_TRIAL",
+      title: marker.title, metadata: { post: validPost(object(marker.metadata).post) }, eventType: paid ? "PV_FIRST_PAID" : "PV_TRIAL",
       deviceType: "SERVER", path: "/api/analytics/daily",
     } })
   })
