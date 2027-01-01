@@ -58,6 +58,14 @@ type ArticleSearchCopy = { description: string; intro: string; fieldTest?: strin
 
 const searchDemandCopy: Record<string, ArticleSearchCopy> = {
   ...astrophotographySearchCopy,
+  "wix-alternatives-for-photographers": {
+    description: "Compare Wix alternatives for photographers by Lightroom publishing, private photo proofing, portfolio design and print fulfillment.",
+    intro: "If clients choose photographs for retouching, test a gallery before you move your Wix site. PhotoView includes photo proofing on every plan. Have a client select a frame and leave a note, then look for both in your dashboard. If you sell prints, test the ordering process separately.",
+  },
+  "squarespace-alternatives-for-photographers": {
+    description: "Compare Squarespace alternatives for photographers by private client proofing, Lightroom publishing, gallery design and starting price.",
+    intro: "Start with the job that takes the most time on your Squarespace site. If you export edits and collect client picks by email, try publishing from Lightroom Classic to PhotoView and enabling selections on a private portfolio. For print sales, compare checkout and lab costs before you switch.",
+  },
   "photo-proofing": {
     description: "Learn how to send private photo proofs, collect client selections and retouching notes, and confirm the final files with a sample client email.",
     intro: "Photo proofing lets a client choose which photographs you finish. Start with a private gallery of edited previews, give each frame a stable number and ask for a specific number of picks. The example below follows a portrait assignment from the first preview to four delivered files.",
@@ -89,11 +97,11 @@ const searchDemandCopy: Record<string, ArticleSearchCopy> = {
   },
   "best-online-photo-galleries": {
     description: "Compare online photo galleries for portfolios, private sharing, client proofing and print sales. Find the right fit for your photography workflow.",
-    intro: "Choose an online photo gallery based on what viewers need to do: explore your portfolio, select client images, order prints or access an archive. PhotoView focuses on presenting finished work, Lightroom Classic publishing and live embeds. Compare the options below, then test the same gallery on a phone before moving your work.",
+    intro: "Choose an online photo gallery based on what viewers need to do: explore your portfolio, select client images, order prints or access an archive. PhotoView includes photo proofing, Lightroom Classic publishing and live embeds. Test the same gallery on a phone and check how client picks appear in your dashboard.",
   },
   "best-image-hosting-for-photographers": {
     description: "Compare image hosting for photographers by portfolio presentation, private sharing, client delivery and storage. See the trade-offs before choosing.",
-    intro: "Image hosting for photographers serves three different jobs: presenting a portfolio, delivering client files and keeping an archive. PhotoView focuses on the first, with private sharing and Lightroom Classic publishing. If you need proofing, print sales or backup, evaluate those tools separately. Compare the options using a real shoot and your storage requirements.",
+    intro: "PhotoView lets you publish from Lightroom Classic, share a private gallery and collect client picks and notes on every plan. Try a sample shoot and check how easily you can match the selected photographs to the originals. Compare print fulfillment and backup options separately.",
   },
   "best-online-portfolio-builders": {
     description: "Compare photography portfolio website builders by gallery design, Lightroom publishing, mobile presentation and cost. Choose for your real workflow.",

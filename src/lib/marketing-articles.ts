@@ -1,7 +1,7 @@
 import "server-only"
 
 import { getPublishedSeoArticles, getSeoArticle, getSeoArticlePublishTime, type SeoArticle } from "@/data/articles"
-import { applyAuditedArticleCopyCorrections } from "@/data/article-copy-corrections"
+import { applyAuditedArticleCopyCorrections, correctArticleFaq } from "@/data/article-copy-corrections"
 import { getAuditedArticleSeoTitle } from "@/data/article-seo-titles"
 import { ARTICLE_AUTHOR } from "@/lib/article-audit"
 import { getPrismaClient } from "@/lib/db"
@@ -80,7 +80,7 @@ function syncedArticleToPublic(article: {
     audience: "Photographers",
     description: applyAuditedArticleCopyCorrections(article.description, article.slug) || article.description,
     excerpt: applyAuditedArticleCopyCorrections(article.excerpt, article.slug),
-    faqJsonLd: jsonObject(article.faqJsonLd),
+    faqJsonLd: correctArticleFaq(jsonObject(article.faqJsonLd), article.slug),
     heroImageUrl: article.heroImageUrl,
     html: applyAuditedArticleCopyCorrections(article.contentHtml, article.slug),
     keywords: jsonStringArray(article.keywords),
