@@ -26,3 +26,10 @@ test("search copy separates proofing from print fulfillment", () => {
   const result = fix("Pick by what you need most: Lightroom live publishing, live embeds, or a separate tool for proofing and print fulfillment.", "wix-alternatives-for-photographers")
   assert.match(result || "", /includes proofing on every plan/)
 })
+
+test("legacy mobile gallery copy is corrected before sentence capitalization", () => {
+  const legacy = "workflow features like Lightroom publishing and private galleries that general builders rarely include."
+  for (const text of [legacy, "W" + legacy.slice(1)]) {
+    assert.match(fix(text, "best-mobile-portfolio-sites") || "", /private galleries for client proofing/)
+  }
+})
