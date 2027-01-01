@@ -1,3 +1,4 @@
+import { proofingGuide } from "./photo-proofing.ts"
 import { astrophotographyArticles } from "./astrophotography-articles.ts"
 import { approvedSeoArticles } from "./approved-articles.ts"
 import { retiredMarketingArticleSlugs } from "./marketing-article-redirects.ts"
@@ -571,7 +572,7 @@ const baseSeoArticles: SeoArticle[] = [
   },
 ]
 
-export const seoArticles: SeoArticle[] = [...baseSeoArticles, ...approvedSeoArticles, ...astrophotographyArticles]
+export const seoArticles: SeoArticle[] = [proofingGuide, ...baseSeoArticles, ...approvedSeoArticles, ...astrophotographyArticles]
 
 export function getSeoArticlePublishTime(article: SeoArticle) {
   return article.publishedAt.includes("T")

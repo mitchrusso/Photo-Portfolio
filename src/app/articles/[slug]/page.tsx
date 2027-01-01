@@ -104,13 +104,14 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   const heroImageUrl = articleImage?.src || marketingArticleImageUrl(article.heroImageUrl)
   const heroImageAlt = articleImage?.alt || `Featured photograph for ${article.title}`
 
-  const articleJsonLd = buildArticleStructuredData({ ...article, heroImageUrl })
+  const searchCopy = getPublicArticleSearchCopy(article.slug)
+  const articleJsonLd = buildArticleStructuredData({ ...article, heroImageUrl, description: searchCopy?.fieldTest ? searchCopy.description : article.description })
   const allArticles = await getPublishedMarketingArticles()
   const relatedArticles = getRelatedArticles(article, allArticles, 4)
   const topic = getArticleTopic(article)
   const nextStep = getArticleNextStep(article)
   const presentation = getArticlePresentationProfile(article)
-  const answerFirstIntroduction = getPublicArticleSearchCopy(article.slug)?.intro ?? buildAnswerFirstIntroduction(article)
+  const answerFirstIntroduction = searchCopy?.intro ?? buildAnswerFirstIntroduction(article)
   const primarySources = getArticlePrimarySources(article)
   const audience = getPhotographerAudienceForArticle(article.slug)
   const breadcrumbJsonLd = {
@@ -152,6 +153,9 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
           <h1 className="mt-4 text-4xl font-semibold leading-tight md:text-6xl">{article.title}</h1>
           <p className="mt-5 text-xl leading-9 text-[#5f594f]">{answerFirstIntroduction}</p>
           <ArticleTrialCta />
+          {article.slug === "photo-proofing" && (
+            <p className="mt-5">For help with access settings, <Link className="font-semibold underline underline-offset-4" href="/articles/client-access-photo-galleries">set up a private client gallery</Link>.</p>
+          )}
           {audience && <p className="mt-4 leading-7 text-[#5f594f]">Exploring PhotoView specifically? <Link className="font-semibold underline underline-offset-4" href={photographerAudiencePath(audience.slug)}>{audience.title}</Link>.</p>}
           <p className="mt-4 text-sm leading-6 text-[#6f675d]">
             PhotoView articles may use AI assistance for research, outlining, or an early draft. Mitch Russo reviews and edits every published piece for practical relevance. <Link className="font-semibold underline underline-offset-4" href="/editorial-standards">Read our editorial standards.</Link>
@@ -179,6 +183,14 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
               <figcaption className="px-5 py-3 text-sm leading-6 text-[#6f675d]">{articleImage.caption}</figcaption>
             )}
           </figure>
+        )}
+
+        {searchCopy?.fieldTest && (
+          <aside className="mt-9 rounded-md border border-[#ded8cc] bg-white p-6">
+            <h2 className="text-xl font-semibold">Try this with a sample gallery</h2>
+            <p className="mt-3 text-lg leading-8 text-[#5f594f]">{searchCopy.fieldTest}</p>
+            <Link className="mt-4 inline-block font-semibold underline underline-offset-4" href="/articles/photo-proofing">See a photo proofing example and sample client email</Link>
+          </aside>
         )}
 
         {article.sections ? (

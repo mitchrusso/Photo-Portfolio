@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="900" viewBox="0 0 1920 900" role="img" aria-labelledby="title">
+  <title id="title">Four client selections mapped to three directory portraits and one website banner</title>
+  <rect width="1920" height="900" fill="#18332c"/>
+  <g font-family="Arial,sans-serif" fill="#fffaf0">
+    <text x="100" y="130" font-size="46" letter-spacing="6" fill="#edc889">CLIENT PROOFS   /   MORGAN</text>
+    <text x="100" y="250" font-size="86" font-family="Georgia,serif">Four picks, two different crops</text>
+    <g fill="#ecdfc8">
+      <rect x="100" y="340" width="300" height="300"/><rect x="440" y="340" width="300" height="300"/><rect x="780" y="340" width="300" height="300"/><rect x="1160" y="340" width="660" height="300"/>
+    </g>
+    <g fill="#53786d">
+      <g id="portrait"><circle cx="250" cy="460" r="64"/><path d="M138 640 Q148 535 250 535 Q352 535 362 640Z"/></g>
+      <use href="#portrait" x="340"/><use href="#portrait" x="680"/><use href="#portrait" x="1400"/>
+    </g>
+    <path stroke="#997541" stroke-width="12" d="M1220 470h250m-250 48h160"/>
+    <g font-size="50" text-anchor="middle"><text x="250" y="715">018</text><text x="590" y="715">023</text><text x="930" y="715">031</text><text x="1490" y="715">042</text>
+      <g fill="#edc889"><text x="590" y="820">Directory headshots</text><text x="1490" y="820">Website banner</text></g>
+    </g>
+  </g>
+</svg>
