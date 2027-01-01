@@ -59,6 +59,13 @@ const nextConfig: NextConfig = {
         destination: "https://photoview.io/:path*",
         permanent: true,
       },
+      ...(["ig", "fb"] as const).map(code => ({
+        source: "/" + code + "/:post([0-9]{6})",
+        has: [{ type: "host" as const, value: "photoview.io" }],
+        destination: "/?utm_source=" + (code === "ig" ? "instagram" : "facebook") +
+          "&utm_medium=organic_social&utm_campaign=photoview_pressmaster&utm_content=:post",
+        permanent: false,
+      })),
       {
         source: "/:l([a-z0-9])",
         destination: "/?utm_source=heycatch&utm_campaign=:l",
